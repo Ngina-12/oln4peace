@@ -5,322 +5,261 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>One Love Nation • The Adventures</title>
-    
+
     <script src="https://cdn.tailwindcss.com"></script>
 
     <style>
-        @font-face {
-            font-family: 'Chromium One Std';
-            src: url('{% static "fonts/Chromium One Std Regular.otf" %}') format('opentype');
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Bauhaus', sans-serif;
         }
 
         html, body {
-            margin: 0;
-            padding: 0;
-            min-height: 100vh;
-            overflow-x: hidden;
+            width: 100%;
+            background-color: #04010f;
             color: white;
-        }
-		
-		body::before {
-          content: '';
-          position: fixed;
-          inset: 0;
-          z-index: -1;
-          background: url('{% static "images/OLN HOMEPAGE.webp" %}') center top / cover no-repeat;
+            overflow-x: hidden;
         }
 
-        /* HERO SECTION */
-        .hero-section {
-            min-height: 100vh;
+        /* ====================== CANVAS SECTIONS ====================== */
+        .canvas-section {
             position: relative;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 20px 20px 40px;
-        }
-
-        .content-wrapper {
             width: 100%;
-            max-width: 1080px;
-            margin: 0 auto;
-            position: relative;
-            z-index: 2;
-        }
-
-        .media-placeholders {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            width: 100%;
-            max-width: 900px;
-        }
-
-        /* UPDATED PLACEHOLDER WITH HOTSPOT SUPPORT */
-        .placeholder-image {
-            position: relative; /* Required for hotspot positioning */
-            border-radius: 16px;
-            overflow: hidden;
-            cursor: pointer;
-            width: 1%;
-            margin: 20px auto 0;
-			aspect-ratio: 5 / 4;
-			z-index: 5;
-			margin: 115px auto 0;
-        }
-
-        .placeholder-youtube {
-            border-radius: 16px;
-            overflow: hidden;
-            cursor: pointer;
-            width: 78%;
-            margin: -160px auto 0;
-        }
-
-        .placeholder-image img,
-        .placeholder-youtube img {
-            width: 100%;
-            height: 100%;
             display: block;
-            object-fit: cover;
-            transition: opacity 0.3s ease;
         }
 
-        /* HOTSPOT OVERLAY STYLES */
-        .hotspot-overlay {
+        .canvas-bg-img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .canvas-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 10;
+            pointer-events: none; 
+        }
+        
+        .canvas-overlay * {
+            pointer-events: auto; 
+        }
+
+        /* ====================== GEM BUTTONS ====================== */
+
+
+        .gem-nav-column {
             position: absolute;
             inset: 0;
             display: flex;
-            z-index: 10;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;   /* hard stop — nothing escapes the section */
+            padding: 0.3% 0;
         }
 
-        .hotspot {
+        .gem-btn {
+            /* Equal slice of section height for every gem */
             flex: 1;
-            height: 100%;
-            background: rgba(255, 255, 255, 0);
-            transition: background 0.3s;
-        }
-
-        .hotspot:hover {
-            background: rgba(212, 175, 55, 0.1); /* Subtle gold tint on hover */
-        }
-
-        .text-graphic {
+            min-height: 0;      /* lets flex shrink below natural img height */
             width: 100%;
-            max-width: 1080px;
-            margin-top: -180px;
-            position: relative;
-            z-index: 3;
-        }
-
-        .text-graphic img {
-            width: 100%;
-            height: auto;
-            display: block;
-			margin-top: -300px;
-			transform: scale(1.35);
-        }
-
-        /* PORTALS SECTION */
-        .portal-section {
-            position: relative;
-            padding: 100px 20px 120px;
             display: flex;
-            flex-direction: column;
             align-items: center;
-            z-index: 2;
+            justify-content: center;
+            text-decoration: none;
+            cursor: pointer;
         }
 
-        .portal-title-container { 
-            text-align: center; 
-            margin-bottom: 50px; 
-        }
-        
-        .chromium { 
-            font-family: 'Chromium One Std'; 
-            font-size: 2.8rem; 
-            color: #D4AF37; 
-        }
-        .rubik { 
-            font-family: 'Rubik One'; 
-            font-size: 0.95rem; 
-            color: #D4AF37; 
-        }
-
-        .gem-stack {
+        /* Uniform bounding box — 3:2 matches the SVG gem aspect ratio.
+           PNGs with square / diamond shapes render inside this box via
+           object-fit: contain so nothing gets cropped. */
+        .gem-img-wrap {
+            height: 135%;            /* fill most of the flex slot */
+            aspect-ratio: 2/1;   /* same ratio as the SVG gem files */
             display: flex;
-            flex-direction: column;
             align-items: center;
-            width: 100%;
-            max-width: 1080px;
-            gap: 90px;
+            justify-content: center;
+            overflow: visible;      /* keep drop-shadow visible on hover */
+            transition: transform 0.2s ease, filter 0.2s ease;
         }
 
-        .gem-link {
-            display: block;
-            width: 100%;
-            transform: scale(2.1);
-            transition: transform 0.2s ease-in-out;
-        }
-
-        .gem-link:hover {
-            transform: scale(2.22);
-        }
-
-        .gem-link img {
-            width: 100%;
+        .gem-img-wrap img {
+            max-height: 100%;
+            max-width: 100%;
+            width: auto;
             height: auto;
+            object-fit: contain;
             display: block;
-            border-radius: 12px;
         }
 
-        @media (max-width: 768px) {
-            .placeholder-image { width: 72%; }
-            .placeholder-youtube { width: 92%; margin-top: -110px; }
-            .text-graphic { margin-top: -140px; }
+        .gem-btn:hover .gem-img-wrap {
+            transform: scale(1.09);
+            filter: brightness(1.18) drop-shadow(0 0 10px rgba(255, 215, 60, 0.7));
+        }
+
+        .gem-btn:active .gem-img-wrap {
+            transform: scale(0.95);
         }
     </style>
-    <link href="https://fonts.googleapis.com/css2?family=Rubik+One&display=swap" rel="stylesheet">
 </head>
 <body>
 
-    <div class="hero-section">
-        <div class="content-wrapper">
-            <div class="media-placeholders">
-                <div class="placeholder-image">
+    <section class="canvas-section">
+        <img src="{% static 'images/OLN HOMEPAGE.webp' %}" class="canvas-bg-img" alt="Homepage Hero">
+        
+        <div class="canvas-overlay">
+            
+            <div class="absolute w-full top-[6%] bottom-[49%]">
+                
+                <div class="absolute top-[-3%] left-1/2 transform -translate-x-1/2 h-[52%] aspect-square drop-shadow-2xl">
                     
-                    <div class="hotspot-overlay">
-                        <div class="hotspot" onmouseenter="updateHotspot(0)"></div>
-                        <div class="hotspot" onmouseenter="updateHotspot(1)"></div>
-                        <div class="hotspot" onmouseenter="updateHotspot(2)"></div>
-                        <div class="hotspot" onmouseenter="updateHotspot(3)"></div>
-                        <div class="hotspot" onmouseenter="updateHotspot(4)"></div>
-                        <div class="hotspot" onmouseenter="updateHotspot(5)"></div>
-                        <div class="hotspot" onmouseenter="updateHotspot(6)"></div>
-                        <div class="hotspot" onmouseenter="updateHotspot(7)"></div>
+                    <img src="{% static 'images/image.webp' %}" class="absolute inset-0 w-full h-full object-contain" alt="Top Golden Frame Structure">
+
+                    <div class="absolute inset-[18%] top[-3%] z-10 overflow-hidden rounded-[4px]">
+                        
+                        <img src="{% static 'images/1.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-100 transition-opacity duration-1000 ease-in-out" alt="Slide 1">
+                        <img src="{% static 'images/2.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 2">
+                        <img src="{% static 'images/5.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 3">
+                        <img src="{% static 'images/6.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 4">
+                        <img src="{% static 'images/7.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 5">
+                        <img src="{% static 'images/8.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 6">
+                        <img src="{% static 'images/9.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 7">
+
                     </div>
+
                 </div>
 
-                <div class="placeholder-youtube" onclick="window.open('https://youtu.be/DKffexpK348', '_blank')">
+                <div class="absolute bottom-[13%] left-1/2 transform -translate-x-1/2 h-[52%] aspect-video drop-shadow-2xl">
+                    
+                    <img src="{% static 'images/youtube.webp' %}" class="absolute inset-0 w-full h-full object-contain z-10" alt="Bottom Golden Frame">
+                    
+                    <div class="absolute inset-[12.5%] z-20 overflow-hidden bg-black rounded-md pointer-events-none">
+                        <iframe 
+                            src="https://www.youtube.com/embed/DKffexpK348?autoplay=1&mute=1&end=15&controls=0&modestbranding=1&playsinline=1" 
+                            class="w-full h-full object-cover" 
+                            frameborder="0" 
+                            allow="autoplay; encrypted-media">
+                        </iframe>
+                    </div>
+
+                    <a href="https://youtu.be/DKffexpK348" 
+                       target="_blank" 
+                       class="absolute inset-0 z-30 cursor-pointer"
+                       title="Watch on YouTube">
+                    </a>
+
                 </div>
+                
             </div>
+            
+        </div>
+    </section>
 
-            <div class="text-graphic">
+    <section class="canvas-section">
+        <img src="{% static 'images/OLN HOMEPAGEsecondsection.webp' %}" class="canvas-bg-img" alt="Second Section Canvas">
+        
+        <div class="canvas-overlay">
+            <div class="gem-nav-column">
+
+                <a href="{% url 'backstory' %}" class="gem-btn">
+                    <div class="gem-img-wrap">
+                        <img src="{% static 'images/Backstory.svg' %}" alt="Backstory">
+                    </div>
+                </a>
+
+                <a href="{% url 'response_to_windrush' %}" class="gem-btn">
+                    <div class="gem-img-wrap">
+                        <img src="{% static 'images/Response.svg' %}" alt="Response">
+                    </div>
+                </a>
+
+                <a href="{% url 'radio-shows' %}" class="gem-btn">
+                    <div class="gem-img-wrap">
+                        <img src="{% static 'images/radioshows.svg' %}" alt="Radio Shows">
+                    </div>
+                </a>
+
+                <a href="{% url 'books' %}" class="gem-btn">
+                    <div class="gem-img-wrap">
+                        <img src="{% static 'images/books.svg' %}" alt="Books">
+                    </div>
+                </a>
+
+                <a href="{% url 'companion_workbooks' %}" class="gem-btn">
+                    <div class="gem-img-wrap">
+                        <img src="{% static 'images/gemworkbooks.svg' %}" alt="Gem Workbooks">
+                    </div>
+                </a>
+
+                <a href="{% url 'film_archives' %}" class="gem-btn">
+                    <div class="gem-img-wrap">
+                        <img src="{% static 'images/film_archives.svg' %}" alt="Film Archives">
+                    </div>
+                </a>
+
+                <a href="{% url 'music' %}" class="gem-btn">
+                    <div class="gem-img-wrap">
+                        <img src="{% static 'images/music.svg' %}" alt="Music">
+                    </div>
+                </a>
+
+                <a href="{% url 'merangel_art' %}" class="gem-btn">
+                    <div class="gem-img-wrap">
+                        <img src="{% static 'images/Merangles.svg' %}" alt="Merangle's">
+                    </div>
+                </a>
+
+                <a href="{% url 'photo_gallery' %}" class="gem-btn">
+                    <div class="gem-img-wrap">
+                        <img src="{% static 'images/photo_gallery.svg' %}" alt="Photo Gallery">
+                    </div>
+                </a>
+
+                <a href="{% url 'rainbows_end' %}" class="gem-btn">
+                    <div class="gem-img-wrap">
+                        <img src="{% static 'images/Rainbows end.png' %}" alt="Rainbow's End">
+                    </div>
+                </a>
+
+                <a href="{% url 'shop' %}" class="gem-btn">
+                    <div class="gem-img-wrap">
+                        <img src="{% static 'images/Old shop.png' %}" alt="Old Shop">
+                    </div>
+                </a>
+
             </div>
         </div>
-    </div>
-
-    <div class="portal-section">
-        <div class="portal-title-container">
-            <span class="chromium">EXPLORE</span> 
-            <span class="rubik">our</span> 
-            <span class="chromium">PORTALS</span><br>
-            <span class="rubik">within the portal</span>
-        </div>
-
-        <div class="gem-stack">
-            <a href="/backstory/" class="gem-link">
-                <img src="{% static 'images/OLN Backstory.png' %}" alt="Backstory">
-            </a>
-            <a href="/response-to-windrush/" class="gem-link">
-                <img src="{% static 'images/Responsetowindrush.png' %}" alt="Windrush">
-            </a>
-            <a href="/radio-shows/" class="gem-link">
-                <img src="{% static 'images/OLN Radio Shows.png' %}" alt="Radio">
-            </a>
-            <a href="/books/" class="gem-link">
-                <img src="{% static 'images/OLN Books.png' %}" alt="Books">
-            </a>
-            <a href="/companion-workbooks/" class="gem-link">
-                <img src="{% static 'images/OLN Companion Workbooks.png' %}" alt="Workbooks">
-            </a>
-            <a href="/film_archives/" class="gem-link">
-                <img src="{% static 'images/Film Archive.png' %}" alt="Film Archives">
-            </a>
-            <a href="/music/" class="gem-link">
-                <img src="{% static 'images/OLN Music.png' %}" alt="Music">
-            </a>
-            <a href="/merangels-art/" class="gem-link">
-                <img src="{% static 'images/Merangles art gallery.png' %}" alt="Art">
-            </a>
-            <a href="/photo-gallery/" class="gem-link">
-                <img src="{% static 'images/OLN Photo Gallery.png' %}" alt="Gallery">
-            </a>
-            <a href="/rainbows-end/" class="gem-link">
-                <img src="{% static 'images/Rainbows end.png' %}" alt="Rainbows End">
-            </a>
-            <a href="/shop/" class="gem-link">
-                <img src="{% static 'images/Old shop.png' %}" alt="Shop">
-            </a>
-        </div>
-    </div>
+    </section>
 
     <script>
-        // HOTSPOT LOGIC
-        const hotspotImages = [
-            "{% static 'images/image.webp' %}",
-            "{% static 'images/1.png' %}",
-            "{% static 'images/9.png' %}",
-            "{% static 'images/7.png' %}",
-            "{% static 'images/6.png' %}",
-            "{% static 'images/5.png' %}",
-            "{% static 'images/8.png' %}",
-            "{% static 'images/2.png' %}"
-        ];
+        document.addEventListener('DOMContentLoaded', () => {
+            const slides = document.querySelectorAll('.carousel-item');
+            let currentSlide = 0;
+            const displayTime = 3000; 
 
-        function updateHotspot(index) {
-            const display = document.getElementById('hotspot-display');
-            if (hotspotImages[index]) {
-                display.src = hotspotImages[index];
-            }
-        }
+            if (slides.length === 0) return;
 
-        // CAROUSEL MODAL LOGIC
-        function showCarousel() {
-            const carouselHTML = `
-                <div style="position:fixed;inset:0;background:rgba(0,0,0,0.97);z-index:9999;display:flex;align-items:center;justify-content:center;" onclick="this.remove()">
-                    <div style="max-width:92%;max-height:92vh;position:relative;" onclick="event.stopImmediatePropagation()">
-                        <button onclick="this.closest('div[style*=\'inset:0\']').remove()" 
-                                style="position:absolute;top:-55px;right:10px;color:white;font-size:2.5rem;background:none;border:none;cursor:pointer;z-index:1000;">✕</button>
-                        
-                        <div style="position:relative;">
-                            <img src="${hotspotImages[0]}" class="modal-slide active" style="width:100%;border-radius:12px;">
-                            <img src="${hotspotImages[1]}" class="modal-slide" style="width:100%;border-radius:12px;display:none;">
-                            <img src="${hotspotImages[2]}" class="modal-slide" style="width:100%;border-radius:12px;display:none;">
-                            <img src="${hotspotImages[3]}" class="modal-slide" style="width:100%;border-radius:12px;display:none;">
-                            <img src="${hotspotImages[4]}" class="modal-slide" style="width:100%;border-radius:12px;display:none;">
-                            <img src="${hotspotImages[5]}" class="modal-slide" style="width:100%;border-radius:12px;display:none;">
-                            <img src="${hotspotImages[6]}" class="modal-slide" style="width:100%;border-radius:12px;display:none;">
-                            <img src="${hotspotImages[7]}" class="modal-slide" style="width:100%;border-radius:12px;display:none;">
-                        </div>
-                        
-                        <div style="text-align:center;margin-top:25px;color:#D4AF37;font-size:1.8rem;">
-                            <button onclick="prevSlide()" style="margin:0 20px;">←</button>
-                            <button onclick="nextSlide()" style="margin:0 20px;">→</button>
-                        </div>
-                    </div>
-                </div>
-            `;
-            
-            const modal = document.createElement('div');
-            modal.innerHTML = carouselHTML;
-            document.body.appendChild(modal);
-            window.currentModalSlide = 0;
-        }
+            // Preload images into memory
+            const imageUrls = Array.from(slides).map(img => img.src);
+            imageUrls.forEach(url => {
+                const img = new Image();
+                img.src = url;
+            });
 
-        function nextSlide() {
-            const slides = document.querySelectorAll('.modal-slide');
-            slides[window.currentModalSlide].style.display = 'none';
-            window.currentModalSlide = (window.currentModalSlide + 1) % slides.length;
-            slides[window.currentModalSlide].style.display = 'block';
-        }
-
-        function prevSlide() {
-            const slides = document.querySelectorAll('.modal-slide');
-            slides[window.currentModalSlide].style.display = 'none';
-            window.currentModalSlide = (window.currentModalSlide - 1 + slides.length) % slides.length;
-            slides[window.currentModalSlide].style.display = 'block';
-        }
+            setInterval(() => {
+                slides[currentSlide].classList.remove('opacity-100');
+                slides[currentSlide].classList.add('opacity-0');
+                
+                currentSlide = (currentSlide + 1) % slides.length;
+                
+                slides[currentSlide].classList.remove('opacity-0');
+                slides[currentSlide].classList.add('opacity-100');
+            }, displayTime);
+        });
     </script>
+
 </body>
 </html>
