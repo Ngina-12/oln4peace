@@ -1,7 +1,7 @@
 from django.db import models
 from django.utils.timezone import now
 from django.utils.text import slugify # Required for generating slugs
-from cloudinary_storage.storage import RawMediaCloudinaryStorage
+from cloudinary_storage.storage import VideoMediaCloudinaryStorage
 
 class Audio(models.Model):
     title = models.CharField(max_length=500, db_index=True)
@@ -11,7 +11,7 @@ class Audio(models.Model):
     
     audio_file = models.FileField(
         upload_to='audios/',
-        storage=VideoMediaCloudinaryStorage()
+        storage=VideoMediaCloudinaryStorage(),
         max_length=500
     )
     
