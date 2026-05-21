@@ -11,7 +11,7 @@ class Audio(models.Model):
     
     audio_file = models.FileField(
         upload_to='audios/',
-        storage=RawMediaCloudinaryStorage(),
+        storage=VideoMediaCloudinaryStorage()
         max_length=500
     )
     
