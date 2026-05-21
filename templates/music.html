@@ -217,29 +217,19 @@
         <div class="scroll-overlay">
             <div class="scroll-container">
 
-                <!-- Card 1 -->
-                <div class="music-card">
-                    <div class="art-column">
-                        <img src="{% static 'images/The Divine Magic Duo.jpeg' %}" class="album-art" alt="The Divine Magic Duo EP" loading="lazy">
-                        <div class="card-footer">Merangel108</div>
-                    </div>
-                    <div class="card-content">
-                        <div>
-                            <div class="card-title">The Divine Magic Duo EP</div>
-                            <div class="card-description">The EP is 2pieces4PEACE, featuring 2 distinctly different sides. Side 1 The Divine Magic Mix 7.22min Uber Chilled Super Conscious Ambient Vibes. OLN’s 1st official track. Side 2 Divine Timing – Proof of Time Travel.</div>
-                        </div>
-                        <div class="btn-group">
-                            <button onclick="togglePlayPause(this)" class="listen-btn">
-                                <img src="{% static 'images/listennow.png' %}" class="listen-now-img" alt="Listen Now">
-                            </button>
-                            <a href="https://onelovenation.bandcamp.com" target="_blank" class="bandcamp-btn">
-                                <img src="{% static 'images/listenonbandcamp.png' %}" alt="Listen on Bandcamp">
-                            </a>
-                        </div>
+                <div class="music-card" style="background: none; padding: 0; display: block; position: relative; overflow: hidden;">
+                    <img src="{% static 'images/thedivinemagicduoep.webp' %}" alt="The Divine Magic Duo EP" style="width: 100%; height: auto; display: block;">
+                    
+                    <div class="btn-group" style="position: absolute; bottom: 5%; right: 4%; margin-top: 0; gap: 8px; display: flex; align-items: center;">
+                        <button onclick="togglePlayPause(this)" class="listen-btn">
+                            <img src="{% static 'images/listennow.png' %}" alt="Listen Now" style="height: clamp(32px, 7.5vw, 52px); width: auto; object-fit: contain;">
+                        </button>
+                        <a href="https://onelovenation.bandcamp.com" target="_blank" class="bandcamp-btn">
+                            <img src="{% static 'images/listenonbandcamp.png' %}" alt="Listen on Bandcamp" style="height: clamp(28px, 6.8vw, 48px); width: auto; object-fit: contain;">
+                        </a>
                     </div>
                 </div>
 
-                <!-- Card 2 -->
                 <div class="music-card">
                     <div class="art-column">
                         <img src="{% static 'images/shakespearreggae cover.jpeg' %}" class="album-art" alt="Shakspheare Reggae" loading="lazy">
@@ -261,8 +251,7 @@
                     </div>
                 </div>
 				
-				<!-- Card 3 -->
-                <div class="music-card">
+				<div class="music-card">
                     <div class="art-column">
                         <img src="{% static 'images/Bornandraisedintheghetto cover.jpeg' %}" class="album-art" alt="The Divine Magic Duo EP" loading="lazy">
                         <div class="card-footer">Merangel108</div>
@@ -283,7 +272,6 @@
                     </div>
                 </div>
 
-                <!-- Card 4 -->
                 <div class="music-card">
                     <div class="art-column">
                         <img src="{% static 'images/thenewearthseason cover.jpeg' %}" class="album-art" alt="The Divine Magic Duo EP" loading="lazy">
@@ -305,8 +293,7 @@
                     </div>
                 </div>
 				
-               <!-- Card 5 -->
-                <div class="music-card">
+               <div class="music-card">
                     <div class="art-column">
                         <img src="{% static 'images/songforDavid.jpeg' %}" class="album-art" alt="The Divine Magic Duo EP" loading="lazy">
                         <div class="card-footer">Merangel108</div>
@@ -327,8 +314,7 @@
                     </div>
                 </div>
 				
-				<!-- Card 6 -->
-                <div class="music-card">
+				<div class="music-card">
                     <div class="art-column">
                         <img src="{% static 'images/Oceanofwords.jpeg' %}" class="album-art" alt="The Divine Magic Duo EP" loading="lazy">
                         <div class="card-footer">Merangel108</div>

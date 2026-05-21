@@ -1,21 +1,21 @@
 from django.db import models
 from django.utils.timezone import now
 from django.utils.text import slugify # Required for generating slugs
+from cloudinary_storage.storage import RawMediaCloudinaryStorage
 
 class Audio(models.Model):
-    title = models.CharField(max_length=200, db_index=True)
-    slug = models.SlugField(unique=True, blank=True, null=True) # Added slug
+    title = models.CharField(max_length=500, db_index=True)
+    slug = models.SlugField(max_length=500, unique=True, blank=True, null=True)
     order = models.PositiveIntegerField(default=0)
     description = models.TextField(blank=True)
-    audio_file = models.FileField(upload_to='audios/')
+    
+    audio_file = models.FileField(
+        upload_to='audios/',
+        storage=RawMediaCloudinaryStorage(),
+        max_length=500
+    )
+    
     date = models.DateField(default=now)
-
-    def save(self, *args, **kwargs):
-        if not self.slug:
-            self.slug = slugify(self.title)
-        super().save(*args, **kwargs)
-
-    def __str__(self): return self.title
 
 class Workbook(models.Model):
     title = models.CharField(max_length=200, db_index=True)

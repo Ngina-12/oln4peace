@@ -11,12 +11,22 @@
             --glow-color: #fedf10;
         }
 
+        /* Prevent layout distortions across devices */
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             margin: 0;
             padding: 0;
-            background-color: #010411;
+            /* Starry background safely handles modern extra-tall phone viewports */
+            background-image: url("{% static 'images/bookbckg.png' %}");
             display: flex;
-            justify-content: center;
+            flex-direction: column;
+            /* Anchors layout to the top edge so that the upper background gap disappears */
+            justify-content: flex-start; 
+            align-items: center; 
+            min-height: 100vh; 
             overflow-x: hidden;
         }
 
@@ -24,6 +34,8 @@
             position: relative;
             width: 100%;
             max-width: 900px;
+            font-size: 0;   /* Eliminates subpixel inline text spacing that causes hotspot drift */
+            line-height: 0; /* Keeps wrapper height exactly identical to the rendered image */
         }
 
         .base-image {
@@ -72,7 +84,6 @@
             <span class="sr-only">Buy The Deep Shift Trilogy</span>
         </a>
 
-        <!-- Updated: Now links to Kindle -->
         <a href="https://www.amazon.com/kindle" id="audiobooks-link" class="hotspot" target="_blank" rel="noopener">
             <span class="sr-only">Buy on Kindle</span>
         </a>

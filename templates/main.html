@@ -52,18 +52,22 @@
 
         .gem-nav-column {
             position: absolute;
-            inset: 0;
+            /* Start strictly below "within the Portals" header (~28% down) */
+            top: 14%;
+            bottom: 0;
+            left: 0;
+            right: 0;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            overflow: hidden;   /* hard stop — nothing escapes the section */
-            padding: 0.3% 0;
+            overflow: hidden;   
+            padding: 0.8% 0;
         }
 
         .gem-btn {
-            /* Equal slice of section height for every gem */
-            flex: 1;
+            /* Equal slice of remaining section height for every gem */
+            flex: 9;
             min-height: 0;      /* lets flex shrink below natural img height */
             width: 100%;
             display: flex;
@@ -73,12 +77,9 @@
             cursor: pointer;
         }
 
-        /* Uniform bounding box — 3:2 matches the SVG gem aspect ratio.
-           PNGs with square / diamond shapes render inside this box via
-           object-fit: contain so nothing gets cropped. */
         .gem-img-wrap {
-            height: 135%;            /* fill most of the flex slot */
-            aspect-ratio: 2/1;   /* same ratio as the SVG gem files */
+            height: 100%;            /* fill most of the flex slot */
+            aspect-ratio: 3/1;   /* wider ratio matching Radio Shows SVG proportions */
             display: flex;
             align-items: center;
             justify-content: center;
@@ -236,6 +237,25 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
+
+            // ── Restore last scroll position ──────────────────────────────
+            const savedPos = sessionStorage.getItem('olnScrollPos');
+            if (savedPos !== null) {
+                // Use requestAnimationFrame so layout is fully painted before jumping
+                requestAnimationFrame(() => {
+                    window.scrollTo({ top: parseInt(savedPos, 10), behavior: 'instant' });
+                });
+                sessionStorage.removeItem('olnScrollPos');
+            }
+
+            // ── Save scroll position before leaving via a gem button ──────
+            document.querySelectorAll('.gem-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    sessionStorage.setItem('olnScrollPos', String(window.scrollY));
+                });
+            });
+
+            // ── Carousel ──────────────────────────────────────────────────
             const slides = document.querySelectorAll('.carousel-item');
             let currentSlide = 0;
             const displayTime = 3000; 

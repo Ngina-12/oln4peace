@@ -3,7 +3,9 @@ const path = require('path');
 
 // Add your filenames to this array
 const images = [
-  'bookspage.png',
+  'OLN HOMEPAGEsecondsection.png',
+  'bornandraisedintheghetto.png',
+  'shakesphearereggae.png',
 ];
 
 /**
