@@ -133,7 +133,7 @@ if not DEBUG:
     }
     
     # Important: Set proper media URL
-    MEDIA_URL = f"https://res.cloudinary.com/{os.environ.get('CLOUDINARY_CLOUD_NAME')}/raw/upload/"
+    MEDIA_URL = '/media/'
 else:
     # Local development
     MEDIA_URL = '/media/'
