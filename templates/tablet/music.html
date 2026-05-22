@@ -1,0 +1,355 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music Library • One Love Nation</title>
+
+    <style>
+        /* ====================== RESET & BASE ====================== */
+        *, *::before, *::after { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            background: #1a0033;
+            overflow-x: hidden;
+            font-family: 'ITC Bauhaus Light', sans-serif;
+            color: #3b1360;
+            line-height: 1.4;
+        }
+
+        /* ====================== PAGE WRAPPER ====================== */
+        .page-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 10px 8px;
+        }
+
+        .bg-svg {
+            display: block;
+            width: 100%;
+            height: auto;
+            pointer-events: none;
+        }
+
+        /* ====================== SCROLL OVERLAY ====================== */
+        .scroll-overlay {
+            position: absolute;
+            top: 36%;           
+            left: 3.8%;
+            right: 3.8%;
+            bottom: 2%;
+        }
+
+        .scroll-container {
+            width: 100%;
+            height: 100%;
+            padding: 20px 14px;
+            background: url('{% static "images/OLNmusiccontainer.svg" %}') top center / cover no-repeat;
+            border-radius: 40px;
+            overflow-y: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .scroll-container::-webkit-scrollbar { display: none; }
+
+        /* ====================== MUSIC CARDS ====================== */
+        .music-card {
+            display: flex;
+            background: #deb3f5; 
+            border-radius: 24px; 
+            margin-bottom: 18px;
+            padding: 14px;
+            gap: 14px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .music-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(176, 60, 255, 0.4);
+        }
+
+        .art-column {
+            width: 128px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .album-art {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 6px;
+            object-fit: cover;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
+            margin-bottom: 8px;
+        }
+
+        .card-footer {
+            font-size: 0.78rem;
+            color: #ffffff;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        .card-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-size: 1.05rem;
+            font-weight: 900;
+            color: #3a0ea2;
+            margin-bottom: 8px;
+            line-height: 1.1;
+        }
+
+        .card-description {
+            font-size: 0.82rem;
+            line-height: 1.35;
+            color: #3a0ea2;
+            display: -webkit-box;
+            -webkit-line-clamp: 7;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* ====================== BUTTONS ====================== */
+        .btn-group {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 12px;
+        }
+
+        .listen-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            transition: transform 0.2s ease;
+        }
+
+        .listen-btn:hover {
+            transform: scale(1.08);
+        }
+
+        .listen-now-img {
+            height: 52px;
+            width: auto;
+            object-fit: contain;
+        }
+
+        .bandcamp-btn img {
+            height: 48px;
+            width: auto;
+            transition: transform 0.2s ease;
+        }
+
+        .bandcamp-btn:hover img {
+            transform: scale(1.08);
+        }
+
+        /* ====================== RESPONSIVE ====================== */
+        @media (max-width: 380px) {
+            .scroll-container {
+                padding: 16px 12px;
+                border-radius: 32px;
+            }
+            .music-card {
+                padding: 12px;
+                gap: 12px;
+            }
+            .art-column {
+                width: 110px;
+            }
+            .card-title {
+                font-size: 0.98rem;
+            }
+            .card-description {
+                font-size: 0.78rem;
+                -webkit-line-clamp: 6;
+            }
+        }
+
+        @media (min-width: 481px) and (max-width: 768px) {
+            .scroll-overlay {
+                top: 35%;
+            }
+            .art-column { 
+                width: 135px; 
+            }
+        }
+
+        @media (min-width: 769px) {
+            .page-wrapper {
+                max-width: 720px;
+                padding: 20px 10px;
+            }
+            .scroll-container {
+                padding: 24px 20px;
+            }
+            .music-card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="page-wrapper">
+        <img src="{% static 'images/OLNmusic.svg' %}" alt="" class="bg-svg" aria-hidden="true">
+
+        <div class="scroll-overlay">
+            <div class="scroll-container">
+
+                <div class="music-card" style="background: none; padding: 0; display: block; position: relative; overflow: hidden;">
+                    <img src="{% static 'images/thedivinemagicduoep.webp' %}" alt="The Divine Magic Duo EP" style="width: 100%; height: auto; display: block;">
+                    
+                    <div class="btn-group" style="position: absolute; bottom: 5%; right: 4%; margin-top: 0; gap: 8px; display: flex; align-items: center;">
+                        <button onclick="togglePlayPause(this)" class="listen-btn">
+                            <img src="{% static 'images/listennow.png' %}" alt="Listen Now" style="height: clamp(32px, 7.5vw, 52px); width: auto; object-fit: contain;">
+                        </button>
+                        <a href="https://onelovenation.bandcamp.com" target="_blank" class="bandcamp-btn">
+                            <img src="{% static 'images/listenonbandcamp.png' %}" alt="Listen on Bandcamp" style="height: clamp(28px, 6.8vw, 48px); width: auto; object-fit: contain;">
+                        </a>
+                    </div>
+                </div>
+
+                <div class="music-card">
+                    <div class="art-column">
+                        <img src="{% static 'images/shakespearreggae cover.jpeg' %}" class="album-art" alt="Shakspheare Reggae" loading="lazy">
+                        <div class="card-footer">Merangel108</div>
+                    </div>
+                    <div class="card-content">
+                        <div>
+                            <div class="card-title">Shakspheare Reggae</div>
+                            <div class="card-description">The music on the Shakespeare Reggae Album forms the backing tracks to the real life movie. Recorded by the use of divine science...</div>
+                        </div>
+                        <div class="btn-group">
+                            <button onclick="togglePlayPause(this)" class="listen-btn">
+                                <img src="{% static 'images/listennow.png' %}" class="listen-now-img" alt="Listen Now">
+                            </button>
+                            <a href="https://onelovenation.bandcamp.com" target="_blank" class="bandcamp-btn">
+                                <img src="{% static 'images/listenonbandcamp.png' %}" alt="Listen on Bandcamp">
+                            </a>
+                        </div>
+                    </div>
+                </div>
+				
+				<div class="music-card">
+                    <div class="art-column">
+                        <img src="{% static 'images/Bornandraisedintheghetto cover.jpeg' %}" class="album-art" alt="The Divine Magic Duo EP" loading="lazy">
+                        <div class="card-footer">Merangel108</div>
+                    </div>
+                    <div class="card-content">
+                        <div>
+                            <div class="card-title">Born and Raised in the Ghetto</div>
+                            <div class="card-description">The EP is 2pieces4PEACE, featuring 2 distinctly different sides. Side 1 The Divine Magic Mix 7.22min Uber Chilled Super Conscious Ambient Vibes. OLN’s 1st official track. Side 2 Divine Timing – Proof of Time Travel.</div>
+                        </div>
+                        <div class="btn-group">
+                            <button onclick="togglePlayPause(this)" class="listen-btn">
+                                <img src="{% static 'images/listennow.png' %}" class="listen-now-img" alt="Listen Now">
+                            </button>
+                            <a href="https://onelovenation.bandcamp.com" target="_blank" class="bandcamp-btn">
+                                <img src="{% static 'images/listenonbandcamp.png' %}" alt="Listen on Bandcamp">
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="music-card">
+                    <div class="art-column">
+                        <img src="{% static 'images/thenewearthseason cover.jpeg' %}" class="album-art" alt="The Divine Magic Duo EP" loading="lazy">
+                        <div class="card-footer">Merangel108</div>
+                    </div>
+                    <div class="card-content">
+                        <div>
+                            <div class="card-title">The New Earth Season</div>
+                            <div class="card-description">The EP is 2pieces4PEACE, featuring 2 distinctly different sides. Side 1 The Divine Magic Mix 7.22min Uber Chilled Super Conscious Ambient Vibes. OLN’s 1st official track. Side 2 Divine Timing – Proof of Time Travel.</div>
+                        </div>
+                        <div class="btn-group">
+                            <button onclick="togglePlayPause(this)" class="listen-btn">
+                                <img src="{% static 'images/listennow.png' %}" class="listen-now-img" alt="Listen Now">
+                            </button>
+                            <a href="https://onelovenation.bandcamp.com" target="_blank" class="bandcamp-btn">
+                                <img src="{% static 'images/listenonbandcamp.png' %}" alt="Listen on Bandcamp">
+                            </a>
+                        </div>
+                    </div>
+                </div>
+				
+               <div class="music-card">
+                    <div class="art-column">
+                        <img src="{% static 'images/songforDavid.jpeg' %}" class="album-art" alt="The Divine Magic Duo EP" loading="lazy">
+                        <div class="card-footer">Merangel108</div>
+                    </div>
+                    <div class="card-content">
+                        <div>
+                            <div class="card-title">Song for David</div>
+                            <div class="card-description">The EP is 2pieces4PEACE, featuring 2 distinctly different sides. Side 1 The Divine Magic Mix 7.22min Uber Chilled Super Conscious Ambient Vibes. OLN’s 1st official track. Side 2 Divine Timing – Proof of Time Travel.</div>
+                        </div>
+                        <div class="btn-group">
+                            <button onclick="togglePlayPause(this)" class="listen-btn">
+                                <img src="{% static 'images/listennow.png' %}" class="listen-now-img" alt="Listen Now">
+                            </button>
+                            <a href="https://onelovenation.bandcamp.com" target="_blank" class="bandcamp-btn">
+                                <img src="{% static 'images/listenonbandcamp.png' %}" alt="Listen on Bandcamp">
+                            </a>
+                        </div>
+                    </div>
+                </div>
+				
+				<div class="music-card">
+                    <div class="art-column">
+                        <img src="{% static 'images/Oceanofwords.jpeg' %}" class="album-art" alt="The Divine Magic Duo EP" loading="lazy">
+                        <div class="card-footer">Merangel108</div>
+                    </div>
+                    <div class="card-content">
+                        <div>
+                            <div class="card-title">Ocean of Words</div>
+                            <div class="card-description">The EP is 2pieces4PEACE, featuring 2 distinctly different sides. Side 1 The Divine Magic Mix 7.22min Uber Chilled Super Conscious Ambient Vibes. OLN’s 1st official track. Side 2 Divine Timing – Proof of Time Travel.</div>
+                        </div>
+                        <div class="btn-group">
+                            <button onclick="togglePlayPause(this)" class="listen-btn">
+                                <img src="{% static 'images/listennow.png' %}" class="listen-now-img" alt="Listen Now">
+                            </button>
+                            <a href="https://onelovenation.bandcamp.com" target="_blank" class="bandcamp-btn">
+                                <img src="{% static 'images/listenonbandcamp.png' %}" alt="Listen on Bandcamp">
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function togglePlayPause(button) {
+            // Turn off all other buttons
+            document.querySelectorAll('.listen-btn').forEach(btn => {
+                btn.classList.remove('playing');
+            });
+
+            // Toggle current button
+            button.classList.toggle('playing');
+        }
+    </script>
+
+</body>
+</html>

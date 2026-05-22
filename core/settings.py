@@ -1,5 +1,6 @@
 from dotenv import load_dotenv
 load_dotenv()  # loads variables from .env
+
 import os
 import dj_database_url
 import cloudinary
@@ -30,6 +31,7 @@ INSTALLED_APPS = [
     'main',   # your app
     'cloudinary_storage',
     'cloudinary',
+    'django_user_agents',                    # ← Added for better device detection
 ]
 
 MIDDLEWARE = [
@@ -41,6 +43,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'django_user_agents.middleware.UserAgentMiddleware',   # ← Added
 ]
 
 ROOT_URLCONF = 'core.urls'
@@ -66,20 +69,18 @@ WSGI_APPLICATION = 'core.wsgi.application'
 # ------------------------------------------------------------------
 # DATABASE CONFIGURATION
 # ------------------------------------------------------------------
-# If DATABASE_URL is set (on Render), use PostgreSQL.
-# Otherwise, fall back to local PostgreSQL (reads password from env).
 if os.environ.get('DATABASE_URL'):
     DATABASES = {
         'default': dj_database_url.config(conn_max_age=600)
     }
 else:
-    # Local PostgreSQL – credentials from environment variables
+    # Local PostgreSQL
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.postgresql',
             'NAME': os.environ.get('LOCAL_DB_NAME', 'oln4peace_db'),
             'USER': os.environ.get('LOCAL_DB_USER', 'postgres'),
-            'PASSWORD': os.environ.get('LOCAL_DB_PASSWORD', ''),  # REQUIRED: set this in your .env
+            'PASSWORD': os.environ.get('LOCAL_DB_PASSWORD', ''),
             'HOST': os.environ.get('LOCAL_DB_HOST', '127.0.0.1'),
             'PORT': os.environ.get('LOCAL_DB_PORT', '5432'),
         }
@@ -94,7 +95,7 @@ USE_I18N = True
 USE_TZ = True
 
 # ------------------------------------------------------------------
-# Static and media files (fallback for local development)
+# Static and media files
 # ------------------------------------------------------------------
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
@@ -122,7 +123,6 @@ cloudinary.config(
 )
 
 if not DEBUG:
-    # Recommended for audio files (raw MP3)
     STORAGES = {
         "default": {
             "BACKEND": "cloudinary_storage.storage.RawMediaCloudinaryStorage",
@@ -131,10 +131,7 @@ if not DEBUG:
             "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
         },
     }
-    
-    # Important: Set proper media URL
     MEDIA_URL = '/media/'
 else:
-    # Local development
     MEDIA_URL = '/media/'
     MEDIA_ROOT = BASE_DIR / 'media'

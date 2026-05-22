@@ -47,43 +47,29 @@
             pointer-events: auto; 
         }
 
-        /* ====================== GEM BUTTONS ====================== */
-
-
-        .gem-nav-column {
-            position: absolute;
-            /* Start strictly below "within the Portals" header (~28% down) */
-            top: 14%;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;   
-            padding: 0.8% 0;
-        }
+        /* ====================== INDEPENDENT GEM NAV BUTTONS ====================== */
 
         .gem-btn {
-            /* Equal slice of remaining section height for every gem */
-            flex: 9;
-            min-height: 0;      /* lets flex shrink below natural img height */
+            position: absolute; /* Pinned manually to its individual parent canvas coordinate grid */
+            left: 50%;
+            transform: translate(-50%, -50%); /* Anchor from exact center so scaling expands evenly outwards */
             width: 100%;
             display: flex;
             align-items: center;
             justify-content: center;
             text-decoration: none;
             cursor: pointer;
+            overflow: visible;
         }
 
         .gem-img-wrap {
-            height: 100%;            /* fill most of the flex slot */
-            aspect-ratio: 3/1;   /* wider ratio matching Radio Shows SVG proportions */
+            height: 100%;
+            aspect-ratio: 3/1;
             display: flex;
             align-items: center;
             justify-content: center;
-            overflow: visible;      /* keep drop-shadow visible on hover */
+            overflow: visible;
+			max-width: 92%;
             transition: transform 0.2s ease, filter 0.2s ease;
         }
 
@@ -96,6 +82,7 @@
             display: block;
         }
 
+        /* Hover states grow perfectly from individual center anchors */
         .gem-btn:hover .gem-img-wrap {
             transform: scale(1.09);
             filter: brightness(1.18) drop-shadow(0 0 10px rgba(255, 215, 60, 0.7));
@@ -112,15 +99,11 @@
         <img src="{% static 'images/OLN HOMEPAGE.webp' %}" class="canvas-bg-img" alt="Homepage Hero">
         
         <div class="canvas-overlay">
-            
             <div class="absolute w-full top-[6%] bottom-[49%]">
-                
                 <div class="absolute top-[-3%] left-1/2 transform -translate-x-1/2 h-[52%] aspect-square drop-shadow-2xl">
-                    
                     <img src="{% static 'images/image.webp' %}" class="absolute inset-0 w-full h-full object-contain" alt="Top Golden Frame Structure">
 
                     <div class="absolute inset-[18%] top[-3%] z-10 overflow-hidden rounded-[4px]">
-                        
                         <img src="{% static 'images/1.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-100 transition-opacity duration-1000 ease-in-out" alt="Slide 1">
                         <img src="{% static 'images/2.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 2">
                         <img src="{% static 'images/5.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 3">
@@ -128,13 +111,10 @@
                         <img src="{% static 'images/7.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 5">
                         <img src="{% static 'images/8.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 6">
                         <img src="{% static 'images/9.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 7">
-
                     </div>
-
                 </div>
 
                 <div class="absolute bottom-[13%] left-1/2 transform -translate-x-1/2 h-[52%] aspect-video drop-shadow-2xl">
-                    
                     <img src="{% static 'images/youtube.webp' %}" class="absolute inset-0 w-full h-full object-contain z-10" alt="Bottom Golden Frame">
                     
                     <div class="absolute inset-[12.5%] z-20 overflow-hidden bg-black rounded-md pointer-events-none">
@@ -151,11 +131,8 @@
                        class="absolute inset-0 z-30 cursor-pointer"
                        title="Watch on YouTube">
                     </a>
-
                 </div>
-                
             </div>
-            
         </div>
     </section>
 
@@ -163,121 +140,170 @@
         <img src="{% static 'images/OLN HOMEPAGEsecondsection.webp' %}" class="canvas-bg-img" alt="Second Section Canvas">
         
         <div class="canvas-overlay">
-            <div class="gem-nav-column">
 
-                <a href="{% url 'backstory' %}" class="gem-btn">
-                    <div class="gem-img-wrap">
-                        <img src="{% static 'images/Backstory.svg' %}" alt="Backstory">
-                    </div>
-                </a>
+            <a href="{% url 'backstory' %}" id="gem-backstory" class="gem-btn">
+                <div class="gem-img-wrap">
+                    <img src="{% static 'images/Backstory.svg' %}" alt="Backstory">
+                </div>
+            </a>
 
-                <a href="{% url 'response_to_windrush' %}" class="gem-btn">
-                    <div class="gem-img-wrap">
-                        <img src="{% static 'images/Response.svg' %}" alt="Response">
-                    </div>
-                </a>
+            <a href="{% url 'response-to-windrush' %}" id="gem-response" class="gem-btn">
+                <div class="gem-img-wrap">
+                    <img src="{% static 'images/Response.svg' %}" alt="Response">
+                </div>
+            </a>
 
-                <a href="{% url 'radio-shows' %}" class="gem-btn">
-                    <div class="gem-img-wrap">
-                        <img src="{% static 'images/radioshows.svg' %}" alt="Radio Shows">
-                    </div>
-                </a>
+            <a href="{% url 'radio-shows' %}" id="gem-radio" class="gem-btn">
+                <div class="gem-img-wrap">
+                    <img src="{% static 'images/radioshows.svg' %}" alt="Radio Shows">
+                </div>
+            </a>
 
-                <a href="{% url 'books' %}" class="gem-btn">
-                    <div class="gem-img-wrap">
-                        <img src="{% static 'images/books.svg' %}" alt="Books">
-                    </div>
-                </a>
+            <a href="{% url 'books' %}" id="gem-books" class="gem-btn">
+                <div class="gem-img-wrap">
+                    <img src="{% static 'images/books.svg' %}" alt="Books">
+                </div>
+            </a>
 
-                <a href="{% url 'companion_workbooks' %}" class="gem-btn">
-                    <div class="gem-img-wrap">
-                        <img src="{% static 'images/gemworkbooks.svg' %}" alt="Gem Workbooks">
-                    </div>
-                </a>
+            <a href="{% url 'companion_workbooks' %}" id="gem-workbooks" class="gem-btn">
+                <div class="gem-img-wrap">
+                    <img src="{% static 'images/gemworkbooks.svg' %}" alt="Gem Workbooks">
+                </div>
+            </a>
 
-                <a href="{% url 'film_archives' %}" class="gem-btn">
-                    <div class="gem-img-wrap">
-                        <img src="{% static 'images/film_archives.svg' %}" alt="Film Archives">
-                    </div>
-                </a>
+            <a href="{% url 'film_archives' %}" id="gem-film" class="gem-btn">
+                <div class="gem-img-wrap">
+                    <img src="{% static 'images/film_archives.svg' %}" alt="Film Archives">
+                </div>
+            </a>
 
-                <a href="{% url 'music' %}" class="gem-btn">
-                    <div class="gem-img-wrap">
-                        <img src="{% static 'images/music.svg' %}" alt="Music">
-                    </div>
-                </a>
+        </div>
+    </section>
 
-                <a href="{% url 'merangel_art' %}" class="gem-btn">
-                    <div class="gem-img-wrap">
-                        <img src="{% static 'images/Merangles.svg' %}" alt="Merangle's">
-                    </div>
-                </a>
+    <section class="canvas-section">
+        <img src="{% static 'images/OLN HOMEPAGEthirdsection.webp' %}" class="canvas-bg-img" alt="Third Section Canvas">
+        
+        <div class="canvas-overlay">
 
-                <a href="{% url 'photo_gallery' %}" class="gem-btn">
-                    <div class="gem-img-wrap">
-                        <img src="{% static 'images/photo_gallery.svg' %}" alt="Photo Gallery">
-                    </div>
-                </a>
+            <a href="{% url 'music' %}" id="gem-music" class="gem-btn">
+                <div class="gem-img-wrap">
+                    <img src="{% static 'images/music.svg' %}" alt="Music">
+                </div>
+            </a>
 
-                <a href="{% url 'rainbows_end' %}" class="gem-btn">
-                    <div class="gem-img-wrap">
-                        <img src="{% static 'images/Rainbows end.png' %}" alt="Rainbow's End">
-                    </div>
-                </a>
+            <a href="{% url 'merangel_art' %}" id="gem-merangles" class="gem-btn">
+                <div class="gem-img-wrap">
+                    <img src="{% static 'images/Merangles.svg' %}" alt="Merangle's">
+                </div>
+            </a>
 
-                <a href="{% url 'shop' %}" class="gem-btn">
-                    <div class="gem-img-wrap">
-                        <img src="{% static 'images/Old shop.png' %}" alt="Old Shop">
-                    </div>
-                </a>
+            <a href="{% url 'photo_gallery' %}" id="gem-gallery" class="gem-btn">
+                <div class="gem-img-wrap">
+                    <img src="{% static 'images/photo_gallery.svg' %}" alt="Photo Gallery">
+                </div>
+            </a>
 
-            </div>
+            <a href="{% url 'rainbows_end' %}" id="gem-rainbow" class="gem-btn">
+                <div class="gem-img-wrap">
+                    <img src="{% static 'images/Rainbows end.png' %}" alt="Rainbow's End">
+                </div>
+            </a>
+
+            <a href="{% url 'shop' %}" id="gem-shop" class="gem-btn">
+                <div class="gem-img-wrap">
+                    <img src="{% static 'images/Old shop.png' %}" alt="Old Shop">
+                </div>
+            </a>
+
         </div>
     </section>
 
     <script>
+        /**
+         * Standard layout configuration function applied individually to each targeted ID.
+         * Coordinates are localized relative to each gem's specific parent section image.
+         */
+        function configureGem(id, topPercent, scaleFactor) {
+             const gemBtn = document.getElementById(id);
+             if (!gemBtn) {
+                 console.warn(`Element with ID "${id}" could not be found.`);
+                 return;
+             }
+
+             // 1. Position the gem relative to its parent section's background canvas image
+             gemBtn.style.top = topPercent + '%';
+
+             // 2. Set the custom size layout height container directly based on scale.
+             // Because they are localized to a single canvas frame now, a lower base height works perfectly.
+             const baseHeightPercent = 2.4; 
+             gemBtn.style.height = (baseHeightPercent * scaleFactor) + '%';
+
+             console.log(`Pristine isolated scaling applied to #${id}`);
+        }
+
+        /**
+         * Initialize sizing and positioning entirely independently, item by item.
+         */
+        function initGemLayouts() {
+            // === CANVAS 2 GEMS (Percentages are relative ONLY to the second background image) ===
+            configureGem('gem-backstory', 16.0, 30.88);  // Backstory scales massively with zero layout interference!
+            configureGem('gem-response',  31.0, 4.88);
+            configureGem('gem-radio',     46.0, 3.88);
+            configureGem('gem-books',     61.0, 4.88);
+            configureGem('gem-workbooks', 76.0, 4.88);
+            configureGem('gem-film',      91.0, 5.88);
+
+            // === CANVAS 3 GEMS (Percentages are relative ONLY to the third background image) ===
+            configureGem('gem-music',     18.0, 4.88);
+            configureGem('gem-merangles', 36.0, 4.88);
+            configureGem('gem-gallery',   54.0, 4.88);
+            configureGem('gem-rainbow',   72.0, 4.88);
+            configureGem('gem-shop',      90.0, 4.58);
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
 
-            // ── Restore last scroll position ──────────────────────────────
+            // Restore last scroll position
             const savedPos = sessionStorage.getItem('olnScrollPos');
             if (savedPos !== null) {
-                // Use requestAnimationFrame so layout is fully painted before jumping
                 requestAnimationFrame(() => {
                     window.scrollTo({ top: parseInt(savedPos, 10), behavior: 'instant' });
                 });
                 sessionStorage.removeItem('olnScrollPos');
             }
 
-            // ── Save scroll position before leaving via a gem button ──────
+            // Save scroll position before leaving
             document.querySelectorAll('.gem-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     sessionStorage.setItem('olnScrollPos', String(window.scrollY));
                 });
             });
 
-            // ── Carousel ──────────────────────────────────────────────────
+            // Carousel
             const slides = document.querySelectorAll('.carousel-item');
             let currentSlide = 0;
             const displayTime = 3000; 
 
-            if (slides.length === 0) return;
+            if (slides.length > 0) {
+                const imageUrls = Array.from(slides).map(img => img.src);
+                imageUrls.forEach(url => {
+                    const img = new Image();
+                    img.src = url;
+                });
 
-            // Preload images into memory
-            const imageUrls = Array.from(slides).map(img => img.src);
-            imageUrls.forEach(url => {
-                const img = new Image();
-                img.src = url;
-            });
-
-            setInterval(() => {
-                slides[currentSlide].classList.remove('opacity-100');
-                slides[currentSlide].classList.add('opacity-0');
-                
-                currentSlide = (currentSlide + 1) % slides.length;
-                
-                slides[currentSlide].classList.remove('opacity-0');
-                slides[currentSlide].classList.add('opacity-100');
-            }, displayTime);
+                setInterval(() => {
+                    slides[currentSlide].classList.remove('opacity-100');
+                    slides[currentSlide].classList.add('opacity-0');
+                    
+                    currentSlide = (currentSlide + 1) % slides.length;
+                    
+                    slides[currentSlide].classList.remove('opacity-0');
+                    slides[currentSlide].classList.add('opacity-100');
+                }, displayTime);
+            }
+            
+            // Run the clean individual layouts configuration
+            initGemLayouts();
         });
     </script>
 

@@ -1,0 +1,322 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>One Love Nation • The Adventures</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Bauhaus', sans-serif;
+        }
+
+        html, body {
+            width: 100%;
+            background-color: #04010f;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        /* ====================== CANVAS SECTIONS ====================== */
+        .canvas-section {
+            position: relative;
+            width: 100%;
+            display: block;
+        }
+
+        .canvas-bg-img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .canvas-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 10;
+            pointer-events: none; 
+        }
+        
+        .canvas-overlay * {
+            pointer-events: auto; 
+        }
+
+        /* ====================== GEM BUTTONS ====================== */
+
+        .gem-nav-column {
+            position: absolute;
+            top: 14%;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: visible;   /* CHANGED: allows gems to expand outside */
+            padding: 0.18% 0;
+        }
+
+        .gem-btn {
+            flex: 19;
+            min-height: 0;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .gem-img-wrap {
+            height: 100%;
+            aspect-ratio: 3/1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: visible;
+			max-width: 92%;
+            transition: transform 0.2s ease, filter 0.2s ease;
+        }
+
+        .gem-img-wrap img {
+            max-height: 100%;
+            max-width: 100%;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            display: block;
+        }
+
+        .gem-btn:hover .gem-img-wrap {
+            transform: scale(1.09);
+            filter: brightness(1.18) drop-shadow(0 0 10px rgba(255, 215, 60, 0.7));
+        }
+
+        .gem-btn:active .gem-img-wrap {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body>
+
+    <section class="canvas-section">
+        <img src="{% static 'images/OLN HOMEPAGE.webp' %}" class="canvas-bg-img" alt="Homepage Hero">
+        
+        <div class="canvas-overlay">
+            <div class="absolute w-full top-[6%] bottom-[49%]">
+                <div class="absolute top-[-3%] left-1/2 transform -translate-x-1/2 h-[52%] aspect-square drop-shadow-2xl">
+                    <img src="{% static 'images/image.webp' %}" class="absolute inset-0 w-full h-full object-contain" alt="Top Golden Frame Structure">
+
+                    <div class="absolute inset-[18%] top[-3%] z-10 overflow-hidden rounded-[4px]">
+                        <img src="{% static 'images/1.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-100 transition-opacity duration-1000 ease-in-out" alt="Slide 1">
+                        <img src="{% static 'images/2.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 2">
+                        <img src="{% static 'images/5.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 3">
+                        <img src="{% static 'images/6.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 4">
+                        <img src="{% static 'images/7.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 5">
+                        <img src="{% static 'images/8.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 6">
+                        <img src="{% static 'images/9.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 7">
+                    </div>
+                </div>
+
+                <div class="absolute bottom-[13%] left-1/2 transform -translate-x-1/2 h-[52%] aspect-video drop-shadow-2xl">
+                    <img src="{% static 'images/youtube.webp' %}" class="absolute inset-0 w-full h-full object-contain z-10" alt="Bottom Golden Frame">
+                    
+                    <div class="absolute inset-[12.5%] z-20 overflow-hidden bg-black rounded-md pointer-events-none">
+                        <iframe 
+                            src="https://www.youtube.com/embed/DKffexpK348?autoplay=1&mute=1&end=15&controls=0&modestbranding=1&playsinline=1" 
+                            class="w-full h-full object-cover" 
+                            frameborder="0" 
+                            allow="autoplay; encrypted-media">
+                        </iframe>
+                    </div>
+
+                    <a href="https://youtu.be/DKffexpK348" 
+                       target="_blank" 
+                       class="absolute inset-0 z-30 cursor-pointer"
+                       title="Watch on YouTube">
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="canvas-section">
+        <img src="{% static 'images/OLN HOMEPAGEsecondsection.webp' %}" class="canvas-bg-img" alt="Second Section Canvas">
+        
+        <div class="canvas-overlay">
+            <div class="gem-nav-column">
+
+                <a href="{% url 'backstory' %}" class="gem-btn">
+                    <div class="gem-img-wrap">
+                        <img src="{% static 'images/Backstory.svg' %}" alt="Backstory">
+                    </div>
+                </a>
+
+                <a href="{% url 'response_to_windrush' %}" class="gem-btn">
+                    <div class="gem-img-wrap">
+                        <img src="{% static 'images/Response.svg' %}" alt="Response">
+                    </div>
+                </a>
+
+                <a href="{% url 'radio-shows' %}" class="gem-btn">
+                    <div class="gem-img-wrap">
+                        <img src="{% static 'images/radioshows.svg' %}" alt="Radio Shows">
+                    </div>
+                </a>
+
+                <a href="{% url 'books' %}" class="gem-btn">
+                    <div class="gem-img-wrap">
+                        <img src="{% static 'images/books.svg' %}" alt="Books">
+                    </div>
+                </a>
+
+                <a href="{% url 'companion_workbooks' %}" class="gem-btn">
+                    <div class="gem-img-wrap">
+                        <img src="{% static 'images/gemworkbooks.svg' %}" alt="Gem Workbooks">
+                    </div>
+                </a>
+
+                <a href="{% url 'film_archives' %}" class="gem-btn">
+                    <div class="gem-img-wrap">
+                        <img src="{% static 'images/film_archives.svg' %}" alt="Film Archives">
+                    </div>
+                </a>
+
+                <a href="{% url 'music' %}" class="gem-btn">
+                    <div class="gem-img-wrap">
+                        <img src="{% static 'images/music.svg' %}" alt="Music">
+                    </div>
+                </a>
+
+                <a href="{% url 'merangel_art' %}" class="gem-btn">
+                    <div class="gem-img-wrap">
+                        <img src="{% static 'images/Merangles.svg' %}" alt="Merangle's">
+                    </div>
+                </a>
+
+                <a href="{% url 'photo_gallery' %}" class="gem-btn">
+                    <div class="gem-img-wrap">
+                        <img src="{% static 'images/photo_gallery.svg' %}" alt="Photo Gallery">
+                    </div>
+                </a>
+
+                <a href="{% url 'rainbows_end' %}" class="gem-btn">
+                    <div class="gem-img-wrap">
+                        <img src="{% static 'images/Rainbows end.png' %}" alt="Rainbow's End">
+                    </div>
+                </a>
+
+                <a href="{% url 'shop' %}" class="gem-btn">
+                    <div class="gem-img-wrap">
+                        <img src="{% static 'images/Old shop.png' %}" alt="Old Shop">
+                    </div>
+                </a>
+
+            </div>
+        </div>
+    </section>
+
+    <script>
+        /**
+         * Safely changes the size of an individual gem button.
+         */
+        function setGemSize(index, scaleFactor) {
+           const gems = document.querySelectorAll('.gem-img-wrap');
+  
+             if (index < 0 || index >= gems.length) {
+                 console.warn(`Gem with index ${index} not found.`);
+                 return;
+    }
+
+             const gemWrap = gems[index];
+             const gemBtn = gemWrap.parentElement; // the <a class="gem-btn">
+
+    // Set the visual scale
+             gemWrap.style.setProperty('--base-scale', scaleFactor);
+ 
+    // Dynamically adjust flex space so larger gems get more room (prevents overlap)
+             const baseFlex = 10;
+             const newFlex = baseFlex * scaleFactor;
+         gemBtn.style.flex = newFlex;
+
+         console.log(`✅ Gem ${index} resized to scale: ${scaleFactor} (flex: ${newFlex})`);
+}
+        /**
+         * Initialize custom sizes for gems.
+         */
+        function initGemSizes() {
+            const gemConfigs = [
+                { index: 0, scale: 4.88 },   // Backstory
+                { index: 1, scale: 4.88 },   // Radio Shows
+                { index: 2, scale: 3.88 },   // Books
+				{ index: 3, scale: 4.88 },
+				{ index: 4, scale: 4.88 },
+				{ index: 5, scale: 5.88 },
+				{ index: 6, scale: 1.88 },
+				{ index: 7, scale: .88 },
+				{ index: 8, scale: 4.88 },
+				{ index: 9, scale: 4.88 },
+				{ index: 10, scale: 4.58 },
+                // Add more here...
+            ];
+
+            gemConfigs.forEach(({ index, scale }) => {
+                setGemSize(index, scale);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // Restore last scroll position
+            const savedPos = sessionStorage.getItem('olnScrollPos');
+            if (savedPos !== null) {
+                requestAnimationFrame(() => {
+                    window.scrollTo({ top: parseInt(savedPos, 10), behavior: 'instant' });
+                });
+                sessionStorage.removeItem('olnScrollPos');
+            }
+
+            // Save scroll position before leaving
+            document.querySelectorAll('.gem-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    sessionStorage.setItem('olnScrollPos', String(window.scrollY));
+                });
+            });
+
+            // Carousel
+            const slides = document.querySelectorAll('.carousel-item');
+            let currentSlide = 0;
+            const displayTime = 3000; 
+
+            if (slides.length > 0) {
+                const imageUrls = Array.from(slides).map(img => img.src);
+                imageUrls.forEach(url => {
+                    const img = new Image();
+                    img.src = url;
+                });
+
+                setInterval(() => {
+                    slides[currentSlide].classList.remove('opacity-100');
+                    slides[currentSlide].classList.add('opacity-0');
+                    
+                    currentSlide = (currentSlide + 1) % slides.length;
+                    
+                    slides[currentSlide].classList.remove('opacity-0');
+                    slides[currentSlide].classList.add('opacity-100');
+                }, displayTime);
+            }
+            
+            // Apply custom gem sizes
+            initGemSizes();
+        });
+    </script>
+
+</body>
+</html>

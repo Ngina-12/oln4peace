@@ -2,13 +2,16 @@ from django.contrib import admin
 from django.urls import path
 from django.conf import settings
 from django.conf.urls.static import static
+
+# Import all views including the new device_test
 from main.views import (
     portal, main_page,
     radio_page, companion_workbooks_page, teachings_page, shop_page, about_page, community_page,
     backstory_page, response_to_windrush_page, books_page, music_page,
     film_archives_page, photo_gallery_page, merangel_art_page, rainbows_end_page,
     response_to_windrush_index_page,
-    response_to_windrush_youtubepoems_page
+    response_to_windrush_youtubepoems_page,
+    device_test   
 )
 
 urlpatterns = [
@@ -24,10 +27,10 @@ urlpatterns = [
     path('community/', community_page, name='community'),
 
     path('backstory/', backstory_page, name='backstory'),
-    path('response-to-windrush/', response_to_windrush_page, name='response_to_windrush'),
-    path('response-to-windrush-index/', response_to_windrush_index_page, name='response_to_windrush_index'),
+    path('response-to-windrush/', response_to_windrush_page, name='response-to-windrush'),
+    path('response-to-windrush-index/', response_to_windrush_index_page, name='response-to-windrush-index'),
     
-    path('response-to-windrush-youtubepoems/', response_to_windrush_youtubepoems_page, name='response_to_windrush_youtubepoems'),
+    path('response-to-windrush-youtubepoems/', response_to_windrush_youtubepoems_page, name='response-to-windrush-youtubepoems'),
 
     path('books/', books_page, name='books'),
     path('music/', music_page, name='music'),
@@ -35,6 +38,9 @@ urlpatterns = [
     path('photo-gallery/', photo_gallery_page, name='photo_gallery'),
     path('merangels-art/', merangel_art_page, name='merangel_art'),
     path('rainbows-end/', rainbows_end_page, name='rainbows_end'),
+    
+    # Test route for device detection
+    path('device-test/', device_test, name='device-test'),
 ]
 
 if settings.DEBUG:

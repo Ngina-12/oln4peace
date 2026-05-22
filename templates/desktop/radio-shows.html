@@ -1,0 +1,195 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Radio Shows • OLN4PEACE</title>
+    <style>
+        body {
+            background-color: #000;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            color: white;
+        }
+
+        .page-container {
+            position: relative;
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .main-background {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 12px;
+            box-shadow: 0 0 30px rgba(193, 255, 114, 0.3);
+        }
+
+        .content-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            box-sizing: border-box;
+        }
+
+        .audio-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            width: 100%;
+            max-width: 1100px;
+        }
+
+        .audio-card {
+            background: rgba(0, 0, 0, 0.75);
+            border-radius: 12px;
+            padding: 20px;
+            border: 2px solid #c1ff72;
+            transition: all 0.3s ease;
+        }
+
+        .audio-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(193, 255, 114, 0.2);
+        }
+
+        .play-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #c1ff72;
+            color: #106b0b;
+            border: 3px solid #106b0b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 20px;
+            margin: 15px auto;
+        }
+
+        .waveform-canvas {
+            width: 100%;
+            height: 60px;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+
+        h2 {
+            color: #c1ff72;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-container">
+    <img src="{% static 'images/desktopradioshows.webp' %}" 
+         class="main-background" 
+         alt="Radio Shows - Season One" id="bgImage">
+
+    <div class="content-overlay">
+        <div class="audio-grid">
+            {% for audio in audios %}
+            <div class="audio-card">
+                <h2>Show {{ forloop.counter }}</h2>
+                <button class="play-btn" data-audio-id="{{ audio.id }}">
+                    ▶
+                </button>
+                <canvas class="waveform-canvas" data-audio-id="{{ audio.id }}"></canvas>
+                <audio id="audio-{{ audio.id }}" src="{{ audio.audio_file.url }}" preload="metadata"></audio>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<script>
+// Same JavaScript logic as mobile version (simplified for desktop cards)
+const ICON_PLAY = '▶';
+const ICON_PAUSE = '❚❚';
+
+let currentAudio = null;
+let currentButton = null;
+let currentCanvas = null;
+
+function drawWaveform(canvas, progress = 0) {
+    const ctx = canvas.getContext('2d');
+    const W = canvas.offsetWidth;
+    const H = canvas.offsetHeight;
+    canvas.width = W;
+    canvas.height = H;
+
+    ctx.clearRect(0, 0, W, H);
+    const bars = 40;
+    for (let i = 0; i < bars; i++) {
+        const x = (i * (W / bars));
+        const barWidth = W / bars * 0.6;
+        const height = H * (0.3 + Math.sin(i) * 0.4);
+        const y = (H - height) / 2;
+
+        ctx.fillStyle = i / bars < progress ? '#c1ff72' : '#106b0b';
+        ctx.fillRect(x, y, barWidth, height);
+    }
+}
+
+function initPlayers() {
+    document.querySelectorAll('.audio-card').forEach(card => {
+        const btn = card.querySelector('.play-btn');
+        const canvas = card.querySelector('.waveform-canvas');
+        const audio = card.querySelector('audio');
+
+        if (!btn || !canvas || !audio) return;
+
+        btn.addEventListener('click', () => {
+            if (currentAudio && currentAudio !== audio) {
+                currentAudio.pause();
+                currentButton.textContent = ICON_PLAY;
+            }
+
+            if (audio.paused) {
+                audio.play();
+                btn.textContent = ICON_PAUSE;
+                currentAudio = audio;
+                currentButton = btn;
+                currentCanvas = canvas;
+            } else {
+                audio.pause();
+                btn.textContent = ICON_PLAY;
+            }
+        });
+
+        canvas.addEventListener('click', (e) => {
+            if (!audio.duration) return;
+            const rect = canvas.getBoundingClientRect();
+            const pos = (e.clientX - rect.left) / rect.width;
+            audio.currentTime = pos * audio.duration;
+        });
+
+        audio.addEventListener('timeupdate', () => {
+            if (currentCanvas === canvas) {
+                drawWaveform(canvas, audio.currentTime / audio.duration);
+            }
+        });
+
+        drawWaveform(canvas, 0);
+    });
+}
+
+document.addEventListener('DOMContentLoaded', initPlayers);
+</script>
+
+</body>
+</html>
