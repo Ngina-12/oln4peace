@@ -28,6 +28,9 @@
             position: relative;
             width: 100%;
             display: block;
+			overflow: hidden;
+			aspect-ratio: 1080 / 2000;
+			z-index: 1;
         }
 
         .canvas-bg-img {
@@ -35,12 +38,13 @@
             height: auto;
             display: block;
             pointer-events: none;
+			object-fit: cover;
         }
 
         .canvas-overlay {
             position: absolute;
             inset: 0;
-            z-index: 10;
+            z-index: 1;
         }
         
         /* ====================== GEM NAV BUTTONS ====================== */
@@ -137,33 +141,34 @@
             <a href="{% url 'books' %}" id="gem-books" class="gem-btn"><div class="gem-img-wrap"><img src="{% static 'images/books.svg' %}" alt="Books"></div></a>
             <a href="{% url 'companion_workbooks' %}" id="gem-workbooks" class="gem-btn"><div class="gem-img-wrap"><img src="{% static 'images/gemworkbooks.svg' %}" alt="Gem Workbooks"></div></a>
             <a href="{% url 'film_archives' %}" id="gem-film" class="gem-btn"><div class="gem-img-wrap"><img src="{% static 'images/film_archives.svg' %}" alt="Film Archives"></div></a>
+			 <a href="{% url 'music' %}" id="gem-music" class="gem-btn"><div class="gem-img-wrap"><img src="{% static 'images/music.svg' %}" alt="Music"></div></a>
+            <a href="{% url 'merangel_art' %}" id="gem-merangles" class="gem-btn"><div class="gem-img-wrap"><img src="{% static 'images/Merangles.svg' %}" alt="Merangle's"></div></a>
+            <a href="{% url 'photo_gallery' %}" id="gem-gallery" class="gem-btn"><div class="gem-img-wrap"><img src="{% static 'images/photo_gallery.svg' %}" alt="Photo Gallery"></div></a>
+           
         </div>
     </section>
 
     <section class="canvas-section">
         <img src="{% static 'images/OLN HOMEPAGEthirdsection.webp' %}" class="canvas-bg-img" alt="Third Section Canvas">
         <div class="canvas-overlay">
-            <a href="{% url 'music' %}" id="gem-music" class="gem-btn"><div class="gem-img-wrap"><img src="{% static 'images/music.svg' %}" alt="Music"></div></a>
-            <a href="{% url 'merangel_art' %}" id="gem-merangles" class="gem-btn"><div class="gem-img-wrap"><img src="{% static 'images/Merangles.svg' %}" alt="Merangle's"></div></a>
-            <a href="{% url 'photo_gallery' %}" id="gem-gallery" class="gem-btn"><div class="gem-img-wrap"><img src="{% static 'images/photo_gallery.svg' %}" alt="Photo Gallery"></div></a>
-            <a href="{% url 'rainbows_end' %}" id="gem-rainbow" class="gem-btn"><div class="gem-img-wrap"><img src="{% static 'images/Rainbows end.png' %}" alt="Rainbow's End"></div></a>
-            <a href="{% url 'shop' %}" id="gem-shop" class="gem-btn"><div class="gem-img-wrap"><img src="{% static 'images/Old shop.png' %}" alt="Old Shop"></div></a>
+           <a href="{% url 'rainbows_end' %}" id="gem-rainbow" class="gem-btn"><div class="gem-img-wrap"><img src="{% static 'images/Rainbows end.png' %}" alt="Rainbow's End"></div></a>
+            <a href="{% url 'shop' %}" id="gem-shop" class="gem-btn"><div class="gem-img-wrap"><img src="{% static 'images/Old shop.png' %}" alt="Old Shop"></div></a> 
         </div>
     </section>
 
     <script>
         const gemConfigs = [
-            { id: 'gem-backstory', top: 17.0, height: 15.5 },
-            { id: 'gem-response',  top: 32.5, height: 26.5 },
-            { id: 'gem-radio',     top: 49.0, height: 16.0 },
-            { id: 'gem-books',     top: 67.0, height: 36.0 },
-            { id: 'gem-workbooks', top: 84.0, height: 36.0 },
-            { id: 'gem-film',      top: 101.0, height: 66.0 },
-            { id: 'gem-music',     top: 22.5, height: 39.0 },
-            { id: 'gem-merangles', top: 41.5, height: 39.0 },
-            { id: 'gem-gallery',   top: 59.0, height: 36.0 },
-            { id: 'gem-rainbow',   top: 75.0, height: 40.0 },
-            { id: 'gem-shop',      top: 99.0, height: 36.0 }
+            { id: 'gem-backstory', top: 17.0, height: 10.5 },
+            { id: 'gem-response',  top: 27.5, height: 16.5 },
+            { id: 'gem-radio',     top: 37.0, height: 9.0 },
+            { id: 'gem-books',     top: 47.0, height: 19.0 },
+            { id: 'gem-workbooks', top: 57.0, height: 19.0 },
+            { id: 'gem-film',      top: 67.0, height: 30.0 },
+            { id: 'gem-music',     top: 77.5, height: 19.0 },
+            { id: 'gem-merangles', top: 86.5, height: 19.0 },
+            { id: 'gem-gallery',   top: 96.0, height: 19.0 },
+            { id: 'gem-rainbow',   top: 5.0, height: 23.0 },
+            { id: 'gem-shop',      top: 19.0, height: 16.0 }
         ];
 
         function applyLayouts() {

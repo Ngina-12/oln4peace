@@ -3,7 +3,17 @@ const path = require('path');
 
 // Add your filenames to this array
 const images = [
-  'desktopradioshows.png',
+     'Coverpage.png',
+     'winloseordraw.png',
+     'poemOnelovenation.png',
+	 'Messengersfromjah.png',
+	 'thenewearthseason.png',
+	 'Responsetowindrushpoem.png',
+	 'overseeingthereturn.png',
+     'Evolution.png',
+	 'ComeoneComeall.png',
+	 'rainbowsbackground.png',
+	 'musicmobile.png',
 ];
 
 /**
