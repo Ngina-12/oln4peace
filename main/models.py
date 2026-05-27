@@ -115,6 +115,16 @@ class MusicTrack(models.Model):
     artist = models.CharField(max_length=100, blank=True)
     audio_file = models.FileField(upload_to='music/')
     cover_image = models.ImageField(upload_to='music_covers/', blank=True)
+    
+class EmailSignup(models.Model):
+    email = models.EmailField(unique=True)
+    date_submitted = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.email
+
+    class Meta:
+        verbose_name_plural = "Email Signups"
 
     def save(self, *args, **kwargs):
         if not self.slug:

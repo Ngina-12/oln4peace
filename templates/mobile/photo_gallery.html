@@ -31,30 +31,19 @@
             display: grid;
             grid-template-columns: 1fr 1fr;
             grid-template-rows: 1fr 1fr;
-            gap: 2px; /* Small positive gap instead of negative */
-            overflow: hidden; /* Stops pictures from spilling outside the frame */
+            gap: 2px;
+            overflow: hidden;
             border-radius: 5px;
         }
 
         /* --- SPECIFIC FRAME CALIBRATION --- */
-        /* Adjust these percentages to line up with the silver area of each SVG */
-        
-        .uk-grid {
-            top: 21%; left: 10.5%; width: 79%; height: 68%;
-        }
-
-        .egypt-grid {
-            top: 22%; left: 11%; width: 78%; height: 66%;
-        }
-
-        .kenya-grid {
-            top: 20%; left: 10%; width: 80%; height: 70%;
-        }
+        .uk-grid { top: 21%; left: 10.5%; width: 79%; height: 68%; }
+        .egypt-grid { top: 22%; left: 11%; width: 78%; height: 66%; }
+        .kenya-grid { top: 20%; left: 10%; width: 80%; height: 70%; }
 
         /* The Pictures */
         .hotspot {
             width: 100%; height: 100%; object-fit: cover; cursor: pointer;
-            /* Use scale here to shrink the image slightly inside its grid cell */
             transform: scale(0.96); 
             transition: transform 0.3s ease;
         }
@@ -77,14 +66,14 @@
 
     <main class="page-wrapper">
         <div class="background-layer">
-            <img src="{% static 'images/OLN photogallery1.svg' %}" alt="Top">
-            <img src="{% static 'images/OLN photogallery2.svg' %}" alt="Bottom">
+            <img src="{% static device_type|add:'/images/OLN photogallery1.webp' %}" alt="Top">
+            <img src="{% static device_type|add:'/images/OLN photogallery2.webp' %}" alt="Bottom">
         </div>
 
         <div class="frames-overlay">
             
             <div class="frame-item">
-                <img src="{% static 'images/5.svg' %}" class="w-full">
+                <img src="{% static device_type|add:'/images/5_compressed.webp' %}" class="w-full">
                 <div class="hotspot-container uk-grid">
                     <img src="https://picsum.photos/id/60/400/400" class="hotspot" onclick="openLightbox(0, 'uk')">
                     <img src="https://picsum.photos/id/61/400/400" class="hotspot" onclick="openLightbox(1, 'uk')">
@@ -94,7 +83,7 @@
             </div>
 
             <div class="frame-item">
-                <img src="{% static 'images/4.svg' %}" class="w-full">
+                <img src="{% static device_type|add:'/images/4_compressed.webp' %}" class="w-full">
                 <div class="hotspot-container egypt-grid">
                     <img src="https://picsum.photos/id/70/400/400" class="hotspot" onclick="openLightbox(0, 'egypt')">
                     <img src="https://picsum.photos/id/71/400/400" class="hotspot" onclick="openLightbox(1, 'egypt')">
@@ -104,7 +93,7 @@
             </div>
 
             <div class="frame-item">
-                <img src="{% static 'images/3.svg' %}" class="w-full">
+                <img src="{% static device_type|add:'/images/3_compressed.webp' %}" class="w-full">
                 <div class="hotspot-container kenya-grid">
                     <img src="https://picsum.photos/id/80/400/400" class="hotspot" onclick="openLightbox(0, 'kenya')">
                     <img src="https://picsum.photos/id/81/400/400" class="hotspot" onclick="openLightbox(1, 'kenya')">
@@ -124,43 +113,4 @@
     </div>
 
     <script>
-        const galleries = {
-            uk: ["https://picsum.photos/id/60/1200/800", "https://picsum.photos/id/61/1200/800", "https://picsum.photos/id/62/1200/800", "https://picsum.photos/id/63/1200/800"], // Add more...
-            egypt: ["https://picsum.photos/id/70/1200/800", "https://picsum.photos/id/71/1200/800", "https://picsum.photos/id/72/1200/800", "https://picsum.photos/id/73/1200/800"], // Add more...
-            kenya: ["https://picsum.photos/id/80/1200/800", "https://picsum.photos/id/81/1200/800", "https://picsum.photos/id/82/1200/800", "https://picsum.photos/id/83/1200/800"]  // Add more...
-        };
-
-        let currentActiveGallery = [];
-        let currentIndex = 0;
-
-        function openLightbox(index, category) {
-            currentActiveGallery = galleries[category];
-            currentIndex = index;
-            updateDisplay();
-            document.getElementById('lightbox').style.display = 'flex';
-        }
-
-        function changeImage(dir) {
-            currentIndex = (currentIndex + dir + currentActiveGallery.length) % currentActiveGallery.length;
-            updateDisplay();
-        }
-
-        function updateDisplay() {
-            document.getElementById('lightbox-img').src = currentActiveGallery[currentIndex];
-            document.getElementById('counter').innerText = `${currentIndex + 1} / ${currentActiveGallery.length}`;
-        }
-
-        function closeLightbox() { document.getElementById('lightbox').style.display = 'none'; }
-
-        let touchstartX = 0;
-        let touchendX = 0;
-        const lb = document.getElementById('lightbox');
-        lb.addEventListener('touchstart', e => touchstartX = e.changedTouches[0].screenX);
-        lb.addEventListener('touchend', e => {
-            touchendX = e.changedTouches[0].screenX;
-            if (touchstartX - touchendX > 50) changeImage(1);
-            if (touchendX - touchstartX > 50) changeImage(-1);
-        });
-    </script>
-</body>
-</html>
+        // Gallery data

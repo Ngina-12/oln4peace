@@ -11,19 +11,15 @@
             --glow-color: #fedf10;
         }
 
-        /* Prevent layout distortions across devices */
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
 
         body {
             margin: 0;
             padding: 0;
-            /* Starry background safely handles modern extra-tall phone viewports */
-            background-image: url("{% static 'images/bookbckg.png' %}");
+            /* Updated with dynamic device_type path */
+            background-image: url("{% static device_type|add:'/images/bookbckg.webp' %}");
             display: flex;
             flex-direction: column;
-            /* Anchors layout to the top edge so that the upper background gap disappears */
             justify-content: flex-start; 
             align-items: center; 
             min-height: 100vh; 
@@ -34,8 +30,8 @@
             position: relative;
             width: 100%;
             max-width: 900px;
-            font-size: 0;   /* Eliminates subpixel inline text spacing that causes hotspot drift */
-            line-height: 0; /* Keeps wrapper height exactly identical to the rendered image */
+            font-size: 0;
+            line-height: 0;
         }
 
         .base-image {
@@ -78,14 +74,14 @@
 <body>
 
     <div class="page-wrapper">
-        <img src="{% static 'images/bookspage.webp' %}" alt="OLN Books Library" class="base-image">
+        <img src="{% static device_type|add:'/images/bookspage.webp' %}" alt="OLN Books Library" class="base-image">
 
         <a href="{% url 'shop' %}" id="trilogy-buy" class="hotspot">
             <span class="sr-only">Buy The Deep Shift Trilogy</span>
         </a>
 
-        <a href="https://www.amazon.com/kindle" id="audiobooks-link" class="hotspot" target="_blank" rel="noopener">
-            <span class="sr-only">Buy on Kindle</span>
+        <a href="{% url 'shop' %}" id="audiobooks-link" class="hotspot">
+            <span class="sr-only">Buy Audiobooks</span>
         </a>
 
         <a href="{% url 'shop' %}" id="book1-buy" class="hotspot">

@@ -11,14 +11,16 @@
     <style>
         @font-face {
             font-family: 'Great Vibes';
-            src: url('{% static "fonts/GreatVibes-Regular.ttf" %}') format('truetype');
+            /* Updated to use dynamic device_type */
+            src: url('{% static device_type|add:"/fonts/GreatVibes-Regular.ttf" %}') format('truetype');
         }
 
         body {
             margin: 0;
             padding: 0;
             min-height: 100vh;
-            background: url('{% static "images/Coverpage.webp" %}') center/cover fixed;
+            /* Updated to use dynamic device_type */
+            background: url('{% static device_type|add:"/images/Coverpagemobile.webp" %}') center/cover fixed;
             background-attachment: fixed;
             overflow: hidden;
             position: relative;

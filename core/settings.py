@@ -31,7 +31,7 @@ INSTALLED_APPS = [
     'main',   # your app
     'cloudinary_storage',
     'cloudinary',
-    'django_user_agents',                    # ← Added for better device detection
+    'django_user_agents',
 ]
 
 MIDDLEWARE = [
@@ -43,7 +43,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'django_user_agents.middleware.UserAgentMiddleware',   # ← Added
+    'django_user_agents.middleware.UserAgentMiddleware',
 ]
 
 ROOT_URLCONF = 'core.urls'
@@ -59,6 +59,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'main.context_processors.device_type'
             ],
         },
     },
@@ -122,12 +123,34 @@ cloudinary.config(
     api_secret=os.environ.get('CLOUDINARY_API_SECRET'),
 )
 
-CACHES = {
-    'default': {
-        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
-    }
-}
+# ====================== CACHE CONFIGURATION (Fixed) ======================
+REDIS_URL = os.getenv('REDIS_URL')
 
+if REDIS_URL:
+    # Production (Render) - Use Redis
+    CACHES = {
+        'default': {
+            'BACKEND': 'django_redis.cache.RedisCache',
+            'LOCATION': REDIS_URL,                    # ← Correct: uses environment variable
+            'OPTIONS': {
+                'CLIENT_CLASS': 'django_redis.client.DefaultClient',
+                'SOCKET_CONNECT_TIMEOUT': 5,
+                'SOCKET_TIMEOUT': 5,
+                'IGNORE_EXCEPTIONS': True,
+            }
+        }
+    }
+else:
+    # Local Development - Use simple cache
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        }
+    }
+
+RATELIMIT_CACHE = 'default'
+
+# ------------------------------------------------------------------
 if not DEBUG:
     STORAGES = {
         "default": {
