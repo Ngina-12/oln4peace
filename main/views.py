@@ -32,7 +32,7 @@ def portal(request):
     return render(request, f'{prefix}portal.html')
 
 
-@ratelimit(key='ip', rate='100/m', block=True)
+@ratelimit(key='ip', rate='10/m', block=True)
 def main_page(request):
     prefix = get_template_prefix(request)
     return render(request, f'{prefix}main.html')
