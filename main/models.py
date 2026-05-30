@@ -1,6 +1,6 @@
 from django.db import models
 from django.utils.timezone import now
-from django.utils.text import slugify # Required for generating slugs
+from django.utils.text import slugify 
 from cloudinary_storage.storage import VideoMediaCloudinaryStorage
 
 class Audio(models.Model):
@@ -19,7 +19,7 @@ class Audio(models.Model):
 
 class Workbook(models.Model):
     title = models.CharField(max_length=200, db_index=True)
-    slug = models.SlugField(unique=True, blank=True, null=True) # Added slug
+    slug = models.SlugField(unique=True, blank=True, null=True) 
     description = models.TextField(blank=True)
     pdf_file = models.FileField(upload_to='workbooks/')
     cover_image = models.ImageField(upload_to='covers/', blank=True)
@@ -43,7 +43,7 @@ class Chapter(models.Model):
 class Article(models.Model):
     """Used for Teachings and the Windrush Poems"""
     title = models.CharField(max_length=200, db_index=True)
-    slug = models.SlugField(unique=True, blank=True, null=True) # Added slug
+    slug = models.SlugField(unique=True, blank=True, null=True) 
     content = models.TextField()
     date = models.DateField(default=now)
 
@@ -56,21 +56,21 @@ class Article(models.Model):
 
 class Product(models.Model):
     name = models.CharField(max_length=200, db_index=True)
-    slug = models.SlugField(unique=True, blank=True, null=True) # Added slug
+    slug = models.SlugField(unique=True, blank=True, null=True) 
     description = models.TextField()
     price = models.DecimalField(max_digits=10, decimal_places=2)
     image = models.ImageField(upload_to='products/')
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = slugify(self.name) # Uses 'name' instead of 'title'
+            self.slug = slugify(self.name) 
         super().save(*args, **kwargs)
 
     def __str__(self): return self.name
 
 class Film(models.Model):
     title = models.CharField(max_length=200, db_index=True)
-    slug = models.SlugField(unique=True, blank=True, null=True) # Added slug
+    slug = models.SlugField(unique=True, blank=True, null=True) 
     video_file = models.FileField(upload_to='films/', blank=True)
     youtube_url = models.URLField(blank=True)
     description = models.TextField(blank=True)
@@ -90,7 +90,7 @@ class About(models.Model):
     
 class Book(models.Model):
     title = models.CharField(max_length=200, db_index=True)
-    slug = models.SlugField(unique=True, blank=True, null=True) # Added slug
+    slug = models.SlugField(unique=True, blank=True, null=True) 
     author = models.CharField(max_length=100, blank=True)
     description = models.TextField()
     cover = models.ImageField(upload_to='books/', blank=True)
@@ -111,7 +111,7 @@ class GalleryPhoto(models.Model):
 
 class MusicTrack(models.Model):
     title = models.CharField(max_length=200, db_index=True)
-    slug = models.SlugField(unique=True, blank=True, null=True) # Added slug
+    slug = models.SlugField(unique=True, blank=True, null=True) 
     artist = models.CharField(max_length=100, blank=True)
     audio_file = models.FileField(upload_to='music/')
     cover_image = models.ImageField(upload_to='music_covers/', blank=True)
@@ -119,16 +119,10 @@ class MusicTrack(models.Model):
 class EmailSignup(models.Model):
     email = models.EmailField(unique=True)
     date_submitted = models.DateTimeField(auto_now_add=True)
-
-    def __str__(self):
-        return self.email
+    is_active = models.BooleanField(default=True)
 
     class Meta:
         verbose_name_plural = "Email Signups"
 
-    def save(self, *args, **kwargs):
-        if not self.slug:
-            self.slug = slugify(self.title)
-        super().save(*args, **kwargs)
-
-    def __str__(self): return self.title
+    def __str__(self): 
+        return self.email

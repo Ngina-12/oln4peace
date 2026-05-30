@@ -1,21 +1,34 @@
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from django_ratelimit.decorators import ratelimit
+from django_ratelimit.core import is_ratelimited
+from django.conf import settings
+from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
+from django.utils.encoding import force_bytes, force_str
+import resend
+
 from .models import (
     Audio, Workbook, Article, Product, About,
-    Book, GalleryPhoto, Film, MusicTrack
+    Book, GalleryPhoto, Film, MusicTrack, EmailSignup
 )
-from .forms import EmailSignupForm   # Make sure this file exists
+from .forms import EmailSignupForm
+
+
+# ====================== PROXY-SAFE IP DETECTION ======================
+def get_client_ip(group, request):
+    """
+    Safely extracts the user's real IP address even behind cloud 
+    reverse proxies/load balancers like Render. Prevents global site lockouts.
+    """
+    x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
+    if x_forwarded_for:
+        return x_forwarded_for.split(',')[0].strip()
+    return request.META.get('REMOTE_ADDR')
 
 
 # ====================== IMPROVED DEVICE DETECTION ======================
 def get_template_prefix(request):
-    """
-    Returns template folder: mobile/, tablet/, or desktop/
-    Uses django-user-agents for accurate detection.
-    """
     user_agent = request.user_agent
-    
     if user_agent.is_mobile:
         return 'mobile/'
     elif user_agent.is_tablet:
@@ -24,68 +37,180 @@ def get_template_prefix(request):
         return 'desktop/'
 
 
-# ====================== VIEWS WITH RATE LIMITING ======================
+# ====================== EMAIL SENDING FUNCTION ======================
+def send_welcome_email(email: str, request=None):
+    """Send welcome email with links to free workbooks"""
+    if not settings.RESEND_API_KEY:
+        print("Warning: RESEND_API_KEY not set. Email not sent.")
+        return False
 
-@ratelimit(key='ip', rate='100/m', block=True)
+    try:
+        resend.api_key = settings.RESEND_API_KEY
+
+        # Dynamically fetch available workbooks from your database
+        workbooks = Workbook.objects.all()[:3]
+        
+        links_html = ""
+        for wb in workbooks:
+            if wb.pdf_file:
+                file_url = wb.pdf_file.url
+                # If running locally (relative paths), transform it into an absolute URL
+                if request and not (file_url.startswith('http://') or file_url.startswith('https://')):
+                    file_url = request.build_absolute_uri(file_url)
+                
+                links_html += f'<li><a href="{file_url}" style="color:#5588ff; font-weight:bold;">Download {wb.title}</a></li>'
+
+        # Fallback messaging if no books have been added to the database yet
+        if not links_html:
+            links_html = "<li>No workbooks available at this moment. Please check back soon!</li>"
+
+        # 🔒 SECURE ONE-CLICK UNSUBSCRIBE LINK CREATION
+        uidb64 = urlsafe_base64_encode(force_bytes(email))
+        if request:
+            domain = request.build_absolute_uri('/')[:-1]
+        else:
+            domain = "https://oln4peace.onrender.com"
+        
+        unsubscribe_url = f"{domain}/unsubscribe/{uidb64}/"
+
+        html_content = f"""
+        <div style="font-family: sans-serif; padding: 20px; color: #111; max-width: 600px; margin: 0 auto; border: 1px solid #e0e0e0; border-radius: 8px;">
+            <h2 style="color: #5588ff; margin-top: 0;">Thank You for Subscribing!</h2>
+            <p>We're happy to have you as part of the One Love Nation community.</p>
+            <p>Here are your <strong>free Companion Workbooks</strong>:</p>
+            <ul style="padding-left: 20px; line-height: 1.8;">
+                {links_html}
+            </ul>
+            <p>You can also access your workbooks through the online reading engine on the <a href="https://oln4peace.onrender.com/companion-workbooks" style="color:#5588ff;">Companion Workbooks</a> page.</p>
+            <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
+            <p style="text-align: center; margin: 0;">
+                <a href="{unsubscribe_url}" style="font-size: 0.85em; color: #999; text-decoration: none;">Unsubscribe from these emails</a>
+            </p>
+        </div>
+        """
+
+        params = {
+            "from": "One Love Nation <onboarding@resend.dev>",
+            "to": email,
+            "subject": "Your Free Companion Workbooks - One Love Nation",
+            "html": html_content,
+        }
+
+        resend.Emails.send(params)
+        print(f"✅ Email sent successfully to {email}")
+        return True
+
+    except Exception as e:
+        print(f"❌ Failed to send email to {email}: {e}")
+        return False
+
+
+# ====================== AUTOMATED UNSUBSCRIBE HANDLING ======================
+def unsubscribe_page(request, uidb64):
+    """Decrypts user and cleanly shifts subscription status to inactive"""
+    prefix = get_template_prefix(request)
+    try:
+        email = force_str(urlsafe_base64_decode(uidb64))
+        subscriber = EmailSignup.objects.get(email=email)
+        subscriber.is_active = False
+        subscriber.save()
+        return render(request, f'{prefix}unsubscribed_success.html', {'email': email})
+    except (TypeError, ValueError, OverflowError, EmailSignup.DoesNotExist):
+        return render(request, f'{prefix}unsubscribed_error.html')
+
+
+# ====================== VIEWS ======================
+
+@ratelimit(key=get_client_ip, rate='100/m', block=True)
 def portal(request):
     prefix = get_template_prefix(request)
     return render(request, f'{prefix}portal.html')
 
 
-@ratelimit(key='ip', rate='100/m', block=True)
+@ratelimit(key=get_client_ip, rate='100/m', block=True)
 def main_page(request):
     prefix = get_template_prefix(request)
-    return render(request, f'{prefix}main.html')
+    
+    # Get music track for homepage background music (only plays on homepage)
+    music_track = MusicTrack.objects.first()  # You can change this to .order_by('order').first() later
+    
+    return render(request, f'{prefix}main.html', {
+        'music_track': music_track
+    })
 
 
-@ratelimit(key='ip', rate='80/m', block=True)
+@ratelimit(key=get_client_ip, rate='80/m', block=True)
 def radio_page(request): 
     audios = Audio.objects.only('id', 'audio_file').order_by('id')[:14]
     prefix = get_template_prefix(request)
     return render(request, f'{prefix}radio-shows.html', {'audios': audios})
 
 
-@ratelimit(key='ip', rate='70/m', block=True)
+@ratelimit(key=get_client_ip, rate='70/m', block=True)
 def teachings_page(request): 
     articles = Article.objects.only('id', 'title', 'date').order_by('-date')
     prefix = get_template_prefix(request)
     return render(request, f'{prefix}teachings.html', {'articles': articles})
 
 
-@ratelimit(key='ip', rate='80/m', block=True)
+@ratelimit(key=get_client_ip, rate='80/m', block=True)
 def music_page(request): 
     music = MusicTrack.objects.only('id', 'title', 'audio_file')
     prefix = get_template_prefix(request)
     return render(request, f'{prefix}music.html', {'music': music})
 
 
-@ratelimit(key='ip', rate='60/m', block=True)
+@ratelimit(key=get_client_ip, rate='60/m', block=True)
 def photo_gallery_page(request): 
     photos = GalleryPhoto.objects.only('id', 'image')
     prefix = get_template_prefix(request)
     return render(request, f'{prefix}photo_gallery.html', {'photos': photos})
 
 
-@ratelimit(key='ip', rate='80/m', block=True)   # General page browsing limit
+# ==================== COMPANION WORKBOOKS (Main Signup View) ====================
+@ratelimit(key=get_client_ip, rate='80/m', block=True)
 def companion_workbooks_page(request):
     prefix = get_template_prefix(request)
     
     if request.method == 'POST':
-        # === STRICT RATE LIMITING FOR EMAIL SIGNUP ===
-        # Check per minute
-        if ratelimit(key='ip', rate='3/m', block=True)(lambda r: None)(request) is not None:
+        if is_ratelimited(request, group='companion_workbooks', key=get_client_ip, rate='2/m', method='POST', increment=True):
             messages.error(request, "You're submitting too fast. Please wait a moment.")
             return redirect('companion_workbooks')
         
-        # Check per hour
-        if ratelimit(key='ip', rate='10/h', block=True)(lambda r: None)(request) is not None:
+        if is_ratelimited(request, group='companion_workbooks', key=get_client_ip, rate='10/h', method='POST', increment=True):
             messages.error(request, "You've reached the maximum number of signups for now. Try again later.")
             return redirect('companion_workbooks')
 
+        email_input = request.POST.get('email', '').strip()
+        existing_signup = EmailSignup.objects.filter(email=email_input).first()
+
+        if existing_signup:
+            if existing_signup.is_active:
+                messages.warning(request, "You are already subscribed. Thank you!")
+                return redirect('companion_workbooks')
+            else:
+                existing_signup.is_active = True
+                existing_signup.save()
+                email_sent = send_welcome_email(existing_signup.email, request)
+                
+                if email_sent:
+                    messages.success(request, "Welcome back! Your free workbooks have been sent to your email.")
+                else:
+                    messages.warning(request, "Your subscription was reactivated. We'll send the workbooks shortly.")
+                return redirect('companion_workbooks')
+
         form = EmailSignupForm(request.POST)
         if form.is_valid():
-            form.save()
-            messages.success(request, "Thank you! Your free books have been sent to your email.")
+            signup = form.save(commit=False)
+            signup.save()
+
+            email_sent = send_welcome_email(signup.email, request)
+
+            if email_sent:
+                messages.success(request, "Thank you! Your free workbooks have been sent to your email.")
+            else:
+                messages.warning(request, "Your email was saved successfully. We'll send the workbooks shortly.")
+            
             return redirect('companion_workbooks')
         else:
             messages.error(request, "Please enter a valid email address.")
@@ -98,83 +223,76 @@ def companion_workbooks_page(request):
     })
 
 
-@ratelimit(key='ip', rate='70/m', block=True)
+@ratelimit(key=get_client_ip, rate='70/m', block=True)
 def shop_page(request):
     prefix = get_template_prefix(request)
-    return render(request, f'{prefix}shop.html', 
-                 {'products': Product.objects.all()})
+    return render(request, f'{prefix}shop.html', {'products': Product.objects.all()})
 
 
-@ratelimit(key='ip', rate='80/m', block=True)
+@ratelimit(key=get_client_ip, rate='80/m', block=True)
 def about_page(request):
     prefix = get_template_prefix(request)
-    return render(request, f'{prefix}about.html', 
-                 {'about': About.objects.first()})
+    return render(request, f'{prefix}about.html', {'about': About.objects.first()})
 
 
-@ratelimit(key='ip', rate='100/m', block=True)
+@ratelimit(key=get_client_ip, rate='100/m', block=True)
 def community_page(request):
     prefix = get_template_prefix(request)
     return render(request, f'{prefix}community.html')
 
 
-@ratelimit(key='ip', rate='80/m', block=True)
+@ratelimit(key=get_client_ip, rate='80/m', block=True)
 def backstory_page(request):
     prefix = get_template_prefix(request)
     return render(request, f'{prefix}backstory.html')
 
 
-@ratelimit(key='ip', rate='80/m', block=True)
+@ratelimit(key=get_client_ip, rate='80/m', block=True)
 def response_to_windrush_page(request):
     prefix = get_template_prefix(request)
     return render(request, f'{prefix}response_to_windrush.html')
 
 
-@ratelimit(key='ip', rate='70/m', block=True)
+@ratelimit(key=get_client_ip, rate='70/m', block=True)
 def books_page(request):
     prefix = get_template_prefix(request)
-    return render(request, f'{prefix}books.html', 
-                 {'books': Book.objects.all()})
+    return render(request, f'{prefix}books.html', {'books': Book.objects.all()})
 
 
-@ratelimit(key='ip', rate='60/m', block=True)
+@ratelimit(key=get_client_ip, rate='60/m', block=True)
 def film_archives_page(request):
     prefix = get_template_prefix(request)
-    return render(request, f'{prefix}film_archive.html', 
-                 {'films': Film.objects.all()})
+    return render(request, f'{prefix}film_archive.html', {'films': Film.objects.all()})
 
 
-@ratelimit(key='ip', rate='80/m', block=True)
+@ratelimit(key=get_client_ip, rate='80/m', block=True)
 def merangel_art_page(request):
     prefix = get_template_prefix(request)
     return render(request, f'{prefix}merangel_art.html')
 
 
-@ratelimit(key='ip', rate='80/m', block=True)
+@ratelimit(key=get_client_ip, rate='80/m', block=True)
 def rainbows_end_page(request):
     prefix = get_template_prefix(request)
     return render(request, f'{prefix}rainbows_end.html')
 
 
-@ratelimit(key='ip', rate='80/m', block=True)
+@ratelimit(key=get_client_ip, rate='80/m', block=True)
 def response_to_windrush_index_page(request):
     prefix = get_template_prefix(request)
     return render(request, f'{prefix}response_to_windrush_index.html')
 
 
-@ratelimit(key='ip', rate='80/m', block=True)
+@ratelimit(key=get_client_ip, rate='80/m', block=True)
 def response_to_windrush_youtubepoems_page(request):
     prefix = get_template_prefix(request)
     return render(request, f'{prefix}response_to_windrush_youtubepoems.html')
 
 
-# ==================== TEMPORARY DEVICE TEST VIEW ====================
-@ratelimit(key='ip', rate='50/m', block=True)
+@ratelimit(key=get_client_ip, rate='50/m', block=True)
 def device_test(request):
-    """Test view to verify device detection is working"""
     prefix = get_template_prefix(request)
     user_agent = request.user_agent
-    
     context = {
         'device_type': prefix.strip('/'),
         'is_mobile': user_agent.is_mobile,

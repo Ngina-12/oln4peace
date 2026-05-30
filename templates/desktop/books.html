@@ -19,11 +19,10 @@
         body {
             margin: 0;
             padding: 0;
-            /* Starry background safely handles modern extra-tall phone viewports */
-            background-image: url("{% static 'images/bookbckg.png' %}");
+            /* Dynamic path logic applied to background image */
+            background-image: url("{% static device_type|add:'/images/bookbckg.png' %}");
             display: flex;
             flex-direction: column;
-            /* Anchors layout to the top edge so that the upper background gap disappears */
             justify-content: flex-start; 
             align-items: center; 
             min-height: 100vh; 
@@ -33,9 +32,9 @@
         .page-wrapper {
             position: relative;
             width: 100%;
-            max-width: 900px;
-            font-size: 0;   /* Eliminates subpixel inline text spacing that causes hotspot drift */
-            line-height: 0; /* Keeps wrapper height exactly identical to the rendered image */
+            max-width: 1920px; /* Expanded max-width to look spectacular on wide desktop screens */
+            font-size: 0;   
+            line-height: 0; 
         }
 
         .base-image {
@@ -58,16 +57,29 @@
             box-shadow: 0 0 15px var(--glow-color);
         }
 
-        #trilogy-buy { top: 50.1%; left: 12.8%; width: 18.5%; height: 3.3%; }
+        /* --- Recalculated Desktop Hotspot Coordinates --- */
+        
+        /* Large Yellow "BUY NOW" button under the main Trilogy cover */
+        #trilogy-buy { 
+            top: 84.1%; 
+            left: 65.3%; 
+            width: 8.4%; 
+            height: 4.6%; 
+        }
 
+        /* Yellow Audiobooks square icon to the right of the main cover */
         #audiobooks-link { 
-            top: 43.3%; left: 68.3%; width: 17.5%; height: 9.8%; 
+            top: 34.2%; 
+            left: 82.2%; 
+            width: 5.1%; 
+            height: 8.8%; 
             border-radius: 12px;
         }
 
-        #book1-buy { top: 83.6%; left: 18.2%; width: 12%; height: 2.3%; }
-        #book2-buy { top: 83.6%; left: 44%; width: 12%; height: 2.3%; }
-        #book3-buy { top: 83.6%; left: 69.8%; width: 12%; height: 2.3%; }
+        /* Individual Book Buy Links centered precisely over the mini capsule buttons */
+        #book1-buy { top: 87.7%; left: 31.3%; width: 5.1%; height: 2.1%; } /* Pink Button */
+        #book2-buy { top: 87.7%; left: 40.5%; width: 5.1%; height: 2.1%; } /* Blue Button */
+        #book3-buy { top: 87.7%; left: 49.7%; width: 5.1%; height: 2.1%; } /* Green Button */
 
         .sr-only {
             position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -78,7 +90,7 @@
 <body>
 
     <div class="page-wrapper">
-        <img src="{% static 'images/bookspage.webp' %}" alt="OLN Books Library" class="base-image">
+        <img src="{% static device_type|add:'/images/desktopbooks.webp' %}" alt="OLN Books Library" class="base-image">
 
         <a href="{% url 'shop' %}" id="trilogy-buy" class="hotspot">
             <span class="sr-only">Buy The Deep Shift Trilogy</span>

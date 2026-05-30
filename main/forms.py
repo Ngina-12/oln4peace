@@ -1,13 +1,13 @@
 # main/forms.py
 from django import forms
-from .models import EmailSignup  # ← Change this if your model name is different
+from .models import EmailSignup
 
 class EmailSignupForm(forms.ModelForm):
-    # Honeypot field to catch spam bots (hidden from real users)
+    # Honeypot field to catch spam bots
     website = forms.CharField(
         required=False,
         widget=forms.HiddenInput(),
-        label=""  # Don't show any label
+        label=""
     )
 
     class Meta:
@@ -16,7 +16,8 @@ class EmailSignupForm(forms.ModelForm):
         widgets = {
             'email': forms.EmailInput(attrs={
                 'placeholder': 'Enter your email address',
-                'class': 'form-control'
+                'class': 'form-control',
+                'autocomplete': 'email'
             })
         }
 
@@ -30,8 +31,6 @@ class EmailSignupForm(forms.ModelForm):
     def clean_email(self):
         """Extra email validation"""
         email = self.cleaned_data.get('email')
-        if email:
-            # Optional: You can add more custom validation here
-            if len(email) > 254:
-                raise forms.ValidationError("Email is too long.")
+        if email and len(email) > 254:
+            raise forms.ValidationError("Email is too long.")
         return email

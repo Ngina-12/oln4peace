@@ -1,7 +1,8 @@
 from django.contrib import admin
 from .models import (
     Audio, Workbook, Article, Product, About,
-    Book, GalleryPhoto, Film, MusicTrack, Chapter
+    Book, GalleryPhoto, Film, MusicTrack, Chapter,
+    EmailSignup
 )
 
 class ChapterInline(admin.TabularInline):
@@ -13,6 +14,13 @@ class ChapterInline(admin.TabularInline):
 class WorkbookAdmin(admin.ModelAdmin):
     inlines = [ChapterInline]
     list_display = ('title',)
+
+# Customizing the layout for Email Signups in the dashboard
+@admin.register(EmailSignup)
+class EmailSignupAdmin(admin.ModelAdmin):
+    list_display = ('email', 'date_submitted')  # Displays columns for email and submission date
+    search_fields = ('email',)                 # Adds a search bar specifically for email lookups
+    ordering = ('-date_submitted',)            # Shows the newest signups right at the top
 
 admin.site.register(Audio)
 admin.site.register(Article)

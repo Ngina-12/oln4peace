@@ -35,20 +35,31 @@
             0% { transform: scale(1) translateY(0); opacity: 0.7; } 
             100% { transform: scale(3) translateY(80px); opacity: 0; } 
         }
+
+        /* Subtle pulsing glow for the portal hotspot button area */
+        .portal-btn-glow {
+            border-radius: 30px; /* Gives the glow soft, rounded edges matching a button shape */
+            animation: pulseGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% {
+                box-shadow: 0 0 15px rgba(255, 255, 255, 0.2), inset 0 0 10px rgba(255, 255, 255, 0.1);
+            }
+            50% {
+                box-shadow: 0 0 30px rgba(247, 217, 74, 0.6), inset 0 0 15px rgba(247, 217, 74, 0.3); /* Subtle golden/white aura */
+            }
+        }
     </style>
 </head>
 <body class="relative h-screen w-screen">
 
-    <!-- NEW BACKGROUND - fills screen perfectly on desktop & mobile -->
-    <img src="{% static 'images/portal.jpg' %}" 
+    <img src="{% static device_type|add:'/images/desktopportal.webp' %}" 
          class="absolute inset-0 w-full h-full object-cover z-[-1]">
 
-    <!-- Invisible clickable area over the embedded "portal in 2" -->
-    <!-- Adjusted for the new image layout -->
     <div onclick="enterPortal()" 
-         class="absolute bottom-[37%] left-1/2 -translate-x-1/2 w-[290px] h-[105px] cursor-pointer z-30"></div>
+         class="absolute bottom-[25%] left-1/2 -translate-x-1/2 w-[290px] h-[105px] cursor-pointer z-30 portal-btn-glow"></div>
 
-    <!-- Pond ripple -->
     <div class="pond"></div>
 
     <script>
