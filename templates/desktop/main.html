@@ -1,33 +1,19 @@
 {% load static %}
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>One Love Nation • The Adventures</title>
-
     <script src="https://cdn.tailwindcss.com"></script>
 
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Bauhaus', sans-serif;
-        }
-
-        html, body {
-            width: 100%;
-            background-color: #04010f;
-            color: white;
-            overflow-x: hidden;
-        }
-
-        /* The container keeps the image and hotspots locked together */
         .desktop-wrapper {
+            position: relative;
+            width: 100%;
             max-width: 1600px;
             margin: 0 auto;
-            position: relative; /* Crucial for keeping hotspots aligned to the image */
         }
 
         .bg-image {
@@ -36,43 +22,43 @@
             display: block;
         }
 
-        /* ====================== HOTSPOT STYLING ====================== */
         .hotspot {
             position: absolute;
             display: block;
             z-index: 20;
             cursor: pointer;
-            text-decoration: none;
-            border-radius: 20px; /* Softens the corners of the clickable area */
-            
-            /* Optional: Keeps the cool glowing effect when users hover over the baked-in gems */
-            transition: transform 0.2s ease, filter 0.2s ease;
+            transition: all 0.2s ease;
         }
 
         .hotspot:hover {
             transform: scale(1.05);
             filter: brightness(1.2) drop-shadow(0 0 15px rgba(255, 215, 60, 0.5));
         }
-
-        /* * DEBUG MODE: Uncomment the two lines below to reveal the invisible hitboxes.
-         * This makes it very easy to tweak the Top/Left percentages below until 
-         * they perfectly cover your baked-in gems. 
-         */
-        /* .hotspot { border: 2px solid red; background-color: rgba(255, 0, 0, 0.2); } */
-
     </style>
 </head>
-<body>
+<body class="bg-[#04010f] text-white overflow-x-hidden">
 
     <div class="desktop-wrapper">
-        <img src="{% static 'desktop/images/desktophomepage.webp' %}" class="bg-image" alt="OLN Homepage">
+        <!-- Responsive Image -->
+        <picture>
+            <source media="(min-width: 1024px)" srcset="{% static 'desktop/images/desktophomepage.webp' %}" type="image/webp">
+            <img src="{% static 'desktop/images/desktophomepage.webp' %}" 
+                 class="bg-image" 
+                 alt="OLN Homepage">
+        </picture>
 
-        <a href="{% url 'backstory' %}" class="hotspot" style="top: 38.5%; left: 3%; width: 8.5%; height: 4.5%;"></a>
-        <a href="{% url 'response-to-windrush' %}" class="hotspot" style="top: 44%; left: 3%; width: 8.5%; height: 4.5%;"></a>
-        <a href="{% url 'radio-shows' %}" class="hotspot" style="top: 49.5%; left: 3%; width: 8.5%; height: 4.5%;"></a>
-        <a href="{% url 'books' %}" class="hotspot" style="top: 55%; left: 3%; width: 8.5%; height: 4.5%;"></a>
-        <a href="{% url 'companion_workbooks' %}" class="hotspot" style="top: 60.5%; left: 3%; width: 8.5%; height: 4.5%;"></a>
-        <a href="{% url 'film_archives' %}" class="hotspot" style="top: 66%; left: 3%; width: 8.5%; height: 4.5%;"></a>
-        <a href="{% url 'music' %}" class="hotspot" style="top: 71.5%; left: 3%; width: 8.5%; height: 4.5%;"></a>
-        <a href="{% url 'photo_gallery' %}" class="hotspot" style="top: 77%; left: 3%; width: 8.5%; height: 4.5%;"></a>
-        <a href="{% url
+        <!-- Hotspots - Hide on smaller widths even in desktop template -->
+        <div class="hidden lg:block">
+            <a href="{% url 'backstory' %}" class="hotspot" style="top: 38.5%; left: 3%; width: 8.5%; height: 4.5%;"></a>
+            <a href="{% url 'response-to-windrush' %}" class="hotspot" style="top: 44%; left: 3%; width: 8.5%; height: 4.5%;"></a>
+            <a href="{% url 'radio-shows' %}" class="hotspot" style="top: 49.5%; left: 3%; width: 8.5%; height: 4.5%;"></a>
+            <a href="{% url 'books' %}" class="hotspot" style="top: 55%; left: 3%; width: 8.5%; height: 4.5%;"></a>
+            <a href="{% url 'companion_workbooks' %}" class="hotspot" style="top: 60.5%; left: 3%; width: 8.5%; height: 4.5%;"></a>
+            <a href="{% url 'film_archives' %}" class="hotspot" style="top: 66%; left: 3%; width: 8.5%; height: 4.5%;"></a>
+            <a href="{% url 'music' %}" class="hotspot" style="top: 71.5%; left: 3%; width: 8.5%; height: 4.5%;"></a>
+            <a href="{% url 'photo_gallery' %}" class="hotspot" style="top: 77%; left: 3%; width: 8.5%; height: 4.5%;"></a>
+        </div>
+    </div>
+
+</body>
+</html>
