@@ -3,7 +3,7 @@ from django.urls import path
 from django.conf import settings
 from django.conf.urls.static import static
 
-# Import all views including the new device_test
+# 🛠️ FIXED: Added 'unsubscribe_page' to the imports below
 from main.views import (
     portal, main_page,
     radio_page, companion_workbooks_page, teachings_page, shop_page, about_page, community_page,
@@ -11,7 +11,8 @@ from main.views import (
     film_archives_page, photo_gallery_page, merangel_art_page, rainbows_end_page,
     response_to_windrush_index_page,
     response_to_windrush_youtubepoems_page,
-    device_test   
+    device_test,
+    unsubscribe_page  
 )
 
 urlpatterns = [
@@ -38,6 +39,9 @@ urlpatterns = [
     path('photo-gallery/', photo_gallery_page, name='photo_gallery'),
     path('merangels-art/', merangel_art_page, name='merangel_art'),
     path('rainbows-end/', rainbows_end_page, name='rainbows_end'),
+    
+    # 🛠️ FIXED: Added the secure routing path for the base64 encoded token strings
+    path('unsubscribe/<str:uidb64>/', unsubscribe_page, name='unsubscribe'),
     
     # Test route for device detection
     path('device-test/', device_test, name='device-test'),

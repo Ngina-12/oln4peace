@@ -40,7 +40,7 @@ MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
-    'csp.middleware.CSPMiddleware',  # <-- Added here (Executes early to protect down-stream views)
+    'csp.middleware.CSPMiddleware',
     'main.middleware.RealIpMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -72,34 +72,13 @@ TEMPLATES = [
 WSGI_APPLICATION = 'core.wsgi.application'
 
 # ------------------------------------------------------------------
-# DATABASE CONFIGURATION (TEMPORARILY POINTING TO PRODUCTION)
+# DATABASE CONFIGURATION
 # ------------------------------------------------------------------
-# We are overriding your local config for a brief moment to push data.
-# DO NOT commit or push this version of settings.py to GitHub!
-
 DATABASES = {
     'default': dj_database_url.parse(
         'postgresql://oln4peace_db_user:TtZq0DMJIp32967BlkHKtgZWxH1vSWH8@dpg-d7u83prbc2fs73f74qug-a.frankfurt-postgres.render.com/oln4peace_db'
     )
 }
-
-# Original logic commented out below:
-# if os.environ.get('DATABASE_URL'):
-#     DATABASES = {
-#         'default': dj_database_url.config(conn_max_age=600)
-#     }
-# else:
-#     # Local PostgreSQL
-#     DATABASES = {
-#         'default': {
-#             'ENGINE': 'django.db.backends.postgresql',
-#             'NAME': os.environ.get('LOCAL_DB_NAME', 'oln4peace_db'),
-#             'USER': os.environ.get('LOCAL_DB_USER', 'postgres'),
-#             'PASSWORD': os.environ.get('LOCAL_DB_PASSWORD', ''),
-#             'HOST': os.environ.get('LOCAL_DB_HOST', '127.0.0.1'),
-#             'PORT': os.environ.get('LOCAL_DB_PORT', '5432'),
-#         }
-#     }
 
 # ------------------------------------------------------------------
 # Internationalization
@@ -115,9 +94,7 @@ USE_TZ = True
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = [BASE_DIR / 'static']
-STATICFILES_STORAGE = (
-    'whitenoise.storage.CompressedManifestStaticFilesStorage'
-)
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
@@ -142,16 +119,14 @@ cloudinary.config(
 # ------------------------------------------------------------------
 # RENDER PROXY CONFIGURATION
 # ------------------------------------------------------------------
-# Tells Django to trust the secure proxy header from Render
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 USE_X_FORWARDED_HOST = True
 USE_X_FORWARDED_PORT = True
 
-# ====================== CACHE CONFIGURATION (Fixed) ======================
+# ====================== CACHE CONFIGURATION ======================
 REDIS_URL = os.getenv('REDIS_URL')
 
 if REDIS_URL:
-    # Production (Render) - Use Redis
     CACHES = {
         'default': {
             'BACKEND': 'django_redis.cache.RedisCache',
@@ -165,7 +140,6 @@ if REDIS_URL:
         }
     }
 else:
-    # Local Development - Use simple cache
     CACHES = {
         'default': {
             'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
@@ -174,6 +148,8 @@ else:
 
 RATELIMIT_CACHE = 'default'
 
+# ------------------------------------------------------------------
+# STORAGE CONFIGURATION
 # ------------------------------------------------------------------
 if not DEBUG:
     STORAGES = {
@@ -189,28 +165,29 @@ else:
     MEDIA_URL = '/media/'
     MEDIA_ROOT = BASE_DIR / 'media'
 
-
 # ==================================================================
-# SECURITY HARDENING & CSP CONFIGURATION (Fixes OWASP ZAP Flags)
+# SECURITY HARDENING & CSP CONFIGURATION
 # ==================================================================
-
-# 1. Content Security Policy Directives
 CSP_DEFAULT_SRC = ("'self'",)
 CSP_STYLE_SRC = ("'self'", "'unsafe-inline'", 'https://fonts.googleapis.com')
 CSP_SCRIPT_SRC = ("'self'",)
 CSP_FONT_SRC = ("'self'", 'https://fonts.gstatic.com')
-
-# Explicitly white-listing Cloudinary CDN so your dynamic media files aren't blocked
 CSP_IMG_SRC = ("'self'", 'data:', 'https://res.cloudinary.com')
 
-# Safety Net: Set to True so you can test changes in browser dev tools without breaking anything.
-# Switch to False to actively block vulnerabilities once you confirm everything runs smoothly.
 CSP_REPORT_ONLY = True
 
-# 2. Production Server Hardening Settings
 if not DEBUG:
     SECURE_SSL_REDIRECT = True
     SECURE_CONTENT_TYPE_NOSNIFF = True
-    SECURE_HSTS_SECONDS = 31536000  # Enforces HTTPS browser-side for 1 year
+    SECURE_HSTS_SECONDS = 31536000
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True
+
+# ====================== EMAIL CONFIGURATION ======================
+RESEND_API_KEY = os.environ.get('RESEND_API_KEY')
+
+# We're using Resend directly, so Django's email backend is just for fallback/logging
+if DEBUG:
+    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+else:
+    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'

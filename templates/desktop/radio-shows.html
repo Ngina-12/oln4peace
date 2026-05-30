@@ -10,186 +10,375 @@
             background-color: #000;
             margin: 0;
             padding: 0;
-            font-family: Arial, sans-serif;
-            color: white;
+            overflow-x: hidden;
         }
 
+        /* Container transitions smoothly after the background layout webp loads */
         .page-container {
             position: relative;
             width: 100%;
-            max-width: 1400px;
+            max-width: 1366px; /* Optimized to match native webp asset constraints */
             margin: 0 auto;
-            padding: 20px;
+            line-height: 0;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+        }
+
+        .page-container.loaded {
+            opacity: 1;
         }
 
         .main-background {
             width: 100%;
             height: auto;
             display: block;
-            border-radius: 12px;
-            box-shadow: 0 0 30px rgba(193, 255, 114, 0.3);
         }
 
-        .content-overlay {
+        /* Absolutely positioned wrapper matching the card boundaries */
+        .audio-hotspot {
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            width: 25.4%;        
+            height: 8.4%;     
             display: flex;
             align-items: center;
-            justify-content: center;
-            padding: 40px;
+            gap: 8px;
+            z-index: 10;
+            overflow: hidden;
             box-sizing: border-box;
+			transform: scale(0.85);
         }
 
-        .audio-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 25px;
-            width: 100%;
-            max-width: 1100px;
-        }
+        /* --- Grid Column Absolute Mapping Positions --- */
+        .col-left   { left: 9.6%; }
+        .col-center { left: 37.0%; }
+        .col-right  { left: 65.0%; }
 
-        .audio-card {
-            background: rgba(0, 0, 0, 0.75);
-            border-radius: 12px;
-            padding: 20px;
-            border: 2px solid #c1ff72;
-            transition: all 0.3s ease;
-        }
+        /* --- Grid Row Absolute Mapping Positions --- */
+        .row-1 { top: 23.5%; }
+        .row-2 { top: 37.8%; }
+        .row-3 { top: 50.8%; }
+        .row-4 { top: 65.0%; }
+        .row-5 { top: 78.8%; } /* Centered Show 13 position */
 
-        .audio-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 15px 30px rgba(193, 255, 114, 0.2);
-        }
-
+        /* Premium circular control buttons matching mobile layout aesthetics */
         .play-btn {
-            width: 60px;
-            height: 60px;
+            width: 36px;
+            height: 36px;
+            flex-shrink: 0;
             border-radius: 50%;
             background: #c1ff72;
+            border: 2px solid #106b0b;
             color: #106b0b;
-            border: 3px solid #106b0b;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            font-size: 20px;
-            margin: 15px auto;
+            padding: 0;
+            transition: background 0.15s, transform 0.1s;
+            box-shadow: 0 0 8px rgba(193,255,114,0.4);
         }
+        .play-btn:hover  { background: #d6ff96; transform: scale(1.06); }
+        .play-btn:active { transform: scale(0.94); }
+        .play-btn svg    { width: 14px; height: 14px; }
 
         .waveform-canvas {
-            width: 100%;
-            height: 60px;
-            margin-top: 10px;
+            flex: 1;
+            height: 100%;
+            min-width: 0;
+            display: block;
             cursor: pointer;
-        }
-
-        h2 {
-            color: #c1ff72;
-            text-align: center;
-            margin-bottom: 10px;
         }
     </style>
 </head>
 <body>
 
-<div class="page-container">
-    <img src="{% static 'images/desktopradioshows.webp' %}" 
-         class="main-background" 
-         alt="Radio Shows - Season One" id="bgImage">
+<div class="page-container" id="mainContainer">
 
-    <div class="content-overlay">
-        <div class="audio-grid">
-            {% for audio in audios %}
-            <div class="audio-card">
-                <h2>Show {{ forloop.counter }}</h2>
-                <button class="play-btn" data-audio-id="{{ audio.id }}">
-                    ▶
-                </button>
-                <canvas class="waveform-canvas" data-audio-id="{{ audio.id }}"></canvas>
-                <audio id="audio-{{ audio.id }}" src="{{ audio.audio_file.url }}" preload="metadata"></audio>
-            </div>
-            {% endfor %}
-        </div>
+    <img src="{% static device_type|add:'/images/desktopradioshows.webp' %}" 
+         class="main-background" 
+         alt="Radio Shows - Season One" 
+         id="bgSvg">
+
+    <div class="audio-hotspot col-left row-1"><template-player id="1"></template-player></div>
+    <div class="audio-hotspot col-center row-1"><template-player id="2"></template-player></div>
+    <div class="audio-hotspot col-right row-1"><template-player id="3"></template-player></div>
+
+    <div class="audio-hotspot col-left row-2"><template-player id="4"></template-player></div>
+    <div class="audio-hotspot col-center row-2"><template-player id="5"></template-player></div>
+    <div class="audio-hotspot col-right row-2"><template-player id="6"></template-player></div>
+
+    <div class="audio-hotspot col-left row-3"><template-player id="7"></template-player></div>
+    <div class="audio-hotspot col-center row-3"><template-player id="8"></template-player></div>
+    <div class="audio-hotspot col-right row-3"><template-player id="9"></template-player></div>
+
+    <div class="audio-hotspot col-left row-4"><template-player id="10"></template-player></div>
+    <div class="audio-hotspot col-center row-4"><template-player id="11"></template-player></div>
+    <div class="audio-hotspot col-right row-4"><template-player id="12"></template-player></div>
+
+    <div class="audio-hotspot col-center row-5"><template-player id="13"></template-player></div>
+
+    <div id="dynamicAudioTargets">
+        {% for audio in audios %}
+        <span data-target-audio-id="{{ audio.id }}" data-index="{{ forloop.counter }}" data-url="{{ audio.audio_file.url }}"></span>
+        {% endfor %}
     </div>
+
 </div>
 
 <script>
-// Same JavaScript logic as mobile version (simplified for desktop cards)
-const ICON_PLAY = '▶';
-const ICON_PAUSE = '❚❚';
+const ICON_PLAY  = '<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>';
+const ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
 
-let currentAudio = null;
-let currentButton = null;
-let currentCanvas = null;
+// Global Playback Engine State Management
+let currentAudio = null;      
+let currentButton = null;     
+let currentCanvas = null;     
+let animationFrameId = null;   
 
+// Dynamic Node Constructor to connect backend objects with fixed absolute grid coordinates
+function compilePlayerDOM() {
+    const dataNodes = document.querySelectorAll('#dynamicAudioTargets [data-target-audio-id]');
+    const templateSlots = document.querySelectorAll('template-player');
+    
+    dataNodes.forEach(node => {
+        const loopIndex = node.getAttribute('data-index');
+        const audioId = node.getAttribute('data-target-audio-id');
+        const audioUrl = node.getAttribute('data-url');
+        
+        // Find corresponding coordinate slot
+        const slot = Array.from(templateSlots).find(s => s.getAttribute('id') === loopIndex);
+        if (slot) {
+            slot.outerHTML = `
+                <button class="play-btn" data-audio-id="${audioId}">
+                    ${ICON_PLAY}
+                </button>
+                <canvas class="waveform-canvas" data-audio-id="${audioId}"></canvas>
+                <audio id="audio-${audioId}" src="${audioUrl}" preload="metadata"></audio>
+            `;
+        }
+    });
+}
+
+// Full Linear Gradient Waveform Renderer
 function drawWaveform(canvas, progress = 0) {
-    const ctx = canvas.getContext('2d');
+    if (!canvas) return;
     const W = canvas.offsetWidth;
     const H = canvas.offsetHeight;
-    canvas.width = W;
-    canvas.height = H;
+    if (!W || !H) return;
+
+    if (canvas.width !== W || canvas.height !== H) {
+        canvas.width  = W;
+        canvas.height = H;
+    }
+
+    const ctx   = canvas.getContext('2d');
+    const BAR_W = 4;
+    const GAP   = 2;
+    const STEP  = BAR_W + GAP;
+    const bars  = Math.floor(W / STEP);
+    const cx    = H / 2;
+    const r     = BAR_W / 2;
 
     ctx.clearRect(0, 0, W, H);
-    const bars = 40;
-    for (let i = 0; i < bars; i++) {
-        const x = (i * (W / bars));
-        const barWidth = W / bars * 0.6;
-        const height = H * (0.3 + Math.sin(i) * 0.4);
-        const y = (H - height) / 2;
 
-        ctx.fillStyle = i / bars < progress ? '#c1ff72' : '#106b0b';
-        ctx.fillRect(x, y, barWidth, height);
+    for (let i = 0; i < bars; i++) {
+        const x = i * STEP;
+        const t = i / bars;
+
+        const raw = Math.sin(i * 0.310) * 0.35 + Math.sin(i * 0.173 + 1.20) * 0.27 + Math.sin(i * 0.091 + 0.50) * 0.20;
+        const amp = Math.abs(raw);
+        const envelope = 0.55 + 0.45 * Math.sin(t * Math.PI * 3.0);
+        const barH = Math.max(3, (0.08 + amp * envelope) * (H - 4));
+        const y = cx - barH / 2;
+
+        const grad = ctx.createLinearGradient(x, y, x, y + barH);
+        if (t < progress) {
+            grad.addColorStop(0, 'rgba(193,255,114,0.30)');
+            grad.addColorStop(0.25, '#c1ff72');
+            grad.addColorStop(0.75, '#c1ff72');
+            grad.addColorStop(1, 'rgba(193,255,114,0.30)');
+        } else {
+            grad.addColorStop(0, 'rgba(16,107,11,0.20)');
+            grad.addColorStop(0.25, '#106b0b');
+            grad.addColorStop(0.75, '#106b0b');
+            grad.addColorStop(1, 'rgba(16,107,11,0.20)');
+        }
+        
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.roundRect(x, y, BAR_W, barH, r);
+        ctx.fill();
+    }
+}
+
+// Canvas Polyfill fallback integration
+if (!CanvasRenderingContext2D.prototype.roundRect) {
+    CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+        if (w < 2 * r) r = w / 2;
+        if (h < 2 * r) r = h / 2;
+        this.moveTo(x+r, y);
+        this.lineTo(x+w-r, y);
+        this.quadraticCurveTo(x+w, y, x+w, y+r);
+        this.lineTo(x+w, y+h-r);
+        this.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+        this.lineTo(x+r, y+h);
+        this.quadraticCurveTo(x, y+h, x, y+h-r);
+        this.lineTo(x, y+r);
+        this.quadraticCurveTo(x, y, x+r, y);
+        this.closePath();
+        return this;
+    };
+}
+
+function stopAnimation() {
+    if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = null;
+    }
+}
+
+function startProgressAnimation(audio, canvas) {
+    stopAnimation();
+    function update() {
+        if (!audio.paused && audio.duration) {
+            const progress = audio.currentTime / audio.duration;
+            drawWaveform(canvas, progress);
+            animationFrameId = requestAnimationFrame(update);
+        } else {
+            if (audio.ended) drawWaveform(canvas, 1);
+            else drawWaveform(canvas, audio.currentTime / audio.duration || 0);
+            stopAnimation();
+        }
+    }
+    update();
+}
+
+function pauseAllExcept(exceptAudioId) {
+    if (currentAudio && currentAudio.id !== 'audio-' + exceptAudioId) {
+        if (!currentAudio.paused) {
+            currentAudio.pause();
+        }
+        if (currentButton) {
+            currentButton.innerHTML = ICON_PLAY;
+        }
+        currentAudio = null;
+        currentButton = null;
+        if (currentCanvas) {
+            drawWaveform(currentCanvas, currentCanvas.pausedProgress || 0);
+            currentCanvas = null;
+        }
+        stopAnimation();
+    }
+}
+
+function onPlayClick(btn, audio, canvas) {
+    const audioId = audio.id.split('-')[1];
+    pauseAllExcept(audioId);
+    
+    if (audio.paused) {
+        const playPromise = audio.play();
+        if (playPromise !== undefined) {
+            playPromise.then(() => {
+                btn.innerHTML = ICON_PAUSE;
+                currentAudio = audio;
+                currentButton = btn;
+                currentCanvas = canvas;
+                startProgressAnimation(audio, canvas);
+            }).catch(error => {
+                console.error(`Playback restricted:`, error);
+                btn.innerHTML = ICON_PLAY;
+            });
+        }
+    } else {
+        audio.pause();
+        btn.innerHTML = ICON_PLAY;
+        const prog = audio.duration ? audio.currentTime / audio.duration : 0;
+        drawWaveform(canvas, prog);
+        if (currentAudio === audio) {
+            currentAudio = null;
+            currentButton = null;
+            currentCanvas = null;
+        }
+        stopAnimation();
+    }
+}
+
+function onSeekCanvas(event, canvas, audio) {
+    if (!audio.duration) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const ratio = Math.min(1, Math.max(0, x / rect.width));
+    audio.currentTime = ratio * audio.duration;
+    drawWaveform(canvas, ratio);
+}
+
+function onAudioEnded(audio, btn, canvas) {
+    btn.innerHTML = ICON_PLAY;
+    drawWaveform(canvas, 1);
+    if (currentAudio === audio) {
+        currentAudio = null;
+        currentButton = null;
+        currentCanvas = null;
+        stopAnimation();
     }
 }
 
 function initPlayers() {
-    document.querySelectorAll('.audio-card').forEach(card => {
-        const btn = card.querySelector('.play-btn');
-        const canvas = card.querySelector('.waveform-canvas');
-        const audio = card.querySelector('audio');
-
+    compilePlayerDOM();
+    
+    document.querySelectorAll('.audio-hotspot').forEach(container => {
+        const btn = container.querySelector('.play-btn');
+        const canvas = container.querySelector('.waveform-canvas');
+        const audio = container.querySelector('audio');
         if (!btn || !canvas || !audio) return;
-
-        btn.addEventListener('click', () => {
-            if (currentAudio && currentAudio !== audio) {
-                currentAudio.pause();
-                currentButton.textContent = ICON_PLAY;
-            }
-
-            if (audio.paused) {
-                audio.play();
-                btn.textContent = ICON_PAUSE;
-                currentAudio = audio;
-                currentButton = btn;
-                currentCanvas = canvas;
-            } else {
-                audio.pause();
-                btn.textContent = ICON_PLAY;
-            }
+        
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            onPlayClick(btn, audio, canvas);
         });
-
+        
         canvas.addEventListener('click', (e) => {
-            if (!audio.duration) return;
-            const rect = canvas.getBoundingClientRect();
-            const pos = (e.clientX - rect.left) / rect.width;
-            audio.currentTime = pos * audio.duration;
+            onSeekCanvas(e, canvas, audio);
         });
-
-        audio.addEventListener('timeupdate', () => {
-            if (currentCanvas === canvas) {
-                drawWaveform(canvas, audio.currentTime / audio.duration);
-            }
+        
+        audio.addEventListener('ended', () => {
+            onAudioEnded(audio, btn, canvas);
         });
-
+        
         drawWaveform(canvas, 0);
     });
 }
 
-document.addEventListener('DOMContentLoaded', initPlayers);
-</script>
+function initUI() {
+    const container = document.getElementById('mainContainer');
+    const bgSvg = document.getElementById('bgSvg');
+    
+    const finishLoad = () => {
+        initPlayers();
+        container.classList.add('loaded');
+    };
+    
+    if (bgSvg.complete) {
+        finishLoad();
+    } else {
+        bgSvg.addEventListener('load', finishLoad);
+    }
+}
 
+window.addEventListener('resize', () => {
+    document.querySelectorAll('.waveform-canvas').forEach(canvas => {
+        const audioId = canvas.getAttribute('data-audio-id');
+        const audio = document.getElementById(`audio-${audioId}`);
+        if (audio) {
+            const prog = audio.duration ? audio.currentTime / audio.duration : 0;
+            drawWaveform(canvas, prog);
+        } else {
+            drawWaveform(canvas, 0);
+        }
+    });
+});
+
+document.addEventListener('DOMContentLoaded', initUI);
+</script>
 </body>
 </html>

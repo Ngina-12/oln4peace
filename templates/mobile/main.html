@@ -52,7 +52,6 @@
             position: absolute;
             left: 50%;
             transform: translate(-50%, -50%);
-            /* Fallback size to prevent collapse if JS is delayed */
             height: 6%; 
             min-height: 20px; 
             display: flex;
@@ -64,7 +63,7 @@
         }
 
         .gem-img-wrap {
-            height: 100%; /*changed for different repos,check */
+            height: 100%;
             width: auto;
             aspect-ratio: 3/1;
             display: flex;
@@ -87,9 +86,42 @@
         .gem-btn:active .gem-img-wrap {
             transform: scale(0.95);
         }
+
+        /* Music Control */
+        #music-control {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.85);
+            padding: 8px 16px;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: white;
+            font-size: 18px;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
     </style>
 </head>
 <body>
+
+    <!-- Background Music -->
+    {% if music_track and music_track.audio_file %}
+    <audio id="background-music" loop>
+        <source src="{{ music_track.audio_file.url }}" type="audio/mpeg">
+        Your browser does not support the audio element.
+    </audio>
+    {% endif %}
+
+    <!-- Music Control Button -->
+    <div id="music-control" class="hidden">
+        <button id="music-toggle" class="flex items-center gap-2 hover:text-yellow-300 transition-colors">
+            <span id="music-icon">▶</span>
+        </button>
+    </div>
 
     <section class="canvas-section">
         <img src="{% static 'images/OLN HOMEPAGE.webp' %}" class="canvas-bg-img" alt="Homepage Hero">
@@ -181,16 +213,84 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
-            // Restore scroll position
-            const savedPos = sessionStorage.getItem('olnScrollPos');
-            if (savedPos !== null) {
-                window.scrollTo({ top: parseInt(savedPos, 10), behavior: 'instant' });
-                sessionStorage.removeItem('olnScrollPos');
+            const music = document.getElementById('background-music');
+            const musicControl = document.getElementById('music-control');
+            const musicToggle = document.getElementById('music-toggle');
+            const musicIcon = document.getElementById('music-icon');
+
+            const MAX_VOLUME = 0.45;  // ← Change this to adjust volume (0.0 - 1.0)
+
+            let isPlaying = true;
+
+            // Auto-play music on page load / reload
+            if (music) {
+                music.volume = 0;
+                musicControl.classList.remove('hidden');
+
+                const playMusic = () => {
+                    music.play().then(() => {
+                        // Smooth fade in
+                        let vol = 0;
+                        const fadeIn = setInterval(() => {
+                            vol += 0.04;
+                            music.volume = Math.min(vol, MAX_VOLUME);
+                            if (vol >= MAX_VOLUME) clearInterval(fadeIn);
+                        }, 80);
+                    }).catch(e => {
+                        console.log("Autoplay prevented:", e);
+                    });
+                };
+
+                setTimeout(playMusic, 600);
             }
 
-            // Save scroll position
+            // Music Toggle (Play/Pause with symbols)
+            if (musicToggle) {
+                musicToggle.addEventListener('click', () => {
+                    if (!music) return;
+
+                    if (isPlaying) {
+                        // Fade out and pause
+                        let vol = music.volume;
+                        const fadeOut = setInterval(() => {
+                            vol -= 0.06;
+                            music.volume = Math.max(vol, 0);
+                            if (vol <= 0) {
+                                clearInterval(fadeOut);
+                                music.pause();
+                                musicIcon.textContent = "▶";
+                            }
+                        }, 60);
+                        isPlaying = false;
+                    } else {
+                        // Play and fade in
+                        music.play();
+                        let vol = 0;
+                        const fadeIn = setInterval(() => {
+                            vol += 0.05;
+                            music.volume = Math.min(vol, MAX_VOLUME);
+                            if (vol >= MAX_VOLUME) clearInterval(fadeIn);
+                        }, 80);
+                        musicIcon.textContent = "❚❚";
+                        isPlaying = true;
+                    }
+                });
+            }
+
+            // Stop + fade out when navigating away
             document.querySelectorAll('.gem-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
+                    if (music) {
+                        let vol = music.volume;
+                        const fadeOut = setInterval(() => {
+                            vol -= 0.08;
+                            music.volume = Math.max(vol, 0);
+                            if (vol <= 0) {
+                                clearInterval(fadeOut);
+                                music.pause();
+                            }
+                        }, 40);
+                    }
                     sessionStorage.setItem('olnScrollPos', String(window.scrollY));
                 });
             });
@@ -206,7 +306,6 @@
                 }, 3000);
             }
             
-            // Apply layout
             applyLayouts();
         });
 
