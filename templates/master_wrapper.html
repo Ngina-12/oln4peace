@@ -1,0 +1,22 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>One Love Nation • OLN4PEACE</title>
+    
+    <link rel="stylesheet" href="{% static 'css/global.css' %}">
+</head>
+<body style="margin: 0; padding: 0; background: #000;">
+
+    <div class="hybrid-view-desktop">
+        {% include desktop_template %}
+    </div>
+
+    <div class="hybrid-view-mobile-tablet">
+        {% include mobile_template %}
+    </div>
+
+</body>
+</html>

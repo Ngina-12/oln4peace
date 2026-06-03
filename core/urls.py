@@ -11,8 +11,8 @@ from main.views import (
     film_archives_page, photo_gallery_page, merangel_art_page, rainbows_end_page,
     response_to_windrush_index_page,
     response_to_windrush_youtubepoems_page,
-    device_test,
-    unsubscribe_page  
+    device_test,uk_photos_page, egypt_photos_page, kenya_photos_page,
+    unsubscribe_page
 )
 
 urlpatterns = [
@@ -39,6 +39,9 @@ urlpatterns = [
     path('photo-gallery/', photo_gallery_page, name='photo_gallery'),
     path('merangels-art/', merangel_art_page, name='merangel_art'),
     path('rainbows-end/', rainbows_end_page, name='rainbows_end'),
+    path('ukphotos/', uk_photos_page, name='ukphotos'),
+    path('egyptphotos/', egypt_photos_page, name='egyptphotos'),
+    path('kenyaphotos/', kenya_photos_page, name='kenyaphotos'),
     
     # 🛠️ FIXED: Added the secure routing path for the base64 encoded token strings
     path('unsubscribe/<str:uidb64>/', unsubscribe_page, name='unsubscribe'),

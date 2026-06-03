@@ -1,0 +1,17 @@
+.hybrid-view-desktop {
+    display: block;
+}
+
+.hybrid-view-mobile-tablet {
+    display: none;
+}
+
+/* Switches instantly if width drops below 1025px OR if device is held vertically */
+@media screen and (max-width: 1024px), screen and (orientation: portrait) {
+    .hybrid-view-desktop {
+        display: none !important;
+    }
+    .hybrid-view-mobile-tablet {
+        display: block !important;
+    }
+}
