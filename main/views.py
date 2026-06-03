@@ -26,15 +26,33 @@ def get_client_ip(group, request):
     return request.META.get('REMOTE_ADDR')
 
 
-# ====================== IMPROVED DEVICE DETECTION ======================
-def get_template_prefix(request):
-    user_agent = request.user_agent
-    if user_agent.is_mobile:
-        return 'mobile/'
-    elif user_agent.is_tablet:
-        return 'tablet/'
-    else:
-        return 'desktop/'
+# ====================== UNIVERSAL HYBRID SYSTEM HELPER ======================
+def render_hybrid(request, template_name, context=None):
+    """
+    Renders both desktop and mobile templates inside a universal master wrapper.
+    The user's browser determines visibility via CSS layout toggles.
+    """
+    if context is None:
+        context = {}
+    
+    # Inject paths to both template variations into the context
+    context['desktop_template'] = f'desktop/{template_name}'
+    context['mobile_template'] = f'mobile/{template_name}'
+    
+    return render(request, 'master_wrapper.html', context)
+
+
+# ====================== AUTOMATED UNSUBSCRIBE HANDLING ======================
+def unsubscribe_page(request, uidb64):
+    """Decrypts user and cleanly shifts subscription status to inactive"""
+    try:
+        email = force_str(urlsafe_base64_decode(uidb64))
+        subscriber = EmailSignup.objects.get(email=email)
+        subscriber.is_active = False
+        subscriber.save()
+        return render_hybrid(request, 'unsubscribed_success.html', {'email': email})
+    except (TypeError, ValueError, OverflowError, EmailSignup.DoesNotExist):
+        return render_hybrid(request, 'unsubscribed_error.html')
 
 
 # ====================== EMAIL SENDING FUNCTION ======================
@@ -47,24 +65,20 @@ def send_welcome_email(email: str, request=None):
     try:
         resend.api_key = settings.RESEND_API_KEY
 
-        # Dynamically fetch available workbooks from your database
         workbooks = Workbook.objects.all()[:3]
         
         links_html = ""
         for wb in workbooks:
             if wb.pdf_file:
                 file_url = wb.pdf_file.url
-                # If running locally (relative paths), transform it into an absolute URL
                 if request and not (file_url.startswith('http://') or file_url.startswith('https://')):
                     file_url = request.build_absolute_uri(file_url)
                 
                 links_html += f'<li><a href="{file_url}" style="color:#5588ff; font-weight:bold;">Download {wb.title}</a></li>'
 
-        # Fallback messaging if no books have been added to the database yet
         if not links_html:
             links_html = "<li>No workbooks available at this moment. Please check back soon!</li>"
 
-        # 🔒 SECURE ONE-CLICK UNSUBSCRIBE LINK CREATION
         uidb64 = urlsafe_base64_encode(force_bytes(email))
         if request:
             domain = request.build_absolute_uri('/')[:-1]
@@ -105,36 +119,17 @@ def send_welcome_email(email: str, request=None):
         return False
 
 
-# ====================== AUTOMATED UNSUBSCRIBE HANDLING ======================
-def unsubscribe_page(request, uidb64):
-    """Decrypts user and cleanly shifts subscription status to inactive"""
-    prefix = get_template_prefix(request)
-    try:
-        email = force_str(urlsafe_base64_decode(uidb64))
-        subscriber = EmailSignup.objects.get(email=email)
-        subscriber.is_active = False
-        subscriber.save()
-        return render(request, f'{prefix}unsubscribed_success.html', {'email': email})
-    except (TypeError, ValueError, OverflowError, EmailSignup.DoesNotExist):
-        return render(request, f'{prefix}unsubscribed_error.html')
-
-
 # ====================== VIEWS ======================
 
 @ratelimit(key=get_client_ip, rate='100/m', block=True)
 def portal(request):
-    prefix = get_template_prefix(request)
-    return render(request, f'{prefix}portal.html')
+    return render_hybrid(request, 'portal.html')
 
 
 @ratelimit(key=get_client_ip, rate='100/m', block=True)
 def main_page(request):
-    prefix = get_template_prefix(request)
-    
-    # Get music track for homepage background music (only plays on homepage)
-    music_track = MusicTrack.objects.first()  # You can change this to .order_by('order').first() later
-    
-    return render(request, f'{prefix}main.html', {
+    music_track = MusicTrack.objects.first()  
+    return render_hybrid(request, 'main.html', {
         'music_track': music_track
     })
 
@@ -142,36 +137,29 @@ def main_page(request):
 @ratelimit(key=get_client_ip, rate='80/m', block=True)
 def radio_page(request): 
     audios = Audio.objects.only('id', 'audio_file').order_by('id')[:14]
-    prefix = get_template_prefix(request)
-    return render(request, f'{prefix}radio-shows.html', {'audios': audios})
+    return render_hybrid(request, 'radio-shows.html', {'audios': audios})
 
 
 @ratelimit(key=get_client_ip, rate='70/m', block=True)
 def teachings_page(request): 
     articles = Article.objects.only('id', 'title', 'date').order_by('-date')
-    prefix = get_template_prefix(request)
-    return render(request, f'{prefix}teachings.html', {'articles': articles})
+    return render_hybrid(request, 'teachings.html', {'articles': articles})
 
 
 @ratelimit(key=get_client_ip, rate='80/m', block=True)
 def music_page(request): 
     music = MusicTrack.objects.only('id', 'title', 'audio_file')
-    prefix = get_template_prefix(request)
-    return render(request, f'{prefix}music.html', {'music': music})
+    return render_hybrid(request, 'music.html', {'music': music})
 
 
 @ratelimit(key=get_client_ip, rate='60/m', block=True)
 def photo_gallery_page(request): 
     photos = GalleryPhoto.objects.only('id', 'image')
-    prefix = get_template_prefix(request)
-    return render(request, f'{prefix}photo_gallery.html', {'photos': photos})
+    return render_hybrid(request, 'photo_gallery.html', {'photos': photos})
 
 
-# ==================== COMPANION WORKBOOKS (Main Signup View) ====================
 @ratelimit(key=get_client_ip, rate='80/m', block=True)
 def companion_workbooks_page(request):
-    prefix = get_template_prefix(request)
-    
     if request.method == 'POST':
         if is_ratelimited(request, group='companion_workbooks', key=get_client_ip, rate='2/m', method='POST', increment=True):
             messages.error(request, "You're submitting too fast. Please wait a moment.")
@@ -217,7 +205,7 @@ def companion_workbooks_page(request):
     else:
         form = EmailSignupForm()
 
-    return render(request, f'{prefix}companion workbooks.html', {
+    return render_hybrid(request, 'companion workbooks.html', {
         'companion_workbooks': Workbook.objects.all(),
         'form': form
     })
@@ -225,76 +213,64 @@ def companion_workbooks_page(request):
 
 @ratelimit(key=get_client_ip, rate='70/m', block=True)
 def shop_page(request):
-    prefix = get_template_prefix(request)
-    return render(request, f'{prefix}shop.html', {'products': Product.objects.all()})
+    return render_hybrid(request, 'shop.html', {'products': Product.objects.all()})
 
 
 @ratelimit(key=get_client_ip, rate='80/m', block=True)
 def about_page(request):
-    prefix = get_template_prefix(request)
-    return render(request, f'{prefix}about.html', {'about': About.objects.first()})
+    return render_hybrid(request, 'about.html', {'about': About.objects.first()})
 
 
 @ratelimit(key=get_client_ip, rate='100/m', block=True)
 def community_page(request):
-    prefix = get_template_prefix(request)
-    return render(request, f'{prefix}community.html')
+    return render_hybrid(request, 'community.html')
 
 
 @ratelimit(key=get_client_ip, rate='80/m', block=True)
 def backstory_page(request):
-    prefix = get_template_prefix(request)
-    return render(request, f'{prefix}backstory.html')
+    return render_hybrid(request, 'backstory.html')
 
 
 @ratelimit(key=get_client_ip, rate='80/m', block=True)
 def response_to_windrush_page(request):
-    prefix = get_template_prefix(request)
-    return render(request, f'{prefix}response_to_windrush.html')
+    return render_hybrid(request, 'response_to_windrush.html')
 
 
 @ratelimit(key=get_client_ip, rate='70/m', block=True)
 def books_page(request):
-    prefix = get_template_prefix(request)
-    return render(request, f'{prefix}books.html', {'books': Book.objects.all()})
+    return render_hybrid(request, 'books.html', {'books': Book.objects.all()})
 
 
 @ratelimit(key=get_client_ip, rate='60/m', block=True)
 def film_archives_page(request):
-    prefix = get_template_prefix(request)
-    return render(request, f'{prefix}film_archive.html', {'films': Film.objects.all()})
+    return render_hybrid(request, 'film_archive.html', {'films': Film.objects.all()})
 
 
 @ratelimit(key=get_client_ip, rate='80/m', block=True)
 def merangel_art_page(request):
-    prefix = get_template_prefix(request)
-    return render(request, f'{prefix}merangel_art.html')
+    return render_hybrid(request, 'merangel_art.html')
 
 
 @ratelimit(key=get_client_ip, rate='80/m', block=True)
 def rainbows_end_page(request):
-    prefix = get_template_prefix(request)
-    return render(request, f'{prefix}rainbows_end.html')
+    return render_hybrid(request, 'rainbows_end.html')
 
 
 @ratelimit(key=get_client_ip, rate='80/m', block=True)
 def response_to_windrush_index_page(request):
-    prefix = get_template_prefix(request)
-    return render(request, f'{prefix}response_to_windrush_index.html')
+    return render_hybrid(request, 'response_to_windrush_index.html')
 
 
 @ratelimit(key=get_client_ip, rate='80/m', block=True)
 def response_to_windrush_youtubepoems_page(request):
-    prefix = get_template_prefix(request)
-    return render(request, f'{prefix}response_to_windrush_youtubepoems.html')
+    return render_hybrid(request, 'response_to_windrush_youtubepoems.html')
 
 
 @ratelimit(key=get_client_ip, rate='50/m', block=True)
 def device_test(request):
-    prefix = get_template_prefix(request)
     user_agent = request.user_agent
     context = {
-        'device_type': prefix.strip('/'),
+        'device_type': 'hybrid_managed_view',
         'is_mobile': user_agent.is_mobile,
         'is_tablet': user_agent.is_tablet,
         'is_pc': user_agent.is_pc,
@@ -302,4 +278,19 @@ def device_test(request):
         'os': user_agent.os.family,
         'user_agent_string': request.META.get('HTTP_USER_AGENT', 'No UA'),
     }
-    return render(request, 'device_test.html', context)
+    return render_hybrid(request, 'device_test.html', context)
+    
+
+@ratelimit(key=get_client_ip, rate='50/m', block=True)
+def uk_photos_page(request):
+    return render_hybrid(request, 'ukphotos.html')
+
+
+@ratelimit(key=get_client_ip, rate='50/m', block=True)
+def egypt_photos_page(request):
+    return render_hybrid(request, 'egyptphotos.html')
+
+
+@ratelimit(key=get_client_ip, rate='50/m', block=True)
+def kenya_photos_page(request):
+    return render_hybrid(request, 'kenyaphotos.html')
