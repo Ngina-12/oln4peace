@@ -164,7 +164,11 @@ RATELIMIT_CACHE = 'default'
 # ------------------------------------------------------------------
 # STORAGE CONFIGURATION
 # ------------------------------------------------------------------
+# ------------------------------------------------------------------
+# STORAGE CONFIGURATION
+# ------------------------------------------------------------------
 if not DEBUG:
+    # Modern Django storage config (handles WhiteNoise for css/js)
     STORAGES = {
         'default': {
             'BACKEND': 'cloudinary_storage.storage.RawMediaCloudinaryStorage',
@@ -173,6 +177,9 @@ if not DEBUG:
             'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
         },
     }
+    
+    STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+    
     MEDIA_URL = '/media/'
 else:
     MEDIA_URL = '/media/'
