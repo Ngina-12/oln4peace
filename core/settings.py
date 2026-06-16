@@ -164,9 +164,6 @@ RATELIMIT_CACHE = 'default'
 # ------------------------------------------------------------------
 # STORAGE CONFIGURATION
 # ------------------------------------------------------------------
-# ------------------------------------------------------------------
-# STORAGE CONFIGURATION
-# ------------------------------------------------------------------
 if not DEBUG:
     # Modern Django storage config (handles WhiteNoise for css/js)
     STORAGES = {
@@ -178,13 +175,16 @@ if not DEBUG:
         },
     }
     
+    # Explicitly add this line back to satisfy the django-cloudinary-storage package checker
     STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+    
+    # Tell WhiteNoise not to crash the build over missing/obscured internal asset paths
+    WHITENOISE_MANIFEST_STRICT = False
     
     MEDIA_URL = '/media/'
 else:
     MEDIA_URL = '/media/'
     MEDIA_ROOT = BASE_DIR / 'media'
-
 # ==================================================================
 # SECURITY HARDENING & CSP CONFIGURATION
 # ==================================================================
