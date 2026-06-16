@@ -29,13 +29,19 @@ def get_client_ip(group, request):
 # ====================== UNIVERSAL HYBRID SYSTEM HELPER ======================
 def render_hybrid(request, template_name, context=None):
     """
-    Renders both desktop and mobile templates inside a universal master wrapper.
-    The user's browser determines visibility via CSS layout toggles.
+    Renders either the desktop or mobile template inside a universal master wrapper
+    based on server-side device detection. This ensures laptops only request desktop assets 
+    and mobile devices only request mobile assets.
     """
     if context is None:
         context = {}
     
-    # Inject paths to both template variations into the context
+    # Check device profile from the middleware
+    user_agent = request.user_agent
+    is_mobile_or_tablet = user_agent.is_mobile or user_agent.is_tablet
+    
+    # Inject device routing flag and template destinations into context
+    context['is_mobile'] = is_mobile_or_tablet
     context['desktop_template'] = f'desktop/{template_name}'
     context['mobile_template'] = f'mobile/{template_name}'
     
@@ -121,7 +127,7 @@ def send_welcome_email(email: str, request=None):
 
 # ====================== VIEWS ======================
 
-@ratelimit(key=get_client_ip, rate='100/m', block=True)
+@ratelimit(key=get_client_ip, rate='50/m', block=True)
 def portal(request):
     return render_hybrid(request, 'portal.html')
 
@@ -226,12 +232,12 @@ def community_page(request):
     return render_hybrid(request, 'community.html')
 
 
-@ratelimit(key=get_client_ip, rate='80/m', block=True)
+@ratelimit(key=get_client_ip, rate='30/m', block=True)
 def backstory_page(request):
     return render_hybrid(request, 'backstory.html')
 
 
-@ratelimit(key=get_client_ip, rate='80/m', block=True)
+@ratelimit(key=get_client_ip, rate='30/m', block=True)
 def response_to_windrush_page(request):
     return render_hybrid(request, 'response_to_windrush.html')
 
@@ -256,17 +262,34 @@ def rainbows_end_page(request):
     return render_hybrid(request, 'rainbows_end.html')
 
 
-@ratelimit(key=get_client_ip, rate='80/m', block=True)
+@ratelimit(key=get_client_ip, rate='50/m', block=True)
 def response_to_windrush_index_page(request):
-    return render_hybrid(request, 'response_to_windrush_index.html')
+    # Fetch all poems with their related images in one go
+    poems = Poem.objects.prefetch_related('images').all()
+    
+    # Serialize to JSON (so JS can access it)
+    import json
+    from django.core.serializers.json import DjangoJSONEncoder
+    
+    poem_data = []
+    for p in poems:
+        poem_data.append({
+            'title': p.title,
+            'slug': p.slug,
+            'color': p.theme_color,
+            'images': [img.image_file.url for img in p.images.all()]
+        })
+        
+    return render(request, 'response_to_windrush_index.html', {
+        'poem_data_json': json.dumps(poem_data)
+    })
 
-
-@ratelimit(key=get_client_ip, rate='80/m', block=True)
+@ratelimit(key=get_client_ip, rate='50/m', block=True)
 def response_to_windrush_youtubepoems_page(request):
     return render_hybrid(request, 'response_to_windrush_youtubepoems.html')
 
 
-@ratelimit(key=get_client_ip, rate='50/m', block=True)
+@ratelimit(key=get_client_ip, rate='10/m', block=True)
 def device_test(request):
     user_agent = request.user_agent
     context = {

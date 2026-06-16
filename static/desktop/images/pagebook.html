@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tilted Book with Spine</title>
+  
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/css/page-flip.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #1a140f;
+      overflow: hidden;
+    }
+
+    #book {
+      width: 940px;
+      height: 640px;
+      border: 16px solid #3c2f1e;
+      border-radius: 12px;
+      box-shadow: 0 40px 100px rgba(0,0,0,0.9);
+      transform: rotateX(12deg) rotateY(-8deg); /* Overall realistic tilt */
+      position: relative;
+    }
+
+    .page {
+      background-size: cover;
+      background-position: center;
+      box-shadow: inset 0 0 60px rgba(0,0,0,0.45);
+    }
+
+    .hard {
+      background: linear-gradient(135deg, #8b5a2b 0%, #5c3d1f 100%);
+      color: #f4e9c8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      font-weight: bold;
+      text-shadow: 3px 3px 8px rgba(0,0,0,0.8);
+    }
+
+    /* Dynamic Spine */
+    .spine {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 36px;
+      height: 100%;
+      background: url('./bookspine.png') repeat-y center;
+      background-size: contain;
+      transform: translateX(-50%) rotateY(12deg);
+      z-index: 200;
+      pointer-events: none;
+      box-shadow: 
+        inset 12px 0 20px rgba(0,0,0,0.7),
+        0 0 20px rgba(0,0,0,0.6);
+      transition: transform 0.6s ease;
+    }
+
+    .page-flip__page {
+      box-shadow: inset 0 0 40px rgba(0,0,0,0.3) !important;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="book">
+    <!-- Front Cover -->
+    <div class="page hard" data-density="hard">Front Cover</div>
+
+    <!-- Pages -->
+    <div class="page" style="background-image: url('./leftpage.png');" data-density="soft"></div>
+    <div class="page" style="background-image: url('./rightpage.png');" data-density="soft"></div>
+    
+    <div class="page" style="background-image: url('./leftpage.png');" data-density="soft"></div>
+    <div class="page" style="background-image: url('./rightpage.png');" data-density="soft"></div>
+    <div class="page" style="background-image: url('./leftpage.png');" data-density="soft"></div>
+    <div class="page" style="background-image: url('./rightpage.png');" data-density="soft"></div>
+    <div class="page" style="background-image: url('./leftpage.png');" data-density="soft"></div>
+    <div class="page" style="background-image: url('./rightpage.png');" data-density="soft"></div>
+    <div class="page" style="background-image: url('./leftpage.png');" data-density="soft"></div>
+    <div class="page" style="background-image: url('./rightpage.png');" data-density="soft"></div>
+    <div class="page" style="background-image: url('./leftpage.png');" data-density="soft"></div>
+    <div class="page" style="background-image: url('./rightpage.png');" data-density="soft"></div>
+
+    <!-- Back Cover -->
+    <div class="page hard" data-density="hard">Back Cover</div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const book = document.getElementById('book');
+      
+      const pageFlip = new St.PageFlip(book, {
+        width: 470,
+        height: 640,
+        size: "fixed",
+        maxShadowOpacity: 0.85,
+        showCover: true,
+        flippingTime: 1050,
+        usePortrait: false,
+        startPage: 0,
+      });
+
+      pageFlip.loadFromHTML(document.querySelectorAll('.page'));
+
+      // Add animated spine
+      const spine = document.createElement('div');
+      spine.className = 'spine';
+      book.appendChild(spine);
+    });
+  </script>
+</body>
+</html>

@@ -5,18 +5,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>One Love Nation • OLN4PEACE</title>
-    
     <link rel="stylesheet" href="{% static 'css/global.css' %}">
 </head>
-<body style="margin: 0; padding: 0; background: #000;">
+<body style="margin: 0; padding: 0;">
 
-    <div class="hybrid-view-desktop">
-        {% include desktop_template %}
-    </div>
-
-    <div class="hybrid-view-mobile-tablet">
-        {% include mobile_template %}
-    </div>
+    {% if is_mobile %}
+        <div class="hybrid-view-mobile-tablet" style="display: block;">
+            {% include mobile_template %}
+        </div>
+    {% else %}
+        <div class="hybrid-view-desktop" style="display: block;">
+            {% include desktop_template %}
+        </div>
+    {% endif %}
 
 </body>
 </html>

@@ -14,26 +14,26 @@
             src: url('{% static device_type|add:"/fonts/GreatVibes-Regular.ttf" %}') format('truetype');
         }
 
-        body {
+        html, body {
             margin: 0;
             padding: 0;
-            min-height: 100vh;
-            /* FIX: Layering the gradient underneath the image */
-           background-image: url('{% static device_type|add:"/images/Coverpage.webp" %}'), 
-                              radial-gradient(circle, #8B0000 0%, #4A0000 100%);
-                        
-            /* The first value applies to the gradient, the second to the image */
-            background-size: contain, cover;
-            background-repeat: no-repeat, no-repeat;
-            background-position: center, center;
-            background-attachment: fixed, fixed;
-            overflow: hidden;
-            position: relative;
+            width: 100%;
+            height: 100%;
+            background: #1a0000;
             font-family: 'Great Vibes', cursive;
         }
 
+        /* Full-page cover image, fully visible, no cropping */
+        .cover-img {
+            display: block;
+            width: 100%;
+            height: 100vh;
+            object-fit: contain;
+            object-position: center;
+        }
+
         .back-link {
-            position: absolute;
+            position: fixed;
             top: 20px;
             left: 20px;
             color: #f5e8c7;
@@ -43,47 +43,45 @@
             text-shadow: 1px 1px 2px #000;
         }
 
-        .open-btn-container {
+        /* Minimal next-page arrow, bottom left */
+        .next-arrow {
             position: fixed;
-            bottom: 50px;
-            left: 0;
-            width: 100%;
-            display: flex;
-            justify-content: center;
+            bottom: 30px;
+            left: 30px;
             z-index: 50;
-        }
-
-        /* FIX: Removed scaling to prevent distortion, used explicit sizing */
-        .open-btn {
-            padding: 15px 40px;
-            font-size: 1.8rem;
-            background: linear-gradient(#f7d94a, #e0b52a);
-            color: #111;
-            border-radius: 50px;
+            color: #f5e8c7;
             text-decoration: none;
-            box-shadow: 0 10px 20px rgba(207, 162, 31, 0.5);
-            transition: all 0.3s ease;
-            font-family: 'Great Vibes', cursive;
-            text-align: center;
-            width: 80%; 
-            max-width: 350px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            opacity: 0.75;
+            transition: opacity 0.3s ease, transform 0.3s ease;
         }
 
-        .open-btn:hover {
-            box-shadow: 0 15px 30px rgba(207, 162, 31, 0.8);
-            transform: translateY(-2px);
+        .next-arrow svg {
+            width: 36px;
+            height: 36px;
+            filter: drop-shadow(0 1px 3px rgba(0,0,0,0.8));
+        }
+
+        .next-arrow:hover {
+            opacity: 1;
+            transform: translateX(4px);
         }
     </style>
 </head>
 <body>
 
+    <img src="{% static 'mobile/images/Coverpage.webp' %}" alt="Response to Windrush cover" class="cover-img">
+
     <a href="/main/" class="back-link">← Back</a>
 
-    <div class="open-btn-container">
-        <a href="/response-to-windrush-youtubepoems/" class="open-btn">
-            Open the Book →
-        </a>
-    </div>
+    <a href="/response-to-windrush-youtubepoems/" class="next-arrow" aria-label="Open the Book">
+        <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="18" cy="18" r="17" stroke="#f5e8c7" stroke-width="1.5" opacity="0.5"/>
+            <polyline points="14,10 24,18 14,26" stroke="#f5e8c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+    </a>
 
 </body>
 </html>

@@ -11,15 +11,22 @@
     <style>
         @font-face {
             font-family: 'Great Vibes';
-            src: url('{% static "fonts/GreatVibes-Regular.ttf" %}') format('truetype');
+            src: url('{% static device_type|add:"/fonts/GreatVibes-Regular.ttf" %}') format('truetype');
         }
 
         body {
             margin: 0;
             padding: 0;
             min-height: 100vh;
-            background: url('{% static "images/Coverpage.jpeg" %}') center/cover fixed;
-            background-attachment: fixed;
+            /* FIX: Layering the gradient underneath the image */
+           background-image: url('{% static "mobile/images/Coverpage.webp" %}'), 
+                              radial-gradient(circle, #8B0000 0%, #4A0000 100%);
+                        
+            /* The first value applies to the gradient, the second to the image */
+            background-size: contain, cover;
+            background-repeat: no-repeat, no-repeat;
+            background-position: center, center;
+            background-attachment: fixed, fixed;
             overflow: hidden;
             position: relative;
             font-family: 'Great Vibes', cursive;
@@ -27,45 +34,50 @@
 
         .back-link {
             position: absolute;
-            top: 35px;
-            left: 35px;
+            top: 20px;
+            left: 20px;
             color: #f5e8c7;
             font-size: 1.2rem;
             text-decoration: none;
             z-index: 20;
+            text-shadow: 1px 1px 2px #000;
         }
 
         .open-btn-container {
             position: fixed;
-            bottom: 45px;
-            right: 45px;
-			transform: scale(0.48);
+            bottom: 50px;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: center;
             z-index: 50;
         }
 
+        /* FIX: Removed scaling to prevent distortion, used explicit sizing */
         .open-btn {
-            padding: 18px 52px;
-            font-size: 2.1rem;
+            padding: 15px 40px;
+            font-size: 1.8rem;
             background: linear-gradient(#f7d94a, #e0b52a);
             color: #111;
             border-radius: 50px;
-            border: none;
-            box-shadow: 0 12px 35px rgba(207, 162, 31, 0.75);
-            cursor: pointer;
-			transform: scale(0.48);
+            text-decoration: none;
+            box-shadow: 0 10px 20px rgba(207, 162, 31, 0.5);
             transition: all 0.3s ease;
             font-family: 'Great Vibes', cursive;
+            text-align: center;
+            width: 80%; 
+            max-width: 350px;
         }
 
         .open-btn:hover {
-            transform: scale(0.48);
-            box-shadow: 0 15px 40px rgba(207, 162, 31, 0.9);
+            box-shadow: 0 15px 30px rgba(207, 162, 31, 0.8);
+            transform: translateY(-2px);
         }
     </style>
 </head>
 <body>
 
-    <a href="/main/" class="back-link">← Back to Homepage</a>
+    <a href="/main/" class="back-link">← Back</a>
 
     <div class="open-btn-container">
         <a href="/response-to-windrush-youtubepoems/" class="open-btn">

@@ -20,7 +20,7 @@
             margin: 0;
             padding: 0;
             /* Dynamic path logic applied to background image */
-            background-image: url("{% static device_type|add:'/images/bookbckg.png' %}");
+            background-image: url("{% static 'desktop/images/bookbckg.png' %}");
             display: flex;
             flex-direction: column;
             justify-content: flex-start; 
@@ -90,7 +90,7 @@
 <body>
 
     <div class="page-wrapper">
-        <img src="{% static device_type|add:'/images/desktopbooks.webp' %}" alt="OLN Books Library" class="base-image">
+        <img src="{% static 'desktop/images/desktopbooks.webp' %}" alt="OLN Books Library" class="base-image">
 
         <a href="{% url 'shop' %}" id="trilogy-buy" class="hotspot">
             <span class="sr-only">Buy The Deep Shift Trilogy</span>

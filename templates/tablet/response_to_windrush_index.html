@@ -5,7 +5,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Response to Windrush • One Love Nation</title>
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,600&display=swap" rel="stylesheet">
+<link rel="preload" href="{% static device_type|add:'/images/OLNresponseindex.webp' %}" as="image">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,600&family=Cinzel:wght@400;600&family=IM+Fell+English:ital@0;1&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Libre+Baskerville:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -57,15 +58,16 @@
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: rgba(255,204,0,0.4);
-    border: 1.5px solid rgba(255,204,0,0.7);
+    background: rgba(139, 26, 58, 0.35);
+    border: 1.5px solid rgba(139, 26, 58, 0.75);
     cursor: pointer;
     transition: all 0.3s ease;
   }
 
   .dot.active {
-    background: #ffcc00;
+    background: #8B1A3A;
     transform: scale(1.4);
+    box-shadow: 0 0 6px rgba(139, 26, 58, 0.6);
   }
 
   /* ── Arrow navigation ── */
@@ -116,10 +118,10 @@
   /* ── Poem text containers & Pages ── */
   .poem-page {
     background-size: cover;
-    background-position: center top; /* Ensures the header text in the image is always at the top */
+    background-position: center top; 
     background-repeat: no-repeat;
-    justify-content: flex-start; /* Aligns content to start from the top */
-    padding-top: 26vh; /* Pushes the scrollable container exactly below the printed image header */
+    justify-content: flex-start;
+    padding-top: 26vh;
   }
 
   .poem-text-wrap {
@@ -128,20 +130,16 @@
     width: 88%;
     max-width: 650px;
     margin: 0 auto 5vh auto;
-    /* Soft, light frosted-glass panel to contrast with the dark red text and gold background */
-    background: rgba(255, 255, 255, 0.25);
-    backdrop-filter: blur(12px) saturate(1.2);
-    -webkit-backdrop-filter: blur(12px) saturate(1.2);
-    border: 1px solid rgba(255, 255, 255, 0.5);
+    background: transparent;
+    border: none;
     border-radius: 18px;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.2);
+    box-shadow: none;
     
-    /* Inner scroll */
     max-height: 64vh;
     overflow-y: auto;
     padding: 2rem 1.8rem;
     scrollbar-width: thin;
-    scrollbar-color: rgba(102, 0, 0, 0.5) transparent;
+    scrollbar-color: rgba(139, 26, 58, 0.5) transparent;
   }
 
   .poem-text-wrap::-webkit-scrollbar {
@@ -151,7 +149,7 @@
     background: transparent;
   }
   .poem-text-wrap::-webkit-scrollbar-thumb {
-    background: rgba(102, 0, 0, 0.6);
+    background: rgba(139, 26, 58, 0.6);
     border-radius: 4px;
   }
 
@@ -160,13 +158,12 @@
     font-size: clamp(1.1rem, 2.5vw, 1.35rem);
     font-weight: 600;
     line-height: 1.8;
-    color: #5a0000; /* Deep maroon/red matched to the header image text */
+    color: #5a0000;
     text-align: center;
-    white-space: pre-wrap; /* Preserves formatting and line breaks */
-    text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.6); /* Adds a subtle glow to make text pop */
+    white-space: pre-wrap;
+    text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.6);
   }
 
-  /* ── Back to Top button (shown only on last page) ── */
   .back-to-top {
     display: none;
     position: fixed;
@@ -199,19 +196,77 @@
     display: block;
   }
 
-  /* subtle fade at bottom of scroll area */
-  .poem-text-wrap::after {
-    content: '';
-    position: sticky;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 40px;
-    display: block;
-    background: linear-gradient(transparent, rgba(255,255,255,0.4));
-    pointer-events: none;
-    margin-top: -40px;
-    border-radius: 0 0 18px 18px;
+  .font-switcher {
+    position: fixed;
+    top: 36px;
+    left: 50px;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    align-items: flex-start;
+  }
+
+  .font-switcher-toggle {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.78rem;
+    letter-spacing: 0.18em;
+    color: rgba(139, 26, 58, 0.85);
+    background: transparent;
+    border: 1px solid rgba(139, 26, 58, 0.35);
+    border-radius: 30px;
+    padding: 7px 18px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    user-select: none;
+    white-space: nowrap;
+    text-transform: uppercase;
+  }
+
+  .font-switcher-toggle:hover {
+    background: rgba(139, 26, 58, 0.08);
+    border-color: rgba(139, 26, 58, 0.6);
+    color: #8B1A3A;
+  }
+
+  .font-switcher-panel {
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 8px;
+    background: rgba(255,255,255,0.12);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(139, 26, 58, 0.25);
+    border-radius: 14px;
+    padding: 10px 8px;
+    min-width: 190px;
+  }
+
+  .font-switcher-panel.open {
+    display: flex;
+  }
+
+  .font-option {
+    font-size: 1rem;
+    color: #5a0000;
+    padding: 6px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    border: none;
+    background: transparent;
+    text-align: left;
+    line-height: 1.3;
+  }
+
+  .font-option:hover {
+    background: rgba(139, 26, 58, 0.12);
+  }
+
+  .font-option.selected {
+    background: rgba(139, 26, 58, 0.18);
+    color: #8B1A3A;
   }
 </style>
 </head>
@@ -223,124 +278,76 @@
 
 <div class="page-counter" id="pageCounter">01 / 10</div>
 
+<div class="font-switcher" id="fontSwitcher">
+  <button class="font-switcher-toggle" onclick="toggleFontPanel()">Aa · Font</button>
+  <div class="font-switcher-panel" id="fontPanel">
+    <button class="font-option selected" data-font="'Cormorant Garamond', serif" onclick="setFont(this)" style="font-family:'Cormorant Garamond',serif">Cormorant Garamond</button>
+    <button class="font-option" data-font="'Great Vibes', cursive" onclick="setFont(this)" style="font-family:'Great Vibes',cursive">Great Vibes</button>
+    <button class="font-option" data-font="'Cinzel', serif" onclick="setFont(this)" style="font-family:'Cinzel',serif">Cinzel</button>
+    <button class="font-option" data-font="'IM Fell English', serif" onclick="setFont(this)" style="font-family:'IM Fell English',serif">IM Fell English</button>
+    <button class="font-option" data-font="'Playfair Display', serif" onclick="setFont(this)" style="font-family:'Playfair Display',serif">Playfair Display</button>
+    <button class="font-option" data-font="'Libre Baskerville', serif" onclick="setFont(this)" style="font-family:'Libre Baskerville',serif">Libre Baskerville</button>
+  </div>
+</div>
+
 <a class="nav-arrow up" id="upArrow" onclick="goPrev()">↑</a>
 <a class="nav-arrow" id="downArrow" onclick="goNext()">↓</a>
 <a class="back-to-top" id="backToTop" onclick="goTo(0)">↑ Back to Top</a>
 
-<section class="page" id="page-1" style="background-image: url('{% static 'images/OLNresponseindex.svg' %}');">
+<section class="page" id="page-1" style="background-image: url('{% static 'mobile/images/OLNresponseindex.webp' %}');">
 </section>
 
-<section class="page poem-page" id="page-2" style="background-image: url('{% static 'images/Responsetowindrushpoem.png' %}');">
+<section class="page poem-page" id="page-2" style="background-image: url('{% static 'mobile/images/Responsetowindrushpoem.webp' %}');">
   <div class="poem-text-wrap">
 <div class="poem-body">Response to Windrush  
 
 No more hush, hush  
-
 it's time to step up  
-
 stand up  
-
-  
-
 This is the hour  
-
 to take back our power  
-
 say it loud  
-
 say it proud  
-
-  
-
 I am living witness  
-
 to the wonder of 
-
 the God we're under  
-
-who dwells in all our hearts  
-
 Giving us the keys to his kingdom  
-
 With all his wisdom  
-
 I'm here for the living  
-
 Awaking all nations  
-
 into the One Love Nation 
-
 Yep, we ain't Jah Fakin'  
-
 We are the One Love Nation  
-
-  
-
 Response to Windrush  
-
 no more hush, hush  
-
-  
-
 Standing proud 
-
 As I’m singing  
-
 with the love 
-
 we're bringing  
-
-  
-
 Knowing on this land  
-
 This planet earth  
-
 I am sovereign from my birth  
-
-  
-
 Yes, remembering I am sovereign  
-
 A yet there is only one true King  
-
 And it's ‘im I'm forever serving  
-
-  
-
 I am loud hear me roar  
-
 Lion of Zion  
-
 Here to help the sheep awake  
-
 from their deep sleep  
-
 as they stand and gaze  
-
 at the mess we've made  
-
 of this garden of Eden  
-
-  
-
 Time for a quick rewind  
-
 Back to the beginning  
-
 When we all were singing  
-
 of the pure love  
-
 we're bringing  
-
 into the Palace of Reason  
-
 Yes, the New Garden of Eden</div>
   </div>
 </section>
 
-<section class="page poem-page" id="page-3" style="background-image: url('{% static 'images/ComeoneComeall.png' %}');">
+<section class="page poem-page" id="page-3" style="background-image: url('{% static 'mobile/images/ComeoneComeall.webp' %}');">
   <div class="poem-text-wrap">
 <div class="poem-body">Place your poem text here.
 
@@ -353,7 +360,7 @@ the visible area.</div>
   </div>
 </section>
 
-<section class="page poem-page" id="page-4" style="background-image: url('{% static 'images/winloseordraw.png' %}');">
+<section class="page poem-page" id="page-4" style="background-image: url('{% static 'mobile/images/winloseordraw.webp' %}');">
   <div class="poem-text-wrap">
 <div class="poem-body">We all know the score
 
@@ -411,7 +418,7 @@ Ever humble</div>
   </div>
 </section>
 
-<section class="page poem-page" id="page-5" style="background-image: url('{% static 'images/poemOnelovenation.png' %}');">
+<section class="page poem-page" id="page-5" style="background-image: url('{% static 'mobile/images/poemOnelovenation.webp' %}');">
   <div class="poem-text-wrap">
 <div class="poem-body">It's been a long time coming 
 And we're offering you all 
@@ -568,7 +575,7 @@ From a place of self-imposed separation</div>
   </div>
 </section>
 
-<section class="page poem-page" id="page-6" style="background-image: url('{% static 'images/Evolution.png' %}');">
+<section class="page poem-page" id="page-6" style="background-image: url('{% static device_type|add:'/images/Evolution.webp' %}');">
   <div class="poem-text-wrap">
 <div class="poem-body">Flowing like a sea of love
 Feeling connected to vibration
@@ -666,7 +673,7 @@ That they shall remember.</div>
   </div>
 </section>
 
-<section class="page poem-page" id="page-7" style="background-image: url('{% static 'images/Messengersfromjah.png' %}');">
+<section class="page poem-page" id="page-7" style="background-image: url('{% static 'mobile/images/Messengersfromjah.webp' %}');">
   <div class="poem-text-wrap">
 <div class="poem-body">A channeled response to your official recall!
 
@@ -749,7 +756,7 @@ At true splendour</div>
   </div>
 </section>
 
-<section class="page poem-page" id="page-8" style="background-image: url('{% static 'images/thenewearthseason.png' %}');">
+<section class="page poem-page" id="page-8" style="background-image: url('{% static 'mobile/images/thenewearthseason.webp' %}');">
   <div class="poem-text-wrap">
 <div class="poem-body">This is the New Earth Season
 & I've only one reason
@@ -961,7 +968,7 @@ Yes, it feels like Heaven.</div>
   </div>
 </section>
 
-<section class="page poem-page" id="page-9" style="background-image: url('{% static 'images/overseeingthereturn.png' %}');">
+<section class="page poem-page" id="page-9" style="background-image: url('{% static 'mobile/images/overseeingthereturn.webp' %}');">
   <div class="poem-text-wrap">
 <div class="poem-body">You can put your loaded gun in my hand
 But I ain't pulling no trigger
@@ -1111,7 +1118,7 @@ the One Love Nation</div>
   </div>
 </section>
 
-<section class="page poem-page" id="page-10" style="background-image: url('{% static 'images/HRHlady.png' %}');">
+<section class="page poem-page" id="page-10" style="background-image: url('{% static 'mobile/images/HRHlady.webp' %}');">
   <div class="poem-text-wrap">
 <div class="poem-body">Declaring her Majesty 
 
@@ -1332,6 +1339,30 @@ The One Love Nation</div>
 
   pages.forEach(p => observer.observe(p));
   updateUI(0);
+
+  // ── Font Switcher ──
+  function toggleFontPanel() {
+    const panel = document.getElementById('fontPanel');
+    panel.classList.toggle('open');
+  }
+
+  function setFont(btn) {
+    const font = btn.getAttribute('data-font');
+    document.querySelectorAll('.poem-body').forEach(el => {
+      el.style.fontFamily = font;
+    });
+    document.querySelectorAll('.font-option').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    document.getElementById('fontPanel').classList.remove('open');
+  }
+
+  // Close panel if clicking outside
+  document.addEventListener('click', e => {
+    const switcher = document.getElementById('fontSwitcher');
+    if (!switcher.contains(e.target)) {
+      document.getElementById('fontPanel').classList.remove('open');
+    }
+  });
 </script>
 </body>
 </html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Improved 3D Book - Less Gap</title>
+  <style>
+    body { margin: 0; overflow: hidden; background: #0f0b08; }
+    canvas { display: block; }
+    #info {
+      position: absolute; top: 15px; left: 15px; color: #ddd; font-family: system-ui;
+      background: rgba(0,0,0,0.7); padding: 12px; border-radius: 8px; z-index: 100;
+    }
+  </style>
+</head>
+<body>
+  <div id="info">Drag to rotate • Scroll to zoom • Click RIGHT side to flip</div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.134.0/examples/js/controls/OrbitControls.js"></script>
+
+  <script>
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    document.body.appendChild(renderer.domElement);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.1);
+    dirLight.position.set(10, 15, 12);
+    scene.add(dirLight);
+
+    const loader = new THREE.TextureLoader();
+    const pageW = 4.6;
+    const pageH = 6.2;
+    let currentPage = 0;
+    const totalPages = 14;
+
+    const bookGroup = new THREE.Group();
+    scene.add(bookGroup);
+
+    // Spine
+    const spineMat = new THREE.MeshPhongMaterial({ map: loader.load('bookspine.png'), shininess: 30 });
+    const spine = new THREE.Mesh(new THREE.BoxGeometry(0.5, pageH, 1.4), spineMat);
+    spine.position.x = -pageW * 0.5 - 0.25;
+    spine.rotation.y = Math.PI / 2;
+    bookGroup.add(spine);
+
+    // Covers
+    const coverMat = new THREE.MeshPhongMaterial({ color: 0x5c3d1f, shininess: 60 });
+    const frontCover = new THREE.Mesh(new THREE.BoxGeometry(pageW, pageH, 0.12), coverMat);
+    frontCover.position.z = 0.75;
+    bookGroup.add(frontCover);
+
+    const backCover = new THREE.Mesh(new THREE.BoxGeometry(pageW, pageH, 0.12), coverMat);
+    backCover.position.z = -0.75;
+    backCover.rotation.y = Math.PI;
+    bookGroup.add(backCover);
+
+    // Pages - tighter to spine
+    const pages = [];
+    for (let i = 0; i < totalPages; i++) {
+      const mat = new THREE.MeshPhongMaterial({
+        map: loader.load(i % 2 === 0 ? 'leftpage.png' : 'rightpage.png'),
+        shininess: 12
+      });
+      const page = new THREE.Mesh(new THREE.PlaneGeometry(pageW, pageH), mat);
+      
+      // Tighter positioning + slight offset toward spine
+      page.position.set(-0.15, 0, 0.08 + i * 0.005);
+      page.userData = { baseZ: page.position.z, index: i };
+      pages.push(page);
+      bookGroup.add(page);
+    }
+
+    camera.position.set(0, 2, 13);
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+
+    function updateThickness() {
+      const thickness = 0.8 + (currentPage / totalPages) * 1.0;
+      spine.scale.z = thickness;
+    }
+
+    function flipPage(forward = true) {
+      if (forward && currentPage < totalPages) {
+        const page = pages[currentPage];
+        let progress = 0;
+
+        const flipAnim = () => {
+          progress += 0.065;
+          const ease = 1 - Math.pow(1 - progress, 3);
+          
+          page.rotation.y = -Math.PI * 0.95 * ease;
+          page.position.x = -0.15 - 0.8 * ease;   // moves across during flip
+          
+          if (progress < 1) requestAnimationFrame(flipAnim);
+          else {
+            page.rotation.y = 0;
+            page.position.x = -0.15;
+            currentPage++;
+            updateThickness();
+          }
+        };
+        flipAnim();
+      } else if (!forward && currentPage > 0) {
+        currentPage--;
+        updateThickness();
+      }
+    }
+
+    window.addEventListener('click', (e) => {
+      if (e.clientX > window.innerWidth * 0.55) flipPage(true);
+      else if (e.clientX < window.innerWidth * 0.45) flipPage(false);
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    updateThickness();
+  </script>
+</body>
+</html>

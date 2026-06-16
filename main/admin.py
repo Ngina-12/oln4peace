@@ -2,7 +2,7 @@ from django.contrib import admin
 from .models import (
     Audio, Workbook, Article, Product, About,
     Book, GalleryPhoto, Film, MusicTrack, Chapter,
-    EmailSignup
+    EmailSignup, Poem, PoemImage
 )
 
 class ChapterInline(admin.TabularInline):
@@ -21,6 +21,15 @@ class EmailSignupAdmin(admin.ModelAdmin):
     list_display = ('email', 'date_submitted')  # Displays columns for email and submission date
     search_fields = ('email',)                 # Adds a search bar specifically for email lookups
     ordering = ('-date_submitted',)            # Shows the newest signups right at the top
+    
+class PoemImageInline(admin.TabularInline):
+    model = PoemImage
+    extra = 3 # How many empty slots to show by default
+
+@admin.register(Poem)
+class PoemAdmin(admin.ModelAdmin):
+    inlines = [PoemImageInline]
+    prepopulated_fields = {'slug': ('title',)}    
 
 admin.site.register(Audio)
 admin.site.register(Article)

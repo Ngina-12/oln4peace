@@ -116,6 +116,22 @@ class MusicTrack(models.Model):
     audio_file = models.FileField(upload_to='music/')
     cover_image = models.ImageField(upload_to='music_covers/', blank=True)
     
+class Poem(models.Model):
+    title = models.CharField(max_length=200)
+    slug = models.SlugField(unique=True)
+    theme_color = models.CharField(max_length=7, default="#FFFFFF")
+    
+    def __str__(self):
+        return self.title
+
+class PoemImage(models.Model):
+    poem = models.ForeignKey(Poem, related_name='images', on_delete=models.CASCADE)
+    image_file = models.ImageField(upload_to='poems/')
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ['order']
+    
 class EmailSignup(models.Model):
     email = models.EmailField(unique=True)
     date_submitted = models.DateTimeField(auto_now_add=True)

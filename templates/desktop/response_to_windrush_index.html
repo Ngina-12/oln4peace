@@ -4,1334 +4,525 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Response to Windrush • One Love Nation</title>
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,600&display=swap" rel="stylesheet">
+<title>Response to Windrush</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
 
-  html {
-    scroll-snap-type: y mandatory;
-    overflow-y: scroll;
-    height: 100%;
-  }
+body {
+  height: 100vh; width: 100vw;
+  background: url('{% static "desktop/images/bookbackground.png" %}') center/cover no-repeat fixed;
+  overflow: hidden;
+  position: relative;
+}
 
-  body {
-    height: 100%;
-    font-family: 'Great Vibes', cursive;
-    color: white;
-  }
+/* ── SCENE ── */
+.book-scene {
+  width: 920px; height: 650px;
+  position: absolute;
+  top: 0; bottom: 0; left: 0; right: 0;
+  margin: auto;
+  perspective: 2500px;
+  perspective-origin: 50% 35%; 
+  flex-shrink: 0;
+}
 
-  .page {
-    height: 100vh;
-    width: 100%;
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
-    position: relative;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-  }
+.book-pivot {
+  position: absolute; inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(6.5deg); 
+}
 
-  /* ── Page 1 ── */
-  #page-1 {
-    background-size: cover;
-    background-position: center center;
-    background-repeat: no-repeat;
-  }
+/* Ground shadow beneath the physical book cover casing */
+.book-pivot::after {
+  content: '';
+  position: absolute;
+  bottom: -35px; left: 2%; width: 96%; height: 50px;
+  background: radial-gradient(ellipse, rgba(0,0,0,0.6) 0%, transparent 75%);
+  transform: rotateX(-6.5deg) scaleY(0.3);
+  pointer-events: none;
+}
 
-  /* ── Nav dots ── */
-  .nav-dots {
-    position: fixed;
-    right: 20px;
-    top: 50%;
-    transform: translateY(-50%);
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    z-index: 100;
-  }
+/* ── HARDCOVER CASING ── */
+.book-cover {
+  position: absolute;
+  inset: 0;
+  background: #4a1a00; /* Rich leather/wood base color */
+  border-radius: 12px;
+  box-shadow: 
+    0 15px 35px rgba(0,0,0,0.55),
+    inset 0 0 20px rgba(0,0,0,0.4);
+  transform: translateZ(0px);
+}
+/* Subtle center fold indentation line on the outside leather cover */
+.book-cover::after {
+  content: '';
+  position: absolute;
+  left: 458px; top: 0; width: 4px; height: 100%;
+  background: rgba(0,0,0,0.35);
+  box-shadow: 1px 0 2px rgba(255,255,255,0.05);
+}
 
-  .dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: rgba(255,204,0,0.4);
-    border: 1.5px solid rgba(255,204,0,0.7);
-    cursor: pointer;
-    transition: all 0.3s ease;
-  }
+/* ── PAGES LAYER ── */
+.pages-layer {
+  position: absolute; 
+  left: 10px; top: 10px;
+  width: 900px; height: 630px;
+  transform-style: preserve-3d;
+}
 
-  .dot.active {
-    background: #ffcc00;
-    transform: scale(1.4);
-  }
+/* ── LEFT PAGE ── */
+.left-page {
+  position: absolute;
+  left: 0; top: 0;
+  width: 450px; height: 100%;
+  background-color: #e5c378;
+  background-image: url('{% static "desktop/images/leftpage.png" %}');
+  background-position: 1px 0;
+  background-size: calc(100% + 2px) 100%;
+  background-repeat: no-repeat;
+  padding: 50px 52px 38px 58px;
+  overflow: hidden;
+  color: #3d1a00;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.88rem; line-height: 1.78;
+  cursor: pointer;
+  z-index: 5;
+  transform: translateZ(4px); 
+  box-shadow:
+    inset -45px 0 40px rgba(38,12,0,0.25), 
+    inset -10px 0 12px rgba(0,0,0,0.12),
+    -4px 4px 10px rgba(0,0,0,0.2);
+  border-radius: 5px 0 0 8px;
+}
 
-  /* ── Arrow navigation ── */
-  .nav-arrow {
-    position: fixed;
-    bottom: 36px;
-    right: 50px;
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 1rem;
-    letter-spacing: 0.1em;
-    color: #ffcc00;
-    background: rgba(0,0,0,0.25);
-    border: 1.5px solid rgba(255,204,0,0.5);
-    border-radius: 40px;
-    padding: 10px 28px;
-    backdrop-filter: blur(8px);
-    cursor: pointer;
-    z-index: 100;
-    transition: all 0.3s ease;
-    text-decoration: none;
-    user-select: none;
-  }
+/* ── FLIP CARD ── */
+.flip-card {
+  position: absolute;
+  left: 450px; top: 0;
+  width: 450px; height: 100%;
+  transform-style: preserve-3d;
+  transform-origin: left center;
+  transform: translateZ(4px); 
+  transition: transform 0.56s cubic-bezier(0.35, 0, 0.28, 1);
+  cursor: pointer;
+  z-index: 10;
+}
+.flip-card.flipping { transform: translateZ(4px) rotateY(-180deg); }
 
-  .nav-arrow:hover {
-    background: rgba(255,204,0,0.2);
-    border-color: #ffcc00;
-    color: #fff;
-  }
+/* Dynamic page shadow during active flip cycle */
+.flip-card::after {
+  content: '';
+  position: absolute; inset: 0;
+  z-index: 25; pointer-events: none;
+  background: linear-gradient(to right, rgba(0,0,0,0.3) 0%, transparent 35%);
+  opacity: 0;
+  transition: opacity 0.56s ease;
+  border-radius: 0 5px 8px 0;
+}
+.flip-card.flipping::after { opacity: 1; }
 
-  .nav-arrow.up {
-    bottom: auto;
-    top: 36px;
-    right: 50px;
-  }
+/* ── FLIP FACES ── */
+.flip-face {
+  position: absolute; inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+  color: #3d1a00;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.88rem; line-height: 1.78;
+}
 
-  .page-counter {
-    position: fixed;
-    bottom: 36px;
-    left: 50px;
-    font-family: 'Cormorant Garamond', serif;
-    font-style: italic;
-    font-size: 0.85rem;
-    color: rgba(255,204,0,0.7);
-    letter-spacing: 0.15em;
-    z-index: 100;
-  }
+/* Front Face (Right Page) */
+.flip-face-front {
+  background-color: #e5c378;
+  background-image: url('{% static "desktop/images/rightpage.png" %}');
+  background-position: -1px 0;
+  background-size: calc(100% + 2px) 100%;
+  background-repeat: no-repeat;
+  padding: 50px 58px 38px 52px;
+  border-radius: 0 5px 8px 0;
+  box-shadow:
+    inset 45px 0 40px rgba(38,12,0,0.25), 
+    inset 10px 0 12px rgba(0,0,0,0.12),
+    4px 4px 10px rgba(0,0,0,0.2);
+}
 
-  /* ── Poem text containers & Pages ── */
-  .poem-page {
-    background-size: cover;
-    background-position: center top; /* Ensures the header text in the image is always at the top */
-    background-repeat: no-repeat;
-    justify-content: flex-start; /* Aligns content to start from the top */
-    padding-top: 26vh; /* Pushes the scrollable container exactly below the printed image header */
-  }
+/* Back Face (Turns into Next Left Page) */
+.flip-face-back {
+  transform: rotateY(180deg);
+  background-color: #e5c378;
+  background-image: url('{% static "desktop/images/leftpage.png" %}');
+  background-position: 1px 0;
+  background-size: calc(100% + 2px) 100%;
+  background-repeat: no-repeat;
+  padding: 50px 52px 38px 58px;
+  border-radius: 5px 0 0 8px;
+  box-shadow:
+    inset -45px 0 40px rgba(38,12,0,0.25),
+    inset -10px 0 12px rgba(0,0,0,0.12),
+    -4px 4px 10px rgba(0,0,0,0.2);
+}
 
-  .poem-text-wrap {
-    position: relative;
-    z-index: 5;
-    width: 88%;
-    max-width: 650px;
-    margin: 0 auto 5vh auto;
-    /* Soft, light frosted-glass panel to contrast with the dark red text and gold background */
-    background: rgba(255, 255, 255, 0.25);
-    backdrop-filter: blur(12px) saturate(1.2);
-    -webkit-backdrop-filter: blur(12px) saturate(1.2);
-    border: 1px solid rgba(255, 255, 255, 0.5);
-    border-radius: 18px;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.2);
-    
-    /* Inner scroll */
-    max-height: 64vh;
-    overflow-y: auto;
-    padding: 2rem 1.8rem;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(102, 0, 0, 0.5) transparent;
-  }
+/* ── SPINE HINGE Overlay ── */
+.spine-hinge {
+  position: absolute;
+  left: 438px; top: 0;
+  width: 24px; height: 100%;
+  background: linear-gradient(to right, 
+    rgba(0,0,0,0.22) 0%, 
+    rgba(0,0,0,0.05) 45%,
+    rgba(0,0,0,0.0) 50%,
+    rgba(0,0,0,0.05) 55%,
+    rgba(0,0,0,0.22) 100%);
+  z-index: 40; /* Elevated above all turning elements to act as the root binding gutter */
+  pointer-events: none;
+}
 
-  .poem-text-wrap::-webkit-scrollbar {
-    width: 6px;
-  }
-  .poem-text-wrap::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  .poem-text-wrap::-webkit-scrollbar-thumb {
-    background: rgba(102, 0, 0, 0.6);
-    border-radius: 4px;
-  }
+/* ── PAGE NUMBER ── */
+.page-num {
+  position: absolute; bottom: 18px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.68rem; color: rgba(100,55,10,0.52);
+  letter-spacing: 0.12em;
+}
+.left-page      .page-num { left: 22px; }
+.flip-face-front .page-num { right: 22px; }
+.flip-face-back  .page-num { left: 22px; }
 
-  .poem-body {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: clamp(1.1rem, 2.5vw, 1.35rem);
-    font-weight: 600;
-    line-height: 1.8;
-    color: #5a0000; /* Deep maroon/red matched to the header image text */
-    text-align: center;
-    white-space: pre-wrap; /* Preserves formatting and line breaks */
-    text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.6); /* Adds a subtle glow to make text pop */
-  }
+/* ── TYPOGRAPHY ── */
+.page-title {
+  font-family: 'Great Vibes', cursive;
+  font-size: 1.78rem; color: #8B0000;
+  text-align: center; margin-bottom: 0.6rem; line-height: 1.2;
+}
+.page-subtitle {
+  font-size: 0.63rem; letter-spacing: 0.2em;
+  text-transform: uppercase; color: #a87820;
+  text-align: center; margin-bottom: 0.95rem;
+}
+.poem-stanza { margin-bottom: 0.88rem; font-style: italic; }
+.poem-stanza p { margin-bottom: 0.13rem; }
+.prose-block { margin-bottom: 0.88rem; font-size: 0.85rem; line-height: 1.72; text-align: justify; }
+.drop-cap::first-letter {
+  font-family: 'Great Vibes', cursive; font-size: 3.1rem;
+  float: left; line-height: 0.75; margin-right: 5px;
+  color: #8B0000; padding-top: 5px;
+}
+.section-rule { width: 60%; margin: 0.55rem auto 0.85rem; border: none; border-top: 1px solid rgba(139,0,0,0.25); }
+.index-list { list-style: none; margin-top: 0.3rem; }
+.index-list li {
+  display: flex; align-items: baseline; justify-content: space-between;
+  border-bottom: 1px dotted rgba(74,28,0,0.25);
+  padding: 0.28rem 0; font-size: 0.81rem;
+}
+.index-list li a { color: #8B0000; text-decoration: none; font-family: 'Cormorant Garamond', serif; font-weight: 500; flex: 1; transition: color 0.2s; }
+.index-list li a:hover { color: #c0392b; text-decoration: underline; }
+.idx-num { font-size: 0.73rem; color: #a87820; letter-spacing: 0.07em; margin-left: 0.45rem; flex-shrink: 0; }
 
-  /* ── Back to Top button (shown only on last page) ── */
-  .back-to-top {
-    display: none;
-    position: fixed;
-    bottom: 90px;
-    left: 50%;
-    transform: translateX(-50%);
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 0.9rem;
-    letter-spacing: 0.15em;
-    color: #ffcc00;
-    background: rgba(0,0,0,0.3);
-    border: 1.5px solid rgba(255,204,0,0.55);
-    border-radius: 40px;
-    padding: 10px 28px;
-    backdrop-filter: blur(8px);
-    cursor: pointer;
-    z-index: 100;
-    transition: all 0.3s ease;
-    text-decoration: none;
-    user-select: none;
-  }
-
-  .back-to-top:hover {
-    background: rgba(255,204,0,0.2);
-    border-color: #ffcc00;
-    color: #fff;
-  }
-
-  .back-to-top.visible {
-    display: block;
-  }
-
-  /* subtle fade at bottom of scroll area */
-  .poem-text-wrap::after {
-    content: '';
-    position: sticky;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 40px;
-    display: block;
-    background: linear-gradient(transparent, rgba(255,255,255,0.4));
-    pointer-events: none;
-    margin-top: -40px;
-    border-radius: 0 0 18px 18px;
-  }
+/* ── NAV CONTROLS ── */
+.nav-controls {
+  position: absolute; bottom: -58px; left: 50%;
+  transform: translateX(-50%);
+  display: flex; align-items: center; gap: 20px; z-index: 300;
+}
+.nav-btn {
+  background: rgba(44,31,20,0.85); border: 1px solid rgba(212,175,55,0.6);
+  color: #d4af37; font-family: 'Cormorant Garamond', serif;
+  font-size: 0.87rem; letter-spacing: 0.1em;
+  padding: 7px 22px; border-radius: 3px; cursor: pointer; white-space: nowrap;
+  transition: background 0.2s, color 0.2s;
+}
+.nav-btn:hover  { background: rgba(44,31,20,0.98); color: #f0d060; }
+.nav-btn:disabled { opacity: 0.3; cursor: default; }
+.page-indicator {
+  color: rgba(212,175,55,0.85); font-family: 'Cormorant Garamond', serif;
+  font-size: 0.82rem; letter-spacing: 0.13em; min-width: 85px; text-align: center;
+}
 </style>
 </head>
 <body>
 
-<nav class="nav-dots" id="navDots">
-  <div class="dot" onclick="goTo(0)" title="Page 1"></div><div class="dot" onclick="goTo(1)" title="Page 2"></div><div class="dot" onclick="goTo(2)" title="Page 3"></div><div class="dot" onclick="goTo(3)" title="Page 4"></div><div class="dot" onclick="goTo(4)" title="Page 5"></div><div class="dot" onclick="goTo(5)" title="Page 6"></div><div class="dot" onclick="goTo(6)" title="Page 7"></div><div class="dot" onclick="goTo(7)" title="Page 8"></div><div class="dot" onclick="goTo(8)" title="Page 9"></div><div class="dot" onclick="goTo(9)" title="Page 10"></div>
-</nav>
+<div class="book-scene">
+  <div class="book-pivot">
+    
+    <div class="book-cover"></div>
 
-<div class="page-counter" id="pageCounter">01 / 10</div>
+    <div class="pages-layer">
+      <div class="spine-hinge"></div>
 
-<a class="nav-arrow up" id="upArrow" onclick="goPrev()">↑</a>
-<a class="nav-arrow" id="downArrow" onclick="goNext()">↓</a>
-<a class="back-to-top" id="backToTop" onclick="goTo(0)">↑ Back to Top</a>
+      <div class="left-page" id="leftPage"></div>
 
-<section class="page" id="page-1" style="background-image: url('{% static 'images/OLNresponseindex.svg' %}');">
-</section>
+      <div class="flip-card" id="flipCard">
+        <div class="flip-face flip-face-front" id="faceFront"></div>
+        <div class="flip-face flip-face-back"  id="faceBack"></div>
+      </div>
+    </div>
 
-<section class="page poem-page" id="page-2" style="background-image: url('{% static 'images/Responsetowindrushpoem.png' %}');">
-  <div class="poem-text-wrap">
-<div class="poem-body">Response to Windrush  
-
-No more hush, hush  
-
-it's time to step up  
-
-stand up  
-
-  
-
-This is the hour  
-
-to take back our power  
-
-say it loud  
-
-say it proud  
-
-  
-
-I am living witness  
-
-to the wonder of 
-
-the God we're under  
-
-who dwells in all our hearts  
-
-Giving us the keys to his kingdom  
-
-With all his wisdom  
-
-I'm here for the living  
-
-Awaking all nations  
-
-into the One Love Nation 
-
-Yep, we ain't Jah Fakin'  
-
-We are the One Love Nation  
-
-  
-
-Response to Windrush  
-
-no more hush, hush  
-
-  
-
-Standing proud 
-
-As I’m singing  
-
-with the love 
-
-we're bringing  
-
-  
-
-Knowing on this land  
-
-This planet earth  
-
-I am sovereign from my birth  
-
-  
-
-Yes, remembering I am sovereign  
-
-A yet there is only one true King  
-
-And it's ‘im I'm forever serving  
-
-  
-
-I am loud hear me roar  
-
-Lion of Zion  
-
-Here to help the sheep awake  
-
-from their deep sleep  
-
-as they stand and gaze  
-
-at the mess we've made  
-
-of this garden of Eden  
-
-  
-
-Time for a quick rewind  
-
-Back to the beginning  
-
-When we all were singing  
-
-of the pure love  
-
-we're bringing  
-
-into the Palace of Reason  
-
-Yes, the New Garden of Eden</div>
   </div>
-</section>
 
-<section class="page poem-page" id="page-3" style="background-image: url('{% static 'images/ComeoneComeall.png' %}');">
-  <div class="poem-text-wrap">
-<div class="poem-body">Place your poem text here.
-
-Each line break will be preserved
-as you type or paste the poem.
-
-Scroll down to read more stanzas
-when the poem is longer than
-the visible area.</div>
+  <div class="nav-controls">
+    <button class="nav-btn" id="prevBtn" onclick="turnPage(-1)" disabled>← Prev</button>
+    <span class="page-indicator" id="pageIndicator">pp. 1 – 2</span>
+    <button class="nav-btn" id="nextBtn" onclick="turnPage(1)">Next →</button>
   </div>
-</section>
-
-<section class="page poem-page" id="page-4" style="background-image: url('{% static 'images/winloseordraw.png' %}');">
-  <div class="poem-text-wrap">
-<div class="poem-body">We all know the score
-
-When you know what it's for
-
-Then when you're having a draw
-
-You're neither winner nor loser
-
-See me Mr Accuser
-
-Just 'cos ya think me user
-
-Trust me I am no abuser
-
-of the gifts we're given
-
-And I am never forgetting
-
-Where I come from
-
-Ya know the place
-
-Where we all belong
-
-If you're thinking differently
-
-I am sorry but you're wrong
-
-This ain't no bitter roots song
-
-And it won't take long
-
-'Cos I'm here to convince you
-
-This time is for collaboration
-
-We are the new generation
-
-Coming together
-
-United in prayer
-
-No more religions
-
-Just remembering
-
-Our own true
-
-(sovereign-divine) nature 
-
-Infinitely worthy
-
-Ever humble</div>
-  </div>
-</section>
-
-<section class="page poem-page" id="page-5" style="background-image: url('{% static 'images/poemOnelovenation.png' %}');">
-  <div class="poem-text-wrap">
-<div class="poem-body">It's been a long time coming 
-And we're offering you all 
-An open invitation 
-Come join the 
-One Love Nation 
-  
-Step out of fear 
-& into love 
-In this you will feel God above 
-In your hearts 
-& in your minds 
-In the verses of these rhymes 
-  
-Sing all the songs of times gone by 
-When peace was the premium  
-All were glad to pay 
-To feel the darkness fall away 
-  
-Let go of what does not serve 
-Be it subjective, objective, adjective or verb 
-I hope your hearing every word 
-'Cos these are songs to guide your heart 
-So we can make a brand-new start 
-  
-Release all pain and suffering 
-No longer feeding into them 
-And all the horrors they would bring 
-Into this grand illusion 
-Of your own imagining 
-Your self separation 
-Again & again 
-& again & again 
-& again…. 
-  
-This is the  
-One Love Nation 
-Watch us dancing for the creation 
-Of the planet of our dreams 
-With love bursting out 
-Through all it seems 
-  
-Radical Shifts 
-Are happening 
-New Paradigms 
-Worth entering 
-Right Here  
-Right Now 
-Not some future date 
-This ain't up for debate! 
-  
-No time for sitting on the fence 
-Or lying there at the gate 
-The door is open wide 
-All you need do 
-Is walk right inside 
-Trust in your heart 
-Find the voice within 
-  
-And as you do 
-Let's start to sing in a 
-New vibration  
-Of love & appreciation 
-Love your fellow citizens 
-Of Earth Ship Satellite 
-  
-You see the twinkle 
-Of the stars at night 
-& wonder why they shine so bright? 
-They know who you are! 
-And where you're from! 
-They're here to remind you all night long 
-  
-But often you would rather sleep 
-So attached to the nightmares 
-Made to scare in feelings 
-So frightened of what change will bring 
-Worried that you just can't sing 
-Your fear of rejection 
-Break for the rhythm section 
-Yes, your fear of rejection 
-Has no basis or foundation 
-Here at the 
-One Love Nation 
-  
-Where child like curiosity 
-Is enough to open up the keys 
-To your true identity 
-Your true divinity 
-Remember what you see in me 
-Absolute transparency  
-Into me see ~ Divinity 
-Your own true nature 
-  
-Through Bhakti you can come full circle 
-Like Alfa and Omega 
-Be you the Queen of Sheba 
-Or a beggar on the street 
-Once you connect the dots 
-All will be dancing at your feet 
-Feeling the love your bringing 
-With the sweet songs your singing 
-  
-Om Shiva Shakti Om 
-Loka Samasta 
-As a Rasta 
-Chanting down Babylon 
-Lakshmi & Saraswati 
-Cherubim & Seraphim 
-Angels from heaven 
-Need no appreciation 
-  
-Often it's a thankless task 
-Helping the frightened 
-See through their terrifying masks 
-Especially when they never asked 
-  
-Yet angels sing in 
-Trust & Faith 
-Patience & Kindness 
-Without debate 
-Knowing however long it takes 
-It will never be too late 
-For time is mere illusion 
-  
-And there is nothing that you can do wrong 
-So, if for now you prefer a different song 
-We'll still be here 
-For you to join another year 
-Once you no longer want to hear 
-The lies of the corruptors 
-Exhausted by their every move 
-To bore fear right into you 
-Finally prepared to make the leap 
-To awaken from your ancient sleep 
-  
-My darling child 
-My baby sheep 
-Rest with the Lion 
-If you can 
-In a field beyond reason 
-Expanded and shining bright 
-So, you may be a guiding light 
-For future generations 
-Of the One Love Nation 
-  
-Like the stars shining in the night 
-Acting as reminder 
-To those still trapped with locked in fear 
-That God is real 
-& love can hear 
-their cries of desperation 
-From a place of self-imposed separation</div>
-  </div>
-</section>
-
-<section class="page poem-page" id="page-6" style="background-image: url('{% static 'images/Evolution.png' %}');">
-  <div class="poem-text-wrap">
-<div class="poem-body">Flowing like a sea of love
-Feeling connected to vibration
-Moving like the ocean tide
-Greeting the rocky shore
-Slowly breaking down resistance
-After some millennia
-sands can slip through glass devices
-turning mountains into mole hills
-Through the glass all can see
-under microscopic lens
-Sand is glass
-every molecule
-Shifting slowly or fast as lightning
-Through the vehicle of raising vibration
-Be careful what you do and say
-Reality’s the choice you make
-From the stand point of your mind
-Chattering gibberish over half the time
-Once you’re no longer
-Tuning into chimp, monkey & his kin
-Enjoy the silence
-That’s your right
-Expand your heart
-See the light.
-
-These songs are for the brave
-Brothers and sisters
-Wanting to lead the way
-Showing the rest how to behave
-Until the game is over….
-
-But seriously, what ya waiting for
-Surely war’s become a bore.
-Even for the leaders
-See it in their faces?
-Clinging to trophies of the past
-Knowing this can’t last
-Ancestors into Kings & Queens
-Today we’d call them
-Dirty stinking rotten thieves
-Ill-gotten gains
-They now call treasures
-But what a price they have to pay
-Too afraid to live amongst us
-Or on the streets of London.
-Needing armed protection
-MILITARY ENSLAVEMENT
-Bunkers for fear what’s happening on the street
-Plans to go underground
-Like rats with diamonds
-Believing the false light they’re generating
-Is enough to sustain them
-Boy, that’s some price they’re paying
-A powerful separation
-Requires radical change of heart
-Precision double bypass
-A brand new start
-Swapping crowns & palaces
-For
-FREEDOM
-
-Releasing them from FEAR of death
-Connecting with the field of love
-Through their own breath
-No more drinking in blood like vampires
-Sure, blood will run dry
-Knowing death’s a lie
-I invite you
-Come play with us
-You’re forgiven all exploitation
-All the lives you thought you’d taken
-You’re mistaken
-As every soul’s eternal
-There’s still room at the table
-When you’re ready to forget
-The old dimension
-Ya hear me mention?
-A new one’s waiting
-The lovevibration
-Calling you to enter
-The One Love  Nation.
-No borders
-No more WARS
-Just sharing & caring for all
-Our sisters & brothers
-For we are lovers
-Gently welcoming
-All those who believed in sin
-Releasing them from suffering
-Easing pain, opening space
-Where the DIVINE can enter in
-Offering them GRACE
-That they shall remember.</div>
-  </div>
-</section>
-
-<section class="page poem-page" id="page-7" style="background-image: url('{% static 'images/Messengersfromjah.png' %}');">
-  <div class="poem-text-wrap">
-<div class="poem-body">A channeled response to your official recall!
-
-Hope you're hearing loud and clear
-There will be no more buying into fear!
-We have a few choice words
-For you who have imperialised the planet
-Without his command
-
-This is ultimate reality 
-Have your chap go fetch ya a cuppa tea
-
-One law for all
-As above so below
-If you can't follow this
-You'll have to go
-
-A worldwide audience
-Watched in wonder
-At the intergalatic spectacle
-An alien creature entered into your house of pain
-One who is not scared to call me by name
-
-Now televised and recorded into fact
-Was how the word made you react
-Yes we saw you all
-As my preacher spoke in your house of prayer
-
-You felt how he got so excited
-As he repeated, then highlighted
-The essence is love
-Over & over
-A metaphorical
-Home run!
-Boy that brother was having fun
-He smashed it right out the park
-Beyond all boundaries you have made
-With fearless momentum
-Asserting the innocent remark
-When love rules
-The old ways
-Will not fit in
-For those still
-Fantasising of the good old days
-Still hypnotised by all your charms
-His words must have hurt
-And him appear all arms
-Waving as he put his spin
-On the end
-Of needless suffering
-
-But you know this already
-Yet you refuse to let truth fully penetrate
-That's why over time
-Your faces are so filled with hate
-Evil eyes
-Sharpened teeth
-Your insides cannot lie
-Even with all your material wealth
-Haven't you heard 
-Real wealth is health
-And true health 
-Is peace of mind
-and an open heart!
-Lucky for you
-It's never too late to start
-
-Once you fully understand
-One soul is more precious
-Than all your lands
-You will no longer
-Give commands
-And yes, when you're ready
-To fully surrender
-You will be received
-By Heaven
-And you will
-Finally bow
-At true splendour</div>
-  </div>
-</section>
-
-<section class="page poem-page" id="page-8" style="background-image: url('{% static 'images/thenewearthseason.png' %}');">
-  <div class="poem-text-wrap">
-<div class="poem-body">This is the New Earth Season
-& I've only one reason
-'cos it's time for peace & harmony
-in the world that God has gifted me
-as I set all his children free
-as I step into full responsibility
-& move with agility
-Dancing in devotion
-Juicing on E motion
-Don't need no love potion
-Once you know how to truly pray
-I'm a spiritual master
-And I've only one thing to ask ya
-Remember who you are!
-
-Ain't no superstar
-Can't play no guitar
-I'm a chanting singer
-& I'm only a beginner
-Childlike in innocence
-Chose to drop my defence
-Trusting in
-Pure Loving Presence
-
-Close your eyes
-& open your hearts
-& lets go back to the start
-
-The new earth season
-& I've only one reason
-'cos it's time for
-Peace & harmony
-As I set all God's children
-Free
-as I step into full responsibility
-Moving with agility
-Feeling our divinity
-Dancing with emotion
-Bowing in devotion
-No need for a love potion
-
-Supply is on the inside
-Built in apothecary
-Mystical 
-Majestical
-It's time for the never ending festival
-Coming together whatever the weather
-Singing songs of celebration
-@ the One Love Nation
-
-Songs without endings
-
-Singing in
-Praise love & gratitude 
-It's our permanent attitude
-Can I get you in the mood
-For sweet love making
-Offerings of love
-Not taking
-'cos we know
-Jah ain't fakin'
-He knew what he was making
-Allowed us time
-'til we're ready to see
-us and mine
-as all the same thing
-
-Let's go back to the beginning
-When all we did
-Was sing our song
-All day long
-Knowing that we all belong
-Loving our fellow man
-No need to rob
-No need to scam
-
-Love is
-Ever abundant
-Limitless 
-Once you know it
-It's the best
-You have no interest in illusions
-
-Ever present
-Neverending
-Limitless
-Feel it pounding in your chest?
-Right in the centre
-This is where we enter
-into
-Infinity
-
-Trust in me & you will see
-The light inside you
-No man made laws can bind you
-Or confine you
-Once you're juicing on the inside
-You understand this plane
-Is just a ride
-So be light hearted
-As we go back
-To where we started 
-
-to the Garden of Eden
-Yes, come now all God's children
-I'm just a yoga teacher
-Bendy Bhakti
-Nice to meet ya
-Sing a long with me some
-& you'll learn to have some fun
-As worship leads to Joy
-Like a brand new toy
-Diving into reverence
-Bathing in the bliss 
-Singing with a pure heart
-Let's take it back to the start
-
-Join in with the chorus
-We're Angels
-You can't bore us!
-We'll aleve you of your problems
-When you tune into the chorus
-Go deeper on the inside
-Letting go of what don't feel right
-Re-writing the story
-That was founded
-And compounded
-in misery
-Remembering what it felt like
-Before the separation
-
-Back to the 
-One Love Nation
-Yes, feel the love vibration
-It's the only true sensation
-& this is what you're based on
-No need for full explanations
-All has been forgiven
-In the land of the 
-Almighty
-
-Now just play nicely!
-'Cos we're all God's children
-& that's is what we're here for
-So go get creative
-Marvel at the wonders
-Connect with your own
-Inner Mystic
-
-Trust
-There's no mistaking
-Just misunderstanding
-It's time to overstand
-Trust in the almighty
-Christ on the inside
-No need to run
-No need to hide
-When he is ever 
-By your side
-Acting as your inner guide
-Some call it Holy Spirit
-As you learn to recognise it
-You know where to find it
-Turn your back to the illusion
-That there was ever separation
-
-Re-join and rejoice
-As you return
-to the One Love Nation
-Now that's enough information
-
-Time to just
-Be love
-Give love
-Be love
-Sing love
-Feel love
-Trust love
-Open to open
-in the never ending cycle
-Of giving & receiving
-No more thieving
-Nor enslaving
-
-Now don't that feel amazing?
-Releasing the old story
-Laughing in the face of fear
-So hard that you shed a tear
-Of joy & laughter
-
-That's how it is here
-In the ever after
-Here @ the Rainbow's End 
-Yes, come with me my friend
-Let's keep it plain & simple
-Just like a baby's dimple
-As it smiles with shiny eyes
-Happy just to be alive
-Surrendered to the wonder
-Can you hear the thunder?
-It's the pounding of your heart
-Leading you back to the start!
-
-Return of innocence 
-Isn't it magnificent?
-Abiding in God's presence
-Yes, it feels like Heaven.</div>
-  </div>
-</section>
-
-<section class="page poem-page" id="page-9" style="background-image: url('{% static 'images/overseeingthereturn.png' %}');">
-  <div class="poem-text-wrap">
-<div class="poem-body">You can put your loaded gun in my hand
-But I ain't pulling no trigger
-Now go figure
-
-I ain't no politican
-I'm the real deal
-& Jah is my maker
-See we all his children
-All Kings and Queens
-In our own sovereignty 
-
-& that's how it should be
-where everyone is free
-over land or sea
-That's how it must be!
-Same as every other creature
-
-So we ain't paying no taxes
-We're not listening to false laws
-that we never asked for
-No more buying into propaganda
-
-The more honest natural law
-is something ya may 'ave saw
-see me a true world leader
-& i'm doing you a favour
-
-I'm here for you
-to help ya see the flaw
-in your behaviour
-I ain't no saviour
-
-For the choice is yours
-It's that plain and simple
-
-I ain't signed to no label
-You copy that Major
-(oops I mean)
-All them under soul
-movers and shakers
-shuffling for favours
-promising false promises
-
-Who on Earth sent ya?
-Have you met our maker?
-'cos to follow in his footsteps
-is to truly know
-he placed himself inside ya
-
-If you just Relax & Listen 
-He will tell ya
-Our mission
-is
-sweet love, sweet ;love
-(are you feeling?)
-sweet love, sweet love
-Calling all angels
-join in with the chorus
-
-if you tried the plant ganga
-back in your college days
-if you were ready to be
-lead through the maze
-down through the rabbit hole
-if you were brave enough
-to let it in- you'd know
-we were all placed here on Earth
-to dance & sing
-
-All Praise to the one true King
-with all our holy bredren
-Respect & Praise
-to the almighty
-Jah - rastafari
-
-It don't matter if ya can't see us
-Ya hear me that's enough
-slowly breathing in some
-of the essence of our being
-connecting to the Christ within
-
-Not selling or mis-using
-trading with the wrong side
-This is the age of transparency
-so if you know your history
-Who the Hell do you think I am?
-I'm no slave enchanter
-I ain't no paid pied piper
-Just the truth of my insights
-no you can't run
-you can't hide
-
-Lucky for you
-I'm a real world leader
-& I'm no taker
-I'm no deal breaker
-I've been speaking with our maker
-If you are ready?
-We can set out
-a restitution deal
-resolution of all conflicts plan…
-Just love & respect ya fellow man!
-
-I'm here for all hearts & minds
-Just like the Queen Grand-daughter in  law preacher
-I ain't no defeater
-& this ain't no game I'm playing
-we're singing songs of freedom
-
-For all god's children
-yes we're letting you of light Lee
-sometimes outta sight Lee
-don't wanna fight ye
-
-Ain't saving for the future
-we outside of that programme
-no more BBC
-for me longtime ago
-do ya hear me though?
-
-That & all the other pills that you're pushing
-I refuse to swallow
-I hope you're listening carefully
-as this is my prayer for thee
-from my almighty to
-thee almighty
-don't be scared now
-You're entity to show him that you love me
-
-Relax & understand 
-I ain't no living man
-you can't silence or make demands
-I'm spirit vibration 
-pouring through the mouths
-of all open channels
-
-Can you get a handle on
-the errors of your ways?
-Ain't no judgment day
-& no need to pay rent
-Once you own your own story
-
-Dropped the separation
-& joined
-the One Love Nation</div>
-  </div>
-</section>
-
-<section class="page poem-page" id="page-10" style="background-image: url('{% static 'images/HRHlady.png' %}');">
-  <div class="poem-text-wrap">
-<div class="poem-body">Declaring her Majesty 
-
-Endtroducing  
-
-HRH Lady Hindsight 
-
-formerly  
-
-Miss Mouth Almighty 
-
-aka Outta Sight Lee 
-
-Queen of Insights 
-
-Reclaiming our Divinity 
-
-Proclaiming our Sovereignty 
-
-  
-
-Releasing false identities 
-
-  
-
-Back to the Light Lee 
-
-  
-
-Me no wanna fight ye 
-
-Just wanna live in unity 
-
-Where land meets sea 
-
-Where all are welcome 
-
-to join the celebration of 
-
-the splendour of creation 
-
-Yes, the 
-
-One Love Plant Nation 
-
-  
-
-Feel the positive vibration 
-
-'cos here we recognise 
-
-we all relations 
-
-All brothers & sisters 
-
-Here to sing & harmonise 
-
-Release the past 
-
-with open eyes 
-
-Bring in the new 
-
-re-set the clock 
-
-Conscious Lee 
-
-Selecting a new timeline 
-
-Where all are free 
-
-Living & singing & praying 
-
-In perfect harmony 
-
-  
-
-Whistling with birds 
-
-Dancing with the dolphins 
-
-Sleeping with the lion 
-
-safely home in Zion. 
-
-Guiding the sheeple 
-
-Out of the hell of misery 
-
-Mental enslavement 
-
-Brainwashed subservience 
-
-to an uncaring master 
-
-Like victims of disaster 
-
-Spell bound by their captors 
-
-Entrapped by laws 
-
-they never asked for 
-
-Invested in the status quo 
-
-Fraidy-fraidy 
-
-Don't wanna know 
-
-Apathetic 
-
-Transfixed with shit 
-
-  
-
-Fighting for crumbs 
-
-within this ancient regime 
-
-that ain't all that it seems 
-
-Lies & deceit 
-
-Broadcast as 
-
-facts and figures 
-
-All takers 
-
-No givers 
-
-  
-
-I'm here to open hearts 
-
-& open minds 
-
-  
-
-Whilst I sing you a little rhyme 
-
-  
-
-It's time for the ancient cycles of 
-
-feasts & famines 
-
-bread & circuses 
-
-to be broken 
-
-  
-
-Now I have spoken 
-
-Are you hearing my truth? 
-
-Sensing new possibilities 
-
-for you & your youth? 
-
-  
-
-If you're vibing with me 
-
-Take this as my open invitation 
-
-to come join  
-
-The One Love Nation</div>
-  </div>
-</section>
+</div>
 
 <script>
-  const TOTAL = 10;
-  let current = 0;
-
-  const pages  = Array.from(document.querySelectorAll('.page'));
-  const dots   = Array.from(document.querySelectorAll('.dot'));
-  const counter = document.getElementById('pageCounter');
-  const upArrow = document.getElementById('upArrow');
-  const downArrow = document.getElementById('downArrow');
-  const backToTop = document.getElementById('backToTop');
-
-  function pad(n) { return String(n).padStart(2,'0'); }
-
-  function updateUI(idx) {
-    current = idx;
-    dots.forEach((d,i) => d.classList.toggle('active', i === idx));
-    counter.textContent = pad(idx+1) + ' / ' + pad(TOTAL);
-    upArrow.style.opacity   = idx === 0 ? '0.3' : '1';
-    downArrow.style.opacity = idx === TOTAL-1 ? '0.3' : '1';
-    backToTop.classList.toggle('visible', idx === TOTAL-1);
+const SPREADS = [
+  {
+    left: `
+      <div class="page-title">Contents</div>
+      <div class="page-subtitle">— table of contents</div>
+      <ul class="index-list">
+        <li><a href="#" onclick="goTo(2);return false;">Preface</a><span class="idx-num">2</span></li>
+        <li><a href="#" onclick="goTo(3);return false;">Response to Windrush</a><span class="idx-num">3</span></li>
+        <li><a href="#" onclick="goTo(4);return false;">Come One, Come All</a><span class="idx-num">4</span></li>
+        <li><a href="#" onclick="goTo(5);return false;">Crossing the Water</a><span class="idx-num">5</span></li>
+        <li><a href="#" onclick="goTo(6);return false;">The Invitation</a><span class="idx-num">6</span></li>
+        <li><a href="#" onclick="goTo(7);return false;">Letters Never Sent</a><span class="idx-num">7</span></li>
+        <li><a href="#" onclick="goTo(8);return false;">Belonging</a><span class="idx-num">8</span></li>
+        <li><a href="#" onclick="goTo(9);return false;">Roots &amp; Routes</a><span class="idx-num">9</span></li>
+        <li><a href="#" onclick="goTo(10);return false;">One Love</a><span class="idx-num">10</span></li>
+        <li><a href="#" onclick="goTo(11);return false;">The Reckoning</a><span class="idx-num">11</span></li>
+        <li><a href="#" onclick="goTo(12);return false;">Inheritance</a><span class="idx-num">12</span></li>
+        <li><a href="#" onclick="goTo(13);return false;">Salt &amp; Song</a><span class="idx-num">13</span></li>
+        <li><a href="#" onclick="goTo(14);return false;">The Promise</a><span class="idx-num">14</span></li>
+        <li><a href="#" onclick="goTo(15);return false;">Finis</a><span class="idx-num">15</span></li>
+      </ul>
+      <span class="page-num">1</span>`,
+    right: `
+      <div class="page-title">Preface</div>
+      <div class="page-subtitle">— a note</div>
+      <div class="prose-block drop-cap">This collection was born from outrage, grief, and an abiding love for those who answered Britain's call and were later told they did not belong. The Windrush generation came between 1948 and 1971, rebuilding a nation broken by war.</div>
+      <div class="prose-block">Decades later, the Home Office's hostile environment policy denied thousands their legal rights — deportations, job losses, denial of healthcare. These poems are a reckoning, a lament, and a fierce insistence on dignity.</div>
+      <div class="prose-block"><em>Read slowly. These words were earned.</em></div>
+      <span class="page-num">2</span>`
+  },
+  {
+    left: `
+      <div class="page-title">Response to Windrush</div>
+      <div class="page-subtitle">— i —</div>
+      <div class="poem-stanza"><p>They came on the Empire Windrush,</p><p>crossing salt-grey water,</p><p>carrying warmth in their luggage,</p><p>hope stitched into every hem.</p></div>
+      <div class="poem-stanza"><p>We called them to rebuild</p><p>the bones of a broken country —</p><p>nurses, drivers, engineers,</p><p>poets of a different sun.</p></div>
+      <div class="poem-stanza"><p>Then the letters. The demands.</p><p>Prove you belong here.</p><p>Prove you ever belonged.</p><p>Show us your papers, your past, your blood.</p></div>
+      <span class="page-num">3</span>`,
+    right: `
+      <div class="page-title">Come One, Come All</div>
+      <div class="page-subtitle">— ii —</div>
+      <div class="poem-stanza"><p>What is a home that does not hold you?</p><p>What is a country</p><p>that forgets its own making?</p></div>
+      <div class="poem-stanza"><p>We will not be erased</p><p>like chalk from a wet pavement —</p><p>our names are carved in stone,</p><p>in every ward, every road laid.</p></div>
+      <div class="poem-stanza"><p>You built cathedrals on our labour.</p><p>You danced to our music on Saturday</p><p>and forgot our faces on Monday.</p></div>
+      <span class="page-num">4</span>`
+  },
+  {
+    left: `
+      <div class="page-title">Crossing the Water</div>
+      <div class="page-subtitle">— iii —</div>
+      <div class="poem-stanza"><p>The sea between us was never empty —</p><p>it was full of names,</p><p>full of the sound of steel bands</p><p>and the smell of frangipani.</p></div>
+      <div class="poem-stanza"><p>We crossed it anyway,</p><p>with our best clothes pressed,</p><p>our hearts full of a country</p><p>we had only ever read about.</p></div>
+      <span class="page-num">5</span>`,
+    right: `
+      <div class="page-title">The Invitation</div>
+      <div class="page-subtitle">— iv —</div>
+      <div class="poem-stanza"><p>Come, said the motherland,</p><p>we need your hands, your backs,</p><p>your knowledge of hard weather,</p><p>your willingness to begin again.</p></div>
+      <div class="poem-stanza"><p>We did not ask for gratitude.</p><p>We asked only for belonging —</p><p>the ordinary belonging</p><p>of a person in their own country.</p></div>
+      <span class="page-num">6</span>`
+  },
+  {
+    left: `
+      <div class="page-title">Letters Never Sent</div>
+      <div class="page-subtitle">— v —</div>
+      <div class="poem-stanza"><p>Dear Mother, England is cold</p><p>in ways no one warned me of —</p><p>not the winter, which I expected,</p><p>but the cold inside certain eyes.</p></div>
+      <div class="poem-stanza"><p>Still, I have found my people here.</p><p>We warm each other in the evenings</p><p>with music and rice and stories</p><p>of the places we come from.</p></div>
+      <span class="page-num">7</span>`,
+    right: `
+      <div class="page-title">Belonging</div>
+      <div class="page-subtitle">— vi —</div>
+      <div class="poem-stanza"><p>Belonging is not a gift.</p><p>It is a practice —</p><p>the daily decision to stay,</p><p>to build, to insist on being seen.</p></div>
+      <div class="poem-stanza"><p>My children were born here.</p><p>They speak with these accents.</p><p>They know no other home.</p><p>Tell me again who does not belong.</p></div>
+      <span class="page-num">8</span>`
+  },
+  {
+    left: `
+      <div class="page-title">Roots &amp; Routes</div>
+      <div class="page-subtitle">— vii —</div>
+      <div class="poem-stanza"><p>We carry two maps inside us:</p><p>the island where the mango grows,</p><p>and this grey island in the north</p><p>where we planted ourselves anyway.</p></div>
+      <div class="poem-stanza"><p>Both are ours. Both are true.</p><p>The roots and the routes together</p><p>make the whole of who we are —</p><p>you cannot have one without the other.</p></div>
+      <span class="page-num">9</span>`,
+    right: `
+      <div class="page-title">One Love</div>
+      <div class="page-subtitle">— viii —</div>
+      <div class="poem-stanza"><p>One love, they sang it</p><p>from the hills of Kingston</p><p>to the flat vowels of Birmingham —</p><p>a bridge the sea could not break.</p></div>
+      <div class="poem-stanza"><p>One love is not forgetting.</p><p>One love is the accounting.</p><p>The ledger opened, names read aloud,</p><p>the apology that finally lands.</p></div>
+      <span class="page-num">10</span>`
+  },
+  {
+    left: `
+      <div class="page-title">The Reckoning</div>
+      <div class="page-subtitle">— ix —</div>
+      <div class="poem-stanza"><p>There will be a reckoning.</p><p>Not vengeance — something quieter:</p><p>the insistence on the record,</p><p>the refusal to be forgotten.</p></div>
+      <div class="poem-stanza"><p>We will say their names.</p><p>We will put them in the books.</p><p>We will teach our children</p><p>what was done and what was owed.</p></div>
+      <span class="page-num">11</span>`,
+    right: `
+      <div class="page-title">Inheritance</div>
+      <div class="page-subtitle">— x —</div>
+      <div class="poem-stanza"><p>What we inherit is not only loss —</p><p>it is also the laugh of a grandmother</p><p>who crossed an ocean without knowing</p><p>what waited on the other side.</p></div>
+      <div class="poem-stanza"><p>A grandfather's pressed Sunday suit.</p><p>The knowledge that dignity</p><p>is not given — it is carried.</p></div>
+      <span class="page-num">12</span>`
+  },
+  {
+    left: `
+      <div class="page-title">Salt &amp; Song</div>
+      <div class="page-subtitle">— xi —</div>
+      <div class="poem-stanza"><p>There is salt in every story here —</p><p>ocean salt, sweat salt,</p><p>the salt of tears held back</p><p>in front of strangers who would not understand.</p></div>
+      <div class="poem-stanza"><p>And yet: the music came anyway.</p><p>The laughter rose. The dancing</p><p>broke out between the grief</p><p>like light between the clouds.</p></div>
+      <span class="page-num">13</span>`,
+    right: `
+      <div class="page-title">The Promise</div>
+      <div class="page-subtitle">— xii —</div>
+      <div class="poem-stanza"><p>So let us tend this garden</p><p>we planted together in the grey —</p><p>its roots are deep enough now</p><p>to outlast any cruelty.</p></div>
+      <div class="poem-stanza"><p>Come, bring your grief to the corner.</p><p>Bring your jerk chicken, your steel pan,</p><p>your grandmother's hands,</p><p>your children's easy laughter.</p></div>
+      <div class="poem-stanza"><p>This is also your country.</p><p>It always was.</p></div>
+      <span class="page-num">14</span>`
+  },
+  {
+    left: `
+      <div class="page-title">Finis</div>
+      <div class="page-subtitle">— end —</div>
+      <hr class="section-rule">
+      <div class="prose-block" style="text-align:center;font-style:italic;margin-top:1rem;">
+        For every name the Home Office<br>tried to erase —<br><br>
+        We remember you.<br>We say your names.<br>We are still here.
+      </div>
+      <hr class="section-rule" style="margin-top:1.2rem;">
+      <div style="text-align:center;font-size:0.7rem;letter-spacing:0.14em;color:#a87820;margin-top:0.8rem;">FINIS</div>
+      <span class="page-num">15</span>`,
+    right: `
+      <div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.7rem;">
+        <div class="page-title" style="font-size:1.3rem;opacity:0.58;">One Love</div>
+        <div style="font-size:0.62rem;letter-spacing:0.22em;color:#a87820;text-transform:uppercase;">First Edition</div>
+        <div style="font-size:0.68rem;color:rgba(74,28,0,0.38);font-style:italic;margin-top:0.4rem;">All rights reserved</div>
+      </div>
+      <span class="page-num">16</span>`
   }
+];
 
-  function goTo(idx) {
-    pages[idx].scrollIntoView({ behavior: 'smooth' });
-  }
+const TOTAL     = SPREADS.length;
+const FLIP_MS   = 560;
+const MID_MS    = 280; // The hidden inflection point (90 degrees vertical)
+const PAGE_NUMS = [null,[1,2],[3,4],[5,6],[7,8],[9,10],[11,12],[13,14],[15,16]];
 
-  function goNext() { if (current < TOTAL-1) goTo(current+1); }
-  function goPrev() { if (current > 0)       goTo(current-1); }
+let current     = 1;
+let isAnimating = false;
 
-  // Keyboard
-  document.addEventListener('keydown', e => {
-    if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); goNext(); }
-    if (e.key === 'ArrowUp'   || e.key === 'PageUp'  ) { e.preventDefault(); goPrev(); }
-  });
+const leftPage  = document.getElementById('leftPage');
+const flipCard  = document.getElementById('flipCard');
+const faceFront = document.getElementById('faceFront');
+const faceBack  = document.getElementById('faceBack');
 
-  // IntersectionObserver to track current page
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const idx = pages.indexOf(entry.target);
-        if (idx >= 0) updateUI(idx);
-      }
+// Standard render layout to seed initialization
+function initialRender(n) {
+  const s = SPREADS[n - 1];
+  leftPage.innerHTML  = s.left;
+  faceFront.innerHTML = s.right;
+  faceBack.innerHTML  = n < TOTAL ? SPREADS[n].left : '';
+}
+
+initialRender(current);
+updateNav();
+
+leftPage.addEventListener('click', () => turnPage(-1));
+faceFront.addEventListener('click', () => turnPage(1));
+
+function turnPage(dir) {
+  if (isAnimating) return;
+  const next = current + dir;
+  if (next < 1 || next > TOTAL) return;
+  isAnimating = true;
+
+  if (dir === 1) {
+    // ── FLIP FORWARD ──
+    const currentSpread = SPREADS[current - 1];
+    const nextSpread    = SPREADS[next - 1];
+
+    // Seed the active flying layers cleanly before the spine moves
+    faceFront.innerHTML = currentSpread.right;
+    faceBack.innerHTML  = nextSpread.left;
+
+    flipCard.classList.add('flipping');
+
+    // MIDPOINT PRELOAD: Execute when page is perfectly vertical (90deg)
+    setTimeout(() => {
+      leftPage.innerHTML = nextSpread.left;
+    }, MID_MS);
+
+    // ANIMATION COMPLETION
+    setTimeout(() => {
+      current = next;
+      faceFront.innerHTML = nextSpread.right;
+      faceBack.innerHTML  = current < TOTAL ? SPREADS[current].left : '';
+      
+      flipCard.style.transition = 'none';
+      flipCard.classList.remove('flipping');
+      void flipCard.offsetWidth; // Force synchronous reflow layout safely
+      flipCard.style.transition = '';
+      
+      isAnimating = false;
+      updateNav();
+    }, FLIP_MS);
+
+  } else {
+    // ── FLIP BACKWARD ──
+    const targetSpread  = SPREADS[next - 1];
+    const currentSpread = SPREADS[current - 1];
+
+    // Immediately update underlying container since it's masked instantly by the flying card
+    leftPage.innerHTML  = targetSpread.left;
+    faceBack.innerHTML  = targetSpread.right;
+    faceFront.innerHTML = currentSpread.left;
+
+    flipCard.style.transition = 'none';
+    flipCard.classList.add('flipping');
+    void flipCard.offsetWidth;
+    flipCard.style.transition = '';
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        flipCard.classList.remove('flipping');
+
+        // MIDPOINT PRELOAD: Sync front display when card hits vertical alignment
+        setTimeout(() => {
+          faceFront.innerHTML = targetSpread.right;
+        }, MID_MS);
+
+        setTimeout(() => {
+          current = next;
+          faceBack.innerHTML = current < TOTAL ? SPREADS[current].left : '';
+          isAnimating = false;
+          updateNav();
+        }, FLIP_MS);
+      });
     });
-  }, { threshold: 0.6 });
+  }
+}
 
-  pages.forEach(p => observer.observe(p));
-  updateUI(0);
+// Fixed to dynamically convert actual page numbers into matching spread index values
+function goTo(page) {
+  if (isAnimating) return;
+  const target = Math.ceil(page / 2);
+  if (target === current) return;
+  current = target;
+  initialRender(current);
+  updateNav();
+}
+
+function updateNav() {
+  document.getElementById('prevBtn').disabled = (current === 1);
+  document.getElementById('nextBtn').disabled = (current === TOTAL);
+  const [l, r] = PAGE_NUMS[current];
+  document.getElementById('pageIndicator').textContent = `pp. ${l} – ${r}`;
+}
 </script>
 </body>
 </html>

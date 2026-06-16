@@ -1,67 +1,54 @@
 {% load static %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>One Love Nation • The Adventures</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+<style>
+    .desktop-wrapper {
+        position: relative;
+        width: 100%;
+        max-width: 1600px;
+        margin: 0 auto;
+    }
 
-    <style>
-        .desktop-wrapper {
-            position: relative;
-            width: 100%;
-            max-width: 1600px;
-            margin: 0 auto;
-        }
+    .bg-image {
+        width: 100%;
+        height: auto;
+        display: block;
+    }
 
-        .bg-image {
-            width: 100%;
-            height: auto;
-            display: block;
-        }
+    .hotspot {
+        position: absolute;
+        display: block;
+        z-index: 20;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
 
-        .hotspot {
-            position: absolute;
-            display: block;
-            z-index: 20;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
+    .hotspot:hover {
+        transform: scale(1.05);
+        filter: brightness(1.2) drop-shadow(0 0 15px rgba(255, 215, 60, 0.5));
+    }
+</style>
 
-        .hotspot:hover {
-            transform: scale(1.05);
-            filter: brightness(1.2) drop-shadow(0 0 15px rgba(255, 215, 60, 0.5));
-        }
-    </style>
-</head>
-<body class="bg-[#04010f] text-white overflow-x-hidden">
+<script src="https://cdn.tailwindcss.com"></script>
 
-    <div class="desktop-wrapper">
-        <!-- Responsive Image -->
-        <picture>
-            <source media="(min-width: 1024px)" srcset="{% static 'desktop/images/desktophomepage.webp' %}" type="image/webp">
-            <img src="{% static 'desktop/images/desktophomepage.webp' %}" 
-                 class="bg-image" 
-                 alt="OLN Homepage">
-        </picture>
+<div class="desktop-wrapper">
+    <picture>
+        <source media="(min-width: 1024px)" srcset="{% static 'desktop/images/desktophomepage.webp' %}" type="image/webp">
+        <img src="{% static 'desktop/images/desktophomepage.webp' %}" 
+             class="bg-image" 
+             alt="OLN Homepage">
+    </picture>
 
-        <!-- Hotspots - Hide on smaller widths even in desktop template -->
-        <div class="hidden lg:block">
-            <a href="{% url 'backstory' %}" class="hotspot" style="top: 38.5%; left: 3%; width: 8.5%; height: 4.5%;"></a>
-            <a href="{% url 'response-to-windrush' %}" class="hotspot" style="top: 44%; left: 3%; width: 8.5%; height: 4.5%;"></a>
-            <a href="{% url 'radio-shows' %}" class="hotspot" style="top: 49.5%; left: 3%; width: 8.5%; height: 4.5%;"></a>
-            <a href="{% url 'books' %}" class="hotspot" style="top: 55%; left: 3%; width: 8.5%; height: 4.5%;"></a>
-            <a href="{% url 'companion_workbooks' %}" class="hotspot" style="top: 60.5%; left: 3%; width: 8.5%; height: 4.5%;"></a>
-            <a href="{% url 'film_archives' %}" class="hotspot" style="top: 66%; left: 3%; width: 8.5%; height: 4.5%;"></a>
-            <a href="{% url 'music' %}" class="hotspot" style="top: 72%; left: 3%; width: 8.5%; height: 4.5%;"></a>
-            <a href="{% url 'photo_gallery' %}" class="hotspot" style="top: 79%; left: 3%; width: 8.5%; height: 4.5%;"></a>
-			<a href="{% url 'merangel_art' %}" class="hotspot" style="top: 87%; left: 3%; width: 8.5%; height: 4.5%;"></a>
-			<a href="{% url 'rainbows_end' %}" class="hotspot" style="top: 94%; left: 3%; width: 8.5%; height: 4.5%;"></a>
-			<a href="{% url 'shop' %}" class="hotspot" style="top: 65%; left: 38%; width: 8.5%; height: 4.5%;"></a>
-        </div>
+    <div class="block">
+        <a href="{% url 'backstory' %}" class="hotspot" style="top: 38.5%; left: 3%; width: 8.5%; height: 4.5%;"></a>
+        <a href="{% url 'response-to-windrush' %}" class="hotspot" style="top: 44%; left: 3%; width: 8.5%; height: 4.5%;"></a>
+        <a href="{% url 'radio-shows' %}" class="hotspot" style="top: 49.5%; left: 3%; width: 8.5%; height: 4.5%;"></a>
+        <a href="{% url 'books' %}" class="hotspot" style="top: 55%; left: 3%; width: 8.5%; height: 4.5%;"></a>
+        <a href="{% url 'companion_workbooks' %}" class="hotspot" style="top: 60.5%; left: 3%; width: 8.5%; height: 4.5%;"></a>
+        <a href="{% url 'film_archives' %}" class="hotspot" style="top: 66%; left: 3%; width: 8.5%; height: 4.5%;"></a>
+        <a href="{% url 'music' %}" class="hotspot" style="top: 72%; left: 3%; width: 8.5%; height: 4.5%;"></a>
+        <a href="{% url 'photo_gallery' %}" class="hotspot" style="top: 79%; left: 3%; width: 8.5%; height: 4.5%;"></a>
+        <a href="{% url 'merangel_art' %}" class="hotspot" style="top: 87%; left: 3%; width: 8.5%; height: 4.5%;"></a>
+        <a href="{% url 'rainbows_end' %}" class="hotspot" style="top: 94%; left: 3%; width: 8.5%; height: 4.5%;"></a>
+        <a href="{% url 'shop' %}" class="hotspot" style="top: 65%; left: 38%; width: 8.5%; height: 4.5%;"></a>
     </div>
-
-</body>
-</html>
+</div>

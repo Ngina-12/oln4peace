@@ -192,7 +192,7 @@
 <body>
 
     <div class="page-container">
-        <img src="{% static 'images/OLNcompanionwrkbk.webp' %}" alt="Workbooks" class="base-design">
+        <img src="{% static 'desktop/images/OLNcompanionwrkbk.webp' %}" alt="Workbooks" class="base-design">
 
         {% for workbook in companion_workbooks|slice:":3" %}
         <div id="book{{ forloop.counter }}" class="hotspot" 
