@@ -5,6 +5,7 @@ from django_ratelimit.core import is_ratelimited
 from django.conf import settings
 from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
 from django.utils.encoding import force_bytes, force_str
+from django.http import HttpResponse
 import resend
 
 from .models import (
@@ -308,3 +309,6 @@ def egypt_photos_page(request):
 @ratelimit(key=get_client_ip, rate='50/m', block=True)
 def kenya_photos_page(request):
     return render_hybrid(request, 'kenyaphotos.html')
+    
+def health_check(request):
+    return HttpResponse("OK", status=200)
