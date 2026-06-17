@@ -9,8 +9,9 @@ import resend
 
 from .models import (
     Audio, Workbook, Article, Product, About,
-    Book, GalleryPhoto, Film, MusicTrack, EmailSignup
+    Book, GalleryPhoto, Film, MusicTrack, EmailSignup, Poem
 )
+from django.shortcuts import render, get_object_or_404
 from .forms import EmailSignupForm
 
 
@@ -263,28 +264,18 @@ def rainbows_end_page(request):
 
 
 @ratelimit(key=get_client_ip, rate='50/m', block=True)
-def response_to_windrush_index_page(request):
-    # Fetch all poems with their related images in one go
-    poems = Poem.objects.prefetch_related('images').all()
-    
-    # Serialize to JSON (so JS can access it)
-    import json
-    from django.core.serializers.json import DjangoJSONEncoder
-    
-    poem_data = []
-    for p in poems:
-        poem_data.append({
-            'title': p.title,
-            'slug': p.slug,
-            'color': p.theme_color,
-            'images': [img.image_file.url for img in p.images.all()]
-        })
-        
-    return render(request, 'response_to_windrush_index.html', {
-        'poem_data_json': json.dumps(poem_data)
-    })
+def windrush_index_view(request):
+     poems = Poem.objects.all()
+     return render_hybrid(request, 'response_to_windrush_index.html', {'poems': poems})
 
 @ratelimit(key=get_client_ip, rate='50/m', block=True)
+def windrush_viewer_view(request, slug):
+  
+    poem = get_object_or_404(Poem.objects.prefetch_related('images'), slug=slug)
+    
+    return render_hybrid(request, 'windrush_viewer.html', {'poem': poem})
+@ratelimit(key=get_client_ip, rate='50/m', block=True)
+
 def response_to_windrush_youtubepoems_page(request):
     return render_hybrid(request, 'response_to_windrush_youtubepoems.html')
 

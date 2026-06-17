@@ -30,7 +30,7 @@ class PoemImageInline(admin.TabularInline):
 class PoemAdmin(admin.ModelAdmin):
     inlines = [PoemImageInline]
     prepopulated_fields = {'slug': ('title',)}    
-
+    list_display = ('title', 'top_coord', 'left_coord', 'width', 'height')
 admin.site.register(Audio)
 admin.site.register(Article)
 admin.site.register(Product)

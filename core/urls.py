@@ -9,10 +9,9 @@ from main.views import (
     radio_page, companion_workbooks_page, teachings_page, shop_page, about_page, community_page,
     backstory_page, response_to_windrush_page, books_page, music_page,
     film_archives_page, photo_gallery_page, merangel_art_page, rainbows_end_page,
-    response_to_windrush_index_page,
     response_to_windrush_youtubepoems_page,
     device_test,uk_photos_page, egypt_photos_page, kenya_photos_page,
-    unsubscribe_page
+    unsubscribe_page, windrush_index_view, windrush_viewer_view,
 )
 
 urlpatterns = [
@@ -29,7 +28,8 @@ urlpatterns = [
 
     path('backstory/', backstory_page, name='backstory'),
     path('response-to-windrush/', response_to_windrush_page, name='response-to-windrush'),
-    path('response-to-windrush-index/', response_to_windrush_index_page, name='response-to-windrush-index'),
+    path('response-to-windrush-index/', windrush_index_view, name='response-to-windrush-index'),
+    path('windrush-poems/<slug:slug>/', windrush_viewer_view, name='windrush_viewer'),
     
     path('response-to-windrush-youtubepoems/', response_to_windrush_youtubepoems_page, name='response-to-windrush-youtubepoems'),
 

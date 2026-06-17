@@ -120,6 +120,10 @@ class Poem(models.Model):
     title = models.CharField(max_length=200)
     slug = models.SlugField(unique=True)
     theme_color = models.CharField(max_length=7, default="#FFFFFF")
+    top_coord = models.PositiveIntegerField(default=0, help_text="Percentage from top (0-100)")
+    left_coord = models.PositiveIntegerField(default=0, help_text="Percentage from left (0-100)")
+    width = models.PositiveIntegerField(default=10, help_text="Width in percentage (0-100)")
+    height = models.PositiveIntegerField(default=5, help_text="Height in percentage (0-100)")
     
     def __str__(self):
         return self.title
