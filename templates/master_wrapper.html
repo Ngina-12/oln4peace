@@ -9,15 +9,29 @@
 </head>
 <body style="margin: 0; padding: 0;">
 
-    {% if is_mobile %}
-        <div class="hybrid-view-mobile-tablet" style="display: block;">
-            {% include mobile_template %}
-        </div>
-    {% else %}
-        <div class="hybrid-view-desktop" style="display: block;">
-            {% include desktop_template %}
-        </div>
-    {% endif %}
-
+{% if is_mobile %}
+    <div class="hybrid-view-mobile-tablet">
+        {% include mobile_template %}
+    </div>
+{% else %}
+    <div class="hybrid-view-desktop">
+        {% include desktop_template %}
+    </div>
+{% endif %}	
+	<script>
+  // Set a cookie based on actual screen width so Django can pick the right template
+  (function () {
+    var w = window.innerWidth || screen.width;
+    var deviceType = w <= 1024 ? 'mobile' : 'desktop';
+    var current = document.cookie.match(/oln_device_type=([^;]+)/);
+    if (!current || current[1] !== deviceType) {
+      // Set cookie, expires in 1 day, SameSite safe
+      var expires = new Date(Date.now() + 86400000).toUTCString();
+      document.cookie = 'oln_device_type=' + deviceType + '; path=/; expires=' + expires + '; SameSite=Lax';
+      // Reload once so Django sees the cookie on next request
+      if (current) location.reload();
+    }
+  })();
+</script>
 </body>
 </html>

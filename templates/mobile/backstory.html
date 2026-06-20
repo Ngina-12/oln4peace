@@ -108,12 +108,12 @@
     <div id="page-content">
     
     <div class="long-page-container">
-        <img src="{% static 'mobile/images/backstory1.webp' %}" alt="OLN Backstory" class="long-svg-bg" loading="eager">
-        <div class="hotspot-container">
-            <a href="/main/" class="hotspot" style="top: 0.5%; left: 2.5%; width: 10%; height: 3%; border-radius: 100%;"></a>
-        </div>
+          <img src="{% static 'mobile/images/backstory1_top.webp' %}" alt="OLN Backstory" class="long-svg-bg" loading="eager" fetchpriority="high">
+          <img src="{% static 'mobile/images/backstory1_bottom.webp' %}" alt="" class="long-svg-bg" loading="lazy">
+    <div class="hotspot-container">
+        <a href="/main/" class="hotspot" style="top: 0.5%; left: 2.5%; width: 10%; height: 3%; border-radius: 100%;"></a>
     </div>
-
+</div>
     <div class="long-page-container">
         <img src="{% static 'mobile/images/backstory2.webp' %}" alt="OLN Page 2" class="long-svg-bg" loading="lazy">
         <div class="hotspot-container">

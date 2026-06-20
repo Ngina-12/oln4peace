@@ -124,6 +124,10 @@ class Poem(models.Model):
     left_coord = models.PositiveIntegerField(default=0, help_text="Percentage from left (0-100)")
     width = models.PositiveIntegerField(default=10, help_text="Width in percentage (0-100)")
     height = models.PositiveIntegerField(default=5, help_text="Height in percentage (0-100)")
+    title_top_coord = models.PositiveIntegerField(default=0, help_text="Percentage from top (0-100)")
+    title_left_coord = models.PositiveIntegerField(default=0, help_text="Percentage from left (0-100)")
+    title_width = models.PositiveIntegerField(default=10, help_text="Width in percentage (0-100)")
+    title_height = models.PositiveIntegerField(default=5, help_text="Height in percentage (0-100)")
     
     def __str__(self):
         return self.title

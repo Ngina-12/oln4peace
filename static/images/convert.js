@@ -3,30 +3,12 @@ const path = require('path');
 
 // Add your filenames to this array
 const images = [
-  'comeonecomealltitle.png',
-  'comeonecomealltext.png',
-  'winloseordrawtitle.png',
-  'winloseordrawtext.png',
-  'onelovenationtitle.png',
-  'onelovenationtext1.png',
-  'onelovenationtext2.png',
-  'onelovenationtext3.png',
-  'anearthangelslovesongtitle.png',
-  'anearthangelslovesongtext.png',
-  'anearthangelslovesongtext2.png',
-  'messengersfromjahtitle.png',
-  'messengersfromjahtext1.png',
-  'messengersfromjahtext2.png',
-  'thenewearthseasontitle.png',
-  'thenewearthseasontext1.png',
-  'thenewearthseasontext2.png',
-  'thenewearthseasontext3.png',
-  'thenewearthseasontext4.png',
-  'overseeingthereturntitle.png',
-  'overseeingthereturntext1.png',
-  'overseeingthereturntext2.png',
-  'introducingladyhindsighttitle.png',
-  'introducingladyhindsighttext1.png',
+  'thedivinemagicduoep.png',
+  'oceanofwords.png',
+  'shakesphearereggae.png',
+  'songforDavid.png',
+  'newearthseason.png',
+  'bornandraisedintheghetto.png',
 ];
 
 /**

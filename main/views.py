@@ -30,26 +30,27 @@ def get_client_ip(group, request):
 
 # ====================== UNIVERSAL HYBRID SYSTEM HELPER ======================
 def render_hybrid(request, template_name, context=None):
-    """
-    Renders either the desktop or mobile template inside a universal master wrapper
-    based on server-side device detection. This ensures laptops only request desktop assets 
-    and mobile devices only request mobile assets.
-    """
     if context is None:
         context = {}
-    
-    # Check device profile from the middleware
-    user_agent = request.user_agent
-    is_mobile_or_tablet = user_agent.is_mobile or user_agent.is_tablet
-    
-    # Inject device routing flag and template destinations into context
-    context['is_mobile'] = is_mobile_or_tablet
-    context['desktop_template'] = f'desktop/{template_name}'
+
+    try:
+        user_agent = request.user_agent
+        is_mobile_or_tablet = user_agent.is_mobile or user_agent.is_tablet
+    except AttributeError:
+        is_mobile_or_tablet = False
+
+    client_hint = request.COOKIES.get('oln_device_type')
+    if client_hint in ('mobile', 'desktop'):
+        folder = client_hint
+    else:
+        folder = 'mobile' if is_mobile_or_tablet else 'desktop'
+
     context['mobile_template'] = f'mobile/{template_name}'
+    context['desktop_template'] = f'desktop/{template_name}'
+    context['is_mobile'] = (folder == 'mobile')
+
+    return render(request, 'master_wrapper.html', context)    
     
-    return render(request, 'master_wrapper.html', context)
-
-
 # ====================== AUTOMATED UNSUBSCRIBE HANDLING ======================
 def unsubscribe_page(request, uidb64):
     """Decrypts user and cleanly shifts subscription status to inactive"""
