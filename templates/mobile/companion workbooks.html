@@ -51,19 +51,18 @@
             border-color: #fff; 
         }
 
-        /* Workbook Image Hotspots */
-        #book1 { top: 40%; left: 9%; width: 21%; height: 12%; }
-        #book2 { top: 57%; left: 68.5%; width: 23%; height: 13.5%; }
-        #book3 { top: 75%; left: 7%; width: 24%; height: 13.5%; }
+        /* Workbook Image Hotspots — top container (0–1660px of original) */
+        #book1 { top: 54.94%; left: 9%;    width: 21%; height: 16.48%; }
+        #book2 { top: 78.29%; left: 68.5%; width: 23%; height: 18.54%; }
 
-        /* Bottom Text Sign Up Hotspot Layer */
+        /* Workbook Image Hotspots — bottom container (1660–2280px of original) */
+        #book3         { top: 8.06%;  left: 7%; width: 24%; height: 49.65%; }
         #signup-hotspot {
-            top: 92.5%;
-			bottom: 5%;
+            top: 72.42%;
             left: 7%;
             width: 86%;
-            height: 3%;
-			z-index: 10;
+            height: 11.03%;
+            z-index: 10;
         }
 
         /* --- Reader UI --- */
@@ -509,31 +508,52 @@
 </head>
 <body>
 
+    <!-- TOP container: books 1 & 2 hotspots (image rows 0–1660) -->
     <div class="page-container">
-        <img src="{% static 'mobile/images/Mobilecompanionworkbooks.png' %}" alt="Workbooks" class="base-design">
-
-        <!-- Workbook Hotspots -->
-        {% for workbook in companion_workbooks|slice:":3" %}
-        <div id="book{{ forloop.counter }}" class="hotspot" 
+        <img src="{% static 'mobile/images/companionworkbooks_top.webp' %}" alt="Workbooks" class="base-design" loading="eager" fetchpriority="high">
+        {% for workbook in companion_workbooks|slice:":2" %}
+        <div id="book{{ forloop.counter }}" class="hotspot"
              onclick="openReader(
-                '{{ workbook.title|escapejs }}', 
-                '{% if workbook.pdf_file %}{{ workbook.pdf_file.url }}{% endif %}', 
-                '{{ workbook.id|default:0 }}', 
+                '{{ workbook.title|escapejs }}',
+                '{% if workbook.pdf_file %}{{ workbook.pdf_file.url }}{% endif %}',
+                '{{ workbook.id|default:0 }}',
                 [
                     {% for chapter in workbook.chapters.all %}
-                    { 
-                        id: '{{ chapter.id|default:0 }}', 
-                        title: '{{ chapter.title|escapejs }}', 
-                        start: {{ chapter.start_page|default:1 }}, 
-                        end: {{ chapter.end_page|default:1 }} 
+                    {
+                        id: '{{ chapter.id|default:0 }}',
+                        title: '{{ chapter.title|escapejs }}',
+                        start: {{ chapter.start_page|default:1 }},
+                        end: {{ chapter.end_page|default:1 }}
                     }{% if not forloop.last %},{% endif %}
                     {% endfor %}
                 ]
              )">
         </div>
         {% endfor %}
+    </div>
 
-        <!-- Bottom Sign Up Hotspot -->
+    <!-- BOTTOM container: book 3 + signup hotspot (image rows 1660–2280) -->
+    <div class="page-container">
+        <img src="{% static 'mobile/images/companionworkbooks_bottom.webp' %}" alt="" class="base-design" loading="lazy">
+        {% for workbook in companion_workbooks|slice:"2:3" %}
+        <div id="book3" class="hotspot"
+             onclick="openReader(
+                '{{ workbook.title|escapejs }}',
+                '{% if workbook.pdf_file %}{{ workbook.pdf_file.url }}{% endif %}',
+                '{{ workbook.id|default:0 }}',
+                [
+                    {% for chapter in workbook.chapters.all %}
+                    {
+                        id: '{{ chapter.id|default:0 }}',
+                        title: '{{ chapter.title|escapejs }}',
+                        start: {{ chapter.start_page|default:1 }},
+                        end: {{ chapter.end_page|default:1 }}
+                    }{% if not forloop.last %},{% endif %}
+                    {% endfor %}
+                ]
+             )">
+        </div>
+        {% endfor %}
         <div id="signup-hotspot" class="hotspot" onclick="toggleSignupModal(true)"></div>
     </div>
 
