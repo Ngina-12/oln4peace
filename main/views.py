@@ -9,8 +9,7 @@ from django.http import HttpResponse
 import resend
 
 from .models import (
-    Audio, Workbook, Article, Product, About,
-    Book, GalleryPhoto, Film, MusicTrack, EmailSignup, Poem
+    Audio, Workbook, Product, Book, GalleryPhoto, Film, MusicTrack, EmailSignup, Poem
 )
 from django.shortcuts import render, get_object_or_404
 from .forms import EmailSignupForm
@@ -149,12 +148,6 @@ def radio_page(request):
     return render_hybrid(request, 'radio-shows.html', {'audios': audios})
 
 
-@ratelimit(key=get_client_ip, rate='70/m', block=True)
-def teachings_page(request): 
-    articles = Article.objects.only('id', 'title', 'date').order_by('-date')
-    return render_hybrid(request, 'teachings.html', {'articles': articles})
-
-
 @ratelimit(key=get_client_ip, rate='80/m', block=True)
 def music_page(request): 
     music = MusicTrack.objects.only('id', 'title', 'audio_file')
@@ -223,11 +216,6 @@ def companion_workbooks_page(request):
 @ratelimit(key=get_client_ip, rate='70/m', block=True)
 def shop_page(request):
     return render_hybrid(request, 'shop.html', {'products': Product.objects.all()})
-
-
-@ratelimit(key=get_client_ip, rate='80/m', block=True)
-def about_page(request):
-    return render_hybrid(request, 'about.html', {'about': About.objects.first()})
 
 
 @ratelimit(key=get_client_ip, rate='100/m', block=True)

@@ -87,28 +87,40 @@
             transform: scale(0.95);
         }
 
-        /* Music Control */
+        /* Minimal Circular Music Control Box */
         #music-control {
             position: fixed;
             bottom: 20px;
             right: 20px;
+            width: 22px;
+            height: 22px;
             z-index: 100;
-            background: rgba(0, 0, 0, 0.85);
-            padding: 8px 16px;
-            border-radius: 9999px;
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 50%;
             display: flex;
             align-items: center;
-            gap: 8px;
-            color: white;
-            font-size: 18px;
+            justify-content: center;
             backdrop-filter: blur(8px);
-            border: 1px solid rgba(255,255,255,0.1);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            cursor: move;
+            touch-action: none;
+            user-select: none;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            transition: border-color 0.2s ease, background-color 0.2s ease;
         }
+
+        #music-control:hover {
+            border-color: rgba(255, 255, 255, 0.3);
+            background: rgba(10, 5, 20, 0.85);
+        }
+
+        /* CSS Engine for Icon States */
+        #music-mute:checked ~ .unmute-icon { display: none; }
+        #music-mute:not(:checked) ~ .mute-icon { display: none; }
     </style>
 </head>
 <body>
 
-    <!-- Background Music -->
     {% if music_track and music_track.audio_file %}
     <audio id="background-music" loop>
         <source src="{{ music_track.audio_file.url }}" type="audio/mpeg">
@@ -116,11 +128,22 @@
     </audio>
     {% endif %}
 
-    <!-- Music Control Button -->
+    <!-- Minimal Drag-Ready Control Circle -->
     <div id="music-control" class="hidden">
-        <button id="music-toggle" class="flex items-center gap-2 hover:text-yellow-300 transition-colors">
-            <span id="music-icon">▶</span>
-        </button>
+        <label for="music-mute" class="w-full h-full flex items-center justify-center cursor-pointer">
+            <input type="checkbox" id="music-mute" class="sr-only">
+            
+            <!-- Playing Icon -->
+            <svg class="unmute-icon w-5 h-5 text-white/80 hover:text-white transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
+            </svg>
+            
+            <!-- Muted Icon -->
+            <svg class="mute-icon w-5 h-5 text-yellow-400/90 transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" opacity="0.35"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l2 2m-2-2l-2-2"></path>
+            </svg>
+        </label>
     </div>
 
     <section class="canvas-section">
@@ -132,13 +155,13 @@
                     <img src="{% static 'images/image.webp' %}" class="absolute inset-0 w-full h-full object-contain" alt="Top Golden Frame Structure">
 
                     <div class="absolute inset-[16%] top-[20%] z-10 overflow-hidden rounded-[4px]">
-                        <img src="{% static 'images/1.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-100 transition-opacity duration-1000 ease-in-out" alt="Slide 1">
-                        <img src="{% static 'images/2.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 2">
-                        <img src="{% static 'images/5.png' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 3">
-                        <img src="{% static 'images/6.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 4">
-                        <img src="{% static 'images/7.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 5">
-                        <img src="{% static 'images/8.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 6">
-                        <img src="{% static 'images/9.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 7">
+                        <img src="{% static 'mobile/images/1.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-100 transition-opacity duration-1000 ease-in-out" alt="Slide 1">
+                        <img src="{% static 'mobile/images/2.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 2">
+                        <img src="{% static 'mobile/images/5.png' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 3">
+                        <img src="{% static 'mobile/images/6.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 4">
+                        <img src="{% static 'mobile/images/7.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 5">
+                        <img src="{% static 'mobile/images/8.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 6">
+                        <img src="{% static 'mobile/images/9.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 7">
                     </div>
                 </div>
 
@@ -212,90 +235,239 @@
             });
         }
 
-        document.addEventListener('DOMContentLoaded', () => {
-            const music = document.getElementById('background-music');
+        // ─────────────────────────────────────────────────────────────────────
+        //  MUSIC ENGINE
+        //  Persistence key: sessionStorage 'olnMuted'
+        //    'true'  → user explicitly muted this session; stay silent
+        //    absent / 'false' → play (or resume) on every main-page display
+        //
+        //  Lifecycle:
+        //    • Fresh load / refresh  → play immediately (autoplay or on first gesture)
+        //    • Return from portal    → play immediately (pageshow / BFCache)
+        //    • User mutes            → fade out, store 'olnMuted=true', stay muted on refresh
+        //    • User unmutes          → fade in, store 'olnMuted=false'
+        //    • Portal navigation     → instant silent pause, store nothing (mute state unchanged)
+        // ─────────────────────────────────────────────────────────────────────
+
+        const MAX_VOLUME = 0.40;
+        const STORAGE_KEY = 'olnMuted';
+        let fadeInterval = null;
+
+        // ── helpers ──────────────────────────────────────────────────────────
+
+        function isMutedByUser() {
+            return sessionStorage.getItem(STORAGE_KEY) === 'true';
+        }
+
+        function clearFade() {
+            if (fadeInterval !== null) {
+                clearInterval(fadeInterval);
+                fadeInterval = null;
+            }
+        }
+
+        function fadeIn(music) {
+            clearFade();
+            music.muted = false;
+            if (music.volume >= MAX_VOLUME) return;
+            let vol = music.volume;
+            fadeInterval = setInterval(() => {
+                vol += 0.04;
+                music.volume = Math.min(vol, MAX_VOLUME);
+                if (vol >= MAX_VOLUME) clearFade();
+            }, 80);
+        }
+
+        function fadeOut(music, onComplete) {
+            clearFade();
+            let vol = music.volume;
+            fadeInterval = setInterval(() => {
+                vol -= 0.06;
+                music.volume = Math.max(vol, 0);
+                if (vol <= 0) {
+                    clearFade();
+                    music.volume = 0;
+                    music.muted = true;
+                    if (onComplete) onComplete();
+                }
+            }, 40);
+        }
+
+        // ── main engine: called on every page display (load + BFCache returns) ──
+
+        function runAudioEngine(e) {
+            const music       = document.getElementById('background-music');
             const musicControl = document.getElementById('music-control');
-            const musicToggle = document.getElementById('music-toggle');
-            const musicIcon = document.getElementById('music-icon');
+            const musicMute   = document.getElementById('music-mute');
 
-            const MAX_VOLUME = 0.45;  // ← Change this to adjust volume (0.0 - 1.0)
+            if (!music) return;
 
-            let isPlaying = true;
+            musicControl.classList.remove('hidden');
+            clearFade();
 
-            // Auto-play music on page load / reload
-            if (music) {
+            // Sync checkbox to persisted mute state
+            const muted = isMutedByUser();
+            if (musicMute) musicMute.checked = muted;
+
+            if (muted) {
+                // User muted this session — stay silent
+                music.muted = true;
                 music.volume = 0;
-                musicControl.classList.remove('hidden');
-
-                const playMusic = () => {
-                    music.play().then(() => {
-                        // Smooth fade in
-                        let vol = 0;
-                        const fadeIn = setInterval(() => {
-                            vol += 0.04;
-                            music.volume = Math.min(vol, MAX_VOLUME);
-                            if (vol >= MAX_VOLUME) clearInterval(fadeIn);
-                        }, 80);
-                    }).catch(e => {
-                        console.log("Autoplay prevented:", e);
-                    });
-                };
-
-                setTimeout(playMusic, 600);
+                return;
             }
 
-            // Music Toggle (Play/Pause with symbols)
-            if (musicToggle) {
-                musicToggle.addEventListener('click', () => {
+            // ── try to play ──────────────────────────────────────────────────
+            music.muted = false;
+
+            // ARM the gesture fallback immediately — before we even attempt play.
+            // This covers: autoplay blocked, AudioContext suspended, BFCache quirks.
+            // It is a no-op if play() succeeds on its own.
+            let gestureArmed = true;
+            const unlock = () => {
+                if (!gestureArmed) return;
+                gestureArmed = false;
+                document.removeEventListener('click',    unlock, true);
+                document.removeEventListener('touchend', unlock, true);
+                if (!isMutedByUser()) {
+                    music.volume = 0;
+                    music.muted  = false;
+                    music.play().then(() => fadeIn(music)).catch(() => {});
+                }
+            };
+            document.addEventListener('click',    unlock, true);
+            document.addEventListener('touchend', unlock, true);
+
+            const attemptPlay = () => {
+                if (isMutedByUser()) return;
+                // Always call play() — even on BFCache restore where .paused may
+                // look false but the AudioContext is actually suspended
+                music.volume = 0;
+                music.play().then(() => {
+                    // Success — disarm the gesture fallback
+                    gestureArmed = false;
+                    document.removeEventListener('click',    unlock, true);
+                    document.removeEventListener('touchend', unlock, true);
+                    fadeIn(music);
+                }).catch(() => {
+                    // Blocked — gesture fallback already armed above, just wait
+                });
+            };
+
+            // Short delay gives the browser audio context time to initialise
+            setTimeout(attemptPlay, 200);
+        }
+
+        // ── wire everything up on DOMContentLoaded ───────────────────────────
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const music        = document.getElementById('background-music');
+            const musicControl = document.getElementById('music-control');
+            const musicMute    = document.getElementById('music-mute');
+
+            // ── mute / unmute toggle ─────────────────────────────────────────
+            if (musicMute) {
+                musicMute.addEventListener('change', () => {
                     if (!music) return;
 
-                    if (isPlaying) {
-                        // Fade out and pause
-                        let vol = music.volume;
-                        const fadeOut = setInterval(() => {
-                            vol -= 0.06;
-                            music.volume = Math.max(vol, 0);
-                            if (vol <= 0) {
-                                clearInterval(fadeOut);
-                                music.pause();
-                                musicIcon.textContent = "▶";
-                            }
-                        }, 60);
-                        isPlaying = false;
+                    if (musicMute.checked) {
+                        // User is muting — persist and fade out
+                        sessionStorage.setItem(STORAGE_KEY, 'true');
+                        fadeOut(music);
                     } else {
-                        // Play and fade in
-                        music.play();
-                        let vol = 0;
-                        const fadeIn = setInterval(() => {
-                            vol += 0.05;
-                            music.volume = Math.min(vol, MAX_VOLUME);
-                            if (vol >= MAX_VOLUME) clearInterval(fadeIn);
-                        }, 80);
-                        musicIcon.textContent = "❚❚";
-                        isPlaying = true;
+                        // User is unmuting — persist and fade in
+                        sessionStorage.setItem(STORAGE_KEY, 'false');
+                        if (music.paused) {
+                            music.volume = 0;
+                            music.muted  = false;
+                            music.play().then(() => fadeIn(music)).catch(() => {});
+                        } else {
+                            fadeIn(music);
+                        }
                     }
                 });
             }
 
-            // Stop + fade out when navigating away
+            // ── draggable button ─────────────────────────────────────────────
+            if (musicControl) {
+                let isDragging = false;
+                let startX, startY, initialLeft, initialTop;
+
+                const dragStart = (e) => {
+                    isDragging = false;
+                    const pt = e.type.includes('touch') ? e.touches[0] : e;
+                    startX = pt.clientX;
+                    startY = pt.clientY;
+
+                    const rect = musicControl.getBoundingClientRect();
+                    initialLeft = rect.left;
+                    initialTop  = rect.top;
+
+                    musicControl.style.right  = 'auto';
+                    musicControl.style.bottom = 'auto';
+                    musicControl.style.left   = `${initialLeft}px`;
+                    musicControl.style.top    = `${initialTop}px`;
+
+                    document.addEventListener('mousemove', dragMove);
+                    document.addEventListener('mouseup',   dragEnd);
+                    document.addEventListener('touchmove', dragMove, { passive: false });
+                    document.addEventListener('touchend',  dragEnd);
+                };
+
+                const dragMove = (e) => {
+                    const pt = e.type.includes('touch') ? e.touches[0] : e;
+                    const dx = pt.clientX - startX;
+                    const dy = pt.clientY - startY;
+
+                    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) isDragging = true;
+
+                    if (isDragging) {
+                        if (e.cancelable) e.preventDefault();
+                        const pad    = 12;
+                        const newLeft = Math.max(pad, Math.min(initialLeft + dx, window.innerWidth  - musicControl.offsetWidth  - pad));
+                        const newTop  = Math.max(pad, Math.min(initialTop  + dy, window.innerHeight - musicControl.offsetHeight - pad));
+                        musicControl.style.left = `${newLeft}px`;
+                        musicControl.style.top  = `${newTop}px`;
+                    }
+                };
+
+                const dragEnd = () => {
+                    document.removeEventListener('mousemove', dragMove);
+                    document.removeEventListener('mouseup',   dragEnd);
+                    document.removeEventListener('touchmove', dragMove);
+                    document.removeEventListener('touchend',  dragEnd);
+
+                    if (isDragging) {
+                        // Swallow the follow-on click so it doesn't toggle mute
+                        const swallow = (evt) => {
+                            evt.stopPropagation();
+                            evt.preventDefault();
+                            document.removeEventListener('click', swallow, true);
+                        };
+                        document.addEventListener('click', swallow, true);
+                        setTimeout(() => document.removeEventListener('click', swallow, true), 50);
+                    }
+                };
+
+                musicControl.addEventListener('mousedown',  dragStart);
+                musicControl.addEventListener('touchstart', dragStart, { passive: true });
+            }
+
+            // ── portal navigation: stop music cleanly, preserve mute state ───
             document.querySelectorAll('.gem-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    if (music) {
-                        let vol = music.volume;
-                        const fadeOut = setInterval(() => {
-                            vol -= 0.08;
-                            music.volume = Math.max(vol, 0);
-                            if (vol <= 0) {
-                                clearInterval(fadeOut);
-                                music.pause();
-                            }
-                        }, 40);
-                    }
                     sessionStorage.setItem('olnScrollPos', String(window.scrollY));
+                    if (!music) return;
+                    // Instantly silence — no fade needed, page is leaving
+                    clearFade();
+                    music.pause();
+                    music.volume = 0;
+                    // NOTE: we do NOT write STORAGE_KEY here.
+                    // The existing value (user-muted or not) is preserved,
+                    // so returning to this page plays or stays silent correctly.
                 });
             });
 
-            // Carousel
+            // ── image carousel ───────────────────────────────────────────────
             const slides = document.querySelectorAll('.carousel-item');
             let currentSlide = 0;
             if (slides.length > 0) {
@@ -303,13 +475,15 @@
                     slides[currentSlide].classList.replace('opacity-100', 'opacity-0');
                     currentSlide = (currentSlide + 1) % slides.length;
                     slides[currentSlide].classList.replace('opacity-0', 'opacity-100');
-                }, 3000);
+                }, 4500);
             }
-            
+
             applyLayouts();
         });
 
-        window.addEventListener('resize', applyLayouts);
+        // Fires on normal load AND on BFCache restore (back-button from portal)
+        window.addEventListener('pageshow', runAudioEngine);
+        window.addEventListener('resize',   applyLayouts);
     </script>
 </body>
 </html>

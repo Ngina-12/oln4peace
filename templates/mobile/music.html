@@ -6,10 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Music Library • One Love Nation</title>
 <style>
-    *, *::before, *::after { 
-        box-sizing: border-box; 
-        margin: 0; 
-        padding: 0; 
+    *, *::before, *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
     }
 
     html, body {
@@ -19,112 +19,113 @@
         background-color: #1a0033;
     }
 
+    :root {
+        --card-gap: 10px;
+        --btn-left: 54%;      /* single x-axis line shared by every button */
+        --btn-width: 11.5%;   /* same rendered size for every button */
+        --btn-top: 62%;       /* same y-position within every card */
+    }
+
+    /* ── outer shell ── */
     .viewport-wrapper {
-        position: relative;
         width: 100vw;
         height: 100vh;
         overflow: hidden;
-        background: url('{% static "mobile/images/musicmobilebck.png" %}') center/cover no-repeat;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-    }
-
-    .viewport-inner {
-        position: relative;
-        width: 100%;
-        height: 100%;
-    }
-
-    /* Base Positioning */
-    .logo-image {
-        position: absolute;
-        top: -4%;
-        left: 2%;
-        width: 82%;
-        max-width: 250px;
-        z-index: 2;
-        pointer-events: none;
-    }
-
-    .intro-text-image {
-        position: absolute;
-        top: 3%;
-        left: 44%;
-        width: 54%;
-        max-width: 300px;
-        z-index: 1;
-        pointer-events: none;
-    }
-
-    .title-image {
-        position: absolute;
-        top: 24%;
-        left: 4%;
-        width: 80%;
-        max-width: 620px;
-        z-index: 2;
-        pointer-events: none;
-    }
-
-    /* Scroll Container */
-    .scroll-container {
-        position: absolute;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 81%;
-        max-width: 400px;
-        top: 45%;
-        bottom: 2%;
-        background-image: url('{% static "mobile/images/scrollcontainer.png" %}');
-        background-size: 100% 100%;
-        background-repeat: no-repeat;
-        background-position: center;
-        z-index: 1;
-        overflow-y: auto;
-        overflow-x: hidden;
-        scrollbar-width: none;
-        -ms-overflow-style: none;
-        padding: 20px 8px 12px 8px;
+        background-color: #1a0033;
         display: flex;
         flex-direction: column;
-        gap: 16px;
+    }
+
+    /* ── SPLIT 1 · header image (logo, text, title baked in) ─────────────── */
+    .header-bg {
+        width: 100%;
+        /* intrinsic ratio of the webp (1100 × 700) */
+        aspect-ratio: 1100 / 700;
+        /* never let it consume more than 38vh so cards always have room */
+        max-height: 38vh;
+        background-image: url('{% static "mobile/images/music_header.webp" %}');
+        background-size: 100% 100%;
+        background-repeat: no-repeat;
+        flex-shrink: 0;
+    }
+
+    /* ── SPLIT 2 · sparkle background + card stack ───────────────────────── */
+    .scroll-section {
+        /* fills every remaining pixel below the header */
+        flex: 1 1 0;
+        min-height: 0;
+        position: relative;          /* anchor for the absolute scroll-container */
+        background-image: url('{% static "mobile/images/music_scrollbg.webp" %}');
+        background-size: cover;
+        background-position: top center;
+        background-repeat: no-repeat;
+    }
+
+    /* ── scroll container · absolutely fills the section, room for dots ──── */
+    .scroll-container {
+        position: absolute;
+        top: 2%;
+        bottom: 26px;           /* leave space for page-dot indicator */
+        left: 50%;
+        transform: translateX(-50%);
+        width: 88%;
+        max-width: 480px;
+		background-image: url('{% static "mobile/images/scrollcontainer.png" %}');
+        overflow-y: auto;
+        overflow-x: hidden;
+        scroll-snap-type: y mandatory;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        /* smooth momentum scroll on Android / iOS */
+        -webkit-overflow-scrolling: touch;
+        /* promote to its own GPU layer to eliminate scroll-repaint blur */
+        will-change: scroll-position;
+        transform: translateX(-50%) translateZ(0);
     }
 
     .scroll-container::-webkit-scrollbar { display: none; }
 
+    /* ── card-page · exactly fills the container's visible window ─────────── */
+    /* two of these live in the container → scroll 100% to reveal page 2 */
+    .card-page {
+        height: 90%;
+        display: flex;
+        flex-direction: column;
+        gap: var(--card-gap);
+        scroll-snap-align: start;
+        scroll-snap-stop: always;
+        flex-shrink: 0;
+    }
+
     .music-card {
+        height: 100%;
+		width: 100%;
         position: relative;
-        width: 100%;
-        border-radius: 18px;
-        overflow: hidden;
-        flex-shrink: 0;
-        transform: scale(0.95);
-        opacity: 1;
-        visibility: visible;
-        transition: opacity 0.25s ease, visibility 0.25s ease;
+        border-radius: 11px;
+        transform: translateZ(0);
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+		transform: scale(0.92);
     }
 
-    .music-card.out-of-view {
-        opacity: 0;
-        visibility: hidden;
-    }
-
-    .scroll-spacer {
-        width: 100%;
-        height: 40px;
-        flex-shrink: 0;
-    }
-
+    /* card image fills the uniform card box, cropped to fit */
     .card-img {
         width: 100%;
-        height: auto;
+        height: 100%;
         display: block;
-        border-radius: 18px;
+        object-fit: cover;
+        object-position: center center;
+        /* no border-radius here — the parent clips it */
     }
 
+    /* ── play / pause buttons ───────────────────────────────────────────── */
+    /* ALL buttons share --btn-left + --btn-width + --btn-top               */
+    /* → perfect vertical alignment line through all 6 cards                */
     .btn-overlay {
         position: absolute;
+        left: var(--btn-left);
+        top: var(--btn-top);
+        width: var(--btn-width);
         aspect-ratio: 1 / 1;
         cursor: pointer;
         z-index: 3;
@@ -136,11 +137,11 @@
     .btn-overlay svg {
         width: 100%;
         height: 100%;
-        filter: drop-shadow(0 2px 6px rgba(0,0,0,0.15));
+        filter: drop-shadow(0 2px 5px rgba(0,0,0,0.4));
         transition: transform 0.12s ease;
     }
 
-    .btn-overlay:active svg { transform: scale(0.93); }
+    .btn-overlay:active svg { transform: scale(0.90); }
 
     .play-btn  { display: flex; }
     .pause-btn { display: none; }
@@ -148,227 +149,169 @@
     .music-card.playing .play-btn  { display: none; }
     .music-card.playing .pause-btn { display: flex; }
 
+    /* ── bandcamp hotspot ───────────────────────────────────────────────── */
     .bandcamp-hotspot {
         position: absolute;
         z-index: 4;
         cursor: pointer;
     }
 
-    /* ================== RESPONSIVE FIXES ================== */
-
-    /* Portrait Mobile Phones */
-    @media (orientation: portrait) and (max-width: 480px) {
-        .logo-image {
-            top: -1%;
-            left: -6%;
-            width: 58%;
-            max-width: 240px;
-        }
-        .intro-text-image {
-            top: 2%;
-            left: 37.5%;
-            width: 63%;
-        }
-        .title-image {
-            top: 20.7%;
-            left: 1%;
-            width: 81%;
-        }
-        .scroll-container {
-            width: 90%;
-            top: 33%;
-            bottom: 3%;
-            padding: 22px 10px 18px 10px;
-            gap: 14px;
-        }
-        .music-card {
-            transform: scale(0.97);
-        }
+    /* ── page-dot indicator ─────────────────────────────────────────────── */
+    .page-dots {
+        position: absolute;
+        bottom: 4px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 8px;
     }
 
-    /* Tall Portrait Phones */
-    @media (orientation: portrait) and (min-height: 800px) {
-        .logo-image { top: -3%; }
-        .intro-text-image { top: 2%; }
-        .title-image { top: 22%; }
-        .scroll-container {
-            top: 34%;
-            gap: 16px;
-        }
-    }
 
-    /* Landscape + Tablets */
-    @media (orientation: landscape) or (min-width: 768px) {
-        .logo-image {
-            top: 4%;
-            width: 32%;
-            max-width: 180px;
+    /* ── landscape / tablet tweak ───────────────────────────────────────── */
+    @media (orientation: landscape), (min-width: 768px) {
+        .header-bg {
+            width: 48%;
+            max-width: 480px;
+            max-height: 42vh;
+            margin: 0 auto;
         }
-        .intro-text-image {
-            top: 3%;
-            left: 36%;
-            width: 42%;
-        }
-        .title-image { 
-            top: 20%;
-            width: 55%; 
-        }
-        .scroll-container {
-            width: 78%;
-            top: 32%;
-            gap: 18px;
-            padding: 26px 12px 20px 12px;
-        }
+        .scroll-container { width: 62%; max-width: 440px; }
     }
 </style>
 </head>
 <body>
+<div class="viewport-wrapper">
 
-    <div class="viewport-wrapper">
-        <div class="viewport-inner">
+    <div class="header-bg" role="img" aria-label="One Love Nation Music Library"></div>
 
-        <img src="{% static 'mobile/images/musiclogo.png' %}" class="logo-image" alt="One Love Nation logo">
+    <div class="scroll-section">
 
-        <img src="{% static 'mobile/images/musictext.png' %}" class="intro-text-image" alt="Music library introduction text">
+        <div class="scroll-container" id="scrollContainer">
 
-        <img src="{% static 'mobile/images/musiclibrarytext.png' %}" class="title-image" alt="OLN Music Library">
+            <!-- ═══ PAGE 1 · cards 1-3 ═══════════════════════════════════ -->
+            <div class="card-page" id="page-1">
 
-        <div class="scroll-container">
+                <div class="music-card" id="card-1">
+                    <img class="card-img"
+                         src="{% static 'mobile/images/thedivinemagicduoep.webp' %}"
+                         alt="The Divine Magic Duo EP">
+                    <div class="btn-overlay play-btn"  onclick="togglePlay(1)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><polygon points="25,19 43,30 25,41" fill="white"/></svg></div>
+                    <div class="btn-overlay pause-btn" onclick="togglePlay(1)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><rect x="20" y="18" width="7" height="24" rx="2" fill="white"/><rect x="33" y="18" width="7" height="24" rx="2" fill="white"/></svg></div>
+                    <a class="bandcamp-hotspot"
+                       style="left:76.9%;top:46%;width:21.9%;height:52%"
+                       href="https://onelovenation.bandcamp.com/album/the-divine-magic-duo-ep"
+                       target="_blank" rel="noopener"
+                       aria-label="Listen on Bandcamp — The Divine Magic Duo EP"></a>
+                </div>
 
-            <!-- Card 1: The Divine Magic Duo EP -->
-            <div class="music-card" id="card-1">
-                <img class="card-img" src="{% static 'mobile/images/thedivinemagicduoep.webp' %}" alt="The Divine Magic Duo EP" style="top:19%;width:100%">
-                <div class="btn-overlay play-btn" id="play-1"
-                     style="left:54.5%;top:65.4%;width:11.9%"
-                     onclick="togglePlay(1)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="30" fill="rgba(160,80,220,0.12)"/><polygon points="23,16 47,30 23,44" fill="white"/></svg></div>
-                <div class="btn-overlay pause-btn" id="pause-1"
-                     style="left:54.5%;top:65.4%;width:11.9%"
-                     onclick="togglePlay(1)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="30" fill="rgba(160,80,220,0.12)"/><rect x="17" y="16" width="9" height="28" rx="3" fill="white"/><rect x="34" y="16" width="9" height="28" rx="3" fill="white"/></svg></div>
-                <a class="bandcamp-hotspot"
-                   style="left:76.9%;top:59.1%;width:21.9%;height:39.4%"
-                   href="https://onelovenation.bandcamp.com/album/the-divine-magic-duo-ep" target="_blank" rel="noopener"
-                   aria-label="Listen on Bandcamp — The Divine Magic Duo EP"></a>
+                <div class="music-card" id="card-2">
+                    <img class="card-img"
+                         src="{% static 'mobile/images/shakesphearereggae.webp' %}"
+                         alt="Shakespheare Reggae">
+                    <div class="btn-overlay play-btn"  onclick="togglePlay(2)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><polygon points="25,19 43,30 25,41" fill="white"/></svg></div>
+                    <div class="btn-overlay pause-btn" onclick="togglePlay(2)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><rect x="20" y="18" width="7" height="24" rx="2" fill="white"/><rect x="33" y="18" width="7" height="24" rx="2" fill="white"/></svg></div>
+                    <a class="bandcamp-hotspot"
+                       style="left:78.8%;top:38%;width:19.7%;height:60%"
+                       href="https://onelovenation.bandcamp.com/album/shakespheare-reggae"
+                       target="_blank" rel="noopener"
+                       aria-label="Listen on Bandcamp — Shakespheare Reggae"></a>
+                </div>
+
+                <div class="music-card" id="card-3">
+                    <img class="card-img"
+                         src="{% static 'mobile/images/bornandraisedintheghetto.webp' %}"
+                         alt="Born & Raised in the Ghetto EP">
+                    <div class="btn-overlay play-btn"  onclick="togglePlay(3)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><polygon points="25,19 43,30 25,41" fill="white"/></svg></div>
+                    <div class="btn-overlay pause-btn" onclick="togglePlay(3)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><rect x="20" y="18" width="7" height="24" rx="2" fill="white"/><rect x="33" y="18" width="7" height="24" rx="2" fill="white"/></svg></div>
+                    <a class="bandcamp-hotspot"
+                       style="left:78.4%;top:42%;width:20.3%;height:56%"
+                       href="https://onelovenation.bandcamp.com/album/born-raised-in-the-ghetto"
+                       target="_blank" rel="noopener"
+                       aria-label="Listen on Bandcamp — Born & Raised in the Ghetto EP"></a>
+                </div>
+
             </div>
 
-            <!-- Card 2: Shakespheare Reggae -->
-            <div class="music-card" id="card-2">
-                <img class="card-img" src="{% static 'mobile/images/shakesphearereggae.webp' %}" alt="Shakespheare Reggae">
-                <div class="btn-overlay play-btn" id="play-2"
-                     style="left:56.4%;top:55.2%;width:11.9%"
-                     onclick="togglePlay(2)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="30" fill="rgba(160,80,220,0.12)"/><polygon points="23,16 47,30 23,44" fill="white"/></svg></div>
-                <div class="btn-overlay pause-btn" id="pause-2"
-                     style="left:56.4%;top:55.2%;width:11.9%"
-                     onclick="togglePlay(2)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="30" fill="rgba(160,80,220,0.12)"/><rect x="17" y="16" width="9" height="28" rx="3" fill="white"/><rect x="34" y="16" width="9" height="28" rx="3" fill="white"/></svg></div>
-                <a class="bandcamp-hotspot"
-                   style="left:78.8%;top:50.5%;width:19.7%;height:43.7%"
-                   href="https://onelovenation.bandcamp.com/album/shakespheare-reggae" target="_blank" rel="noopener"
-                   aria-label="Listen on Bandcamp — Shakespheare Reggae"></a>
-            </div>
+            <!-- ═══ PAGE 2 · cards 4-6 ═══════════════════════════════════ -->
+            <div class="card-page" id="page-2">
 
-            <!-- Card 3: Born & Raised in the Ghetto EP -->
-            <div class="music-card" id="card-3">
-                <img class="card-img" src="{% static 'mobile/images/bornandraisedintheghetto.webp' %}" alt="Born & Raised in the Ghetto EP">
-                <div class="btn-overlay play-btn" id="play-3"
-                     style="left:51.4%;top:66.1%;width:11.9%"
-                     onclick="togglePlay(3)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="30" fill="rgba(160,80,220,0.12)"/><polygon points="23,16 47,30 23,44" fill="white"/></svg></div>
-                <div class="btn-overlay pause-btn" id="pause-3"
-                     style="left:51.4%;top:66.1%;width:11.9%"
-                     onclick="togglePlay(3)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="30" fill="rgba(160,80,220,0.12)"/><rect x="17" y="16" width="9" height="28" rx="3" fill="white"/><rect x="34" y="16" width="9" height="28" rx="3" fill="white"/></svg></div>
-                <a class="bandcamp-hotspot"
-                   style="left:78.4%;top:55.7%;width:20.3%;height:42.2%"
-                   href="https://onelovenation.bandcamp.com/album/born-raised-in-the-ghetto" target="_blank" rel="noopener"
-                   aria-label="Listen on Bandcamp — Born & Raised in the Ghetto EP"></a>
-            </div>
+                <div class="music-card" id="card-4">
+                    <img class="card-img"
+                         src="{% static 'mobile/images/newearthseason.webp' %}"
+                         alt="The New Earth Season">
+                    <div class="btn-overlay play-btn"  onclick="togglePlay(4)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><polygon points="25,19 43,30 25,41" fill="white"/></svg></div>
+                    <div class="btn-overlay pause-btn" onclick="togglePlay(4)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><rect x="20" y="18" width="7" height="24" rx="2" fill="white"/><rect x="33" y="18" width="7" height="24" rx="2" fill="white"/></svg></div>
+                    <a class="bandcamp-hotspot"
+                       style="left:76.9%;top:46%;width:21.9%;height:52%"
+                       href="https://onelovenation.bandcamp.com/album/the-new-earth-season"
+                       target="_blank" rel="noopener"
+                       aria-label="Listen on Bandcamp — The New Earth Season"></a>
+                </div>
 
-            <!-- Card 4: The New Earth Season -->
-            <div class="music-card" id="card-4">
-                <img class="card-img" src="{% static 'mobile/images/newearthseason.webp' %}" alt="The New Earth Season">
-                <div class="btn-overlay play-btn" id="play-4"
-                     style="left:54.5%;top:65.0%;width:11.9%"
-                     onclick="togglePlay(4)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="30" fill="rgba(160,80,220,0.12)"/><polygon points="23,16 47,30 23,44" fill="white"/></svg></div>
-                <div class="btn-overlay pause-btn" id="pause-4"
-                     style="left:54.5%;top:65.0%;width:11.9%"
-                     onclick="togglePlay(4)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="30" fill="rgba(160,80,220,0.12)"/><rect x="17" y="16" width="9" height="28" rx="3" fill="white"/><rect x="34" y="16" width="9" height="28" rx="3" fill="white"/></svg></div>
-                <a class="bandcamp-hotspot"
-                   style="left:76.9%;top:59.1%;width:21.9%;height:39.4%"
-                   href="https://onelovenation.bandcamp.com/album/the-new-earth-season" target="_blank" rel="noopener"
-                   aria-label="Listen on Bandcamp — The New Earth Season"></a>
-            </div>
+                <div class="music-card" id="card-5">
+                    <img class="card-img"
+                         src="{% static 'mobile/images/songforDavid.webp' %}"
+                         alt="Song for David">
+                    <div class="btn-overlay play-btn"  onclick="togglePlay(5)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><polygon points="25,19 43,30 25,41" fill="white"/></svg></div>
+                    <div class="btn-overlay pause-btn" onclick="togglePlay(5)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><rect x="20" y="18" width="7" height="24" rx="2" fill="white"/><rect x="33" y="18" width="7" height="24" rx="2" fill="white"/></svg></div>
+                    <a class="bandcamp-hotspot"
+                       style="left:78.2%;top:46%;width:20.9%;height:52%"
+                       href="https://onelovenation.bandcamp.com/album/song-for-david"
+                       target="_blank" rel="noopener"
+                       aria-label="Listen on Bandcamp — Song for David"></a>
+                </div>
 
-            <!-- Card 5: Song for David -->
-            <div class="music-card" id="card-5">
-                <img class="card-img" src="{% static 'mobile/images/songforDavid.webp' %}" alt="Song for David">
-                <div class="btn-overlay play-btn" id="play-5"
-                     style="left:53.7%;top:63.0%;width:11.9%"
-                     onclick="togglePlay(5)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="30" fill="rgba(160,80,220,0.12)"/><polygon points="23,16 47,30 23,44" fill="white"/></svg></div>
-                <div class="btn-overlay pause-btn" id="pause-5"
-                     style="left:53.7%;top:63.0%;width:11.9%"
-                     onclick="togglePlay(5)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="30" fill="rgba(160,80,220,0.12)"/><rect x="17" y="16" width="9" height="28" rx="3" fill="white"/><rect x="34" y="16" width="9" height="28" rx="3" fill="white"/></svg></div>
-                <a class="bandcamp-hotspot"
-                   style="left:78.2%;top:59.1%;width:20.9%;height:39.4%"
-                   href="https://onelovenation.bandcamp.com/album/song-for-david" target="_blank" rel="noopener"
-                   aria-label="Listen on Bandcamp — Song for David"></a>
-            </div>
+                <div class="music-card" id="card-6">
+                    <img class="card-img"
+                         src="{% static 'mobile/images/oceanofwords.webp' %}"
+                         alt="Ocean of Words">
+                    <div class="btn-overlay play-btn"  onclick="togglePlay(6)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><polygon points="25,19 43,30 25,41" fill="white"/></svg></div>
+                    <div class="btn-overlay pause-btn" onclick="togglePlay(6)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><rect x="20" y="18" width="7" height="24" rx="2" fill="white"/><rect x="33" y="18" width="7" height="24" rx="2" fill="white"/></svg></div>
+                    <a class="bandcamp-hotspot"
+                       style="left:78.2%;top:46%;width:20.9%;height:52%"
+                       href="https://onelovenation.bandcamp.com/album/ocean-of-words"
+                       target="_blank" rel="noopener"
+                       aria-label="Listen on Bandcamp — Ocean of Words"></a>
+                </div>
 
-            <!-- Card 6: Ocean of Words -->
-            <div class="music-card" id="card-6">
-                <img class="card-img" src="{% static 'mobile/images/oceanofwords.webp' %}" alt="Ocean of Words">
-                <div class="btn-overlay play-btn" id="play-6"
-                     style="left:52.9%;top:63.0%;width:11.9%"
-                     onclick="togglePlay(6)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="30" fill="rgba(160,80,220,0.12)"/><polygon points="23,16 47,30 23,44" fill="white"/></svg></div>
-                <div class="btn-overlay pause-btn" id="pause-6"
-                     style="left:52.9%;top:63.0%;width:11.9%"
-                     onclick="togglePlay(6)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="30" fill="rgba(160,80,220,0.12)"/><rect x="17" y="16" width="9" height="28" rx="3" fill="white"/><rect x="34" y="16" width="9" height="28" rx="3" fill="white"/></svg></div>
-                <a class="bandcamp-hotspot"
-                   style="left:78.2%;top:59.1%;width:20.9%;height:39.4%"
-                   href="https://onelovenation.bandcamp.com/album/ocean-of-words" target="_blank" rel="noopener"
-                   aria-label="Listen on Bandcamp — Ocean of Words"></a>
             </div>
-
-            <div class="scroll-spacer"></div>
 
         </div>
+
+        <!-- page dots stay inside scroll-section so they're always visible -->
+        <div class="page-dots" id="pageDots">
+            <div class="page-dot active" data-index="0"></div>
+            <div class="page-dot" data-index="1"></div>
         </div>
-    </div>
 
-    <script>
-        let currentPlaying = null;
+    </div><!-- /scroll-section -->
+</div><!-- /viewport-wrapper -->
 
-        function togglePlay(cardId) {
-            const card = document.getElementById('card-' + cardId);
-            if (currentPlaying === cardId) {
-                card.classList.remove('playing');
-                currentPlaying = null;
-            } else {
-                if (currentPlaying !== null) {
-                    document.getElementById('card-' + currentPlaying).classList.remove('playing');
-                }
-                card.classList.add('playing');
-                currentPlaying = cardId;
-            }
+<script>
+    let currentPlaying = null;
+
+    function togglePlay(id) {
+        const card = document.getElementById('card-' + id);
+        if (currentPlaying === id) {
+            card.classList.remove('playing');
+            currentPlaying = null;
+        } else {
+            if (currentPlaying !== null)
+                document.getElementById('card-' + currentPlaying).classList.remove('playing');
+            card.classList.add('playing');
+            currentPlaying = id;
         }
+    }
 
-        // Fade/hide cards once they've fully scrolled out of the
-        // scroll-container's viewport, so they don't appear to sit
-        // visibly underneath it.
-        const scrollContainer = document.querySelector('.scroll-container');
-        const musicCards = document.querySelectorAll('.music-card');
+    /* ── page-dot sync ──────────────────────────────────────────────── */
+    const sc   = document.getElementById('scrollContainer');
+    const dots = document.querySelectorAll('.page-dot');
 
-        const visibilityObserver = new IntersectionObserver((entries) => {
-            entries.forEach((entry) => {
-                if (entry.intersectionRatio > 0) {
-                    entry.target.classList.remove('out-of-view');
-                } else {
-                    entry.target.classList.add('out-of-view');
-                }
-            });
-        }, {
-            root: scrollContainer,
-            threshold: [0, 0.01]
-        });
-
-        musicCards.forEach((card) => visibilityObserver.observe(card));
-    </script>
+    sc.addEventListener('scroll', () => {
+        const idx = Math.round(sc.scrollTop / (sc.clientHeight || 1));
+        dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+    }, { passive: true });
+</script>
 
 </body>
 </html>

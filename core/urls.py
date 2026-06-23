@@ -1,12 +1,13 @@
 from django.contrib import admin
 from django.urls import path
+from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 
 # 🛠️ FIXED: Added 'unsubscribe_page' to the imports below
 from main.views import (
     portal, main_page,
-    radio_page, companion_workbooks_page, teachings_page, shop_page, about_page, community_page,
+    radio_page, companion_workbooks_page, shop_page, community_page,
     backstory_page, response_to_windrush_page, books_page, music_page,
     film_archives_page, photo_gallery_page, merangel_art_page, rainbows_end_page,
     response_to_windrush_youtubepoems_page,
@@ -15,15 +16,14 @@ from main.views import (
 )
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    path('admin/', include('admin_honeypot.urls', namespace='admin_honeypot')),
+    path(f'{settings.DJANGO_ADMIN_URL}/', admin.site.urls),
     path('', portal, name='portal'),
     path('main/', main_page, name='main'),
 
     path('radio-shows/', radio_page, name='radio-shows'),
     path('companion-workbooks/', companion_workbooks_page, name='companion_workbooks'),
-    path('teachings/', teachings_page, name='teachings'),
     path('shop/', shop_page, name='shop'),
-    path('about/', about_page, name='about'),
     path('community/', community_page, name='community'),
 
     path('backstory/', backstory_page, name='backstory'),

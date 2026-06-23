@@ -6,7 +6,7 @@ import cloudinary.uploader
 import dj_database_url
 from dotenv import load_dotenv
 
-load_dotenv()  # loads variables from .env
+load_dotenv()  
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -28,6 +28,7 @@ if RENDER_EXTERNAL_HOSTNAME:
 
 # Application definition
 INSTALLED_APPS = [
+    'admin_honeypot',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -113,6 +114,8 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+DJANGO_ADMIN_URL = os.environ.get('DJANGO_ADMIN_URL', 'this-admin')
 
 # ------------------------------------------------------------------
 # Cloudinary Configuration

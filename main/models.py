@@ -15,6 +15,13 @@ class Audio(models.Model):
         max_length=500
     )
     
+    pod_image = models.ImageField(
+        upload_to='pod_images/', 
+        blank=True, 
+        null=True,
+        help_text="Upload the custom graphic for this show pod (e.g., show13.png)"
+    )
+    
     date = models.DateField(default=now)
 
 class Workbook(models.Model):
@@ -40,19 +47,6 @@ class Chapter(models.Model):
     order = models.PositiveIntegerField(default=0)
     def __str__(self): return f"{self.workbook.title} - {self.title}"
 
-class Article(models.Model):
-    """Used for Teachings and the Windrush Poems"""
-    title = models.CharField(max_length=200, db_index=True)
-    slug = models.SlugField(unique=True, blank=True, null=True) 
-    content = models.TextField()
-    date = models.DateField(default=now)
-
-    def save(self, *args, **kwargs):
-        if not self.slug:
-            self.slug = slugify(self.title)
-        super().save(*args, **kwargs)
-
-    def __str__(self): return self.title
 
 class Product(models.Model):
     name = models.CharField(max_length=200, db_index=True)
@@ -83,11 +77,6 @@ class Film(models.Model):
 
     def __str__(self): return self.title
 
-class About(models.Model):
-    title = models.CharField(max_length=100, default="One Love Nation")
-    content = models.TextField()
-    def __str__(self): return self.title
-    
 class Book(models.Model):
     title = models.CharField(max_length=200, db_index=True)
     slug = models.SlugField(unique=True, blank=True, null=True) 
@@ -113,8 +102,10 @@ class MusicTrack(models.Model):
     title = models.CharField(max_length=200, db_index=True)
     slug = models.SlugField(unique=True, blank=True, null=True) 
     artist = models.CharField(max_length=100, blank=True)
-    audio_file = models.FileField(upload_to='music/')
-    cover_image = models.ImageField(upload_to='music_covers/', blank=True)
+    audio_file = models.FileField(
+        upload_to='music/',
+        storage=VideoMediaCloudinaryStorage(),
+        max_length=500) 
     
 class Poem(models.Model):
     title = models.CharField(max_length=200)

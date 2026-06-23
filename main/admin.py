@@ -1,6 +1,6 @@
 from django.contrib import admin
 from .models import (
-    Audio, Workbook, Article, Product, About,
+    Audio, Workbook, Product,
     Book, GalleryPhoto, Film, MusicTrack, Chapter,
     EmailSignup, Poem, PoemImage
 )
@@ -32,9 +32,7 @@ class PoemAdmin(admin.ModelAdmin):
     prepopulated_fields = {'slug': ('title',)}    
     list_display = ('title', 'top_coord', 'left_coord', 'width', 'height')
 admin.site.register(Audio)
-admin.site.register(Article)
 admin.site.register(Product)
-admin.site.register(About)
 admin.site.register(Book)
 admin.site.register(GalleryPhoto)
 admin.site.register(Film)

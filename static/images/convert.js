@@ -3,12 +3,20 @@ const path = require('path');
 
 // Add your filenames to this array
 const images = [
-  'thedivinemagicduoep.png',
-  'oceanofwords.png',
-  'shakesphearereggae.png',
-  'songforDavid.png',
-  'newearthseason.png',
-  'bornandraisedintheghetto.png',
+  'show1.png',
+  'show2.png',
+  'show3.png',
+  'show4.png',
+  'show5.png',
+  'show6.png',
+  'show7.png',
+  'show8.png',
+  'show9.png',
+  'show10.png',
+  'show11.png',
+  'show12.png',
+  'show13.png',
+
 ];
 
 /**

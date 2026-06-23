@@ -5,8 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Radio Shows • OLN4PEACE</title>
-    
-    <link rel="preload" href="{% static 'mobile/images/radiomobileVersion.webp' %}" as="image">
+
+    <!-- Preload only the first visible slice — the hero image above the fold -->
+    <link rel="preload" href="{% static 'mobile/images/radiomobile_part1.webp' %}" as="image">
 
     <style>
         body {
@@ -15,7 +16,7 @@
             padding: 0;
         }
 
-        /* Container is hidden until the SVG is fully loaded to prevent waveforms appearing first */
+        /* ── Page container ───────────────────────────────────────────── */
         .page-container {
             position: relative;
             width: 100%;
@@ -25,22 +26,54 @@
             opacity: 0;
             transition: opacity 0.5s ease-in-out;
         }
+        .page-container.loaded { opacity: 1; }
 
-        .page-container.loaded {
-            opacity: 1;
+        /* ── Stacked background slices ────────────────────────────────── */
+        /*
+         * The three parts of radiomobile are stacked inside .bg-stack,
+         * which is a normal block flow — no absolute positioning — so the
+         * hotspot percentages remain relative to the FULL height as before.
+         * We use a CSS custom property to hold each slice's proportional
+         * share of the total height (2666/8000 = 33.325%).
+         */
+        .bg-stack {
+            position: relative;
+            width: 100%;
         }
-
-        .main-svg {
+        .bg-slice {
+            width: 100%;
+            display: block;
+            line-height: 0;
+        }
+        .bg-slice img {
             width: 100%;
             height: auto;
             display: block;
         }
 
+        /* Footer wrapper — two halves, no gap */
+        .footer-stack {
+            width: 100%;
+            line-height: 0;
+        }
+        .footer-stack img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* ── Audio hotspots ────────────────────────────────────────────── */
+        /*
+         * Hotspots remain absolutely positioned relative to .bg-stack
+         * (the full-height background mosaic), just as before.
+         */
+        .bg-stack { }   /* already position: relative via JS-set style */
+
         .audio-hotspot {
             position: absolute;
-            left: 18%;          
-            width: 60%;        
-            height: 2.15%;     
+            left: 18%;
+            width: 60%;
+            height: 2.15%;
             display: flex;
             align-items: center;
             gap: 4px;
@@ -48,21 +81,21 @@
             overflow: hidden;
         }
 
-        /* Manually Calibrated Positions */
-        .show-1  { top: 13.4%; }
-        .show-2  { top: 19.0%; }
-        .show-3  { top: 25.2%; }
-        .show-4  { top: 31.6%; }
-        .show-5  { top: 37.94%; }
-        .show-6  { top: 44.3%; }
-        .show-7  { top: 50.4%; }
-        .show-8  { top: 56.8%; }
-        .show-9  { top: 63.1%; }
-        .show-10 { top: 69.3%; }
-        .show-11 { top: 75.4%; }
-        .show-12 { top: 81.4%; }
-        .show-13 { top: 87.3%; }
+        .show-1  { top: 11.5%; }
+        .show-2  { top: 18.5%; }
+        .show-3  { top: 25.20%; }
+        .show-4  { top: 32.20%; }
+        .show-5  { top: 38.94%; }
+        .show-6  { top: 45.70%; }
+        .show-7  { top: 52.90%; }
+        .show-8  { top: 59.60%; }
+        .show-9  { top: 66.60%; }
+        .show-10 { top: 73.30%; }
+        .show-11 { top: 80.20%; }
+        .show-12 { top: 87.30%; }
+        .show-13 { top: 93.80%; }
 
+        /* ── Play button ───────────────────────────────────────────────── */
         .play-btn {
             width: 36px;
             height: 36px;
@@ -96,28 +129,94 @@
 
 <div class="page-container" id="mobileMainContainer">
 
-    <img src="{% static 'mobile/images/radiomobileVersion.webp' %}" class="main-svg" alt="Radio Shows" id="mobileBgSvg">
+    <!-- ── Background: three slices of radiomobile, stacked ────────── -->
+    <div class="bg-stack" id="bgStack">
 
-    {% for audio in audios %}
-    <div class="audio-hotspot show-{{ forloop.counter }}">
-        <button class="play-btn" data-audio-id="{{ audio.id }}">
-            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-        </button>
-        <canvas class="waveform-canvas" data-audio-id="{{ audio.id }}"></canvas>
-        <audio id="audio-mobile-{{ audio.id }}" src="{{ audio.audio_file.url }}" preload="metadata"></audio>
+        <!-- Slice 1: rows 0-2666 (above-the-fold hero) — eager load -->
+        <div class="bg-slice">
+            <img src="{% static 'mobile/images/radiomobile_part1.webp' %}"
+                 alt=""
+                 id="mobileBgPart1"
+                 width="1080" height="2666">
+        </div>
+
+        <!-- Slices 2 & 3: deferred until Intersection Observer fires -->
+        <div class="bg-slice" data-lazy-src="{% static 'mobile/images/radiomobile_part2.webp' %}">
+            <img src="" alt="" loading="lazy" width="1080" height="2667">
+        </div>
+        <div class="bg-slice" data-lazy-src="{% static 'mobile/images/radiomobile_part3.webp' %}">
+            <img src="" alt="" loading="lazy" width="1080" height="2667">
+        </div>
+
+        <!-- ── Audio hotspots overlaid on the full-height bg-stack ─── -->
+        {% for audio in audios %}
+        <div class="audio-hotspot show-{{ forloop.counter }}">
+            <button class="play-btn" data-audio-id="{{ audio.id }}">
+                <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            </button>
+            <canvas class="waveform-canvas" data-audio-id="{{ audio.id }}"></canvas>
+            <audio id="audio-mobile-{{ audio.id }}"
+                   data-src="{{ audio.audio_file.url }}"
+                   preload="none"></audio>
+        </div>
+        {% endfor %}
+
+    </div><!-- /.bg-stack -->
+
+    <!-- ── Footer: two halves ───────────────────────────────────────── -->
+    <div class="footer-stack">
+        <img src="{% static 'mobile/images/radiofooter_top.webp' %}"
+             alt="" loading="lazy" width="1080" height="275">
+        <img src="{% static 'mobile/images/radiofooter_bot.webp' %}"
+             alt="" loading="lazy" width="1080" height="275">
     </div>
-    {% endfor %}
 
-</div>
+</div><!-- /.page-container -->
 
 <script>
-(function() {
-// Icons as HTML strings
+(function () {
+'use strict';
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * ICON STRINGS
+ * ─────────────────────────────────────────────────────────────────────────*/
 const ICON_PLAY  = '<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>';
 const ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
 
-// ----- Helper: draw waveform on canvas -----
-function drawWaveform(canvas, progress = 0) {
+/* ─────────────────────────────────────────────────────────────────────────
+ * WAVEFORM CACHE
+ * Each show's waveform data is generated once and stored in a Map keyed by
+ * audio-id so that re-renders never repeat the deterministic math.
+ * ─────────────────────────────────────────────────────────────────────────*/
+const waveformCache = new Map();   // id → Float32Array of per-bar heights
+
+function buildWaveformData(bars) {
+    const data = new Float32Array(bars);
+    for (let i = 0; i < bars; i++) {
+        const t = i / bars;
+        const rise      = 1 - Math.exp(-t * 10);
+        const fall      = Math.pow(1 - t, 0.6);
+        const envelope  = rise * fall;
+        const variation = 0.55 + 0.25 * Math.sin(i * 0.7123 + 0.4)
+                               + 0.12 * Math.sin(i * 1.3571 + 1.1)
+                               + 0.08 * Math.sin(i * 2.1    + 0.7);
+        // Store raw fraction only — Math.max(3px,...) is applied in drawWaveform
+        // after multiplying by (H-4). Storing pixels here would corrupt the scale.
+        data[i] = 0.10 + envelope * variation * 0.88;
+    }
+    return data;
+}
+
+function getWaveformData(id, bars) {
+    const key = `${id}:${bars}`;
+    if (!waveformCache.has(key)) waveformCache.set(key, buildWaveformData(bars));
+    return waveformCache.get(key);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * DRAW WAVEFORM  — only called for the active show or on initial idle draw
+ * ─────────────────────────────────────────────────────────────────────────*/
+function drawWaveform(canvas, progress, audioId) {
     if (!canvas) return;
     const W = canvas.offsetWidth;
     const H = canvas.offsetHeight;
@@ -134,43 +233,32 @@ function drawWaveform(canvas, progress = 0) {
     const STEP  = BAR_W + GAP;
     const bars  = Math.floor(W / STEP);
     const cx    = H / 2;
-    const r     = BAR_W / 2;   // full pill ends
+    const r     = BAR_W / 2;
+    const data  = getWaveformData(audioId || 'default', bars);
 
     ctx.clearRect(0, 0, W, H);
 
     for (let i = 0; i < bars; i++) {
-        const x = i * STEP;
-        const t = i / bars;
+        const x    = i * STEP;
+        const t    = i / bars;
+        const barH = Math.max(3, data[i] * (H - 4));
+        const y    = cx - barH / 2;
 
-        // Envelope: rises from left edge, peaks ~35%, stays tall through centre, tapers to right — matching reference
-        const rise   = 1 - Math.exp(-t * 10);
-        const fall   = Math.pow(1 - t, 0.6);
-        const envelope = rise * fall;
-        // Deterministic per-bar variation (no random — same shape every render)
-        const variation = 0.55 + 0.25 * Math.sin(i * 0.7123 + 0.4)
-                               + 0.12 * Math.sin(i * 1.3571 + 1.1)
-                               + 0.08 * Math.sin(i * 2.1 + 0.7);
-        const barH = Math.max(3, (0.10 + envelope * variation * 0.88) * (H - 4));
-        const y = cx - barH / 2;
-
-        // 3D pill effect: left-to-right horizontal gradient gives a rounded cylinder look
         const grad3d = ctx.createLinearGradient(x, 0, x + BAR_W, 0);
         if (t < progress) {
-            // Played: bright lime — dark edge → bright centre → dark edge
             grad3d.addColorStop(0,    '#7acc30');
             grad3d.addColorStop(0.30, '#c1ff72');
             grad3d.addColorStop(0.55, '#e8ffb8');
             grad3d.addColorStop(0.75, '#c1ff72');
             grad3d.addColorStop(1,    '#7acc30');
         } else {
-            // Unplayed: dark green cylinder
             grad3d.addColorStop(0,    '#0a3d06');
             grad3d.addColorStop(0.30, '#106b0b');
             grad3d.addColorStop(0.55, '#1fa812');
             grad3d.addColorStop(0.75, '#106b0b');
             grad3d.addColorStop(1,    '#0a3d06');
         }
-        
+
         ctx.fillStyle = grad3d;
         ctx.beginPath();
         ctx.roundRect(x, y, BAR_W, barH, r);
@@ -178,171 +266,213 @@ function drawWaveform(canvas, progress = 0) {
     }
 }
 
-// RoundRect helper
+/* roundRect polyfill */
 if (!CanvasRenderingContext2D.prototype.roundRect) {
-    CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+    CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
         if (w < 2 * r) r = w / 2;
         if (h < 2 * r) r = h / 2;
-        this.moveTo(x+r, y);
-        this.lineTo(x+w-r, y);
-        this.quadraticCurveTo(x+w, y, x+w, y+r);
-        this.lineTo(x+w, y+h-r);
-        this.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
-        this.lineTo(x+r, y+h);
-        this.quadraticCurveTo(x, y+h, x, y+h-r);
-        this.lineTo(x, y+r);
-        this.quadraticCurveTo(x, y, x+r, y);
+        this.moveTo(x + r, y);
+        this.lineTo(x + w - r, y);
+        this.quadraticCurveTo(x + w, y, x + w, y + r);
+        this.lineTo(x + w, y + h - r);
+        this.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        this.lineTo(x + r, y + h);
+        this.quadraticCurveTo(x, y + h, x, y + h - r);
+        this.lineTo(x, y + r);
+        this.quadraticCurveTo(x, y, x + r, y);
         this.closePath();
         return this;
     };
 }
 
-// ----- Global state -----
-let currentAudio = null;
-let currentButton = null;
-let currentCanvas = null;
-let animationFrameId = null;
-
-function stopAnimation() {
-    if (animationFrameId) {
-        cancelAnimationFrame(animationFrameId);
-        animationFrameId = null;
+/* ─────────────────────────────────────────────────────────────────────────
+ * LAZY AUDIO LOADING  — src is set only on first interaction
+ * ─────────────────────────────────────────────────────────────────────────*/
+function ensureAudioSrc(audio) {
+    if (!audio.src || audio.src === window.location.href) {
+        audio.src = audio.dataset.src;
     }
 }
 
-function pauseAllExcept(exceptAudioId) {
-    if (currentAudio && currentAudio.id !== 'audio-mobile-' + exceptAudioId) {
-        if (!currentAudio.paused) {
-            currentAudio.pause();
-        }
-        if (currentButton) {
-            currentButton.innerHTML = ICON_PLAY;
-        }
-        currentAudio = null;
-        currentButton = null;
-        if (currentCanvas) {
-            drawWaveform(currentCanvas, 0.5);
-            currentCanvas = null;
-        }
+/* ─────────────────────────────────────────────────────────────────────────
+ * GLOBAL PLAYBACK STATE
+ * ─────────────────────────────────────────────────────────────────────────*/
+let currentAudio  = null;
+let currentButton = null;
+let currentCanvas = null;
+let currentId     = null;
+let animationFrameId = null;
+
+function stopAnimation() {
+    if (animationFrameId) { cancelAnimationFrame(animationFrameId); animationFrameId = null; }
+}
+
+function pauseAllExcept(exceptId) {
+    if (currentAudio && currentId !== exceptId) {
+        if (!currentAudio.paused) currentAudio.pause();
+        if (currentButton)        currentButton.innerHTML = ICON_PLAY;
+        if (currentCanvas)        drawWaveform(currentCanvas, 0.5, currentId);
+        currentAudio = currentButton = currentCanvas = currentId = null;
         stopAnimation();
     }
 }
 
-function startProgressAnimation(audio, canvas) {
+function startProgressAnimation(audio, canvas, id) {
     stopAnimation();
     function update() {
         if (!audio.paused && audio.duration) {
-            const progress = audio.currentTime / audio.duration;
-            drawWaveform(canvas, progress);
+            drawWaveform(canvas, audio.currentTime / audio.duration, id);
             animationFrameId = requestAnimationFrame(update);
         } else {
-            if (audio.ended) drawWaveform(canvas, 1);
-            else drawWaveform(canvas, audio.currentTime / audio.duration || 0);
+            drawWaveform(canvas, audio.ended ? 1 : (audio.currentTime / audio.duration || 0), id);
             stopAnimation();
         }
     }
     update();
 }
 
-function onPlayClick(btn, audio, canvas) {
-    // Extract ID safely from mobile naming format
-    const audioId = audio.id.replace('audio-mobile-', '');
-    pauseAllExcept(audioId);
-    
+/* ─────────────────────────────────────────────────────────────────────────
+ * INTERACTION HANDLERS
+ * ─────────────────────────────────────────────────────────────────────────*/
+function onPlayClick(btn, audio, canvas, id) {
+    pauseAllExcept(id);
+    ensureAudioSrc(audio);
+
     if (audio.paused) {
         audio.currentTime = 0;
-        drawWaveform(canvas, 0);
-        const playPromise = audio.play();
-        if (playPromise !== undefined) {
-            playPromise.then(() => {
+        drawWaveform(canvas, 0, id);
+        audio.play()
+            .then(() => {
                 btn.innerHTML = ICON_PAUSE;
-                currentAudio = audio;
+                currentAudio  = audio;
                 currentButton = btn;
                 currentCanvas = canvas;
-                startProgressAnimation(audio, canvas);
-            }).catch(error => {
-                btn.innerHTML = ICON_PLAY;
-                alert("Playback failed.");
-            });
-        }
+                currentId     = id;
+                startProgressAnimation(audio, canvas, id);
+            })
+            .catch(() => { btn.innerHTML = ICON_PLAY; });
     } else {
         audio.pause();
         btn.innerHTML = ICON_PLAY;
-        drawWaveform(canvas, 0.5);
+        drawWaveform(canvas, audio.currentTime / audio.duration || 0.5, id);
         if (currentAudio === audio) {
-            currentAudio = null;
-            currentButton = null;
-            currentCanvas = null;
+            currentAudio = currentButton = currentCanvas = currentId = null;
         }
         stopAnimation();
     }
 }
 
-function onSeekCanvas(event, canvas, audio) {
+function onSeekCanvas(e, canvas, audio, id) {
     if (!audio.duration) return;
-    const rect = canvas.getBoundingClientRect();
-    const x = event.clientX - rect.left;
-    const ratio = Math.min(1, Math.max(0, x / rect.width));
+    const rect  = canvas.getBoundingClientRect();
+    const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
     audio.currentTime = ratio * audio.duration;
-    drawWaveform(canvas, ratio);
+    drawWaveform(canvas, ratio, id);
 }
 
-function onAudioEnded(audio, btn, canvas) {
+function onAudioEnded(audio, btn, canvas, id) {
     btn.innerHTML = ICON_PLAY;
-    drawWaveform(canvas, 0.5);
+    drawWaveform(canvas, 0.5, id);
     if (currentAudio === audio) {
-        currentAudio = null;
-        currentButton = null;
-        currentCanvas = null;
+        currentAudio = currentButton = currentCanvas = currentId = null;
         stopAnimation();
     }
 }
 
+/* ─────────────────────────────────────────────────────────────────────────
+ * LAZY WAVEFORM INIT
+ * Canvases are only drawn when their hotspot enters the viewport.
+ * An IntersectionObserver fires once per canvas; after drawing the idle
+ * waveform it unobserves so the canvas is never redrawn from here.
+ * ─────────────────────────────────────────────────────────────────────────*/
 function initPlayers() {
-    // FIX 4: Scope query selector specifically to mobile container element
     const mainCtx = document.getElementById('mobileMainContainer');
     if (!mainCtx) return;
-    
-    const containers = mainCtx.querySelectorAll('.audio-hotspot');
-    containers.forEach(container => {
-        const btn = container.querySelector('.play-btn');
+
+    const waveformObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            const canvas = entry.target;
+            const id = canvas.dataset.audioId;
+            drawWaveform(canvas, 0.5, id);   // idle state
+            waveformObserver.unobserve(canvas);
+        });
+    }, { rootMargin: '100px' });   // draw slightly before entering viewport
+
+    mainCtx.querySelectorAll('.audio-hotspot').forEach(container => {
+        const btn    = container.querySelector('.play-btn');
         const canvas = container.querySelector('.waveform-canvas');
-        const audio = container.querySelector('audio');
+        const audio  = container.querySelector('audio');
         if (!btn || !canvas || !audio) return;
-        
-        btn.removeAttribute('onclick');
-        canvas.removeAttribute('onclick');
-        
-        const newBtn = btn.cloneNode(true);
-        btn.parentNode.replaceChild(newBtn, btn);
+
+        const id = audio.id.replace('audio-mobile-', '');
+
+        /* Clone to remove any stale inline handlers */
+        const newBtn    = btn.cloneNode(true);
         const newCanvas = canvas.cloneNode(true);
+        btn.parentNode.replaceChild(newBtn, btn);
         canvas.parentNode.replaceChild(newCanvas, canvas);
-        
-        const finalBtn = newBtn;
-        const finalCanvas = newCanvas;
-        const finalAudio = audio;
-        
-        finalBtn.addEventListener('click', (e) => { e.preventDefault(); onPlayClick(finalBtn, finalAudio, finalCanvas); });
-        finalCanvas.addEventListener('click', (e) => { onSeekCanvas(e, finalCanvas, finalAudio); });
-        finalAudio.addEventListener('ended', () => { onAudioEnded(finalAudio, finalBtn, finalCanvas); });
-        
-        drawWaveform(finalCanvas, 0.5);
+
+        newBtn.addEventListener('click', e => {
+            e.preventDefault();
+            onPlayClick(newBtn, audio, newCanvas, id);
+        });
+        newCanvas.addEventListener('click', e => onSeekCanvas(e, newCanvas, audio, id));
+        audio.addEventListener('ended', () => onAudioEnded(audio, newBtn, newCanvas, id));
+
+        /* Observe the canvas; waveform draws only when scrolled into view */
+        waveformObserver.observe(newCanvas);
     });
 }
 
+/* ─────────────────────────────────────────────────────────────────────────
+ * LAZY BACKGROUND SLICES
+ * Parts 2 and 3 of the background image are loaded via IntersectionObserver
+ * so they don't block the initial page paint.
+ * ─────────────────────────────────────────────────────────────────────────*/
+function initLazySlices() {
+    const sliceObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            const wrapper = entry.target;
+            const src = wrapper.dataset.lazySrc;
+            if (src) {
+                const img = wrapper.querySelector('img');
+                if (img) img.src = src;
+                delete wrapper.dataset.lazySrc;
+            }
+            sliceObserver.unobserve(wrapper);
+        });
+    }, { rootMargin: '400px' });   // load 400 px before the slice enters view
+
+    document.querySelectorAll('.bg-slice[data-lazy-src]').forEach(el => {
+        sliceObserver.observe(el);
+    });
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * BOOT
+ * ─────────────────────────────────────────────────────────────────────────*/
 function initUI() {
     const container = document.getElementById('mobileMainContainer');
-    const bgSvg = document.getElementById('mobileBgSvg');
-    
+    const bgPart1   = document.getElementById('mobileBgPart1');
+
+    /* bg-stack needs to be position:relative so hotspots overlay it */
+    const bgStack = document.getElementById('bgStack');
+    if (bgStack) bgStack.style.position = 'relative';
+
     const finishLoad = () => {
         initPlayers();
+        initLazySlices();
         container.classList.add('loaded');
     };
-    
-    if (bgSvg && bgSvg.complete) {
+
+    if (bgPart1 && bgPart1.complete) {
         finishLoad();
-    } else if (bgSvg) {
-        bgSvg.addEventListener('load', finishLoad);
+    } else if (bgPart1) {
+        bgPart1.addEventListener('load', finishLoad);
+    } else {
+        finishLoad();
     }
 }
 
