@@ -5,6 +5,7 @@ on:
     branches: [ test-pipeline ]
   pull_request:
     branches: [ main ]
+  workflow_dispatch:
 
 jobs:
   # --- STAGE 1: CODE QUALITY & SECURITY ---
