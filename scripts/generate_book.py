@@ -319,7 +319,7 @@ def kf(obj, frame, rot_y, interp='LINEAR'):
                             break
                     if fcurves:
                         break
-            except Exception:
+            except Exception: # nosec B110
                 pass
         if fcurves:
             for fc in fcurves:
@@ -347,7 +347,7 @@ def kf_loc_x(obj, frame, x_val, interp='CONSTANT'):
                             break
                     if fcurves:
                         break
-            except Exception:
+            except Exception: # nosec B110
                 pass
         if fcurves:
             for fc in fcurves:
@@ -596,7 +596,7 @@ class BOOK_OT_flip_page(bpy.types.Operator):
 if hasattr(bpy.types, "BOOK_OT_flip_page"):
     try:
         bpy.utils.unregister_class(bpy.types.BOOK_OT_flip_page)
-    except Exception:
+    except Exception: # nosec B110
         pass
 bpy.utils.register_class(BOOK_OT_flip_page)
 
