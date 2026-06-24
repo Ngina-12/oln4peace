@@ -2,7 +2,7 @@ name: CI/CD Pipeline
 
 on:
   push:
-    branches: [ test-pipeline ]
+    branches: [ test-pipeline, main ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
@@ -41,7 +41,7 @@ jobs:
   backend-tests:
     needs: lint-and-security
     runs-on: ubuntu-latest
-    
+
     # Spin up a localized, isolated PostgreSQL database for test isolation
     services:
       postgres:
@@ -62,6 +62,7 @@ jobs:
       DATABASE_URL: postgres://postgres:postgres_password@localhost:5432/test_db
       SECRET_KEY: "temporary-ci-secret-key"
       DEBUG: "False"
+      DJANGO_SETTINGS_MODULE: your_project.settings  # ← Replace with your actual settings module
 
     steps:
       - name: Check out repository code
@@ -85,15 +86,15 @@ jobs:
       - name: Execute Test Suite with Coverage
         run: |
           coverage run -m pytest
-          coverage report -m
+          coverage report -m --fail-under=80
 
   # --- STAGE 3: AUTOMATED DEPLOYMENT ---
   deploy:
     needs: backend-tests
     runs-on: ubuntu-latest
-    # Only deploy if changes are being pushed directly to your main branch
+    # Only deploy when changes are pushed directly to main
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    
+
     steps:
       - name: Trigger Cloud Production Deploy
         # Substitutes a standard secure webhook deployment call (e.g., Render Deploy Hook)
