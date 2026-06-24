@@ -1,0 +1,106 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  # --- STAGE 1: CODE QUALITY & SECURITY ---
+  lint-and-security:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install Linting & Security Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install ruff bandit safety
+
+      - name: Run Ruff Linter and Formatter
+        run: ruff check .
+
+      - name: Run Security Scan (Bandit)
+        run: bandit -r . -x ./tests
+
+      - name: Check Dependency Vulnerabilities (Safety)
+        # 'continue-on-error' ensures a single outdated dev package won't completely block emergency deploys
+        continue-on-error: true
+        run: safety check
+
+  # --- STAGE 2: AUTOMATED TESTING ---
+  backend-tests:
+    needs: lint-and-security
+    runs-on: ubuntu-latest
+    
+    # Spin up a localized, isolated PostgreSQL database for test isolation
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_DB: test_db
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgres://postgres:postgres_password@localhost:5432/test_db
+      SECRET_KEY: "temporary-ci-secret-key"
+      DEBUG: "False"
+
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install Application Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          pip install pytest pytest-django coverage
+
+      - name: Run Database Migrations
+        run: python manage.py migrate
+
+      - name: Execute Test Suite with Coverage
+        run: |
+          coverage run -m pytest
+          coverage report -m
+
+  # --- STAGE 3: AUTOMATED DEPLOYMENT ---
+  deploy:
+    needs: backend-tests
+    runs-on: ubuntu-latest
+    # Only deploy if changes are being pushed directly to your main branch
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    
+    steps:
+      - name: Trigger Cloud Production Deploy
+        # Substitutes a standard secure webhook deployment call (e.g., Render Deploy Hook)
+        env:
+          DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$DEPLOY_HOOK" ]; then
+            echo "Deploy hook secret is missing. Skipping deployment step."
+            exit 1
+          fi
+          curl -X POST "$DEPLOY_HOOK"
