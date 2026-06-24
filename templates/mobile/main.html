@@ -28,9 +28,14 @@
             position: relative;
             width: 100%;
             display: block;
-			overflow: hidden;
-			aspect-ratio: 1080 / 2000;
-			z-index: 1;
+            overflow: hidden;
+            z-index: 1;
+            /* No fixed aspect-ratio here — let the image drive the height */
+        }
+
+        /* The gem sections use their natural image height */
+        .canvas-section.gem-section {
+            /* height is driven entirely by the img inside */
         }
 
         .canvas-bg-img {
@@ -38,7 +43,6 @@
             height: auto;
             display: block;
             pointer-events: none;
-			object-fit: cover;
         }
 
         .canvas-overlay {
@@ -46,45 +50,74 @@
             inset: 0;
             z-index: 1;
         }
+
+        /* ====================== GEM BUTTON GLOW ANIMATION ====================== */
+        @keyframes gemPulse {
+            0%   { box-shadow: 0 0 6px 2px rgba(255, 215, 60, 0.25), inset 0 0 6px rgba(255, 215, 60, 0.08); }
+            50%  { box-shadow: 0 0 18px 6px rgba(255, 215, 60, 0.50), inset 0 0 12px rgba(255, 215, 60, 0.18); }
+            100% { box-shadow: 0 0 6px 2px rgba(255, 215, 60, 0.25), inset 0 0 6px rgba(255, 215, 60, 0.08); }
+        }
+
+        @keyframes shopPulse {
+            0%   { box-shadow: 0 0 8px 3px rgba(220, 240, 255, 0.20); }
+            50%  { box-shadow: 0 0 22px 8px rgba(220, 240, 255, 0.45); }
+            100% { box-shadow: 0 0 8px 3px rgba(220, 240, 255, 0.20); }
+        }
         
-        /* ====================== GEM NAV BUTTONS ====================== */
+        /* ====================== HOTSPOT NAV BUTTONS ====================== */
         .gem-btn {
             position: absolute;
             left: 50%;
-            transform: translate(-50%, -50%);
-            height: 6%; 
-            min-height: 20px; 
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            transform: translateX(-50%);
+            width: 36%;
+            border-radius: 9999px;
             text-decoration: none;
             cursor: pointer;
             z-index: 20;
+            background: rgba(255, 255, 255, 0.0);
+            /* Subtle idle glow so users know these are interactive */
+            animation: gemPulse 3s ease-in-out infinite;
+            transition: background-color 0.2s ease, transform 0.2s ease;
         }
 
-        .gem-img-wrap {
-            height: 100%;
-            width: auto;
-            aspect-ratio: 3/1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: transform 0.2s ease, filter 0.2s ease;
+        /* Interactive overlay feedback for baked-in buttons */
+        .gem-btn:hover {
+            background-color: rgba(255, 215, 0, 0.10);
+            box-shadow: 0 0 22px 8px rgba(255, 215, 60, 0.55), inset 0 0 14px rgba(255, 215, 60, 0.25);
+            transform: translateX(-50%) scale(1.03);
+            animation: none;
         }
 
-        .gem-img-wrap img {
-            height: 100%;
-            width: auto;
-            object-fit: contain;
+        .gem-btn:active {
+            transform: translateX(-50%) scale(0.98);
+            animation: none;
         }
 
-        .gem-btn:hover .gem-img-wrap {
-            transform: scale(1.09);
-            filter: brightness(1.18) drop-shadow(0 0 10px rgba(255, 215, 60, 0.7));
-        }
+        /* Stagger pulse timing so all gems don't pulse in unison */
+        #gem-backstory { animation-delay: 0s;    }
+        #gem-response  { animation-delay: 0.9s; }
+        #gem-radio     { animation-delay: 0.18s; }
+        #gem-books     { animation-delay: 0.27s; }
+        #gem-workbooks { animation-delay: 0.36s; }
+        #gem-film      { animation-delay: 0.45s; }
+        #gem-music     { animation-delay: 0.54s; }
+        #gem-gallery   { animation-delay: 1.03s; }
+        #gem-merangles { animation-delay: 1.12s; }
+        #gem-rainbow   { animation-delay: 1.21s; }
 
-        .gem-btn:active .gem-img-wrap {
-            transform: scale(0.95);
+        /* Specific override shape for the diamond shop hotspot */
+        .gem-btn.diamond-shop {
+            width: 50%;
+            border-radius: 0;
+            clip-path: polygon(50% 0%, 100% 38%, 50% 100%, 0% 38%);
+            animation: shopPulse 3s ease-in-out infinite;
+            animation-delay: 2.7s;
+        }
+        
+        .gem-btn.diamond-shop:hover {
+            background-color: rgba(255, 255, 255, 0.10);
+            box-shadow: 0 0 24px 10px rgba(220, 240, 255, 0.55);
+            animation: none;
         }
 
         /* Minimal Circular Music Control Box */
@@ -128,17 +161,14 @@
     </audio>
     {% endif %}
 
-    <!-- Minimal Drag-Ready Control Circle -->
     <div id="music-control" class="hidden">
         <label for="music-mute" class="w-full h-full flex items-center justify-center cursor-pointer">
             <input type="checkbox" id="music-mute" class="sr-only">
             
-            <!-- Playing Icon -->
             <svg class="unmute-icon w-5 h-5 text-white/80 hover:text-white transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
             </svg>
             
-            <!-- Muted Icon -->
             <svg class="mute-icon w-5 h-5 text-yellow-400/90 transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" opacity="0.35"></path>
                 <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l2 2m-2-2l-2-2"></path>
@@ -187,49 +217,56 @@
         </div>
     </section>
 
-    <section class="canvas-section">
-        <img src="{% static 'mobile/images/OLN HOMEPAGEsecondsection.webp' %}" class="canvas-bg-img" alt="Second Section Canvas">
+    <!-- GEM SECTION TOP: rows 0–1490px of maingemsection.webp (gems 1–7) -->
+    <section class="canvas-section gem-section">
+        <img src="{% static 'mobile/images/maingemsection_top.webp' %}" class="canvas-bg-img" alt="Portals – top">
         <div class="canvas-overlay">
-            <a href="{% url 'backstory' %}" id="gem-backstory" class="gem-btn"><div class="gem-img-wrap"><img src="{% static 'images/Backstory.svg' %}" alt="Backstory"></div></a>
-            <a href="{% url 'response-to-windrush' %}" id="gem-response" class="gem-btn"><div class="gem-img-wrap"><img src="{% static 'images/Response.svg' %}" alt="Response"></div></a>
-            <a href="{% url 'radio-shows' %}" id="gem-radio" class="gem-btn"><div class="gem-img-wrap"><img src="{% static 'images/radioshows.svg' %}" alt="Radio Shows"></div></a>
-            <a href="{% url 'books' %}" id="gem-books" class="gem-btn"><div class="gem-img-wrap"><img src="{% static 'images/books.svg' %}" alt="Books"></div></a>
-            <a href="{% url 'companion_workbooks' %}" id="gem-workbooks" class="gem-btn"><div class="gem-img-wrap"><img src="{% static 'images/gemworkbooks.svg' %}" alt="Gem Workbooks"></div></a>
-            <a href="{% url 'film_archives' %}" id="gem-film" class="gem-btn"><div class="gem-img-wrap"><img src="{% static 'images/film_archives.svg' %}" alt="Film Archives"></div></a>
-			<a href="{% url 'music' %}" id="gem-music" class="gem-btn"><div class="gem-img-wrap"><img src="{% static 'images/music.svg' %}" alt="Music"></div></a>
-			<a href="{% url 'photo_gallery' %}" id="gem-gallery" class="gem-btn"><div class="gem-img-wrap"><img src="{% static 'images/photo_gallery.svg' %}" alt="Photo Gallery"></div></a>
-            <a href="{% url 'merangel_art' %}" id="gem-merangles" class="gem-btn"><div class="gem-img-wrap"><img src="{% static 'images/Merangles.svg' %}" alt="Merangle's"></div></a>
+            <a href="{% url 'backstory' %}"          id="gem-backstory"  class="gem-btn" title="OLN Backstory"></a>
+            <a href="{% url 'response-to-windrush' %}" id="gem-response" class="gem-btn" title="Response to Windrush"></a>
+            <a href="{% url 'radio-shows' %}"         id="gem-radio"     class="gem-btn" title="OLN Radio Shows"></a>
+            <a href="{% url 'books' %}"               id="gem-books"     class="gem-btn" title="OLN Books"></a>
+            <a href="{% url 'companion_workbooks' %}" id="gem-workbooks" class="gem-btn" title="OLN Companion Workbooks"></a>
+            <a href="{% url 'film_archives' %}"       id="gem-film"      class="gem-btn" title="OLN Film Archives"></a>
+            <a href="{% url 'music' %}"               id="gem-music"     class="gem-btn" title="OLN Music"></a>
         </div>
     </section>
 
-    <section class="canvas-section">
-        <img src="{% static 'mobile/images/OLN HOMEPAGEthirdsection.webp' %}" class="canvas-bg-img" alt="Third Section Canvas">
+    <!-- GEM SECTION BOTTOM: rows 1490–2800px of maingemsection.webp (gems 8–11) -->
+    <section class="canvas-section gem-section">
+        <img src="{% static 'mobile/images/maingemsection_bot.webp' %}" class="canvas-bg-img" alt="Portals – bottom">
         <div class="canvas-overlay">
-           <a href="{% url 'rainbows_end' %}" id="gem-rainbow" class="gem-btn"><div class="gem-img-wrap"><img src="{% static 'images/Rainbows end.png' %}" alt="Rainbow's End"></div></a>
-            <a href="{% url 'shop' %}" id="gem-shop" class="gem-btn"><div class="gem-img-wrap"><img src="{% static 'images/Old shop.png' %}" alt="Old Shop"></div></a> 
+            <a href="{% url 'photo_gallery' %}" id="gem-gallery"   class="gem-btn" title="OLN Photo Gallery"></a>
+            <a href="{% url 'merangel_art' %}"  id="gem-merangles" class="gem-btn" title="Merangel's Art Gallery"></a>
+            <a href="{% url 'rainbows_end' %}"  id="gem-rainbow"   class="gem-btn" title="Rainbow's End"></a>
+            <a href="{% url 'shop' %}"          id="gem-shop"      class="gem-btn diamond-shop" title="OLN Shop"></a>
         </div>
     </section>
 
     <script>
-        const gemConfigs = [
-            { id: 'gem-backstory', top: 17.0, height: 10.5 },
-            { id: 'gem-response',  top: 27.5, height: 16.5 },
-            { id: 'gem-radio',     top: 37.0, height: 9.0 },
-            { id: 'gem-books',     top: 47.0, height: 19.0 },
-            { id: 'gem-workbooks', top: 57.0, height: 19.0 },
-            { id: 'gem-film',      top: 67.0, height: 30.0 },
-            { id: 'gem-music',     top: 77.5, height: 19.0 },
-			{ id: 'gem-gallery',   top: 86.0, height: 19.0 },
-            { id: 'gem-merangles', top: 96.5, height: 19.0 },
-            { id: 'gem-rainbow',   top: 10.0, height: 23.0 },
-            { id: 'gem-shop',      top: 23.0, height: 16.0 }
+        // TOP section (1080×1490px) — percentages relative to that image height
+        const gemConfigsTop = [
+            { id: 'gem-backstory', top: 18.83, height: 9.02 },
+            { id: 'gem-response',  top: 30.51, height: 9.02 },
+            { id: 'gem-radio',     top: 43.49, height: 9.02 },
+            { id: 'gem-books',     top: 54.34, height: 9.02 },
+            { id: 'gem-workbooks', top: 66.40, height: 9.02 },
+            { id: 'gem-film',      top: 79.05, height: 9.02 },
+            { id: 'gem-music',     top: 90.70, height: 9.02 },
+        ];
+
+        // BOTTOM section (1080×1310px) — percentages relative to that image height
+        const gemConfigsBot = [
+            { id: 'gem-gallery',   top:  2.40, height: 10.26 },
+            { id: 'gem-merangles', top: 15.65, height: 10.26 },
+            { id: 'gem-rainbow',   top: 29.90, height: 10.26 },
+            { id: 'gem-shop',      top: 44.85, height: 27.79 },
         ];
 
         function applyLayouts() {
-            gemConfigs.forEach(config => {
+            [...gemConfigsTop, ...gemConfigsBot].forEach(config => {
                 const el = document.getElementById(config.id);
                 if (el) {
-                    el.style.top = `${config.top}%`;
+                    el.style.top    = `${config.top}%`;
                     el.style.height = `${config.height}%`;
                 }
             });
@@ -240,20 +277,11 @@
         //  Persistence key: sessionStorage 'olnMuted'
         //    'true'  → user explicitly muted this session; stay silent
         //    absent / 'false' → play (or resume) on every main-page display
-        //
-        //  Lifecycle:
-        //    • Fresh load / refresh  → play immediately (autoplay or on first gesture)
-        //    • Return from portal    → play immediately (pageshow / BFCache)
-        //    • User mutes            → fade out, store 'olnMuted=true', stay muted on refresh
-        //    • User unmutes          → fade in, store 'olnMuted=false'
-        //    • Portal navigation     → instant silent pause, store nothing (mute state unchanged)
         // ─────────────────────────────────────────────────────────────────────
 
         const MAX_VOLUME = 0.40;
         const STORAGE_KEY = 'olnMuted';
         let fadeInterval = null;
-
-        // ── helpers ──────────────────────────────────────────────────────────
 
         function isMutedByUser() {
             return sessionStorage.getItem(STORAGE_KEY) === 'true';
@@ -293,8 +321,6 @@
             }, 40);
         }
 
-        // ── main engine: called on every page display (load + BFCache returns) ──
-
         function runAudioEngine(e) {
             const music       = document.getElementById('background-music');
             const musicControl = document.getElementById('music-control');
@@ -305,23 +331,17 @@
             musicControl.classList.remove('hidden');
             clearFade();
 
-            // Sync checkbox to persisted mute state
             const muted = isMutedByUser();
             if (musicMute) musicMute.checked = muted;
 
             if (muted) {
-                // User muted this session — stay silent
                 music.muted = true;
                 music.volume = 0;
                 return;
             }
 
-            // ── try to play ──────────────────────────────────────────────────
             music.muted = false;
 
-            // ARM the gesture fallback immediately — before we even attempt play.
-            // This covers: autoplay blocked, AudioContext suspended, BFCache quirks.
-            // It is a no-op if play() succeeds on its own.
             let gestureArmed = true;
             const unlock = () => {
                 if (!gestureArmed) return;
@@ -339,42 +359,31 @@
 
             const attemptPlay = () => {
                 if (isMutedByUser()) return;
-                // Always call play() — even on BFCache restore where .paused may
-                // look false but the AudioContext is actually suspended
                 music.volume = 0;
                 music.play().then(() => {
-                    // Success — disarm the gesture fallback
                     gestureArmed = false;
                     document.removeEventListener('click',    unlock, true);
                     document.removeEventListener('touchend', unlock, true);
                     fadeIn(music);
-                }).catch(() => {
-                    // Blocked — gesture fallback already armed above, just wait
-                });
+                }).catch(() => {});
             };
 
-            // Short delay gives the browser audio context time to initialise
             setTimeout(attemptPlay, 200);
         }
-
-        // ── wire everything up on DOMContentLoaded ───────────────────────────
 
         document.addEventListener('DOMContentLoaded', () => {
             const music        = document.getElementById('background-music');
             const musicControl = document.getElementById('music-control');
             const musicMute    = document.getElementById('music-mute');
 
-            // ── mute / unmute toggle ─────────────────────────────────────────
             if (musicMute) {
                 musicMute.addEventListener('change', () => {
                     if (!music) return;
 
                     if (musicMute.checked) {
-                        // User is muting — persist and fade out
                         sessionStorage.setItem(STORAGE_KEY, 'true');
                         fadeOut(music);
                     } else {
-                        // User is unmuting — persist and fade in
                         sessionStorage.setItem(STORAGE_KEY, 'false');
                         if (music.paused) {
                             music.volume = 0;
@@ -387,7 +396,6 @@
                 });
             }
 
-            // ── draggable button ─────────────────────────────────────────────
             if (musicControl) {
                 let isDragging = false;
                 let startX, startY, initialLeft, initialTop;
@@ -437,7 +445,6 @@
                     document.removeEventListener('touchend',  dragEnd);
 
                     if (isDragging) {
-                        // Swallow the follow-on click so it doesn't toggle mute
                         const swallow = (evt) => {
                             evt.stopPropagation();
                             evt.preventDefault();
@@ -452,22 +459,16 @@
                 musicControl.addEventListener('touchstart', dragStart, { passive: true });
             }
 
-            // ── portal navigation: stop music cleanly, preserve mute state ───
             document.querySelectorAll('.gem-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     sessionStorage.setItem('olnScrollPos', String(window.scrollY));
                     if (!music) return;
-                    // Instantly silence — no fade needed, page is leaving
                     clearFade();
                     music.pause();
                     music.volume = 0;
-                    // NOTE: we do NOT write STORAGE_KEY here.
-                    // The existing value (user-muted or not) is preserved,
-                    // so returning to this page plays or stays silent correctly.
                 });
             });
 
-            // ── image carousel ───────────────────────────────────────────────
             const slides = document.querySelectorAll('.carousel-item');
             let currentSlide = 0;
             if (slides.length > 0) {
@@ -481,7 +482,6 @@
             applyLayouts();
         });
 
-        // Fires on normal load AND on BFCache restore (back-button from portal)
         window.addEventListener('pageshow', runAudioEngine);
         window.addEventListener('resize',   applyLayouts);
     </script>
