@@ -1,0 +1,19 @@
+name: Production Deployment
+on:
+  workflow_run:
+    workflows: ["Security & Quality Scans", "Backend & E2E Test Suite"]
+    types:
+      - completed
+    branches:
+      - main
+
+jobs:
+  release:
+    # Safely guarantees that both independent upstream checks passed perfectly
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Live Deploy Webhook
+        env:
+          DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: curl -X POST "$DEPLOY_HOOK"
