@@ -11,7 +11,7 @@ import resend
 from .models import (
     Audio, Workbook, Product, Book, GalleryPhoto, Film, MusicTrack, EmailSignup, Poem
 )
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import get_object_or_404
 from .forms import EmailSignupForm
 
 

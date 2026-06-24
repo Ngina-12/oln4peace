@@ -19,9 +19,9 @@ INTERACTIVE DUAL-SIDE FLIP
   Esc                   → stop operator
 """
 
-import bpy, os, bmesh
+import bpy
+import os
 from math import pi, radians
-from mathutils import Vector
 
 # ========================  CONFIGURATION  ========================
 PROJECT_ROOT = r"C:\Users\Administrator\oln4peace"
