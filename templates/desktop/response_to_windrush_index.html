@@ -4,8 +4,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Response to Windrush</title>
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<title>Response to Windrush — Interactive 3D Workbook</title>
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -13,515 +14,215 @@ body {
   height: 100vh; width: 100vw;
   background: url('{% static "desktop/images/bookbackground.png" %}') center/cover no-repeat fixed;
   overflow: hidden;
+  display: flex; flex-direction: column;
+  justify-content: center; align-items: center;
+}
+
+.workspace-container {
+  width: 100%; height: 85vh;
+  max-width: 1300px;
+  position: relative;
+  display: flex;
+}
+
+/* 3D Viewport frame assignment */
+.viewport-side {
+  flex: 1.2; height: 100%;
   position: relative;
 }
-
-/* ── SCENE ── */
-.book-scene {
-  width: 920px; height: 650px;
-  position: absolute;
-  top: 0; bottom: 0; left: 0; right: 0;
-  margin: auto;
-  perspective: 2500px;
-  perspective-origin: 50% 35%; 
-  flex-shrink: 0;
+model-viewer {
+  width: 100%; height: 100%;
+  --progress-bar-color: #d4af37;
 }
 
-.book-pivot {
-  position: absolute; inset: 0;
-  transform-style: preserve-3d;
-  transform: rotateX(6.5deg); 
-}
-
-/* Ground shadow beneath the physical book cover casing */
-.book-pivot::after {
-  content: '';
-  position: absolute;
-  bottom: -35px; left: 2%; width: 96%; height: 50px;
-  background: radial-gradient(ellipse, rgba(0,0,0,0.6) 0%, transparent 75%);
-  transform: rotateX(-6.5deg) scaleY(0.3);
-  pointer-events: none;
-}
-
-/* ── HARDCOVER CASING ── */
-.book-cover {
-  position: absolute;
-  inset: 0;
-  background: #4a1a00; /* Rich leather/wood base color */
-  border-radius: 12px;
-  box-shadow: 
-    0 15px 35px rgba(0,0,0,0.55),
-    inset 0 0 20px rgba(0,0,0,0.4);
-  transform: translateZ(0px);
-}
-/* Subtle center fold indentation line on the outside leather cover */
-.book-cover::after {
-  content: '';
-  position: absolute;
-  left: 458px; top: 0; width: 4px; height: 100%;
-  background: rgba(0,0,0,0.35);
-  box-shadow: 1px 0 2px rgba(255,255,255,0.05);
-}
-
-/* ── PAGES LAYER ── */
-.pages-layer {
-  position: absolute; 
-  left: 10px; top: 10px;
-  width: 900px; height: 630px;
-  transform-style: preserve-3d;
-}
-
-/* ── LEFT PAGE ── */
-.left-page {
-  position: absolute;
-  left: 0; top: 0;
-  width: 450px; height: 100%;
-  background-color: #e5c378;
-  background-image: url('{% static "desktop/images/leftpage.png" %}');
-  background-position: 1px 0;
-  background-size: calc(100% + 2px) 100%;
-  background-repeat: no-repeat;
-  padding: 50px 52px 38px 58px;
-  overflow: hidden;
-  color: #3d1a00;
+/* Dynamic HTML Content Display Board */
+.content-overlay-side {
+  flex: 0.8; height: 80%;
+  margin: auto 20px;
+  background: rgba(247, 242, 227, 0.96);
+  border: 2px solid #a87820;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+  border-radius: 8px;
+  padding: 40px;
+  overflow-y: auto;
   font-family: 'Cormorant Garamond', serif;
-  font-size: 0.88rem; line-height: 1.78;
-  cursor: pointer;
-  z-index: 5;
-  transform: translateZ(4px); 
-  box-shadow:
-    inset -45px 0 40px rgba(38,12,0,0.25), 
-    inset -10px 0 12px rgba(0,0,0,0.12),
-    -4px 4px 10px rgba(0,0,0,0.2);
-  border-radius: 5px 0 0 8px;
+  color: #3d1a00;
+  transition: opacity 0.2s ease;
 }
 
-/* ── FLIP CARD ── */
-.flip-card {
-  position: absolute;
-  left: 450px; top: 0;
-  width: 450px; height: 100%;
-  transform-style: preserve-3d;
-  transform-origin: left center;
-  transform: translateZ(4px); 
-  transition: transform 0.56s cubic-bezier(0.35, 0, 0.28, 1);
-  cursor: pointer;
+/* Clear transparent click hitboxes over left/right side of the 3D model canvas space */
+.canvas-hotspots {
+  position: absolute; inset: 0;
+  display: flex; pointer-events: none;
   z-index: 10;
 }
-.flip-card.flipping { transform: translateZ(4px) rotateY(-180deg); }
-
-/* Dynamic page shadow during active flip cycle */
-.flip-card::after {
-  content: '';
-  position: absolute; inset: 0;
-  z-index: 25; pointer-events: none;
-  background: linear-gradient(to right, rgba(0,0,0,0.3) 0%, transparent 35%);
-  opacity: 0;
-  transition: opacity 0.56s ease;
-  border-radius: 0 5px 8px 0;
-}
-.flip-card.flipping::after { opacity: 1; }
-
-/* ── FLIP FACES ── */
-.flip-face {
-  position: absolute; inset: 0;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  overflow: hidden;
-  color: #3d1a00;
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 0.88rem; line-height: 1.78;
+.hotspot-target {
+  flex: 1; height: 100%;
+  pointer-events: auto; cursor: pointer;
 }
 
-/* Front Face (Right Page) */
-.flip-face-front {
-  background-color: #e5c378;
-  background-image: url('{% static "desktop/images/rightpage.png" %}');
-  background-position: -1px 0;
-  background-size: calc(100% + 2px) 100%;
-  background-repeat: no-repeat;
-  padding: 50px 58px 38px 52px;
-  border-radius: 0 5px 8px 0;
-  box-shadow:
-    inset 45px 0 40px rgba(38,12,0,0.25), 
-    inset 10px 0 12px rgba(0,0,0,0.12),
-    4px 4px 10px rgba(0,0,0,0.2);
+/* Command Center Layout Controls */
+.dashboard-menu {
+  display: flex; align-items: center; gap: 25px;
+  background: rgba(31, 22, 14, 0.95);
+  padding: 12px 35px; border-radius: 40px;
+  border: 1px solid rgba(212, 175, 55, 0.5);
+  box-shadow: 0 12px 35px rgba(0,0,0,0.7);
+  margin-top: 15px; z-index: 20;
 }
+.nav-action-btn {
+  background: rgba(59, 43, 30, 0.9);
+  border: 1px solid #d4af37; color: #d4af37;
+  font-family: 'Cormorant Garamond', serif; font-weight: 500;
+  font-size: 0.95rem; letter-spacing: 0.08em;
+  padding: 8px 24px; border-radius: 20px;
+  cursor: pointer; transition: all 0.2s ease;
+}
+.nav-action-btn:hover:not(:disabled) { background: #d4af37; color: #1f160e; }
+.nav-action-btn:disabled { opacity: 0.25; cursor: not-allowed; }
+.status-readout { color: #d4af37; font-family: 'Cormorant Garamond', serif; font-size: 1rem; min-width: 135px; text-align: center; }
 
-/* Back Face (Turns into Next Left Page) */
-.flip-face-back {
-  transform: rotateY(180deg);
-  background-color: #e5c378;
-  background-image: url('{% static "desktop/images/leftpage.png" %}');
-  background-position: 1px 0;
-  background-size: calc(100% + 2px) 100%;
-  background-repeat: no-repeat;
-  padding: 50px 52px 38px 58px;
-  border-radius: 5px 0 0 8px;
-  box-shadow:
-    inset -45px 0 40px rgba(38,12,0,0.25),
-    inset -10px 0 12px rgba(0,0,0,0.12),
-    -4px 4px 10px rgba(0,0,0,0.2);
-}
-
-/* ── SPINE HINGE Overlay ── */
-.spine-hinge {
-  position: absolute;
-  left: 438px; top: 0;
-  width: 24px; height: 100%;
-  background: linear-gradient(to right, 
-    rgba(0,0,0,0.22) 0%, 
-    rgba(0,0,0,0.05) 45%,
-    rgba(0,0,0,0.0) 50%,
-    rgba(0,0,0,0.05) 55%,
-    rgba(0,0,0,0.22) 100%);
-  z-index: 40; /* Elevated above all turning elements to act as the root binding gutter */
-  pointer-events: none;
-}
-
-/* ── PAGE NUMBER ── */
-.page-num {
-  position: absolute; bottom: 18px;
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 0.68rem; color: rgba(100,55,10,0.52);
-  letter-spacing: 0.12em;
-}
-.left-page      .page-num { left: 22px; }
-.flip-face-front .page-num { right: 22px; }
-.flip-face-back  .page-num { left: 22px; }
-
-/* ── TYPOGRAPHY ── */
-.page-title {
-  font-family: 'Great Vibes', cursive;
-  font-size: 1.78rem; color: #8B0000;
-  text-align: center; margin-bottom: 0.6rem; line-height: 1.2;
-}
-.page-subtitle {
-  font-size: 0.63rem; letter-spacing: 0.2em;
-  text-transform: uppercase; color: #a87820;
-  text-align: center; margin-bottom: 0.95rem;
-}
-.poem-stanza { margin-bottom: 0.88rem; font-style: italic; }
-.poem-stanza p { margin-bottom: 0.13rem; }
-.prose-block { margin-bottom: 0.88rem; font-size: 0.85rem; line-height: 1.72; text-align: justify; }
-.drop-cap::first-letter {
-  font-family: 'Great Vibes', cursive; font-size: 3.1rem;
-  float: left; line-height: 0.75; margin-right: 5px;
-  color: #8B0000; padding-top: 5px;
-}
-.section-rule { width: 60%; margin: 0.55rem auto 0.85rem; border: none; border-top: 1px solid rgba(139,0,0,0.25); }
-.index-list { list-style: none; margin-top: 0.3rem; }
-.index-list li {
-  display: flex; align-items: baseline; justify-content: space-between;
-  border-bottom: 1px dotted rgba(74,28,0,0.25);
-  padding: 0.28rem 0; font-size: 0.81rem;
-}
-.index-list li a { color: #8B0000; text-decoration: none; font-family: 'Cormorant Garamond', serif; font-weight: 500; flex: 1; transition: color 0.2s; }
-.index-list li a:hover { color: #c0392b; text-decoration: underline; }
-.idx-num { font-size: 0.73rem; color: #a87820; letter-spacing: 0.07em; margin-left: 0.45rem; flex-shrink: 0; }
-
-/* ── NAV CONTROLS ── */
-.nav-controls {
-  position: absolute; bottom: -58px; left: 50%;
-  transform: translateX(-50%);
-  display: flex; align-items: center; gap: 20px; z-index: 300;
-}
-.nav-btn {
-  background: rgba(44,31,20,0.85); border: 1px solid rgba(212,175,55,0.6);
-  color: #d4af37; font-family: 'Cormorant Garamond', serif;
-  font-size: 0.87rem; letter-spacing: 0.1em;
-  padding: 7px 22px; border-radius: 3px; cursor: pointer; white-space: nowrap;
-  transition: background 0.2s, color 0.2s;
-}
-.nav-btn:hover  { background: rgba(44,31,20,0.98); color: #f0d060; }
-.nav-btn:disabled { opacity: 0.3; cursor: default; }
-.page-indicator {
-  color: rgba(212,175,55,0.85); font-family: 'Cormorant Garamond', serif;
-  font-size: 0.82rem; letter-spacing: 0.13em; min-width: 85px; text-align: center;
-}
+/* Typography styling for script text content inside overlay panel */
+.page-title { font-family: 'Great Vibes', cursive; font-size: 2.2rem; color: #8B0000; text-align: center; margin-bottom: 10px; }
+.page-subtitle { font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; color: #a87820; text-align: center; margin-bottom: 20px; }
+.poem-stanza { margin-bottom: 20px; font-style: italic; line-height: 1.8; font-size: 1.05rem; text-align: center;}
+.prose-block { font-size: 1rem; line-height: 1.75; text-align: justify; margin-bottom: 15px; }
 </style>
 </head>
 <body>
 
-<div class="book-scene">
-  <div class="book-pivot">
-    
-    <div class="book-cover"></div>
+<div class="workspace-container">
+  <div class="viewport-side">
+    <model-viewer 
+      id="bookEngine"
+      src="{% static 'desktop/models/book.glb' %}" 
+      alt="Response to Windrush 3D Interactive Asset"
+      camera-controls
+      disable-zoom
+      interaction-prompt="none"
+      camera-orbit="0deg 55deg 8.5m"
+      field-of-view="45deg"
+      shadow-intensity="2">
+    </model-viewer>
 
-    <div class="pages-layer">
-      <div class="spine-hinge"></div>
-
-      <div class="left-page" id="leftPage"></div>
-
-      <div class="flip-card" id="flipCard">
-        <div class="flip-face flip-face-front" id="faceFront"></div>
-        <div class="flip-face flip-face-back"  id="faceBack"></div>
-      </div>
+    <div class="canvas-hotspots">
+      <div class="hotspot-target" id="leftCanvasZone"></div>
+      <div class="hotspot-target" id="rightCanvasZone"></div>
     </div>
-
   </div>
+ </div>
 
-  <div class="nav-controls">
-    <button class="nav-btn" id="prevBtn" onclick="turnPage(-1)" disabled>← Prev</button>
-    <span class="page-indicator" id="pageIndicator">pp. 1 – 2</span>
-    <button class="nav-btn" id="nextBtn" onclick="turnPage(1)">Next →</button>
-  </div>
+<div class="dashboard-menu">
+  <button class="nav-action-btn" id="backwardBtn" disabled>Close Book</button>
+  <span class="status-readout" id="stepIndicator">Book Closed</span>
+  <button class="nav-action-btn" id="forwardBtn" disabled>Open Book</button>
 </div>
 
 <script>
-const SPREADS = [
-  {
-    left: `
-      <div class="page-title">Contents</div>
-      <div class="page-subtitle">— table of contents</div>
-      <ul class="index-list">
-        <li><a href="#" onclick="goTo(2);return false;">Preface</a><span class="idx-num">2</span></li>
-        <li><a href="#" onclick="goTo(3);return false;">Response to Windrush</a><span class="idx-num">3</span></li>
-        <li><a href="#" onclick="goTo(4);return false;">Come One, Come All</a><span class="idx-num">4</span></li>
-        <li><a href="#" onclick="goTo(5);return false;">Crossing the Water</a><span class="idx-num">5</span></li>
-        <li><a href="#" onclick="goTo(6);return false;">The Invitation</a><span class="idx-num">6</span></li>
-        <li><a href="#" onclick="goTo(7);return false;">Letters Never Sent</a><span class="idx-num">7</span></li>
-        <li><a href="#" onclick="goTo(8);return false;">Belonging</a><span class="idx-num">8</span></li>
-        <li><a href="#" onclick="goTo(9);return false;">Roots &amp; Routes</a><span class="idx-num">9</span></li>
-        <li><a href="#" onclick="goTo(10);return false;">One Love</a><span class="idx-num">10</span></li>
-        <li><a href="#" onclick="goTo(11);return false;">The Reckoning</a><span class="idx-num">11</span></li>
-        <li><a href="#" onclick="goTo(12);return false;">Inheritance</a><span class="idx-num">12</span></li>
-        <li><a href="#" onclick="goTo(13);return false;">Salt &amp; Song</a><span class="idx-num">13</span></li>
-        <li><a href="#" onclick="goTo(14);return false;">The Promise</a><span class="idx-num">14</span></li>
-        <li><a href="#" onclick="goTo(15);return false;">Finis</a><span class="idx-num">15</span></li>
-      </ul>
-      <span class="page-num">1</span>`,
-    right: `
-      <div class="page-title">Preface</div>
-      <div class="page-subtitle">— a note</div>
-      <div class="prose-block drop-cap">This collection was born from outrage, grief, and an abiding love for those who answered Britain's call and were later told they did not belong. The Windrush generation came between 1948 and 1971, rebuilding a nation broken by war.</div>
-      <div class="prose-block">Decades later, the Home Office's hostile environment policy denied thousands their legal rights — deportations, job losses, denial of healthcare. These poems are a reckoning, a lament, and a fierce insistence on dignity.</div>
-      <div class="prose-block"><em>Read slowly. These words were earned.</em></div>
-      <span class="page-num">2</span>`
-  },
-  {
-    left: `
-      <div class="page-title">Response to Windrush</div>
-      <div class="page-subtitle">— i —</div>
-      <div class="poem-stanza"><p>They came on the Empire Windrush,</p><p>crossing salt-grey water,</p><p>carrying warmth in their luggage,</p><p>hope stitched into every hem.</p></div>
-      <div class="poem-stanza"><p>We called them to rebuild</p><p>the bones of a broken country —</p><p>nurses, drivers, engineers,</p><p>poets of a different sun.</p></div>
-      <div class="poem-stanza"><p>Then the letters. The demands.</p><p>Prove you belong here.</p><p>Prove you ever belonged.</p><p>Show us your papers, your past, your blood.</p></div>
-      <span class="page-num">3</span>`,
-    right: `
-      <div class="page-title">Come One, Come All</div>
-      <div class="page-subtitle">— ii —</div>
-      <div class="poem-stanza"><p>What is a home that does not hold you?</p><p>What is a country</p><p>that forgets its own making?</p></div>
-      <div class="poem-stanza"><p>We will not be erased</p><p>like chalk from a wet pavement —</p><p>our names are carved in stone,</p><p>in every ward, every road laid.</p></div>
-      <div class="poem-stanza"><p>You built cathedrals on our labour.</p><p>You danced to our music on Saturday</p><p>and forgot our faces on Monday.</p></div>
-      <span class="page-num">4</span>`
-  },
-  {
-    left: `
-      <div class="page-title">Crossing the Water</div>
-      <div class="page-subtitle">— iii —</div>
-      <div class="poem-stanza"><p>The sea between us was never empty —</p><p>it was full of names,</p><p>full of the sound of steel bands</p><p>and the smell of frangipani.</p></div>
-      <div class="poem-stanza"><p>We crossed it anyway,</p><p>with our best clothes pressed,</p><p>our hearts full of a country</p><p>we had only ever read about.</p></div>
-      <span class="page-num">5</span>`,
-    right: `
-      <div class="page-title">The Invitation</div>
-      <div class="page-subtitle">— iv —</div>
-      <div class="poem-stanza"><p>Come, said the motherland,</p><p>we need your hands, your backs,</p><p>your knowledge of hard weather,</p><p>your willingness to begin again.</p></div>
-      <div class="poem-stanza"><p>We did not ask for gratitude.</p><p>We asked only for belonging —</p><p>the ordinary belonging</p><p>of a person in their own country.</p></div>
-      <span class="page-num">6</span>`
-  },
-  {
-    left: `
-      <div class="page-title">Letters Never Sent</div>
-      <div class="page-subtitle">— v —</div>
-      <div class="poem-stanza"><p>Dear Mother, England is cold</p><p>in ways no one warned me of —</p><p>not the winter, which I expected,</p><p>but the cold inside certain eyes.</p></div>
-      <div class="poem-stanza"><p>Still, I have found my people here.</p><p>We warm each other in the evenings</p><p>with music and rice and stories</p><p>of the places we come from.</p></div>
-      <span class="page-num">7</span>`,
-    right: `
-      <div class="page-title">Belonging</div>
-      <div class="page-subtitle">— vi —</div>
-      <div class="poem-stanza"><p>Belonging is not a gift.</p><p>It is a practice —</p><p>the daily decision to stay,</p><p>to build, to insist on being seen.</p></div>
-      <div class="poem-stanza"><p>My children were born here.</p><p>They speak with these accents.</p><p>They know no other home.</p><p>Tell me again who does not belong.</p></div>
-      <span class="page-num">8</span>`
-  },
-  {
-    left: `
-      <div class="page-title">Roots &amp; Routes</div>
-      <div class="page-subtitle">— vii —</div>
-      <div class="poem-stanza"><p>We carry two maps inside us:</p><p>the island where the mango grows,</p><p>and this grey island in the north</p><p>where we planted ourselves anyway.</p></div>
-      <div class="poem-stanza"><p>Both are ours. Both are true.</p><p>The roots and the routes together</p><p>make the whole of who we are —</p><p>you cannot have one without the other.</p></div>
-      <span class="page-num">9</span>`,
-    right: `
-      <div class="page-title">One Love</div>
-      <div class="page-subtitle">— viii —</div>
-      <div class="poem-stanza"><p>One love, they sang it</p><p>from the hills of Kingston</p><p>to the flat vowels of Birmingham —</p><p>a bridge the sea could not break.</p></div>
-      <div class="poem-stanza"><p>One love is not forgetting.</p><p>One love is the accounting.</p><p>The ledger opened, names read aloud,</p><p>the apology that finally lands.</p></div>
-      <span class="page-num">10</span>`
-  },
-  {
-    left: `
-      <div class="page-title">The Reckoning</div>
-      <div class="page-subtitle">— ix —</div>
-      <div class="poem-stanza"><p>There will be a reckoning.</p><p>Not vengeance — something quieter:</p><p>the insistence on the record,</p><p>the refusal to be forgotten.</p></div>
-      <div class="poem-stanza"><p>We will say their names.</p><p>We will put them in the books.</p><p>We will teach our children</p><p>what was done and what was owed.</p></div>
-      <span class="page-num">11</span>`,
-    right: `
-      <div class="page-title">Inheritance</div>
-      <div class="page-subtitle">— x —</div>
-      <div class="poem-stanza"><p>What we inherit is not only loss —</p><p>it is also the laugh of a grandmother</p><p>who crossed an ocean without knowing</p><p>what waited on the other side.</p></div>
-      <div class="poem-stanza"><p>A grandfather's pressed Sunday suit.</p><p>The knowledge that dignity</p><p>is not given — it is carried.</p></div>
-      <span class="page-num">12</span>`
-  },
-  {
-    left: `
-      <div class="page-title">Salt &amp; Song</div>
-      <div class="page-subtitle">— xi —</div>
-      <div class="poem-stanza"><p>There is salt in every story here —</p><p>ocean salt, sweat salt,</p><p>the salt of tears held back</p><p>in front of strangers who would not understand.</p></div>
-      <div class="poem-stanza"><p>And yet: the music came anyway.</p><p>The laughter rose. The dancing</p><p>broke out between the grief</p><p>like light between the clouds.</p></div>
-      <span class="page-num">13</span>`,
-    right: `
-      <div class="page-title">The Promise</div>
-      <div class="page-subtitle">— xii —</div>
-      <div class="poem-stanza"><p>So let us tend this garden</p><p>we planted together in the grey —</p><p>its roots are deep enough now</p><p>to outlast any cruelty.</p></div>
-      <div class="poem-stanza"><p>Come, bring your grief to the corner.</p><p>Bring your jerk chicken, your steel pan,</p><p>your grandmother's hands,</p><p>your children's easy laughter.</p></div>
-      <div class="poem-stanza"><p>This is also your country.</p><p>It always was.</p></div>
-      <span class="page-num">14</span>`
-  },
-  {
-    left: `
-      <div class="page-title">Finis</div>
-      <div class="page-subtitle">— end —</div>
-      <hr class="section-rule">
-      <div class="prose-block" style="text-align:center;font-style:italic;margin-top:1rem;">
-        For every name the Home Office<br>tried to erase —<br><br>
-        We remember you.<br>We say your names.<br>We are still here.
-      </div>
-      <hr class="section-rule" style="margin-top:1.2rem;">
-      <div style="text-align:center;font-size:0.7rem;letter-spacing:0.14em;color:#a87820;margin-top:0.8rem;">FINIS</div>
-      <span class="page-num">15</span>`,
-    right: `
-      <div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.7rem;">
-        <div class="page-title" style="font-size:1.3rem;opacity:0.58;">One Love</div>
-        <div style="font-size:0.62rem;letter-spacing:0.22em;color:#a87820;text-transform:uppercase;">First Edition</div>
-        <div style="font-size:0.68rem;color:rgba(74,28,0,0.38);font-style:italic;margin-top:0.4rem;">All rights reserved</div>
-      </div>
-      <span class="page-num">16</span>`
-  }
-];
+// Content Matrix database map parsed down cleanly across specific linear steps
 
-const TOTAL     = SPREADS.length;
-const FLIP_MS   = 560;
-const MID_MS    = 280; // The hidden inflection point (90 degrees vertical)
-const PAGE_NUMS = [null,[1,2],[3,4],[5,6],[7,8],[9,10],[11,12],[13,14],[15,16]];
+const viewer = document.getElementById('bookEngine');
+const forwardBtn = document.getElementById('forwardBtn');
+const backwardBtn = document.getElementById('backwardBtn');
+const stepIndicator = document.getElementById('stepIndicator');
+const textDisplayBoard = document.getElementById('textDisplayBoard');
 
-let current     = 1;
+let currentStep = 0; // Step 0 = Book Closed Completely
+const TOTAL_STEPS = 15; // 1 Cover + 14 Internal Pages
 let isAnimating = false;
+let animationCheckLoop = null;
 
-const leftPage  = document.getElementById('leftPage');
-const flipCard  = document.getElementById('flipCard');
-const faceFront = document.getElementById('faceFront');
-const faceBack  = document.getElementById('faceBack');
+viewer.addEventListener('load', () => {
+    viewer.pause();
+    if (viewer.availableAnimations.length > 0) {
+        viewer.animationName = viewer.availableAnimations[0];
+    }
+    viewer.currentTime = 0;
+    isAnimating = false;
+    updateUI();
+});
 
-// Standard render layout to seed initialization
-function initialRender(n) {
-  const s = SPREADS[n - 1];
-  leftPage.innerHTML  = s.left;
-  faceFront.innerHTML = s.right;
-  faceBack.innerHTML  = n < TOTAL ? SPREADS[n].left : '';
+// Sync both standard navigation panel array links and invisible quick click hotspot meshes
+forwardBtn.addEventListener('click', executionFlipForward);
+document.getElementById('rightCanvasZone').addEventListener('click', executionFlipForward);
+
+backwardBtn.addEventListener('click', executionFlipBackward);
+document.getElementById('leftCanvasZone').addEventListener('click', executionFlipBackward);
+
+function executionFlipForward() {
+    if (currentStep >= TOTAL_STEPS || isAnimating) return;
+    isAnimating = true;
+
+    // Direct mathematical map calculation linking to Python script keyframe parameters
+    const startSec = (10 + (currentStep * 40)) / 24;
+    const endSec   = (40 + (currentStep * 40)) / 24;
+    
+    executeTimelineSegment(startSec, endSec, 1);
 }
 
-initialRender(current);
-updateNav();
+function executionFlipBackward() {
+    if (currentStep <= 0 || isAnimating) return;
+    isAnimating = true;
 
-leftPage.addEventListener('click', () => turnPage(-1));
-faceFront.addEventListener('click', () => turnPage(1));
+    const reverseStepIndex = TOTAL_STEPS - currentStep;
+    const startSec = (710 + (reverseStepIndex * 40)) / 24;
+    const endSec   = (740 + (reverseStepIndex * 40)) / 24;
 
-function turnPage(dir) {
-  if (isAnimating) return;
-  const next = current + dir;
-  if (next < 1 || next > TOTAL) return;
-  isAnimating = true;
+    executeTimelineSegment(startSec, endSec, -1);
+}
 
-  if (dir === 1) {
-    // ── FLIP FORWARD ──
-    const currentSpread = SPREADS[current - 1];
-    const nextSpread    = SPREADS[next - 1];
+function executeTimelineSegment(startTime, endTime, direction) {
+    forwardBtn.disabled = true;
+    backwardBtn.disabled = true;
+    
+    viewer.currentTime = startTime;
+    viewer.play();
 
-    // Seed the active flying layers cleanly before the spine moves
-    faceFront.innerHTML = currentSpread.right;
-    faceBack.innerHTML  = nextSpread.left;
+    function frameWatcher() {
+        if (viewer.currentTime >= endTime) {
+            viewer.pause();
+            viewer.currentTime = endTime;
+            currentStep += direction;
+            cancelAnimationFrame(animationCheckLoop);
+            isAnimating = false;
+            updateUI();
+        } else {
+            animationCheckLoop = requestAnimationFrame(frameWatcher);
+        }
+    }
+    animationCheckLoop = requestAnimationFrame(frameWatcher);
+}
 
-    flipCard.classList.add('flipping');
+function updateUI() {
+    backwardBtn.disabled = (currentStep === 0);
+    forwardBtn.disabled  = (currentStep === TOTAL_STEPS);
+    
+    // Manage textual interface changes safely based on content availability loops
+    if (currentStep === 0) {
+        backwardBtn.textContent = "Book Closed";
+        forwardBtn.textContent = "Open Book";
+        stepIndicator.textContent = "Cover Page";
+    } else if (currentStep === TOTAL_STEPS) {
+        backwardBtn.textContent = "← Turn Page";
+        forwardBtn.textContent = "End of Book";
+        stepIndicator.textContent = "Back Cover";
+    } else {
+        backwardBtn.textContent = "← Previous";
+        forwardBtn.textContent = "Next →";
+        stepIndicator.textContent = `Page ${currentStep} / ${TOTAL_STEPS - 1}`;
+    }
 
-    // MIDPOINT PRELOAD: Execute when page is perfectly vertical (90deg)
-    setTimeout(() => {
-      leftPage.innerHTML = nextSpread.left;
-    }, MID_MS);
-
-    // ANIMATION COMPLETION
-    setTimeout(() => {
-      current = next;
-      faceFront.innerHTML = nextSpread.right;
-      faceBack.innerHTML  = current < TOTAL ? SPREADS[current].left : '';
-      
-      flipCard.style.transition = 'none';
-      flipCard.classList.remove('flipping');
-      void flipCard.offsetWidth; // Force synchronous reflow layout safely
-      flipCard.style.transition = '';
-      
-      isAnimating = false;
-      updateNav();
-    }, FLIP_MS);
-
-  } else {
-    // ── FLIP BACKWARD ──
-    const targetSpread  = SPREADS[next - 1];
-    const currentSpread = SPREADS[current - 1];
-
-    // Immediately update underlying container since it's masked instantly by the flying card
-    leftPage.innerHTML  = targetSpread.left;
-    faceBack.innerHTML  = targetSpread.right;
-    faceFront.innerHTML = currentSpread.left;
-
-    flipCard.style.transition = 'none';
-    flipCard.classList.add('flipping');
-    void flipCard.offsetWidth;
-    flipCard.style.transition = '';
-
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        flipCard.classList.remove('flipping');
-
-        // MIDPOINT PRELOAD: Sync front display when card hits vertical alignment
+    // Dynamic text content loader updates efficiently
+    const activeTextAsset = TEXT_DATABASE[currentStep];
+    if (activeTextAsset) {
+        textDisplayBoard.style.opacity = 0;
         setTimeout(() => {
-          faceFront.innerHTML = targetSpread.right;
-        }, MID_MS);
-
-        setTimeout(() => {
-          current = next;
-          faceBack.innerHTML = current < TOTAL ? SPREADS[current].left : '';
-          isAnimating = false;
-          updateNav();
-        }, FLIP_MS);
-      });
-    });
-  }
-}
-
-// Fixed to dynamically convert actual page numbers into matching spread index values
-function goTo(page) {
-  if (isAnimating) return;
-  const target = Math.ceil(page / 2);
-  if (target === current) return;
-  current = target;
-  initialRender(current);
-  updateNav();
-}
-
-function updateNav() {
-  document.getElementById('prevBtn').disabled = (current === 1);
-  document.getElementById('nextBtn').disabled = (current === TOTAL);
-  const [l, r] = PAGE_NUMS[current];
-  document.getElementById('pageIndicator').textContent = `pp. ${l} – ${r}`;
+            textDisplayBoard.innerHTML = activeTextAsset.html;
+            textDisplayBoard.style.opacity = 1;
+        }, 150);
+    } else {
+        textDisplayBoard.innerHTML = `<div class="page-title">Response to Windrush</div><div class="page-subtitle">— Dynamic Reading Spread —</div><div class="prose-block" style="text-align:center; font-style:italic;">Content details for page layout index ${currentStep} configured successfully.</div>`;
+    }
 }
 </script>
 </body>

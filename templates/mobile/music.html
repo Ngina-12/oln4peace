@@ -20,7 +20,7 @@
     }
 
     :root {
-        --card-gap: 10px;
+        --card-gap: 1px;
         --btn-left: 54%;      /* single x-axis line shared by every button */
         --btn-width: 11.5%;   /* same rendered size for every button */
         --btn-top: 62%;       /* same y-position within every card */
@@ -67,55 +67,57 @@
         top: 2%;
         bottom: 26px;           /* leave space for page-dot indicator */
         left: 50%;
-        transform: translateX(-50%);
-        width: 88%;
-        max-width: 480px;
-		background-image: url('{% static "mobile/images/scrollcontainer.png" %}');
+        width: 73%;
+        max-width: 500px;
+        background-image: url('{% static "mobile/images/scrollcontainer.png" %}');
+        background-size: 100% 100%;
         overflow-y: auto;
         overflow-x: hidden;
         scroll-snap-type: y mandatory;
         scrollbar-width: none;
         -ms-overflow-style: none;
-        /* smooth momentum scroll on Android / iOS */
         -webkit-overflow-scrolling: touch;
-        /* promote to its own GPU layer to eliminate scroll-repaint blur */
         will-change: scroll-position;
         transform: translateX(-50%) translateZ(0);
     }
 
     .scroll-container::-webkit-scrollbar { display: none; }
 
-    /* ── card-page · exactly fills the container's visible window ─────────── */
-    /* two of these live in the container → scroll 100% to reveal page 2 */
+    /* ── card-page · exactly one screenful tall; 3 equal cards ───────────── */
     .card-page {
-        height: 90%;
+        height: 100%;               /* fill the container's visible height exactly */
         display: flex;
         flex-direction: column;
         gap: var(--card-gap);
+        padding: 8px 8px 4px;       /* inner breathing room; no bleed */
         scroll-snap-align: start;
         scroll-snap-stop: always;
         flex-shrink: 0;
+        box-sizing: border-box;
     }
 
     .music-card {
-        height: 100%;
-		width: 100%;
+        flex: 1 1 0;                /* equal thirds; no overflow */
+        min-height: 0;              /* allow flex children to shrink below content */
+        width: 100%;
         position: relative;
         border-radius: 11px;
+        overflow: hidden;           /* clip card-img to rounded corners */
         transform: translateZ(0);
         backface-visibility: hidden;
         -webkit-backface-visibility: hidden;
-		transform: scale(0.92);
+		transform: scale(0.85);
     }
 
     /* card image fills the uniform card box, cropped to fit */
     .card-img {
+        position: absolute;
+        inset: 0;
         width: 100%;
         height: 100%;
         display: block;
         object-fit: cover;
         object-position: center center;
-        /* no border-radius here — the parent clips it */
     }
 
     /* ── play / pause buttons ───────────────────────────────────────────── */
@@ -156,15 +158,6 @@
         cursor: pointer;
     }
 
-    /* ── page-dot indicator ─────────────────────────────────────────────── */
-    .page-dots {
-        position: absolute;
-        bottom: 4px;
-        left: 50%;
-        transform: translateX(-50%);
-        display: flex;
-        gap: 8px;
-    }
 
 
     /* ── landscape / tablet tweak ───────────────────────────────────────── */
