@@ -256,35 +256,25 @@ def rainbows_end_page(request):
 
 @ratelimit(key=get_client_ip, rate='50/m', block=True)
 def windrush_index_view(request):
-    """
-    Routes users to the 3D book model if they are on Desktop/Tablet viewports,
-    or falls back to the interactive mobile viewer layout if screen real estate is constrained.
-    """
-    # 1. Primary Check: Inspect client-side cookie for explicit viewport width status
-    # This catches desktop users who have scaled down or resized their windows.
     viewport_device = request.COOKIES.get('viewport_device')
     
     if viewport_device:
         is_mobile = (viewport_device == 'mobile')
     else:
-        # 2. Secondary Fallback: Use server-side User-Agent parsing
-        # Ensures tablets and PCs run the book model, while phones drop to mobile logic.
         if hasattr(request, 'user_agent'):
             is_mobile = request.user_agent.is_mobile and not request.user_agent.is_tablet
         else:
             is_mobile = False
 
-    # ── BRANCH LOGIC ──
-    if is_mobile:
-        # Mobile Logic: Serve the lightweight mobile-optimized poem viewer layout
-        # Prefetch images immediately to optimize rendering overhead on mobile connections
-        poems = Poem.objects.prefetch_related('images').all()
-        return render_hybrid(request, 'windrush_viewer_mobile.html', {'poems': poems})
-    
-    # Desktop & Tablet Logic: Serve the core 3D WebGL asset environment
-    poems = Poem.objects.all()
-    return render_hybrid(request, 'response_to_windrush_index.html', {'poems': poems})
+    # Fetch records with prefetched images to optimize performance across all viewports
+    poems = Poem.objects.prefetch_related('images').all()
 
+    if is_mobile:
+        # ✅ FIX: Point to the index template. render_hybrid will route it to mobile/response_to_windrush_index.html
+        return render_hybrid(request, 'response_to_windrush_index.html', {'poems': poems})
+    
+    # Desktop & Tablet Logic
+    return render_hybrid(request, 'response_to_windrush_index.html', {'poems': poems})
 
 @ratelimit(key=get_client_ip, rate='50/m', block=True)
 def windrush_viewer_view(request, slug):
