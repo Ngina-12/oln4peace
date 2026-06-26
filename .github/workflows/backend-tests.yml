@@ -1,4 +1,5 @@
 name: Backend & E2E Test Suite
+
 on:
   push:
     branches: [ main ]
@@ -17,23 +18,29 @@ jobs:
           POSTGRES_PASSWORD: postgres_password
         ports:
           - 5432:5432
+
     env:
       DATABASE_URL: postgres://postgres:postgres_password@localhost:5432/test_db
       SECRET_KEY: "temporary-ci-secret-key"
       DEBUG: "False"
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
           cache: 'pip'
+
       - name: Install Application Deps
         run: |
           pip install -r requirements.txt
           pip install pytest pytest-django pytest-playwright coverage
+
       - name: Install Playwright Chromium
         run: playwright install --with-deps chromium
+
       - name: Run Migrations & Test
         run: |
           python manage.py migrate
-          coverage run -m pytest
+          coverage run -m pytest -q --tb=short
