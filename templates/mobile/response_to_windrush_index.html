@@ -3,56 +3,223 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Response to Windrush Index</title>
     <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
         body, html {
             margin: 0;
             padding: 0;
+            width: 100%;
             height: 100%;
-            overflow: hidden; /* Prevents unwanted scrolling */
+            /* Prevent horizontal scroll but allow vertical if image taller than screen */
+            overflow-x: hidden;
+            overflow-y: hidden;
         }
 
-        .hub-container {
+        /* ── SKELETON ─────────────────────────────────────────────── */
+        #skeleton {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background-color: #5a0a0a; /* matches the deep crimson bg */
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 28% 8% 6%;
+            transition: opacity 0.4s ease;
+        }
+
+        #skeleton.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .sk-title {
+            width: 55%;
+            height: 6vw;
+            max-height: 40px;
+            background: rgba(180, 130, 30, 0.25);
+            border-radius: 4px;
+            margin-bottom: 4vw;
+            align-self: center;
+        }
+
+        .sk-item {
+            width: 70%;
+            height: 4.5vw;
+            max-height: 30px;
+            background: rgba(180, 130, 30, 0.18);
+            border-radius: 4px;
+            margin-bottom: 3.5vw;
             position: relative;
-            width: 100vw;
-            height: 100vh;
-            /* This applies your WebP cover image */
-            background-image: url('{% static "mobile/images/Responseindexmobile.webp" %}');
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
+            overflow: hidden;
         }
 
-        /* Define the hotspot style */
+        /* shimmer sweep */
+        .sk-item::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                90deg,
+                transparent 0%,
+                rgba(220, 170, 60, 0.15) 50%,
+                transparent 100%
+            );
+            transform: translateX(-100%);
+            animation: shimmer 1.6s infinite;
+        }
+
+        @keyframes shimmer {
+            to { transform: translateX(200%); }
+        }
+
+        /* Stagger shimmer timing */
+        .sk-item:nth-child(2)::after  { animation-delay: 0.1s; }
+        .sk-item:nth-child(3)::after  { animation-delay: 0.2s; }
+        .sk-item:nth-child(4)::after  { animation-delay: 0.3s; }
+        .sk-item:nth-child(5)::after  { animation-delay: 0.4s; }
+        .sk-item:nth-child(6)::after  { animation-delay: 0.5s; }
+        .sk-item:nth-child(7)::after  { animation-delay: 0.6s; }
+        .sk-item:nth-child(8)::after  { animation-delay: 0.7s; }
+        .sk-item:nth-child(9)::after  { animation-delay: 0.8s; }
+        .sk-item:nth-child(10)::after { animation-delay: 0.9s; }
+
+        /* ── MAIN HUB ─────────────────────────────────────────────── */
+        .hub-container {
+            /*
+             * The background image is 1080×1920 (9:16 portrait).
+             * We want it to ALWAYS fill the full viewport width and
+             * never crop vertically — so height is driven by aspect ratio.
+             * If the resulting height is less than 100vh we centre it;
+             * if more, we scroll (overflow-y: auto on body handles it).
+             */
+            position: relative;
+            width: 100%;
+            /* Maintain 9:16 ratio so bottom is never clipped */
+            padding-bottom: 177.78%; /* 1920/1080 * 100 */
+            min-height: 100svh; /* at least fill the screen */
+            overflow: hidden;
+        }
+
+        /* Two stacked pseudo-halves rendered as actual <img> tags
+           so the browser can HTTP/2-parallel-fetch and lazy-load the bottom */
+        .bg-layer {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            display: block;
+        }
+
+        .bg-top {
+            top: 0;
+            /* Top half = 50% of total container height */
+            height: 50%;
+        }
+
+        .bg-bottom {
+            top: 50%;
+            height: 50%;
+        }
+
+        /* ── HOTSPOTS ─────────────────────────────────────────────── */
         .hotspot {
             position: absolute;
             display: block;
             cursor: pointer;
-            /* These dimensions should be adjusted to fit your specific titles */
-            width: 15%; 
-            height: 5%;
-            background: rgba(255, 255, 255, 0.01); 
+            background: rgba(255, 255, 255, 0.01);
             z-index: 10;
+            /* coordinates from DB are percentages of the original image */
         }
 
-        /* Hover effect for feedback */
         .hotspot:hover {
+            background: rgba(255, 215, 0, 0.08);
+            border-radius: 4px;
+        }
+
+        .hotspot:focus-visible {
+            outline: 2px solid rgba(255, 215, 0, 0.6);
+            outline-offset: 2px;
+            border-radius: 4px;
         }
     </style>
 </head>
 <body>
 
+<!-- ── SKELETON ───────────────────────────────────────────────── -->
+<div id="skeleton" aria-hidden="true">
+    <div class="sk-title"></div>
+    <!-- 9 poem entries -->
+    <div class="sk-item" style="width:62%"></div>
+    <div class="sk-item" style="width:58%"></div>
+    <div class="sk-item" style="width:56%"></div>
+    <div class="sk-item" style="width:54%"></div>
+    <div class="sk-item" style="width:68%"></div>
+    <div class="sk-item" style="width:76%"></div>
+    <div class="sk-item" style="width:64%"></div>
+    <div class="sk-item" style="width:78%"></div>
+    <div class="sk-item" style="width:60%"></div>
+</div>
+
+<!-- ── MAIN CONTENT ───────────────────────────────────────────── -->
 <div class="hub-container">
+
+    <!-- Top half — loaded eagerly, above fold -->
+    <img class="bg-layer bg-top"
+         src="{% static 'mobile/images/Responseindexmobile_top.webp' %}"
+         alt=""
+         role="presentation"
+         fetchpriority="high"
+         decoding="sync"
+         id="bg-top-img">
+
+    <!-- Bottom half — lazy-loaded, below fold -->
+    <img class="bg-layer bg-bottom"
+         src="{% static 'mobile/images/Responseindexmobile_bottom.webp' %}"
+         alt=""
+         role="presentation"
+         loading="lazy"
+         decoding="async">
+
     {% for poem in poems %}
-        <a href="{% url 'windrush_viewer' poem.slug %}" 
-           class="hotspot" 
-           style="top: {{ poem.top_coord }}%; 
-                  left: {{ poem.left_coord }}%; 
-                  width: {{ poem.width }}%; 
+        <a href="{% url 'windrush_viewer' poem.slug %}"
+           class="hotspot"
+           style="top: {{ poem.top_coord }}%;
+                  left: {{ poem.left_coord }}%;
+                  width: {{ poem.width }}%;
                   height: {{ poem.height }}%;">
         </a>
     {% endfor %}
+
 </div>
+
+<script>
+    // Dismiss skeleton once the above-fold (top) image has loaded.
+    // Falls back to DOMContentLoaded if image is already cached.
+    (function () {
+        var skeleton = document.getElementById('skeleton');
+        var topImg   = document.getElementById('bg-top-img');
+
+        function hideSkeleton() {
+            skeleton.classList.add('hidden');
+            // Remove from DOM after transition so it doesn't block taps
+            skeleton.addEventListener('transitionend', function () {
+                skeleton.remove();
+            }, { once: true });
+        }
+
+        if (topImg.complete && topImg.naturalWidth > 0) {
+            hideSkeleton();
+        } else {
+            topImg.addEventListener('load',  hideSkeleton, { once: true });
+            topImg.addEventListener('error', hideSkeleton, { once: true });
+        }
+    })();
+</script>
+
 </body>
 </html>

@@ -13,38 +13,40 @@
         overflow: hidden;
     }
 
-    /* Wrap everything in a relative container so absolute positioning maps perfectly */
     .viewport-container {
         position: relative;
         width: 100%;
         height: 100%;
     }
 
-    .title-zone {
+    /* 1. The Fixed Header Container Section */
+    .header-section {
         position: absolute;
-        top: {{ poem.title_top_coord|default:0 }}%;
-        left: {{ poem.title_left_coord|default:0 }}%;
-        width: {{ poem.title_width|default:100 }}%;
-        height: {{ poem.title_height|default:20 }}%;
-    }
-
-    .title-img {
+        top: 0;
+        left: 0;
         width: 100%;
-        height: 100%;
-        object-fit: contain; /* Respects admin coordinates without stretching the image */
+        
+        /* Set your fixed height footprint here */
+        height: 100px; 
+        
+        /* Center and control the WebP display behavior */
+        background-repeat: no-repeat;
+        background-position: center center;
+        background-size: contain; /* Automatically scales the graphic to maximum readable size within the box */
+        z-index: 10;
     }
 
+    /* 2. Content Scroll Area Docked Directly Underneath */
     .scroll-zone {
         position: absolute;
-        top: 120px; /* Positions it safely below your title zone area */
+        top: 65px; /* Must match the height of your header-section exactly */
         left: 50%;
-        transform: translateX(-50%); /* Perfectly centers the scroll area horizontally */
+        transform: translateX(-50%);
         width: 85%; 
         max-width: 700px;
-        height: calc(100vh - 140px); /* Keeps scroll zone within screen boundaries */
+        height: calc(100vh - 100px); /* Allocates exactly the remaining screen space */
         overflow-y: auto;
-        padding: 20px;
-        border-radius: 15px;
+        padding: 20px 0;
         scrollbar-width: none;
     }
         
@@ -52,6 +54,16 @@
         width: 100%;
         margin-bottom: 30px;
         display: block;
+    }
+
+    .back-btn {
+        position: absolute;
+        top: 15px;
+        left: 15px;
+        z-index: 20;
+        text-decoration: none;
+        color: #000;
+        font-size: 1.5rem;
     }
 </style>
 </head>
@@ -63,9 +75,8 @@
         {% with sorted_images=poem.images.all|dictsort:"order" %}
             
             {% if sorted_images %}
-                <div class="title-zone">
-                    <img src="{{ sorted_images.0.image_file.url }}" alt="{{ poem.title }} Title" class="title-img">
-                </div>
+                <div class="header-section" style="background-image: url('{{ sorted_images.0.image_file.url }}');">
+                    </div>
             {% endif %}
 
             <div class="scroll-zone">
