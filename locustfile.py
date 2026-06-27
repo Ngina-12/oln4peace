@@ -27,7 +27,7 @@ class OLNUser(HttpUser):
     @task(1)
     def email_signup(self):
         """Test form submission"""
-        email = f"loadtest{random.randint(1000, 999999)}@example.com"
+        email = f"loadtest{random.randint(1000, 999999)}@example.com"  # nosec B311
         self.client.post("/signup/", {"email": email}, timeout=10)  # Adjust URL if needed
 
     @task(1)

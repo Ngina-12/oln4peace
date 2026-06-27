@@ -4,8 +4,8 @@ from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
-from django_ratelimit.decorators import ratelimit
 from django_ratelimit.core import is_ratelimited
+from django_ratelimit.decorators import ratelimit
 
 from .forms import EmailSignupForm
 from .models import (
@@ -19,8 +19,8 @@ from .models import (
     Product,
     Workbook,
 )
-import resend
 
+import resend
 # ====================== PROXY-SAFE IP DETECTION ======================
 def get_client_ip(group, request):
     """
