@@ -1,4 +1,5 @@
 name: Security & Quality Scans
+
 on:
   push:
     branches: [ main ]
@@ -10,16 +11,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
           cache: 'pip'
+
       - name: Install Tools
         run: pip install ruff bandit pip-audit
+
       - name: Run Ruff Linter
-        - name: Run Ruff Linter
-          run: ruff check . --fix --output-format=github   
-      - name: Run Bandit custom code scan
+        run: ruff check . --fix --output-format=github
+
+      - name: Run Bandit Security Scan
         run: bandit -r . -x ./tests,./venv,./.venv,./env
+
       - name: Audit Dependencies
         run: pip-audit -r requirements.txt
