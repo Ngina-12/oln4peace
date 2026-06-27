@@ -17,21 +17,91 @@
     <div class="hybrid-view-desktop">
         {% include desktop_template %}
     </div>
-{% endif %}	
-	<script>
-  // Set a cookie based on actual screen width so Django can pick the right template
-  (function () {
-    var w = window.innerWidth || screen.width;
-    var deviceType = w <= 1024 ? 'mobile' : 'desktop';
-    var current = document.cookie.match(/oln_device_type=([^;]+)/);
-    if (!current || current[1] !== deviceType) {
-      // Set cookie, expires in 1 day, SameSite safe
-      var expires = new Date(Date.now() + 86400000).toUTCString();
-      document.cookie = 'oln_device_type=' + deviceType + '; path=/; expires=' + expires + '; SameSite=Lax';
-      // Reload once so Django sees the cookie on next request
-      if (current) location.reload();
+{% endif %}
+
+<script>
+(function () {
+  var BREAKPOINT = 1024;
+  var COOKIE_NAME = 'oln_device_type';
+  var SCROLL_KEY = 'oln_scroll_restore';
+  var DEBOUNCE_MS = 300;
+  var FADE_MS = 200;
+
+  // ── Restore scroll position if we just reloaded for a resize ──
+  var savedScroll = sessionStorage.getItem(SCROLL_KEY);
+  if (savedScroll !== null) {
+    window.scrollTo(0, parseInt(savedScroll, 10));
+    sessionStorage.removeItem(SCROLL_KEY);
+  }
+
+  // ── Cookie helpers ──
+  function getCookie(name) {
+    var match = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+    return match ? match[1] : null;
+  }
+
+  function setCookie(name, value) {
+    var expires = new Date(Date.now() + 86400000).toUTCString();
+    document.cookie = name + '=' + value + '; path=/; expires=' + expires + '; SameSite=Lax';
+  }
+
+  // ── Initial cookie set (first visit or mismatch) ──
+  var w = window.innerWidth || screen.width;
+  var initialType = w <= BREAKPOINT ? 'mobile' : 'desktop';
+  var current = getCookie(COOKIE_NAME);
+  if (!current || current !== initialType) {
+    setCookie(COOKIE_NAME, initialType);
+    if (current) location.reload();  // only reload if cookie existed but was wrong
+  }
+
+  var currentType = getCookie(COOKIE_NAME) || initialType;
+
+  // ── Guards ──
+  function isAudioPlaying() {
+    var audioEls = document.querySelectorAll('audio');
+    for (var i = 0; i < audioEls.length; i++) {
+      if (!audioEls[i].paused) return true;
     }
-  })();
+    return false;
+  }
+
+  function isLongFormPage() {
+    // Match URL paths for pages where scroll position matters
+    var longFormPaths = ['/backstory', '/response-to-windrush'];
+    var path = window.location.pathname;
+    return longFormPaths.some(function (p) { return path.indexOf(p) !== -1; });
+  }
+
+  // ── Resize handler ──
+  var resizeTimer;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      var newType = (window.innerWidth <= BREAKPOINT) ? 'mobile' : 'desktop';
+
+      if (newType === currentType) return;
+
+      if (isAudioPlaying()) return;  // skip reload, don't disrupt playback
+
+      currentType = newType;
+      setCookie(COOKIE_NAME, newType);
+
+      // Save scroll position before reload — useful on long-form pages
+      if (isLongFormPage()) {
+        sessionStorage.setItem(SCROLL_KEY, window.scrollY);
+      }
+
+      // Fade out then reload
+      document.body.style.transition = 'opacity ' + FADE_MS + 'ms';
+      document.body.style.opacity = '0';
+      setTimeout(function () {
+        window.location.reload();
+      }, FADE_MS);
+
+    }, DEBOUNCE_MS);
+  });
+})();
 </script>
+
 </body>
 </html>

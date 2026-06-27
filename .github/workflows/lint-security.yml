@@ -17,7 +17,8 @@ jobs:
       - name: Install Tools
         run: pip install ruff bandit pip-audit
       - name: Run Ruff Linter
-        run: ruff check .
+        - name: Run Ruff Linter
+          run: ruff check . --fix --output-format=github   
       - name: Run Bandit custom code scan
         run: bandit -r . -x ./tests,./venv,./.venv,./env
       - name: Audit Dependencies

@@ -1,20 +1,25 @@
-from django.shortcuts import render, redirect
+from django.conf import settings
 from django.contrib import messages
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.encoding import force_bytes, force_str
+from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from django_ratelimit.decorators import ratelimit
 from django_ratelimit.core import is_ratelimited
-from django.conf import settings
-from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
-from django.utils.encoding import force_bytes, force_str
-from django.shortcuts import get_object_or_404
-from django.http import HttpResponse
-import resend
 
-from .models import (
-    Audio, Workbook, Product, Book, GalleryPhoto, Film, MusicTrack, EmailSignup, Poem
-)
-from django.shortcuts import get_object_or_404
 from .forms import EmailSignupForm
-
+from .models import (
+    Audio,
+    Book,
+    EmailSignup,
+    Film,
+    GalleryPhoto,
+    MusicTrack,
+    Poem,
+    Product,
+    Workbook,
+)
+import resend
 
 # ====================== PROXY-SAFE IP DETECTION ======================
 def get_client_ip(group, request):
