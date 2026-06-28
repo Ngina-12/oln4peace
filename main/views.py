@@ -1,6 +1,6 @@
 from django.conf import settings
 from django.contrib import messages
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
@@ -321,5 +321,18 @@ def egypt_photos_page(request):
 def kenya_photos_page(request):
     return render_hybrid(request, 'kenyaphotos.html')
     
+@ratelimit(key=get_client_ip, rate='30/m', block=True)
+def signed_pdf_url(request, workbook_id):
+    """
+    Returns a fresh Cloudinary signed URL for a workbook PDF.
+    Called by the frontend at PDF load time so the URL is never stale.
+    """
+    workbook = get_object_or_404(Workbook, id=workbook_id)
+    url = workbook.get_signed_url()
+    if not url:
+        return JsonResponse({'error': 'No PDF available'}, status=404)
+    return JsonResponse({'url': url})
+
+
 def health_check(request):
     return HttpResponse("OK", status=200)

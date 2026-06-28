@@ -1,3 +1,4 @@
+import time
 from django.db import models
 from django.utils.timezone import now
 from django.utils.text import slugify 
@@ -35,17 +36,16 @@ class Workbook(models.Model):
     def get_signed_url(self):
         """
         Generates a temporary, signed URL for the PDF file.
-        This URL is valid for 1 hour, allowing access to secure files
-        without exposing raw credentials.
+        Valid for 2 hours. expires_at must be a Unix timestamp, not a duration.
+        resource_type='raw' is required for PDFs/non-image files in Cloudinary.
         """
         if not self.pdf_file:
             return None
-        # resource_type="raw" is required for PDFs/documents in Cloudinary
-        url, options = cloudinary_url(
-            self.pdf_file.public_id, 
-            resource_type="raw", 
-            sign_url=True, 
-            expires_at=3600
+        url, _options = cloudinary_url(
+            self.pdf_file.name,          # .name gives the Cloudinary public_id path
+            resource_type="raw",
+            sign_url=True,
+            expires_at=int(time.time()) + 7200  # Unix timestamp: now + 2 hours
         )
         return url
 
