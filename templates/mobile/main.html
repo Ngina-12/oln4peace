@@ -272,6 +272,20 @@
             });
         }
 
+        // Re-position hotspots as soon as each background WebP reports its
+        // real rendered height.  We attach the listener before DOMContentLoaded
+        // so we never miss an early load event (e.g. from the disk cache on
+        // BFCache restores).  If the image is already complete (cached / BFCache)
+        // we call applyLayouts() immediately instead of waiting for an event
+        // that will never fire.
+        document.querySelectorAll('.gem-section .canvas-bg-img').forEach(img => {
+            if (img.complete && img.naturalHeight > 0) {
+                applyLayouts();
+            } else {
+                img.addEventListener('load', applyLayouts, { once: true });
+            }
+        });
+
         // ─────────────────────────────────────────────────────────────────────
         //  MUSIC ENGINE
         //  Persistence key: sessionStorage 'olnMuted'
@@ -479,10 +493,10 @@
                 }, 4500);
             }
 
-            applyLayouts();
         });
 
         window.addEventListener('pageshow', runAudioEngine);
+        window.addEventListener('pageshow', applyLayouts);
         window.addEventListener('resize',   applyLayouts);
     </script>
 </body>

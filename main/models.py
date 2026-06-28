@@ -2,6 +2,7 @@ from django.db import models
 from django.utils.timezone import now
 from django.utils.text import slugify 
 from cloudinary_storage.storage import VideoMediaCloudinaryStorage
+from cloudinary.utils import cloudinary_url  # Import added for signed URLs
 
 class Audio(models.Model):
     title = models.CharField(max_length=500, db_index=True)
@@ -30,6 +31,23 @@ class Workbook(models.Model):
     description = models.TextField(blank=True)
     pdf_file = models.FileField(upload_to='workbooks/')
     cover_image = models.ImageField(upload_to='covers/', blank=True)
+
+    def get_signed_url(self):
+        """
+        Generates a temporary, signed URL for the PDF file.
+        This URL is valid for 1 hour, allowing access to secure files
+        without exposing raw credentials.
+        """
+        if not self.pdf_file:
+            return None
+        # resource_type="raw" is required for PDFs/documents in Cloudinary
+        url, options = cloudinary_url(
+            self.pdf_file.public_id, 
+            resource_type="raw", 
+            sign_url=True, 
+            expires_at=3600
+        )
+        return url
 
     def save(self, *args, **kwargs):
         if not self.slug:

@@ -318,7 +318,7 @@
         <div id="book{{ forloop.counter }}" class="hotspot" 
              onclick="openReader(
                 '{{ workbook.title|escapejs }}', 
-                '{% if workbook.pdf_file %}{{ workbook.pdf_file.url }}{% endif %}', 
+                '{{ workbook.signed_url|default:''|escapejs }}', 
                 '{{ workbook.id|default:0 }}', 
                 [
                     {% for chapter in workbook.chapters.all %}
@@ -400,6 +400,7 @@
     </div>
 
     <script>
+	 
         pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
         let currentPdf = null;
@@ -465,7 +466,14 @@
             pagesContainer.innerHTML = '<p style="text-align:center; padding:100px; color:#888;">Loading chapter...</p>';
 
             try {
-                if (!currentPdf) currentPdf = await pdfjsLib.getDocument(currentPdfUrl).promise;
+                if (!currentPdf) {
+                    // Request PDF in 64 KB chunks so only needed pages are downloaded
+                    currentPdf = await pdfjsLib.getDocument({
+                        url: currentPdfUrl,
+                        disableRange: false,
+                        rangeChunkSize: 65536,
+                    }).promise;
+                }
 
                 pagesContainer.innerHTML = '';
                 const actualEnd = Math.min(endPage, currentPdf.numPages);
@@ -557,6 +565,10 @@
             document.getElementById('pdf-pages').innerHTML = '';
             document.getElementById('continue-btn').style.display = 'none';
             document.body.style.overflow = 'auto';
+            // Reset cached PDF instance so the next openReader() call fetches
+            // a fresh signed URL (Cloudinary signed URLs expire after 1 hour)
+            currentPdf = null;
+            currentPdfUrl = null;
         }
     </script>
 </body>
