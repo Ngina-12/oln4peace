@@ -7,12 +7,31 @@
     <title>OLN Companion Workbooks</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <style>
+        @font-face {
+            font-family: 'Bauhaus 93 Bold';
+            src: url('{% static "Fonts/ITC_Bauhaus_Light_Regular.otf" %}') format('truetype');
+            font-weight: 700;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        @font-face {
+            font-family: 'Bauhaus Light';
+            src: url('{% static "Fonts/ITC_Bauhaus_Light_Regular.otf" %}') format('opentype');
+            font-weight: 100;
+            font-style: normal;
+            font-display: swap;
+        }
+
         :root {
             --bg-color: #0b1a3a;
             --accent-blue: #5588ff;
-            --dashboard-bg: rgba(255, 255, 255, 0.05);
-            --text-color: #ffffff;
+            --dashboard-bg: #000066;
+            --page-bg: #000066;
+            --text-color: #e6e0ff;
             --overlay-bg: rgba(0, 5, 15, 0.98);
+            --reader-font: 'Bauhaus Light', sans-serif;
+            --header-font: 'Bauhaus 93 Bold', sans-serif;
         }
 
         body { 
@@ -20,7 +39,7 @@
             display: flex; 
             flex-direction: column;
             align-items: center;
-            font-family: 'ITC Bauhaus Light Regular', 'Bauhaus', sans-serif; 
+            font-family: var(--reader-font); 
         }
         
         .page-container { 
@@ -92,6 +111,7 @@
             padding: 15px 10px; 
             overflow-y: auto;
             font-size: 0.82rem;
+            font-family: var(--reader-font);
             transition: all 0.3s ease;
         }
         .reader-dashboard.collapsed { 
@@ -127,12 +147,13 @@
         }
 
         .chapter-link {
-            padding: 9px 8px; margin: 4px 0; background: rgba(128,128,128,0.08);
+            padding: 9px 8px; margin: 4px 0; background: var(--accent-blue);
+            color: #e6e0ff;
             cursor: pointer; border-radius: 4px; transition: all 0.2s;
         }
-        .chapter-link:hover { background: var(--accent-blue); color: #fff; }
-        .chapter-link strong { font-size: 0.82rem; display: block; }
-        .chapter-link small { font-size: 0.7rem; opacity: 0.7; display: block; margin-top: 3px; }
+        .chapter-link:hover { background: #3366dd; color: #fff; }
+        .chapter-link strong { font-size: 0.82rem; display: block; color: #e6e0ff; }
+        .chapter-link small { font-size: 0.7rem; opacity: 0.8; display: block; margin-top: 3px; color: #e6e0ff; }
 
         #continue-btn {
             background: var(--accent-blue);
@@ -151,10 +172,11 @@
             flex: 1; 
             min-width: 0;
             overflow-y: auto; 
-            background: #1a1a1a;
+            background: var(--page-bg);
             padding: 0;
             display: flex;
             justify-content: center;
+            font-family: var(--reader-font);
         }
 
         #reader-overlay.light-mode .reader-content {
@@ -172,21 +194,86 @@
             width: 100%;
             box-sizing: border-box;
             margin-bottom: 0;
-            padding: 32px 28px;
+            padding: 0 28px 0;
             border-bottom: 1px solid #2e2e2e;
             background: transparent;
-            color: #e0e0e0;
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .pdf-page-body {
+            flex: 1;
             line-height: 1.85;
             font-size: 1.0rem;
             text-align: center;
             white-space: pre-wrap;
             word-wrap: break-word;
             overflow-wrap: break-word;
+            padding: 32px 0 20px;
+            font-family: var(--reader-font);
+            font-weight: 400;
+            color: var(--text-color);
+        }
+
+        .pdf-page-footer {
+            text-align: center;
+            font-size: 0.75rem;
+            letter-spacing: 0.12em;
+            opacity: 0.45;
+            padding: 10px 0 18px;
+            border-top: 1px solid rgba(255,255,255,0.07);
+        }
+
+        #reader-overlay.light-mode .pdf-page-footer {
+            border-top-color: rgba(0,0,0,0.1);
         }
 
         #reader-overlay.light-mode .pdf-page {
-            color: #1a1a1a;
             border-bottom-color: #e0e0e0;
+        }
+
+        #reader-overlay.light-mode .pdf-page-body {
+            color: #1a1a1a;
+        }
+
+        .chapter-page-title {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 24px 28px 4px;
+            text-align: center;
+            font-family: var(--header-font);
+            font-weight: 700;
+            font-size: 1.3rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-color);
+            opacity: 0.95;
+        }
+
+        .chapter-page-header {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 6px 28px 18px;
+            text-align: center;
+            font-family: var(--header-font);
+            font-weight: 700;
+            font-size: 1.05rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--accent-blue);
+            border-bottom: 1px solid rgba(85, 136, 255, 0.25);
+            margin-bottom: 4px;
+            opacity: 0.92;
+        }
+
+        #reader-overlay.light-mode .chapter-page-title {
+            color: #1a1a2e;
+        }
+
+        #reader-overlay.light-mode .chapter-page-header {
+            color: #2e5fd4;
+            border-bottom-color: rgba(46, 95, 212, 0.25);
         }
 
         .close-btn {
@@ -513,7 +600,7 @@
         {% for workbook in companion_workbooks|slice:":2" %}
         <div id="book{{ forloop.counter }}" class="hotspot"
              onclick="openReader(
-                '{{ workbook.title|escapejs }}',
+                '{{ workbook.chapters.all.0.title|escapejs }}',
                 '{% if workbook.pdf_file %}{{ workbook.pdf_file.url }}{% endif %}',
                 '{{ workbook.id|default:0 }}',
                 [
@@ -521,6 +608,7 @@
                     {
                         id: '{{ chapter.id|default:0 }}',
                         title: '{{ chapter.title|escapejs }}',
+                        header: '{{ chapter.header|default:chapter.title|escapejs }}',
                         start: {{ chapter.start_page|default:1 }},
                         end: {{ chapter.end_page|default:1 }}
                     }{% if not forloop.last %},{% endif %}
@@ -537,7 +625,7 @@
         {% for workbook in companion_workbooks|slice:"2:3" %}
         <div id="book3" class="hotspot"
              onclick="openReader(
-                '{{ workbook.title|escapejs }}',
+                '{{ workbook.chapters.all.0.title|escapejs }}',
                 '{% if workbook.pdf_file %}{{ workbook.pdf_file.url }}{% endif %}',
                 '{{ workbook.id|default:0 }}',
                 [
@@ -545,6 +633,7 @@
                     {
                         id: '{{ chapter.id|default:0 }}',
                         title: '{{ chapter.title|escapejs }}',
+                        header: '{{ chapter.header|default:chapter.title|escapejs }}',
                         start: {{ chapter.start_page|default:1 }},
                         end: {{ chapter.end_page|default:1 }}
                     }{% if not forloop.last %},{% endif %}
@@ -649,6 +738,7 @@
         let currentPdf = null;
         let currentBookId = null;
         let currentPdfUrl = null;
+        let currentBookTitle = null;
         let sidebarOpen = true;
         let isLight = false;
 
@@ -790,7 +880,7 @@
             return parseInt(localStorage.getItem(`progress_${bookId}`)) || 1;
         }
 
-        async function loadChapterPages(startPage, endPage) {
+        async function loadChapterPages(startPage, endPage, chapterHeader, workbookTitle) {
             const pagesContainer = document.getElementById('pdf-pages');
             pagesContainer.innerHTML = '<p style="text-align:center; padding:100px; color:#888;">Loading chapter...</p>';
 
@@ -798,25 +888,72 @@
                 if (!currentPdf) currentPdf = await pdfjsLib.getDocument(currentPdfUrl).promise;
 
                 pagesContainer.innerHTML = '';
+
                 const actualEnd = Math.min(endPage, currentPdf.numPages);
+                let isFirstPage = true;
 
                 for (let i = startPage; i <= actualEnd; i++) {
                     const page = await currentPdf.getPage(i);
                     const textContent = await page.getTextContent();
-                    
-                    let pageText = '';
+
+                    // Group items into lines by Y position
+                    const lines = [];
+                    let currentLine = [];
                     let lastY = null;
 
                     textContent.items.forEach(item => {
-                        if (lastY !== null && Math.abs(lastY - item.transform[5]) > 13) pageText += '\n\n';
-                        pageText += item.str + ' ';
+                        if (lastY !== null && Math.abs(lastY - item.transform[5]) > 8) {
+                            if (currentLine.length) lines.push(currentLine);
+                            currentLine = [];
+                        }
+                        currentLine.push(item.str);
                         lastY = item.transform[5];
                     });
+                    if (currentLine.length) lines.push(currentLine);
+
+                    // Strip a leading standalone page-number line (purely numeric)
+                    let detectedPageNum = null;
+                    if (lines.length > 0) {
+                        const firstLineText = lines[0].join('').trim();
+                        if (/^\d+$/.test(firstLineText)) {
+                            detectedPageNum = firstLineText;
+                            lines.shift();
+                        }
+                    }
+
+                    const pageText = lines.map(l => l.join(' ')).join('\n\n').trim();
 
                     const pageDiv = document.createElement('div');
                     pageDiv.id = `page-${i}`;
                     pageDiv.className = 'pdf-page';
-                    pageDiv.textContent = pageText.trim();
+
+                    // First page of the chapter: title + chapter header replace the stripped number
+                    if (isFirstPage && chapterHeader) {
+                        if (workbookTitle) {
+                            const titleEl = document.createElement('div');
+                            titleEl.className = 'chapter-page-title';
+                            titleEl.textContent = workbookTitle;
+                            pageDiv.appendChild(titleEl);
+                        }
+                        const hdr = document.createElement('div');
+                        hdr.className = 'chapter-page-header';
+                        hdr.textContent = chapterHeader;
+                        pageDiv.appendChild(hdr);
+                        isFirstPage = false;
+                    }
+
+                    // Body text
+                    const body = document.createElement('div');
+                    body.className = 'pdf-page-body';
+                    body.textContent = pageText;
+                    pageDiv.appendChild(body);
+
+                    // Page number as footer
+                    const footer = document.createElement('div');
+                    footer.className = 'pdf-page-footer';
+                    footer.textContent = detectedPageNum || String(i);
+                    pageDiv.appendChild(footer);
+
                     pagesContainer.appendChild(pageDiv);
                 }
             } catch (err) {
@@ -827,7 +964,7 @@
 
         function continueFromLastPage() {
             const savedPage = getProgress(currentBookId);
-            if (savedPage > 1) loadChapterPages(savedPage, 999);
+            if (savedPage > 1) loadChapterPages(savedPage, 999, null, currentBookTitle);
         }
 
         async function openReader(title, pdfUrl, bookId, chapters) {
@@ -841,6 +978,7 @@
             try {
                 currentBookId = bookId;
                 currentPdfUrl = pdfUrl;
+                currentBookTitle = title;
                 document.getElementById('reader-title').innerText = title;
 
                 const savedPage = getProgress(bookId);
@@ -849,7 +987,7 @@
 
                 if (chapters && chapters.length > 0) {
                     const first = chapters[0];
-                    loadChapterPages(first.start, first.end);
+                    loadChapterPages(first.start, first.end, first.header || first.title, title);
                 }
 
                 const list = document.getElementById('chapter-list');
@@ -860,9 +998,9 @@
                         div.className = 'chapter-link';
                         div.innerHTML = `
                             <strong>${idx + 1}. ${ch.title}</strong>
-                            <small>Pages ${ch.start} – ${ch.end}</small>`;
+                            <small>${ch.header || ch.title}</small>`;
                         div.onclick = () => {
-                            loadChapterPages(ch.start, ch.end);
+                            loadChapterPages(ch.start, ch.end, ch.header || ch.title, title);
                             saveProgress(bookId, ch.start);
                             document.getElementById('continue-btn').style.display = 'none';
                         };

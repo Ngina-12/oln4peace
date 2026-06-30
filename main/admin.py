@@ -8,7 +8,7 @@ from .models import (
 class ChapterInline(admin.TabularInline):
     model = Chapter
     extra = 1
-    fields = ('title', 'pages', 'start_page', 'end_page', 'order')
+    fields = ('title', 'header', 'pages', 'start_page', 'end_page', 'order')
 
 @admin.register(Workbook)
 class WorkbookAdmin(admin.ModelAdmin):

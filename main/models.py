@@ -59,6 +59,12 @@ class Workbook(models.Model):
 class Chapter(models.Model):
     workbook = models.ForeignKey(Workbook, related_name='chapters', on_delete=models.CASCADE)
     title = models.CharField(max_length=200, verbose_name="Title", db_index=True)
+    header = models.CharField(
+        max_length=300,
+        blank=True,
+        verbose_name="Chapter Header",
+        help_text="Displayed above chapter pages in the reader and below the chapter title in the sidebar (replaces page numbers). Leave blank to fall back to the chapter title."
+    )
     pages = models.CharField(max_length=50, help_text="e.g., 1-10", verbose_name="Pages")
     start_page = models.PositiveIntegerField(default=1, verbose_name="Start Page")
     end_page = models.PositiveIntegerField(default=1, verbose_name="End Page")
