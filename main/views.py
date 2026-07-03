@@ -118,7 +118,7 @@ def send_welcome_email(email: str, request=None):
         """
 
         params = {
-            "from": "One Love Nation <onboarding@resend.dev>",
+            "from": "One Love Nation <guides@oln4Peace.org>",
             "to": email,
             "subject": "Your Free Companion Workbooks - One Love Nation",
             "html": html_content,
@@ -156,8 +156,19 @@ def radio_page(request):
 
 @ratelimit(key=get_client_ip, rate='80/m', block=True)
 def music_page(request): 
-    music = MusicTrack.objects.only('id', 'title', 'audio_file')
-    return render_hybrid(request, 'music.html', {'music': music})
+    music = MusicTrack.objects.only('id', 'title', 'slug', 'audio_file')
+    # Card play buttons look up their preview clip by slug (see data-track-slug
+    # in music.html) rather than by DB id, so admin can add/replace tracks
+    # without ever touching the template.
+    track_urls = {
+        track.slug: track.audio_file.url
+        for track in music
+        if track.slug and track.audio_file
+    }
+    return render_hybrid(request, 'music.html', {
+        'music': music,
+        'track_urls': track_urls,
+    })
 
 
 @ratelimit(key=get_client_ip, rate='60/m', block=True)
@@ -309,17 +320,53 @@ def device_test(request):
 
 @ratelimit(key=get_client_ip, rate='50/m', block=True)
 def uk_photos_page(request):
-    return render_hybrid(request, 'ukphotos.html')
+    photos = GalleryPhoto.objects.filter(category=GalleryPhoto.CATEGORY_UK)
+    return render_hybrid(request, 'ukphotos.html', {'photos': photos})
 
 
 @ratelimit(key=get_client_ip, rate='50/m', block=True)
 def egypt_photos_page(request):
-    return render_hybrid(request, 'egyptphotos.html')
+    photos = GalleryPhoto.objects.filter(category=GalleryPhoto.CATEGORY_EGYPT)
+    return render_hybrid(request, 'egyptphotos.html', {'photos': photos})
 
 
 @ratelimit(key=get_client_ip, rate='50/m', block=True)
 def kenya_photos_page(request):
-    return render_hybrid(request, 'kenyaphotos.html')
+    photos = GalleryPhoto.objects.filter(category=GalleryPhoto.CATEGORY_KENYA)
+    return render_hybrid(request, 'kenyaphotos.html', {'photos': photos})
+
+
+@ratelimit(key=get_client_ip, rate='120/m', block=True)
+def gallery_photos_by_location_json(request, category, location):
+    """
+    Called by the hotspot lightbox JS on the country collage pages.
+    Returns the full-size photos tagged with a given category + location
+    (e.g. category='egypt', location='luxor') as JSON.
+    """
+    valid_categories = dict(GalleryPhoto.CATEGORY_CHOICES)
+    if category not in valid_categories:
+        return JsonResponse({'error': 'Unknown category'}, status=404)
+
+    photos = GalleryPhoto.objects.filter(
+        category=category,
+        location__slug=location,
+        location__category=category,
+    )
+    data = [
+        {
+            'title': p.title,
+            'description': p.description,
+            'url': p.image.url,
+        }
+        for p in photos
+    ]
+    return JsonResponse({
+        'category': category,
+        'location': location,
+        'label': valid_categories[category],
+        'count': len(data),
+        'photos': data,
+    })
     
 @ratelimit(key=get_client_ip, rate='30/m', block=True)
 def signed_pdf_url(request, workbook_id):

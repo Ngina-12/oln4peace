@@ -3,7 +3,8 @@ const path = require('path');
 
 // Add your filenames to this array
 const images = [
-  'maingemsection.png',
+  'egyptmobilegallery1.png',
+  'egyptmobilegallery2.png',
 ];
 
 /**

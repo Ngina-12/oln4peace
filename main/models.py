@@ -2,7 +2,7 @@ import time
 from django.db import models
 from django.utils.timezone import now
 from django.utils.text import slugify 
-from cloudinary_storage.storage import VideoMediaCloudinaryStorage
+from cloudinary_storage.storage import VideoMediaCloudinaryStorage, MediaCloudinaryStorage
 from cloudinary.utils import cloudinary_url  # Import added for signed URLs
 
 class Audio(models.Model):
@@ -116,11 +116,130 @@ class Book(models.Model):
 
     def __str__(self): return self.title
 
+GALLERY_CATEGORY_KENYA = 'kenya'
+GALLERY_CATEGORY_UK = 'uk'
+GALLERY_CATEGORY_EGYPT = 'egypt'
+GALLERY_CATEGORY_CHOICES = [
+    (GALLERY_CATEGORY_KENYA, 'Kenya'),
+    (GALLERY_CATEGORY_UK, 'UK'),
+    (GALLERY_CATEGORY_EGYPT, 'Egypt'),
+]
+
+
+class GalleryLocation(models.Model):
+    """
+    A 'sub-folder' for one hotspot/collage area within a country page
+    (e.g. Red Sea, Luxor). Create this ONCE per hotspot, then add photos
+    to it directly via the inline on this location's admin page — you
+    never have to type or reselect the location per photo again.
+    """
+    category = models.CharField(max_length=10, choices=GALLERY_CATEGORY_CHOICES, db_index=True)
+    slug = models.SlugField(
+        help_text="Must exactly match the hotspot's data-location value in the HTML, e.g. 'red-sea'."
+    )
+    display_name = models.CharField(
+        max_length=100,
+        help_text="Shown in admin and as the photo viewer title, e.g. 'Red Sea'."
+    )
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        unique_together = ('category', 'slug')
+        ordering = ['category', 'order', 'display_name']
+
+    def __str__(self):
+        return f"[{self.get_category_display()}] {self.display_name}"
+
+
 class GalleryPhoto(models.Model):
+    CATEGORY_KENYA = GALLERY_CATEGORY_KENYA
+    CATEGORY_UK = GALLERY_CATEGORY_UK
+    CATEGORY_EGYPT = GALLERY_CATEGORY_EGYPT
+    CATEGORY_CHOICES = GALLERY_CATEGORY_CHOICES
+
     title = models.CharField(max_length=200)
-    image = models.ImageField(upload_to='gallery/')
+    category = models.CharField(
+        max_length=10,
+        choices=CATEGORY_CHOICES,
+        db_index=True,
+        help_text="Determines which gallery page (Kenya, UK, or Egypt) this photo appears on. Auto-set from location if one is chosen."
+    )
+    location = models.ForeignKey(
+        GalleryLocation,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='photos',
+        help_text="Which hotspot/collage folder this photo belongs to. Leave blank for a general country photo not tied to any hotspot."
+    )
+    image = models.ImageField(upload_to='gallery/', storage=MediaCloudinaryStorage())
     description = models.TextField(blank=True)
-    def __str__(self): return self.title
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ['category', 'location', 'order', 'id']
+
+    def save(self, *args, **kwargs):
+        # Keep category in sync with whatever location this photo is
+        # filed under, so the two fields can never drift apart — this
+        # is what lets uploading INTO a location folder skip the
+        # category step entirely.
+        if self.location_id and self.location.category != self.category:
+            self.category = self.location.category
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        loc = f" / {self.location.display_name}" if self.location_id else ""
+        return f"[{self.get_category_display()}{loc}] {self.title}"
+
+
+# ---- Per-country proxy models -------------------------------------------
+# These don't create new database tables (proxy=True) — they're the same
+# GalleryPhoto table, just pre-filtered so each country gets its own entry
+# and its own admin screen: Gallery Photos ▸ Egypt / UK / Kenya.
+# The 'location' field (collage/hotspot name) is what you use to sort
+# photos within each country once you're in one of these admin screens.
+
+class EgyptGalleryManager(models.Manager):
+    def get_queryset(self):
+        return super().get_queryset().filter(category=GalleryPhoto.CATEGORY_EGYPT)
+
+
+class UKGalleryManager(models.Manager):
+    def get_queryset(self):
+        return super().get_queryset().filter(category=GalleryPhoto.CATEGORY_UK)
+
+
+class KenyaGalleryManager(models.Manager):
+    def get_queryset(self):
+        return super().get_queryset().filter(category=GalleryPhoto.CATEGORY_KENYA)
+
+
+class EgyptGalleryPhoto(GalleryPhoto):
+    objects = EgyptGalleryManager()
+
+    class Meta:
+        proxy = True
+        verbose_name = "Egypt Gallery Photo"
+        verbose_name_plural = "Egypt Gallery Photos"
+
+
+class UKGalleryPhoto(GalleryPhoto):
+    objects = UKGalleryManager()
+
+    class Meta:
+        proxy = True
+        verbose_name = "UK Gallery Photo"
+        verbose_name_plural = "UK Gallery Photos"
+
+
+class KenyaGalleryPhoto(GalleryPhoto):
+    objects = KenyaGalleryManager()
+
+    class Meta:
+        proxy = True
+        verbose_name = "Kenya Gallery Photo"
+        verbose_name_plural = "Kenya Gallery Photos"
 
 class MusicTrack(models.Model):
     title = models.CharField(max_length=200, db_index=True)

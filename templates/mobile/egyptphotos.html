@@ -4,22 +4,193 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>About One Love Nation • OLN4PEACE</title>
+    <title>Egypt Photos • OLN4PEACE</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-	    body { background: url('{% static "images/Newbackground.jpeg" %}') center/cover fixed; }
-        .cosmic-card { background: rgba(255,255,255,0.08); backdrop-filter: blur(12px); }
+        body {
+            background: #05070f;
+            margin: 0;
+        }
+        .slice-wrapper {
+            position: relative;
+            width: 100%;
+            line-height: 0; /* kill inline-image gap */
+        }
+        .slice-wrapper img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        .hotspot {
+            position: absolute;
+            left: 3%;
+            width: 94%;
+            border: 2px solid transparent;
+            border-radius: 14px;
+            cursor: pointer;
+            background: rgba(6, 214, 160, 0);
+            transition: background 0.2s ease, border-color 0.2s ease;
+        }
+        .hotspot:hover,
+        .hotspot:focus-visible {
+            background: rgba(6, 214, 160, 0.12);
+            border-color: rgba(6, 214, 160, 0.65);
+        }
+        /* Lightbox / photo view area */
+        #photoViewOverlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 4, 10, 0.92);
+            backdrop-filter: blur(6px);
+            display: none;
+            z-index: 100;
+            overflow-y: auto;
+        }
+        #photoViewOverlay.open { display: block; }
+        .photo-view-inner {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 24px 20px 60px;
+        }
+        .full-photo-card img {
+            width: 100%;
+            height: auto;
+            border-radius: 16px;
+            display: block;
+        }
     </style>
 </head>
-<body class="min-h-screen text-white">
-    <div class="max-w-4xl mx-auto px-6 py-20 text-center">
+<body class="text-white">
+
+    <!-- Top bar -->
+    <div class="max-w-6xl mx-auto px-6 py-6 flex items-center justify-between">
         <a href="/main/" class="text-emerald-400 hover:text-emerald-300 text-lg">← Back to Sanctuary</a>
-        <h1 class="text-5xl font-black text-cyan-400 text-center my-12">About One Love Nation</h1>
-        {% if about %}
-        <div class="cosmic-card rounded-3xl p-16 text-xl leading-relaxed">{{ about.content|safe }}</div>
-        {% else %}
-        <p class="text-yellow-300 text-2xl">Add About content in Admin panel</p>
-        {% endif %}
+        <h1 class="text-2xl sm:text-4xl font-black text-cyan-400">Egypt</h1>
     </div>
+
+    <!-- Collage 1: egyptmobilegallery1, split into slices with hotspots -->
+    <div class="slice-wrapper">
+        <img src="{% static 'mobile/images/egypt1_part1.webp' %}" alt="Egypt gallery collage 1 of 6" loading="eager">
+        <button class="hotspot" data-location="red-sea" data-title="Red Sea"
+                style="top: 30.6%; height: 55.6%;" aria-label="View Red Sea photos"></button>
+    </div>
+    <div class="slice-wrapper">
+        <img src="{% static 'mobile/images/egypt1_part2.webp' %}" alt="Egypt gallery collage 2 of 6" loading="lazy">
+        <button class="hotspot" data-location="sahl-hasheesh" data-title="Sahl Hasheesh"
+                style="top: 11.1%; height: 83%;" aria-label="View Sahl Hasheesh photos"></button>
+    </div>
+    <div class="slice-wrapper">
+        <img src="{% static 'mobile/images/egypt1_part3.webp' %}" alt="Egypt gallery collage 3 of 6" loading="lazy">
+        <button class="hotspot" data-location="sharm-abusoma-portghalib" data-title="Sharm El Naga, Abu Soma &amp; Port Ghalib"
+                style="top: 27.1%; height: 65.9%;" aria-label="View Sharm El Naga, Abu Soma and Port Ghalib photos"></button>
+    </div>
+    <div class="slice-wrapper">
+        <img src="{% static 'mobile/images/egypt1_part4.webp' %}" alt="Egypt gallery collage 4 of 6" loading="lazy">
+        <button class="hotspot" data-location="sharm-abusoma-portghalib" data-title="Sharm El Naga, Abu Soma &amp; Port Ghalib"
+                style="top: 7.6%; height: 32.9%;" aria-label="View more Sharm/Abu Soma/Port Ghalib photos"></button>
+        <button class="hotspot" data-location="river-nile" data-title="River Nile"
+                style="top: 46.6%; height: 43.9%;" aria-label="View River Nile photos"></button>
+    </div>
+    <div class="slice-wrapper">
+        <img src="{% static 'mobile/images/egypt1_part5.webp' %}" alt="Egypt gallery collage 5 of 6" loading="lazy">
+        <button class="hotspot" data-location="luxor" data-title="Luxor"
+                style="top: 3.8%; height: 85.1%;" aria-label="View Luxor photos"></button>
+    </div>
+    <div class="slice-wrapper">
+        <img src="{% static 'mobile/images/egypt1_part6.webp' %}" alt="Egypt gallery collage 6 of 6" loading="lazy">
+        <button class="hotspot" data-location="aswan-philae" data-title="Aswan &amp; Isis Temple at Philae"
+                style="top: 14.2%; height: 72.9%;" aria-label="View Aswan and Isis Temple at Philae photos"></button>
+    </div>
+
+    <!-- Collage 2: egyptmobilegallery2, split into slices with hotspots -->
+    <div class="slice-wrapper">
+        <img src="{% static 'mobile/images/egypt2_part1.webp' %}" alt="Egypt gallery collage 7 of 10" loading="lazy">
+        <button class="hotspot" data-location="aswan-philae" data-title="Aswan &amp; Isis Temple at Philae"
+                style="top: 0.5%; height: 35.7%;" aria-label="View more Aswan/Philae photos"></button>
+        <button class="hotspot" data-location="aswan-philae" data-title="Aswan &amp; Isis Temple at Philae"
+                style="top: 39.4%; height: 59.9%;" aria-label="View Isis Temple at Philae photos"></button>
+    </div>
+    <div class="slice-wrapper">
+        <img src="{% static 'mobile/images/egypt2_part2.webp' %}" alt="Egypt gallery collage 8 of 10" loading="lazy">
+        <button class="hotspot" data-location="river-nile" data-title="River Nile"
+                style="top: 8.3%; height: 91.4%;" aria-label="View more River Nile photos"></button>
+    </div>
+    <div class="slice-wrapper">
+        <img src="{% static 'mobile/images/egypt2_part3.webp' %}" alt="Egypt gallery collage 9 of 10" loading="lazy">
+        <button class="hotspot" data-location="luxor" data-title="Luxor"
+                style="top: 0%; height: 100%;" aria-label="View more Luxor photos"></button>
+    </div>
+    <div class="slice-wrapper">
+        <img src="{% static 'mobile/images/egypt2_part4.webp' %}" alt="Egypt gallery collage 10 of 10" loading="lazy">
+        <button class="hotspot" data-location="luxor" data-title="Luxor"
+                style="top: 0%; height: 63.6%;" aria-label="View Luxor market and street photos"></button>
+    </div>
+
+    <!-- Photo view area (lightbox), populated via fetch to the JSON endpoint -->
+    <div id="photoViewOverlay" role="dialog" aria-modal="true" aria-label="Photo viewer">
+        <div class="photo-view-inner">
+            <div class="flex items-center justify-between mb-6">
+                <h2 id="photoViewTitle" class="text-3xl font-black text-cyan-300"></h2>
+                <button id="photoViewClose" class="text-white/70 hover:text-white text-3xl leading-none" aria-label="Close">&times;</button>
+            </div>
+            <div id="photoViewBody" class="space-y-8"></div>
+        </div>
+    </div>
+
+    <script>
+        const overlay = document.getElementById('photoViewOverlay');
+        const titleEl = document.getElementById('photoViewTitle');
+        const bodyEl = document.getElementById('photoViewBody');
+        const closeBtn = document.getElementById('photoViewClose');
+
+        function openPhotoView(title) {
+            titleEl.textContent = title;
+            bodyEl.innerHTML = '<p class="text-white/60 text-lg">Loading photos…</p>';
+            overlay.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePhotoView() {
+            overlay.classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        closeBtn.addEventListener('click', closePhotoView);
+        overlay.addEventListener('click', (e) => {
+            if (e.target === overlay) closePhotoView();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && overlay.classList.contains('open')) closePhotoView();
+        });
+
+        document.querySelectorAll('.hotspot').forEach((hotspot) => {
+            hotspot.addEventListener('click', async () => {
+                const location = hotspot.dataset.location;
+                const title = hotspot.dataset.title;
+                openPhotoView(title);
+
+                try {
+                    const response = await fetch(`/api/gallery-photos/egypt/${location}/`);
+                    if (!response.ok) throw new Error('Request failed');
+                    const data = await response.json();
+
+                    if (!data.photos || data.photos.length === 0) {
+                        bodyEl.innerHTML = `<p class="text-white/60 text-lg">No full-size photos have been tagged for "${title}" yet. Check back soon!</p>`;
+                        return;
+                    }
+
+                    bodyEl.innerHTML = data.photos.map((photo) => `
+                        <div class="full-photo-card">
+                            <img src="${photo.url}" alt="${photo.title}" loading="lazy">
+                            ${photo.title ? `<p class="text-white/80 mt-3 text-lg">${photo.title}</p>` : ''}
+                            ${photo.description ? `<p class="text-white/60 mt-1">${photo.description}</p>` : ''}
+                        </div>
+                    `).join('');
+                } catch (err) {
+                    bodyEl.innerHTML = '<p class="text-red-300 text-lg">Something went wrong loading these photos. Please try again.</p>';
+                }
+            });
+        });
+    </script>
 </body>
 </html>

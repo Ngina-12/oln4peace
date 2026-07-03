@@ -1,1 +1,40 @@
-kenyaphotos
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kenya Photos • OLN4PEACE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background: url('{% static "images/Newbackground.jpeg" %}') center/cover fixed; }
+        .cosmic-card { background: rgba(255,255,255,0.08); backdrop-filter: blur(12px); }
+        .photo-card { transition: transform 0.25s ease, box-shadow 0.25s ease; }
+        .photo-card:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(0,0,0,0.4); }
+    </style>
+</head>
+<body class="min-h-screen text-white">
+    <div class="max-w-6xl mx-auto px-6 py-20">
+        <a href="/main/" class="text-emerald-400 hover:text-emerald-300 text-lg">← Back to Sanctuary</a>
+        <h1 class="text-5xl font-black text-cyan-400 text-center my-12">Kenya</h1>
+
+        {% if photos %}
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            {% for photo in photos %}
+            <div class="cosmic-card photo-card rounded-3xl overflow-hidden">
+                <img src="{{ photo.image.url }}" alt="{{ photo.title }}" class="w-full h-64 object-cover" loading="lazy">
+                <div class="p-5">
+                    <h2 class="text-xl font-bold text-cyan-300">{{ photo.title }}</h2>
+                    {% if photo.description %}
+                    <p class="text-white/80 mt-2">{{ photo.description }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-yellow-300 text-2xl text-center">No Kenya photos have been added yet. Add some in the Admin panel.</p>
+        {% endif %}
+    </div>
+</body>
+</html>

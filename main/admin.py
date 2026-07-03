@@ -2,7 +2,8 @@ from django.contrib import admin
 from .models import (
     Audio, Workbook, Product,
     Book, GalleryPhoto, Film, MusicTrack, Chapter,
-    EmailSignup, Poem, PoemImage
+    EmailSignup, Poem, PoemImage,
+    GalleryLocation, EgyptGalleryPhoto, UKGalleryPhoto, KenyaGalleryPhoto,
 )
 
 class ChapterInline(admin.TabularInline):
@@ -34,7 +35,86 @@ class PoemAdmin(admin.ModelAdmin):
 admin.site.register(Audio)
 admin.site.register(Product)
 admin.site.register(Book)
-admin.site.register(GalleryPhoto)
 admin.site.register(Film)
 admin.site.register(MusicTrack)
 admin.site.register(Chapter)
+
+
+# ---------------------------------------------------------------------
+# Gallery photos: locations act as "folders" you upload into directly,
+# plus per-country and all-countries views of the same photos.
+# ---------------------------------------------------------------------
+
+class GalleryPhotoInline(admin.TabularInline):
+    """
+    Lets you add photos directly on a GalleryLocation's admin page.
+    category/location are deliberately NOT shown here — they're implied
+    by whichever GalleryLocation you're currently on, and get set
+    automatically (location via Django's normal inline behaviour,
+    category via GalleryPhoto.save() syncing to location.category).
+    """
+    model = GalleryPhoto
+    extra = 1
+    fields = ('title', 'image', 'description', 'order')
+
+
+@admin.register(GalleryLocation)
+class GalleryLocationAdmin(admin.ModelAdmin):
+    list_display = ('display_name', 'category', 'slug', 'order', 'photo_count')
+    list_filter = ('category',)
+    list_editable = ('order',)
+    prepopulated_fields = {'slug': ('display_name',)}
+    ordering = ('category', 'order', 'display_name')
+    inlines = [GalleryPhotoInline]
+
+    def photo_count(self, obj):
+        return obj.photos.count()
+    photo_count.short_description = "Photos"
+
+
+class CountryGalleryPhotoAdmin(admin.ModelAdmin):
+    country_category = None  # set per subclass below
+
+    list_display = ('title', 'location', 'order')
+    list_filter = ('location',)
+    list_editable = ('order',)
+    search_fields = ('title', 'description')
+    ordering = ('location', 'order', 'id')
+    fields = ('location', 'title', 'image', 'description', 'order')
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).filter(category=self.country_category)
+
+    def save_model(self, request, obj, form, change):
+        obj.category = self.country_category
+        super().save_model(request, obj, form, change)
+
+    def formfield_for_foreignkey(self, db_field, request, **kwargs):
+        # Only offer this country's own locations in the dropdown
+        if db_field.name == 'location':
+            kwargs['queryset'] = GalleryLocation.objects.filter(category=self.country_category)
+        return super().formfield_for_foreignkey(db_field, request, **kwargs)
+
+
+@admin.register(EgyptGalleryPhoto)
+class EgyptGalleryPhotoAdmin(CountryGalleryPhotoAdmin):
+    country_category = GalleryPhoto.CATEGORY_EGYPT
+
+
+@admin.register(UKGalleryPhoto)
+class UKGalleryPhotoAdmin(CountryGalleryPhotoAdmin):
+    country_category = GalleryPhoto.CATEGORY_UK
+
+
+@admin.register(KenyaGalleryPhoto)
+class KenyaGalleryPhotoAdmin(CountryGalleryPhotoAdmin):
+    country_category = GalleryPhoto.CATEGORY_KENYA
+
+
+@admin.register(GalleryPhoto)
+class GalleryPhotoAdmin(admin.ModelAdmin):
+    list_display = ('title', 'category', 'location', 'order')
+    list_filter = ('category', 'location')
+    list_editable = ('order',)
+    search_fields = ('title', 'description')
+    ordering = ('category', 'location', 'order', 'id')
