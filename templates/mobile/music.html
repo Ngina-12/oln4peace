@@ -40,31 +40,31 @@
         .absolute { position: absolute; }
 
         .logo {
-            top: calc(10px * var(--scale-y));
-            left: calc(0px * var(--scale-x));
+            top: calc(-10px * var(--scale-y));
+            left: calc(-15px * var(--scale-x));
             width: calc(200px * var(--scale-x));
         }
 
         .title {
-            top: calc(140px * var(--scale-y));
-            left: 40%;
+            top: calc(145px * var(--scale-y));
+            left: 45%;
             transform: translateX(-50%);
-            width: calc(300px * var(--scale-x));
+            width: calc(320px * var(--scale-x));
         }
 
         .intro-text {
-            top: calc(40px * var(--scale-y));
-            right: calc(10px * var(--scale-x));
-            width: calc(190px * var(--scale-x));
+            top: calc(15px * var(--scale-y));
+            right: calc(5px * var(--scale-x));
+            width: calc(200px * var(--scale-x));
         }
 
         .scroll-container {
-            top: calc(235px * var(--scale-y));
+            top: calc(245px * var(--scale-y));
             left: 50%;
             transform: translateX(-50%);
-            width: calc(300px * var(--scale-x));
+            width: calc(240px * var(--scale-x));
             height: calc(380px * var(--scale-y));
-            background: url('{% static "mobile/images/scrollcontainer.png" %}') center/cover no-repeat;
+            background: url('{% static "mobile/images/scrollcontainer.svg" %}') center/cover no-repeat;
             border-radius: 20px;
             overflow-y: auto;
             padding: 12px;
@@ -130,28 +130,28 @@
 <body>
 <div class="viewport-wrapper">
 
-    <img src="{% static 'images/musiclogo.png' %}" class="absolute logo" alt="Logo">
-    <img src="{% static 'images/musiclibrarytext.png' %}" class="absolute title" alt="Title">
-    <img src="{% static 'images/musictext.png' %}" class="absolute intro-text" alt="Intro">
+    <img src="{% static 'mobile/images/musiclogo.svg' %}" class="absolute logo" alt="Logo">
+    <img src="{% static 'mobile/images/musictitle.svg' %}" class="absolute title" alt="Title">
+    <img src="{% static 'mobile/images/introtext.svg' %}" class="absolute intro-text" alt="Intro">
 
     <div class="absolute scroll-container" id="scrollContainer">
 
         <!-- PAGE 1 · cards 1-3 -->
         <div class="card-page" id="page-1">
             <div class="music-card" id="card-1" data-track-slug="the-divine-magic-duo-ep">
-                <img class="card-img" src="{% static 'mobile/images/thedivinemagicduoep.webp' %}" alt="The Divine Magic Duo EP">
+                <img class="card-img" src="{% static 'mobile/images/thedivinemagicduoep.svg' %}" alt="The Divine Magic Duo EP">
                 <div class="btn-overlay play-btn"  onclick="togglePlay(1)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><polygon points="25,19 43,30 25,41" fill="white"/></svg></div>
                 <div class="btn-overlay pause-btn" onclick="togglePlay(1)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><rect x="20" y="18" width="7" height="24" rx="2" fill="white"/><rect x="33" y="18" width="7" height="24" rx="2" fill="white"/></svg></div>
                 <a class="bandcamp-hotspot" style="left:76.9%;top:46%;width:21.9%;height:52%" href="https://onelovenation.bandcamp.com/album/the-divine-magic-duo-ep" target="_blank" rel="noopener" aria-label="Listen on Bandcamp — The Divine Magic Duo EP"></a>
             </div>
             <div class="music-card" id="card-2" data-track-slug="shakespheare-reggae">
-                <img class="card-img" src="{% static 'mobile/images/shakesphearereggae.webp' %}" alt="Shakespheare Reggae">
+                <img class="card-img" src="{% static 'mobile/images/shakesphearereggae.svg' %}" alt="Shakespheare Reggae">
                 <div class="btn-overlay play-btn"  onclick="togglePlay(2)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><polygon points="25,19 43,30 25,41" fill="white"/></svg></div>
                 <div class="btn-overlay pause-btn" onclick="togglePlay(2)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><rect x="20" y="18" width="7" height="24" rx="2" fill="white"/><rect x="33" y="18" width="7" height="24" rx="2" fill="white"/></svg></div>
                 <a class="bandcamp-hotspot" style="left:78.8%;top:38%;width:19.7%;height:60%" href="https://onelovenation.bandcamp.com/album/shakespheare-reggae" target="_blank" rel="noopener" aria-label="Listen on Bandcamp — Shakespheare Reggae"></a>
             </div>
             <div class="music-card" id="card-3" data-track-slug="born-raised-in-the-ghetto">
-                <img class="card-img" src="{% static 'mobile/images/bornandraisedintheghetto.webp' %}" alt="Born &amp; Raised in the Ghetto EP">
+                <img class="card-img" src="{% static 'mobile/images/bornandraisedintheghetto.svg' %}" alt="Born &amp; Raised in the Ghetto EP">
                 <div class="btn-overlay play-btn"  onclick="togglePlay(3)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><polygon points="25,19 43,30 25,41" fill="white"/></svg></div>
                 <div class="btn-overlay pause-btn" onclick="togglePlay(3)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><rect x="20" y="18" width="7" height="24" rx="2" fill="white"/><rect x="33" y="18" width="7" height="24" rx="2" fill="white"/></svg></div>
                 <a class="bandcamp-hotspot" style="left:78.4%;top:42%;width:20.3%;height:56%" href="https://onelovenation.bandcamp.com/album/born-raised-in-the-ghetto" target="_blank" rel="noopener" aria-label="Listen on Bandcamp — Born &amp; Raised in the Ghetto EP"></a>
@@ -161,19 +161,19 @@
         <!-- PAGE 2 · cards 4-6 -->
         <div class="card-page" id="page-2">
             <div class="music-card" id="card-4" data-track-slug="the-new-earth-season">
-                <img class="card-img" src="{% static 'mobile/images/newearthseason.webp' %}" alt="The New Earth Season">
+                <img class="card-img" src="{% static 'mobile/images/anewearthseason.svg' %}" alt="The New Earth Season">
                 <div class="btn-overlay play-btn"  onclick="togglePlay(4)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><polygon points="25,19 43,30 25,41" fill="white"/></svg></div>
                 <div class="btn-overlay pause-btn" onclick="togglePlay(4)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><rect x="20" y="18" width="7" height="24" rx="2" fill="white"/><rect x="33" y="18" width="7" height="24" rx="2" fill="white"/></svg></div>
                 <a class="bandcamp-hotspot" style="left:76.9%;top:46%;width:21.9%;height:52%" href="https://onelovenation.bandcamp.com/album/the-new-earth-season" target="_blank" rel="noopener" aria-label="Listen on Bandcamp — The New Earth Season"></a>
             </div>
             <div class="music-card" id="card-5" data-track-slug="song-for-david">
-                <img class="card-img" src="{% static 'mobile/images/songforDavid.webp' %}" alt="Song for David">
+                <img class="card-img" src="{% static 'mobile/images/songfordavid.svg' %}" alt="Song for David">
                 <div class="btn-overlay play-btn"  onclick="togglePlay(5)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><polygon points="25,19 43,30 25,41" fill="white"/></svg></div>
                 <div class="btn-overlay pause-btn" onclick="togglePlay(5)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><rect x="20" y="18" width="7" height="24" rx="2" fill="white"/><rect x="33" y="18" width="7" height="24" rx="2" fill="white"/></svg></div>
                 <a class="bandcamp-hotspot" style="left:78.2%;top:46%;width:20.9%;height:52%" href="https://onelovenation.bandcamp.com/album/song-for-david" target="_blank" rel="noopener" aria-label="Listen on Bandcamp — Song for David"></a>
             </div>
             <div class="music-card" id="card-6" data-track-slug="ocean-of-words">
-                <img class="card-img" src="{% static 'mobile/images/oceanofwords.webp' %}" alt="Ocean of Words">
+                <img class="card-img" src="{% static 'mobile/images/oceanofwords.svg' %}" alt="Ocean of Words">
                 <div class="btn-overlay play-btn"  onclick="togglePlay(6)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><polygon points="25,19 43,30 25,41" fill="white"/></svg></div>
                 <div class="btn-overlay pause-btn" onclick="togglePlay(6)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><rect x="20" y="18" width="7" height="24" rx="2" fill="white"/><rect x="33" y="18" width="7" height="24" rx="2" fill="white"/></svg></div>
                 <a class="bandcamp-hotspot" style="left:78.2%;top:46%;width:20.9%;height:52%" href="https://onelovenation.bandcamp.com/album/ocean-of-words" target="_blank" rel="noopener" aria-label="Listen on Bandcamp — Ocean of Words"></a>
