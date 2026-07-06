@@ -13,7 +13,7 @@ from main.views import (
     response_to_windrush_youtubepoems_page,
     device_test,uk_photos_page, egypt_photos_page, kenya_photos_page,
     unsubscribe_page, windrush_index_view, windrush_viewer_view, health_check,
-    signed_pdf_url,gallery_photos_by_location_json,
+    signed_pdf_url,gallery_photos_by_location_json, maintenance_page,
 )
 
 urlpatterns = [
@@ -43,6 +43,7 @@ urlpatterns = [
     path('ukphotos/', uk_photos_page, name='ukphotos'),
     path('egyptphotos/', egypt_photos_page, name='egyptphotos'),
     path('kenyaphotos/', kenya_photos_page, name='kenyaphotos'),
+    path('maintenance/', maintenance_page, name='maintenance'),
     path('health/', health_check, name='health-check'),
     path('api/signed-pdf/<int:workbook_id>/', signed_pdf_url, name='signed_pdf_url'),
     path('api/gallery-photos/<str:category>/<str:location>/', gallery_photos_by_location_json, name='gallery_photos_by_location'),

@@ -6,6 +6,7 @@ from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from django_ratelimit.core import is_ratelimited
 from django_ratelimit.decorators import ratelimit
+from .maintenance import maintenance_mode
 
 from .forms import EmailSignupForm
 from .models import (
@@ -229,7 +230,7 @@ def companion_workbooks_page(request):
         'form': form
     })
 
-
+@maintenance_mode('shop')
 @ratelimit(key=get_client_ip, rate='70/m', block=True)
 def shop_page(request):
     return render_hybrid(request, 'shop.html', {'products': Product.objects.all()})
@@ -244,7 +245,7 @@ def community_page(request):
 def backstory_page(request):
     return render_hybrid(request, 'backstory.html')
 
-
+@maintenance_mode('response_to_windrush')
 @ratelimit(key=get_client_ip, rate='30/m', block=True)
 def response_to_windrush_page(request):
     return render_hybrid(request, 'response_to_windrush.html')
@@ -367,6 +368,10 @@ def gallery_photos_by_location_json(request, category, location):
         'count': len(data),
         'photos': data,
     })
+    
+    
+def maintenance_page(request):
+         return render_hybrid(request, 'maintenance.html')
     
 @ratelimit(key=get_client_ip, rate='30/m', block=True)
 def signed_pdf_url(request, workbook_id):
