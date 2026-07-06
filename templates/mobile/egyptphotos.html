@@ -14,7 +14,7 @@
         .slice-wrapper {
             position: relative;
             width: 100%;
-            line-height: 0; /* kill inline-image gap */
+            line-height: 0;
         }
         .slice-wrapper img {
             width: 100%;
@@ -36,39 +36,145 @@
             background: rgba(6, 214, 160, 0.12);
             border-color: rgba(6, 214, 160, 0.65);
         }
+
         /* Lightbox / photo view area */
         #photoViewOverlay {
             position: fixed;
             inset: 0;
-            background: rgba(2, 4, 10, 0.92);
-            backdrop-filter: blur(6px);
+            background: rgba(2, 4, 10, 0.95);
+            backdrop-filter: blur(12px);
             display: none;
             z-index: 100;
-            overflow-y: auto;
+            overflow: hidden;
         }
         #photoViewOverlay.open { display: block; }
+
         .photo-view-inner {
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 24px 20px 60px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
         }
-        .full-photo-card img {
-            width: 100%;
+
+        .photo-view-header {
+            flex-shrink: 0;
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 10;
+        }
+
+        /* Modern carousel container */
+        .gallery-carousel {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            touch-action: pan-y;
+        }
+
+        .carousel-track {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+            height: 100%;
+        }
+
+        .carousel-slide {
+            flex: 0 0 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        .carousel-slide img {
+            max-height: 92%;
+            max-width: 100%;
+            width: auto;
             height: auto;
-            border-radius: 16px;
-            display: block;
+            object-fit: contain;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.4);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        /* Navigation arrows */
+        .nav-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 52px;
+            height: 52px;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+            z-index: 20;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+        .nav-arrow:hover {
+            background: rgba(6, 214, 160, 0.25);
+            border-color: rgba(6, 214, 160, 0.4);
+            transform: translateY(-50%) scale(1.05);
+        }
+        .nav-arrow.left { left: 24px; }
+        .nav-arrow.right { right: 24px; }
+
+        /* Progress indicators */
+        .carousel-indicators {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            z-index: 20;
+        }
+        .indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 9999px;
+            background: rgba(255,255,255,0.3);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .indicator.active {
+            background: #06d6a0;
+            width: 28px;
+        }
+
+        .close-btn {
+            color: white;
+            font-size: 42px;
+            line-height: 1;
+            width: 52px;
+            height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9999px;
+            transition: all 0.2s ease;
+        }
+        .close-btn:hover {
+            background: rgba(255,255,255,0.1);
+            color: #f3f4f6;
         }
     </style>
 </head>
 <body class="text-white">
 
-    <!-- Top bar -->
-    <div class="max-w-6xl mx-auto px-6 py-6 flex items-center justify-between">
-        <a href="/main/" class="text-emerald-400 hover:text-emerald-300 text-lg">← Back to Sanctuary</a>
-        <h1 class="text-2xl sm:text-4xl font-black text-cyan-400">Egypt</h1>
-    </div>
-
-    <!-- Collage 1: egyptmobilegallery1, split into slices with hotspots -->
+    <!-- Collage sections remain unchanged -->
     <div class="slice-wrapper">
         <img src="{% static 'mobile/images/egypt1_part1.webp' %}" alt="Egypt gallery collage 1 of 6" loading="eager">
         <button class="hotspot" data-location="red-sea" data-title="Red Sea"
@@ -102,7 +208,7 @@
                 style="top: 14.2%; height: 72.9%;" aria-label="View Aswan and Isis Temple at Philae photos"></button>
     </div>
 
-    <!-- Collage 2: egyptmobilegallery2, split into slices with hotspots -->
+    <!-- Collage 2 -->
     <div class="slice-wrapper">
         <img src="{% static 'mobile/images/egypt2_part1.webp' %}" alt="Egypt gallery collage 7 of 10" loading="lazy">
         <button class="hotspot" data-location="aswan-philae" data-title="Aswan &amp; Isis Temple at Philae"
@@ -126,26 +232,49 @@
                 style="top: 0%; height: 63.6%;" aria-label="View Luxor market and street photos"></button>
     </div>
 
-    <!-- Photo view area (lightbox), populated via fetch to the JSON endpoint -->
+    <!-- Modern Photo Viewer -->
     <div id="photoViewOverlay" role="dialog" aria-modal="true" aria-label="Photo viewer">
         <div class="photo-view-inner">
-            <div class="flex items-center justify-between mb-6">
+            <!-- Header -->
+            <div class="photo-view-header">
                 <h2 id="photoViewTitle" class="text-3xl font-black text-cyan-300"></h2>
-                <button id="photoViewClose" class="text-white/70 hover:text-white text-3xl leading-none" aria-label="Close">&times;</button>
+                <button id="photoViewClose" class="close-btn" aria-label="Close">×</button>
             </div>
-            <div id="photoViewBody" class="space-y-8"></div>
+
+            <!-- Carousel -->
+            <div id="galleryCarousel" class="gallery-carousel">
+                <div id="carouselTrack" class="carousel-track"></div>
+
+                <!-- Navigation Arrows -->
+                <button id="prevBtn" class="nav-arrow left" aria-label="Previous photo">‹</button>
+                <button id="nextBtn" class="nav-arrow right" aria-label="Next photo">›</button>
+
+                <!-- Indicators -->
+                <div id="carouselIndicators" class="carousel-indicators"></div>
+            </div>
         </div>
     </div>
 
     <script>
         const overlay = document.getElementById('photoViewOverlay');
         const titleEl = document.getElementById('photoViewTitle');
-        const bodyEl = document.getElementById('photoViewBody');
         const closeBtn = document.getElementById('photoViewClose');
+        const carouselTrack = document.getElementById('carouselTrack');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const indicatorsContainer = document.getElementById('carouselIndicators');
+
+        let currentPhotos = [];
+        let currentIndex = 0;
+        let isDragging = false;
+        let startX = 0;
+        let currentTranslate = 0;
+        let prevTranslate = 0;
 
         function openPhotoView(title) {
             titleEl.textContent = title;
-            bodyEl.innerHTML = '<p class="text-white/60 text-lg">Loading photos…</p>';
+            carouselTrack.innerHTML = '';
+            indicatorsContainer.innerHTML = '';
             overlay.classList.add('open');
             document.body.style.overflow = 'hidden';
         }
@@ -153,16 +282,112 @@
         function closePhotoView() {
             overlay.classList.remove('open');
             document.body.style.overflow = '';
+            currentPhotos = [];
+            currentIndex = 0;
         }
 
+        function renderCarousel(photos) {
+            currentPhotos = photos;
+            currentIndex = 0;
+            carouselTrack.innerHTML = '';
+
+            photos.forEach((photo, index) => {
+                const slide = document.createElement('div');
+                slide.className = 'carousel-slide';
+                slide.innerHTML = `
+                    <img src="${photo.url}" alt="${photo.title || ''}" loading="${index === 0 ? 'eager' : 'lazy'}">
+                `;
+                carouselTrack.appendChild(slide);
+            });
+
+            // Render indicators
+            indicatorsContainer.innerHTML = photos.map((_, i) => `
+                <div class="indicator ${i === 0 ? 'active' : ''}" data-index="${i}"></div>
+            `).join('');
+
+            // Add click handlers to indicators
+            document.querySelectorAll('.indicator').forEach(ind => {
+                ind.addEventListener('click', () => {
+                    currentIndex = parseInt(ind.dataset.index);
+                    updateCarouselPosition();
+                });
+            });
+
+            updateCarouselPosition();
+        }
+
+        function updateCarouselPosition() {
+            currentTranslate = -currentIndex * 100;
+            prevTranslate = currentTranslate;
+            carouselTrack.style.transform = `translateX(${currentTranslate}%)`;
+
+            // Update indicators
+            document.querySelectorAll('.indicator').forEach((ind, i) => {
+                ind.classList.toggle('active', i === currentIndex);
+            });
+        }
+
+        function goToNext() {
+            if (currentIndex < currentPhotos.length - 1) {
+                currentIndex++;
+                updateCarouselPosition();
+            }
+        }
+
+        function goToPrev() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                updateCarouselPosition();
+            }
+        }
+
+        // Event Listeners
         closeBtn.addEventListener('click', closePhotoView);
         overlay.addEventListener('click', (e) => {
             if (e.target === overlay) closePhotoView();
         });
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && overlay.classList.contains('open')) closePhotoView();
+            if (!overlay.classList.contains('open')) return;
+            if (e.key === 'Escape') closePhotoView();
+            if (e.key === 'ArrowRight') goToNext();
+            if (e.key === 'ArrowLeft') goToPrev();
         });
 
+        prevBtn.addEventListener('click', goToPrev);
+        nextBtn.addEventListener('click', goToNext);
+
+        // Touch / Swipe support
+        carouselTrack.addEventListener('touchstart', (e) => {
+            isDragging = true;
+            startX = e.touches[0].clientX;
+        });
+
+        carouselTrack.addEventListener('touchmove', (e) => {
+            if (!isDragging) return;
+            const currentX = e.touches[0].clientX;
+            const diff = currentX - startX;
+            const move = prevTranslate + (diff / window.innerWidth * 100);
+            carouselTrack.style.transition = 'none';
+            carouselTrack.style.transform = `translateX(${move}%)`;
+        });
+
+        carouselTrack.addEventListener('touchend', (e) => {
+            if (!isDragging) return;
+            isDragging = false;
+            carouselTrack.style.transition = 'transform 0.4s cubic-bezier(0.32, 0.72, 0, 1)';
+
+            const movedBy = parseFloat(carouselTrack.style.transform.replace('translateX(', '').replace('%)', '')) - prevTranslate;
+
+            if (movedBy < -15 && currentIndex < currentPhotos.length - 1) {
+                currentIndex++;
+            } else if (movedBy > 15 && currentIndex > 0) {
+                currentIndex--;
+            }
+
+            updateCarouselPosition();
+        });
+
+        // Hotspot handlers
         document.querySelectorAll('.hotspot').forEach((hotspot) => {
             hotspot.addEventListener('click', async () => {
                 const location = hotspot.dataset.location;
@@ -175,19 +400,21 @@
                     const data = await response.json();
 
                     if (!data.photos || data.photos.length === 0) {
-                        bodyEl.innerHTML = `<p class="text-white/60 text-lg">No full-size photos have been tagged for "${title}" yet. Check back soon!</p>`;
+                        carouselTrack.innerHTML = `
+                            <div class="flex items-center justify-center h-full text-white/60 text-xl">
+                                No full-size photos have been tagged for "${title}" yet.<br>Check back soon!
+                            </div>
+                        `;
                         return;
                     }
 
-                    bodyEl.innerHTML = data.photos.map((photo) => `
-                        <div class="full-photo-card">
-                            <img src="${photo.url}" alt="${photo.title}" loading="lazy">
-                            ${photo.title ? `<p class="text-white/80 mt-3 text-lg">${photo.title}</p>` : ''}
-                            ${photo.description ? `<p class="text-white/60 mt-1">${photo.description}</p>` : ''}
-                        </div>
-                    `).join('');
+                    renderCarousel(data.photos);
                 } catch (err) {
-                    bodyEl.innerHTML = '<p class="text-red-300 text-lg">Something went wrong loading these photos. Please try again.</p>';
+                    carouselTrack.innerHTML = `
+                        <div class="flex items-center justify-center h-full text-red-300 text-xl">
+                            Something went wrong loading these photos.<br>Please try again.
+                        </div>
+                    `;
                 }
             });
         });

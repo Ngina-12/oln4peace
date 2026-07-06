@@ -139,45 +139,108 @@
         }
 
         .logo {
+            position: relative;
             width: 52%;
             max-width: 390px;
+            height: 0;
+            padding-top: 50%;   /* same % as width → guarantees a square box,
+                                   which the absolutely-positioned children
+                                   below reliably size against */
             margin-top: -8%;
-            margin-left: -5%;
+            margin-left: 5%;
+            overflow: visible;
+            --shade-size: 162%;
+            --spinner-size: 99%;
+        }
+
+        .logo-shade {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: var(--shade-size);
+            height: var(--shade-size);
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .logo-spinner {
+            /* centered at the inner disc's real position inside the
+               original combined logo artwork (~2% above dead-center) */
+            position: absolute;
+            top: 48%;
+            left: 50%;
+            width: var(--spinner-size);
+            height: var(--spinner-size);
+            transform: translate(-50%, -50%);
+            z-index: 2;
+            cursor: grab;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-drag: none;
+            transform-origin: 50% 50%;
+            will-change: transform;
+        }
+
+        .logo-spinner:active {
+            cursor: grabbing;
         }
 
         .title {
             width: 86%;
             max-width: 350px;
-            margin-top: -12%;
+            margin-top: -14%;
+			margin-left: -5%;
         }
 
         .intro-text {
             width: 50%;
             max-width: 220px;
             margin-top: 2%;
-			margin-right: 15%;
+			margin-right: 12%;
         }
 
         .scroll-container {
-            width: 70%;
+            width: 75%;
             max-width: 350px;
             flex: 1 1 auto;
             min-height: 0;
-            margin-top: -3%;
+            margin-top: -5%;
             background: url('{% static "mobile/images/scrollcontainer.svg" %}') center/cover no-repeat;
             border-radius: 20px;
             overflow-y: auto;
             padding: 12px;
             scroll-snap-type: y mandatory;
+            touch-action: pan-y;
+            scrollbar-width: none;      /* Firefox */
+            -ms-overflow-style: none;   /* IE / legacy Edge */
+        }
+        .scroll-container::-webkit-scrollbar {
+            display: none;              /* Chrome, Safari, WebKit */
+            width: 0;
+            height: 0;
         }
 
         .card-page {
             scroll-snap-align: start;
+            position: relative;
+            overflow: hidden;
+            padding-top: 15px;
+            padding-bottom: 20px;
+        }
+
+        .zoom-content {
             display: flex;
             flex-direction: column;
             gap: 18px;
-			padding-top: 15px;
-            padding-bottom: 20px;
+            transform-origin: center center;
+            touch-action: pan-y;
+        }
+        .zoom-content.zooming {
+            transition: none;
+        }
+        .zoom-content:not(.zooming) {
+            transition: transform 0.18s ease-out;
         }
 
         .music-card {
@@ -196,9 +259,9 @@
 
         .btn-overlay {
             position: absolute;
-            left: 54%;
-            top: 62%;
-            width: 11.5%;
+            left: var(--play-left, 54%);
+            top: var(--play-top, 62%);
+            width: var(--play-size, 11.5%);
             aspect-ratio: 1/1;
             cursor: pointer;
             z-index: 10;
@@ -271,7 +334,10 @@
 <div class="viewport-wrapper" id="viewportWrapper">
 
     <div class="top-row">
-        <img src="{% static 'mobile/images/musiclogo.svg' %}" class="logo" alt="Logo">
+        <div class="logo" id="logoDeck">
+            <img src="{% static 'mobile/images/outershade.svg' %}" class="logo-shade" alt="" aria-hidden="true" loading="eager" decoding="async">
+            <img src="{% static 'mobile/images/innerspinner.svg' %}" class="logo-spinner" id="logoSpinner" alt="Logo" loading="eager" decoding="async" draggable="false">
+        </div>
         <img src="{% static 'mobile/images/introtext.svg' %}" class="intro-text" alt="Intro">
     </div>
 
@@ -281,7 +347,8 @@
 
         <!-- PAGE 1 · cards 1-3 -->
         <div class="card-page" id="page-1">
-            <div class="music-card" id="card-1" data-track-slug="the-divine-magic-duo-ep">
+          <div class="zoom-content">
+            <div class="music-card" id="card-1" data-track-slug="the-divine-magic-duo-ep" style="--play-left:54%; --play-top:62%; --play-size:11.5%;">
                 <img class="card-img" src="{% static 'mobile/images/thedivinemagicduoep.svg' %}" alt="The Divine Magic Duo EP" loading="eager" fetchpriority="high" decoding="sync">
                 <div class="btn-overlay play-btn"  onclick="togglePlay(1)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><polygon points="25,19 43,30 25,41" fill="white"/></svg></div>
                 <div class="btn-overlay pause-btn" onclick="togglePlay(1)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><rect x="20" y="18" width="7" height="24" rx="2" fill="white"/><rect x="33" y="18" width="7" height="24" rx="2" fill="white"/></svg></div>
@@ -289,7 +356,7 @@
                     <img class="bandcamp-badge" src="{% static 'mobile/images/bandcampplay.svg' %}" alt="" loading="eager" decoding="async">
                 </a>
             </div>
-            <div class="music-card" id="card-2" data-track-slug="shakespheare-reggae">
+            <div class="music-card" id="card-2" data-track-slug="shakespheare-reggae" style="--play-left:54%; --play-top:62%; --play-size:11.5%;">
                 <img class="card-img" src="{% static 'mobile/images/shakesphearereggae.svg' %}" alt="Shakespheare Reggae" loading="eager" decoding="async">
                 <div class="btn-overlay play-btn"  onclick="togglePlay(2)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><polygon points="25,19 43,30 25,41" fill="white"/></svg></div>
                 <div class="btn-overlay pause-btn" onclick="togglePlay(2)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><rect x="20" y="18" width="7" height="24" rx="2" fill="white"/><rect x="33" y="18" width="7" height="24" rx="2" fill="white"/></svg></div>
@@ -297,7 +364,7 @@
                     <img class="bandcamp-badge" src="{% static 'mobile/images/bandcampplay.svg' %}" alt="" loading="eager" decoding="async">
                 </a>
             </div>
-            <div class="music-card" id="card-3" data-track-slug="born-raised-in-the-ghetto">
+            <div class="music-card" id="card-3" data-track-slug="born-raised-in-the-ghetto" style="--play-left:54%; --play-top:62%; --play-size:11.5%;">
                 <img class="card-img" src="{% static 'mobile/images/bornandraisedintheghetto.svg' %}" alt="Born &amp; Raised in the Ghetto EP" loading="eager" decoding="async">
                 <div class="btn-overlay play-btn"  onclick="togglePlay(3)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><polygon points="25,19 43,30 25,41" fill="white"/></svg></div>
                 <div class="btn-overlay pause-btn" onclick="togglePlay(3)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><rect x="20" y="18" width="7" height="24" rx="2" fill="white"/><rect x="33" y="18" width="7" height="24" rx="2" fill="white"/></svg></div>
@@ -305,11 +372,13 @@
                     <img class="bandcamp-badge" src="{% static 'mobile/images/bandcampplay.svg' %}" alt="" loading="lazy" decoding="async">
                 </a>
             </div>
+          </div>
         </div>
 
         <!-- PAGE 2 · cards 4-6 -->
         <div class="card-page" id="page-2">
-            <div class="music-card" id="card-4" data-track-slug="the-new-earth-season">
+          <div class="zoom-content">
+            <div class="music-card" id="card-4" data-track-slug="the-new-earth-season" style="--play-left:54%; --play-top:62%; --play-size:11.5%;">
                 <img class="card-img" src="{% static 'mobile/images/anewearthseason.svg' %}" alt="The New Earth Season" loading="lazy" decoding="async">
                 <div class="btn-overlay play-btn"  onclick="togglePlay(4)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><polygon points="25,19 43,30 25,41" fill="white"/></svg></div>
                 <div class="btn-overlay pause-btn" onclick="togglePlay(4)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><rect x="20" y="18" width="7" height="24" rx="2" fill="white"/><rect x="33" y="18" width="7" height="24" rx="2" fill="white"/></svg></div>
@@ -317,7 +386,7 @@
                     <img class="bandcamp-badge" src="{% static 'mobile/images/bandcampplay.svg' %}" alt="" loading="lazy" decoding="async">
                 </a>
             </div>
-            <div class="music-card" id="card-5" data-track-slug="song-for-david">
+            <div class="music-card" id="card-5" data-track-slug="song-for-david" style="--play-left:54%; --play-top:62%; --play-size:11.5%;">
                 <img class="card-img" src="{% static 'mobile/images/songfordavid.svg' %}" alt="Song for David" loading="lazy" decoding="async">
                 <div class="btn-overlay play-btn"  onclick="togglePlay(5)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><polygon points="25,19 43,30 25,41" fill="white"/></svg></div>
                 <div class="btn-overlay pause-btn" onclick="togglePlay(5)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><rect x="20" y="18" width="7" height="24" rx="2" fill="white"/><rect x="33" y="18" width="7" height="24" rx="2" fill="white"/></svg></div>
@@ -325,7 +394,7 @@
                     <img class="bandcamp-badge" src="{% static 'mobile/images/bandcampplay.svg' %}" alt="" loading="lazy" decoding="async">
                 </a>
             </div>
-            <div class="music-card" id="card-6" data-track-slug="ocean-of-words">
+            <div class="music-card" id="card-6" data-track-slug="ocean-of-words" style="--play-left:54%; --play-top:62%; --play-size:11.5%;">
                 <img class="card-img" src="{% static 'mobile/images/oceanofwords.svg' %}" alt="Ocean of Words" loading="lazy" decoding="async">
                 <div class="btn-overlay play-btn"  onclick="togglePlay(6)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><polygon points="25,19 43,30 25,41" fill="white"/></svg></div>
                 <div class="btn-overlay pause-btn" onclick="togglePlay(6)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><rect x="20" y="18" width="7" height="24" rx="2" fill="white"/><rect x="33" y="18" width="7" height="24" rx="2" fill="white"/></svg></div>
@@ -333,6 +402,7 @@
                     <img class="bandcamp-badge" src="{% static 'mobile/images/bandcampplay.svg' %}" alt="" loading="lazy" decoding="async">
                 </a>
             </div>
+          </div>
         </div>
 
     </div>
@@ -366,6 +436,7 @@
         const slug = card.dataset.trackSlug;
         if (slug && audioPool[slug]) audioPool[slug].pause();
         card.classList.remove('playing');
+        stopSpin();
     }
 
     function togglePlay(id) {
@@ -393,11 +464,94 @@
         card.classList.add('playing');
         currentPlaying = id;
 
+        activeAudio = audio;
+        startSpin();
+
         audio.onended = () => {
             card.classList.remove('playing');
             if (currentPlaying === id) currentPlaying = null;
+            stopSpin();
         };
     }
+
+    /* ── DJ-deck spinner: the inner spinner's rotation is driven directly
+       by the active track's currentTime, so it starts on play, freezes the
+       instant playback pauses, and can be grabbed to scrub the track ──── */
+    const logoSpinner   = document.getElementById('logoSpinner');
+    const SPIN_PERIOD   = 6;   // seconds per full 360° turn while playing
+    const SEC_PER_TURN  = 30;  // seconds of seek per full drag rotation
+    let activeAudio = null;    // audio element the spinner currently controls
+    let spinFrame   = null;    // requestAnimationFrame handle
+
+    function applySpinnerRotation() {
+        if (!activeAudio) return;
+        const deg = ((activeAudio.currentTime % SPIN_PERIOD) / SPIN_PERIOD) * 360;
+        logoSpinner.style.transform = `translate(-50%, -50%) rotate(${deg}deg)`;
+    }
+
+    function spinTick() {
+        applySpinnerRotation();
+        spinFrame = requestAnimationFrame(spinTick);
+    }
+
+    function startSpin() {
+        if (spinFrame) return; // already spinning
+        spinFrame = requestAnimationFrame(spinTick);
+    }
+
+    function stopSpin() {
+        if (spinFrame) {
+            cancelAnimationFrame(spinFrame);
+            spinFrame = null;
+        }
+    }
+
+    /* drag the spinner like a jog wheel: clockwise = forward, anticlockwise = rewind */
+    let spinDragging  = false;
+    let spinPointerId = null;
+    let spinCenterX   = 0;
+    let spinCenterY   = 0;
+    let spinLastAngle = 0;
+
+    function angleFromPointer(e) {
+        return Math.atan2(e.clientY - spinCenterY, e.clientX - spinCenterX) * 180 / Math.PI;
+    }
+
+    logoSpinner.addEventListener('pointerdown', (e) => {
+        if (!activeAudio) return;
+        const rect = logoSpinner.getBoundingClientRect();
+        spinCenterX = rect.left + rect.width / 2;
+        spinCenterY = rect.top + rect.height / 2;
+        spinLastAngle = angleFromPointer(e);
+        spinDragging = true;
+        spinPointerId = e.pointerId;
+        logoSpinner.setPointerCapture(e.pointerId);
+    });
+
+    logoSpinner.addEventListener('pointermove', (e) => {
+        if (!spinDragging || !activeAudio) return;
+        const angle = angleFromPointer(e);
+        let delta = angle - spinLastAngle;
+        if (delta > 180) delta -= 360;
+        if (delta < -180) delta += 360;
+        spinLastAngle = angle;
+
+        const deltaSeconds = (delta / 360) * SEC_PER_TURN;
+        let newTime = activeAudio.currentTime + deltaSeconds;
+        const max = isFinite(activeAudio.duration) ? activeAudio.duration : newTime;
+        newTime = Math.max(0, Math.min(newTime, max));
+        activeAudio.currentTime = newTime;
+        applySpinnerRotation();
+    });
+
+    function endSpinDrag(e) {
+        if (!spinDragging) return;
+        spinDragging = false;
+        try { logoSpinner.releasePointerCapture(spinPointerId); } catch (_) {}
+        spinPointerId = null;
+    }
+    logoSpinner.addEventListener('pointerup', endSpinDrag);
+    logoSpinner.addEventListener('pointercancel', endSpinDrag);
 
     /* ── page-dot sync ─────────────────────────────────────────────── */
     const sc   = document.getElementById('scrollContainer');
@@ -407,6 +561,58 @@
         const idx = Math.round(sc.scrollTop / (sc.clientHeight || 1));
         dots.forEach((d, i) => d.classList.toggle('active', i === idx));
     }, { passive: true });
+
+    /* ── pinch-to-zoom for each page's card content ──────────────────
+       Two-finger pinch scales that page's cards in place; a double-tap
+       resets it. Single-finger drags are left untouched so the normal
+       vertical scroll/snap behaviour keeps working. ─────────────────── */
+    const MIN_ZOOM = 1;
+    const MAX_ZOOM = 2.5;
+
+    document.querySelectorAll('.zoom-content').forEach((zoomEl) => {
+        let scale       = 1;
+        let startDist   = 0;
+        let startScale  = 1;
+        let lastTapTime = 0;
+
+        function pinchDistance(touches) {
+            const [a, b] = touches;
+            return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+        }
+
+        zoomEl.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 2) {
+                startDist  = pinchDistance(e.touches);
+                startScale = scale;
+                zoomEl.classList.add('zooming');
+            }
+        }, { passive: true });
+
+        zoomEl.addEventListener('touchmove', (e) => {
+            if (e.touches.length === 2 && startDist) {
+                e.preventDefault();
+                const dist  = pinchDistance(e.touches);
+                const ratio = dist / startDist;
+                scale = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, startScale * ratio));
+                zoomEl.style.transform = `scale(${scale})`;
+            }
+        }, { passive: false });
+
+        zoomEl.addEventListener('touchend', (e) => {
+            if (e.touches.length < 2) {
+                startDist = 0;
+                zoomEl.classList.remove('zooming');
+            }
+            if (e.touches.length === 0) {
+                const now = Date.now();
+                if (now - lastTapTime < 300) {
+                    scale = 1;
+                    zoomEl.style.transform = 'scale(1)';
+                }
+                lastTapTime = now;
+            }
+        });
+    });
 
     /* ── loading skeleton: hold the reveal until the heavy background
        art and the top-of-page cards are actually painted ──────────── */
@@ -422,7 +628,8 @@
     const criticalAssets = [
         "{% static 'images/musicmobilebck.png' %}",
         "{% static 'mobile/images/scrollcontainer.svg' %}",
-        "{% static 'mobile/images/musiclogo.svg' %}",
+        "{% static 'mobile/images/outershade.svg' %}",
+        "{% static 'mobile/images/innerspinner.svg' %}",
         "{% static 'mobile/images/musictitle.svg' %}",
         "{% static 'mobile/images/thedivinemagicduoep.svg' %}",
         "{% static 'mobile/images/shakesphearereggae.svg' %}",

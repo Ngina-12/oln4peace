@@ -185,56 +185,31 @@
 
         #pdf-pages {
             width: 100%;
-            max-width: 680px;
+            max-width: 800px;
             padding: 24px 20px;
             box-sizing: border-box;
-        }
-
-        .pdf-page {
-            width: 100%;
-            box-sizing: border-box;
-            margin-bottom: 0;
-            padding: 0 28px 0;
-            border-bottom: 1px solid #2e2e2e;
-            background: transparent;
-            color: var(--text-color);
             display: flex;
             flex-direction: column;
+            align-items: center;
         }
 
-        .pdf-page-body {
-            flex: 1;
-            line-height: 1.85;
-            font-size: 1.0rem;
-            text-align: center;
-            white-space: pre-wrap;
-            word-wrap: break-word;
-            overflow-wrap: break-word;
-            padding: 32px 0 20px;
-            font-family: var(--reader-font);
-            font-weight: 400;
-            color: var(--text-color);
+        .pdf-page-wrapper {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 30px;
         }
 
-        .pdf-page-footer {
-            text-align: center;
-            font-size: 0.75rem;
-            letter-spacing: 0.12em;
-            opacity: 0.45;
-            padding: 10px 0 18px;
-            border-top: 1px solid rgba(255,255,255,0.07);
+        .pdf-canvas {
+            max-width: 100%;
+            height: auto;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+            border-radius: 4px;
         }
 
-        #reader-overlay.light-mode .pdf-page-footer {
-            border-top-color: rgba(0,0,0,0.1);
-        }
-
-        #reader-overlay.light-mode .pdf-page {
-            border-bottom-color: #e0e0e0;
-        }
-
-        #reader-overlay.light-mode .pdf-page-body {
-            color: #1a1a1a;
+        #reader-overlay.light-mode .pdf-canvas {
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
         }
 
         .chapter-page-title {
@@ -262,8 +237,7 @@
             letter-spacing: 0.12em;
             text-transform: uppercase;
             color: var(--accent-blue);
-            border-bottom: 1px solid rgba(85, 136, 255, 0.25);
-            margin-bottom: 4px;
+            margin-bottom: 20px;
             opacity: 0.92;
         }
 
@@ -273,7 +247,6 @@
 
         #reader-overlay.light-mode .chapter-page-header {
             color: #2e5fd4;
-            border-bottom-color: rgba(46, 95, 212, 0.25);
         }
 
         .close-btn {
@@ -594,7 +567,6 @@
 </head>
 <body>
 
-    <!-- TOP container: books 1 & 2 hotspots (image rows 0–1660) -->
     <div class="page-container">
         <img src="{% static 'mobile/images/companionworkbooks_top.webp' %}" alt="Workbooks" class="base-design" loading="eager" fetchpriority="high">
         {% for workbook in companion_workbooks|slice:":2" %}
@@ -619,7 +591,6 @@
         {% endfor %}
     </div>
 
-    <!-- BOTTOM container: book 3 + signup hotspot (image rows 1660–2280) -->
     <div class="page-container">
         <img src="{% static 'mobile/images/companionworkbooks_bottom.webp' %}" alt="" class="base-design" loading="lazy">
         {% for workbook in companion_workbooks|slice:"2:3" %}
@@ -645,7 +616,6 @@
         <div id="signup-hotspot" class="hotspot" onclick="toggleSignupModal(true)"></div>
     </div>
 
-    <!-- Django Feedback Messages Banner -->
     {% if messages %}
     <div class="messages-container" id="msg-wrapper">
         {% for message in messages %}
@@ -656,12 +626,10 @@
     </div>
     {% endif %}
 
-    <!-- Email Sign Up Overlay Modal -->
     <div id="signup-modal-overlay" onclick="handleOutsideClick(event)">
         <div class="signup-modal">
             <span class="signup-close" onclick="toggleSignupModal(false)" title="Close">&times;</span>
 
-            <!-- Icon -->
             <div class="signup-modal-icon">
                 <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent-blue)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
@@ -676,7 +644,6 @@
             <form method="POST" action="" id="signup-form" novalidate>
                 {% csrf_token %}
                 
-                <!-- Anti-bot honeypot protection -->
                 <div style="display: none;">
                     {{ form.website }}
                 </div>
@@ -706,7 +673,6 @@
         </div>
     </div>
 
-    <!-- Book Reader Overlay View Container -->
     <div id="reader-overlay">
         <span class="close-btn" onclick="closeReader()">&times;</span>
         <div class="reader-container">
@@ -885,7 +851,14 @@
             pagesContainer.innerHTML = '<p style="text-align:center; padding:100px; color:#888;">Loading chapter...</p>';
 
             try {
-                if (!currentPdf) currentPdf = await pdfjsLib.getDocument(currentPdfUrl).promise;
+                if (!currentPdf) {
+                    currentPdf = await pdfjsLib.getDocument({
+                        url: currentPdfUrl,
+                        disableRange: true,
+                        disableStream: true,
+                        disableAutoFetch: true,
+                    }).promise;
+                }
 
                 pagesContainer.innerHTML = '';
 
@@ -894,40 +867,14 @@
 
                 for (let i = startPage; i <= actualEnd; i++) {
                     const page = await currentPdf.getPage(i);
-                    const textContent = await page.getTextContent();
-
-                    // Group items into lines by Y position
-                    const lines = [];
-                    let currentLine = [];
-                    let lastY = null;
-
-                    textContent.items.forEach(item => {
-                        if (lastY !== null && Math.abs(lastY - item.transform[5]) > 8) {
-                            if (currentLine.length) lines.push(currentLine);
-                            currentLine = [];
-                        }
-                        currentLine.push(item.str);
-                        lastY = item.transform[5];
-                    });
-                    if (currentLine.length) lines.push(currentLine);
-
-                    // Strip a leading standalone page-number line (purely numeric)
-                    let detectedPageNum = null;
-                    if (lines.length > 0) {
-                        const firstLineText = lines[0].join('').trim();
-                        if (/^\d+$/.test(firstLineText)) {
-                            detectedPageNum = firstLineText;
-                            lines.shift();
-                        }
-                    }
-
-                    const pageText = lines.map(l => l.join(' ')).join('\n\n').trim();
+                    // Adjust the scale to match the quality and size you prefer. 1.5 is standard for web readability.
+                    const viewport = page.getViewport({ scale: 1.5 });
 
                     const pageDiv = document.createElement('div');
                     pageDiv.id = `page-${i}`;
-                    pageDiv.className = 'pdf-page';
+                    pageDiv.className = 'pdf-page-wrapper';
 
-                    // First page of the chapter: title + chapter header replace the stripped number
+                    // Insert custom titles before the canvas for the very first page of the loaded chapter
                     if (isFirstPage && chapterHeader) {
                         if (workbookTitle) {
                             const titleEl = document.createElement('div');
@@ -942,19 +889,23 @@
                         isFirstPage = false;
                     }
 
-                    // Body text
-                    const body = document.createElement('div');
-                    body.className = 'pdf-page-body';
-                    body.textContent = pageText;
-                    pageDiv.appendChild(body);
+                    // Create the canvas rendering context
+                    const canvas = document.createElement('canvas');
+                    canvas.className = 'pdf-canvas';
+                    const ctx = canvas.getContext('2d');
+                    canvas.height = viewport.height;
+                    canvas.width = viewport.width;
 
-                    // Page number as footer
-                    const footer = document.createElement('div');
-                    footer.className = 'pdf-page-footer';
-                    footer.textContent = detectedPageNum || String(i);
-                    pageDiv.appendChild(footer);
-
+                    pageDiv.appendChild(canvas);
                     pagesContainer.appendChild(pageDiv);
+
+                    // Render the PDF page natively onto the canvas
+                    const renderContext = {
+                        canvasContext: ctx,
+                        viewport: viewport
+                    };
+                    
+                    await page.render(renderContext).promise;
                 }
             } catch (err) {
                 console.error(err);
