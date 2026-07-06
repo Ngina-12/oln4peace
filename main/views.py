@@ -255,12 +255,12 @@ def response_to_windrush_page(request):
 def books_page(request):
     return render_hybrid(request, 'books.html', {'books': Book.objects.all()})
 
-
+@maintenance_mode('film_archives') 
 @ratelimit(key=get_client_ip, rate='60/m', block=True)
 def film_archives_page(request):
     return render_hybrid(request, 'film_archive.html', {'films': Film.objects.all()})
 
-
+@maintenance_mode('merangel_art') 
 @ratelimit(key=get_client_ip, rate='80/m', block=True)
 def merangel_art_page(request):
     return render_hybrid(request, 'merangel_art.html')
