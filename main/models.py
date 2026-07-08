@@ -6,6 +6,7 @@ from django.utils.timezone import now
 from django.utils.text import slugify 
 from cloudinary_storage.storage import VideoMediaCloudinaryStorage, MediaCloudinaryStorage
 from cloudinary.utils import cloudinary_url  # Import added for signed URLs
+import re
 
 class Audio(models.Model):
     title = models.CharField(max_length=500, db_index=True)
@@ -57,6 +58,11 @@ class Workbook(models.Model):
         except Exception as e:
             print(f"ERROR generating signed URL: {e}")
             return self.pdf_file.url  # fallback
+            
+    def clean_filename(instance, filename):
+    # Remove problematic chars
+      name = re.sub(r'[^a-zA-Z0-9._-]', '_', filename)
+      return name       
 
     @property
     def reader_url(self):
@@ -64,8 +70,14 @@ class Workbook(models.Model):
             return None
 
         if settings.DEBUG:
-            # In dev, use local URL
-            return self.pdf_file.url
+            # In dev, try the local file first; only fall back to the
+            # Cloudinary signed URL if the local file isn't available.
+            try:
+                if self.pdf_file.storage.exists(self.pdf_file.name):
+                    return self.pdf_file.url
+            except Exception as e:
+                print(f"DEBUG: Could not resolve local pdf_file, falling back to Cloudinary: {e}")
+            return self.get_signed_url()
         else:
             # Production: use Cloudinary
             return self.pdf_file.url
