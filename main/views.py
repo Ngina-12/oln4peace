@@ -302,6 +302,14 @@ def windrush_viewer_view(request, slug):
 
 def response_to_windrush_youtubepoems_page(request):
     return render_hybrid(request, 'response_to_windrush_youtubepoems.html')
+    
+from django.http import HttpResponse
+from django.contrib.staticfiles import finders
+
+def service_worker(request):
+    path = finders.find('js/sw.js')
+    with open(path, 'rb') as f:
+     return HttpResponse(f.read(), content_type='application/javascript')
 
 
 @ratelimit(key=get_client_ip, rate='10/m', block=True)

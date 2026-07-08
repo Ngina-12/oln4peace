@@ -1,5 +1,7 @@
 import time
+from django.core.exceptions import ValidationError
 from django.db import models
+from django.conf import settings
 from django.utils.timezone import now
 from django.utils.text import slugify 
 from cloudinary_storage.storage import VideoMediaCloudinaryStorage, MediaCloudinaryStorage
@@ -36,26 +38,45 @@ class Workbook(models.Model):
     def get_signed_url(self):
         """
         Generates a temporary, signed URL for the PDF file.
-        Valid for 2 hours. expires_at must be a Unix timestamp, not a duration.
-        resource_type='raw' is required for PDFs/non-image files in Cloudinary.
         """
         if not self.pdf_file:
             return None
-        url, _options = cloudinary_url(
-            self.pdf_file.name,          # .name gives the Cloudinary public_id path
-            resource_type="raw",
-            sign_url=True,
-            expires_at=int(time.time()) + 7200  # Unix timestamp: now + 2 hours
-        )
-        return url
+        
+        try:
+            public_id = self.pdf_file.name
+            print(f"DEBUG: Generating signed URL for: {public_id}")  
+            
+            url, _options = cloudinary_url(
+                public_id,
+                resource_type="raw",
+                sign_url=True,
+                expires_at=int(time.time()) + 7200,
+            )
+            print(f"DEBUG: Signed URL generated: {url[:100]}...")  # Truncated for safety
+            return url
+        except Exception as e:
+            print(f"ERROR generating signed URL: {e}")
+            return self.pdf_file.url  # fallback
 
+    @property
+    def reader_url(self):
+        if not self.pdf_file:
+            return None
+
+        if settings.DEBUG:
+            # In dev, use local URL
+            return self.pdf_file.url
+        else:
+            # Production: use Cloudinary
+            return self.pdf_file.url
+        
     def save(self, *args, **kwargs):
         if not self.slug:
             self.slug = slugify(self.title)
         super().save(*args, **kwargs)
 
-    def __str__(self): return self.title
-
+    def __str__(self): 
+        return self.title
 class Chapter(models.Model):
     workbook = models.ForeignKey(Workbook, related_name='chapters', on_delete=models.CASCADE)
     title = models.CharField(max_length=200, verbose_name="Title", db_index=True)
@@ -241,14 +262,53 @@ class KenyaGalleryPhoto(GalleryPhoto):
         verbose_name = "Kenya Gallery Photo"
         verbose_name_plural = "Kenya Gallery Photos"
 
+MUSIC_PREVIEW_MAX_BYTES = 1_300_000  # ~1.301 MB hard cap on the current Cloudinary plan
+
+
+def validate_music_preview_size(file):
+    """
+    The current Cloudinary plan rejects audio uploads over ~1.3 MB, so full
+    tracks/mixtapes can never be uploaded directly here — only short preview
+    clips (each card already links out to Bandcamp for the full listen).
+    This fails fast in Django admin with a clear message instead of letting
+    Cloudinary silently reject the upload.
+    """
+    if file.size > MUSIC_PREVIEW_MAX_BYTES:
+        raise ValidationError(
+            f"This Cloudinary plan caps audio uploads at ~1.3 MB "
+            f"(this file is {file.size / 1_048_576:.2f} MB). Upload a short "
+            f"preview clip instead of the full track — around 60-70 seconds "
+            f"at 128kbps stays safely under the limit."
+        )
+
+
 class MusicTrack(models.Model):
     title = models.CharField(max_length=200, db_index=True)
-    slug = models.SlugField(unique=True, blank=True, null=True) 
+    slug = models.SlugField(
+        unique=True,
+        blank=True,
+        null=True,
+        help_text="Auto-generated from the title if left blank. Must match "
+                   "the data-track-slug used on the matching card in "
+                   "music.html for the play button to find this track."
+    )
     artist = models.CharField(max_length=100, blank=True)
     audio_file = models.FileField(
         upload_to='music/',
         storage=VideoMediaCloudinaryStorage(),
-        max_length=500) 
+        max_length=500,
+        validators=[validate_music_preview_size],
+        help_text="Short preview clip only (~1.3 MB Cloudinary cap on this "
+                   "plan) — not the full track."
+    )
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.title)
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.title
     
 class Poem(models.Model):
     title = models.CharField(max_length=200)

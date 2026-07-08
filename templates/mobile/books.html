@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>OLN Books • One Love Nation</title>
+    <link rel="preload" as="image" href="{% static 'mobile/images/booksbackground.svg' %}" fetchpriority="high">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <style>
         :root {
@@ -15,6 +16,19 @@
             --dashboard-bg: rgba(255, 255, 255, 0.05);
             --text-color: #ffffff;
             --overlay-bg: rgba(0, 5, 15, 0.98);
+
+            /* ── Size/position adjustors for design overlays ──
+                 Nudge these instead of hunting through selectors.
+                 top/left/width are % of the full page (1080×1920 design canvas).
+                 Height is intentionally NOT set — each overlay's <img> keeps its own
+                 intrinsic aspect ratio, so changing width alone won't distort it. */
+            --header-top: -9%;       --header-left: 0%;      --header-w: 100%;
+            --title-top: 4.98%;     --title-left: 31.44%;   --title-w: 44.83%;
+            --blurb-top: 11.18%;    --blurb-left: 15.09%;   --blurb-w: 69.65%;
+            --trilogy-top: 34.88%;  --trilogy-left: 6.39%;  --trilogy-w: 82.96%;
+            --shopcap-top: 58.98%;  --shopcap-left: 10.30%; --shopcap-w: 80.46%;
+            --shopbooks-top: 65.97%; --shopbooks-left: 15.93%; --shopbooks-w: 67.87%;
+            --footer-top: 91.16%;   --footer-left: 8.70%;   --footer-w: 90.87%;
         }
 
         * { box-sizing: border-box; }
@@ -22,11 +36,7 @@
         body {
             margin: 0;
             padding: 0;
-            /* Set the galaxy background as the main body background */
-            background-image: url("{% static 'mobile/images/BooksMobile.webp' %}");
-            background-size: cover;
-            background-position: center;
-            background-repeat: repeat-y; /* Allows scrolling if content is long */
+            background: var(--bg-color); /* Fallback color while the SVG background loads */
             min-height: 100vh;
             display: flex;
             justify-content: center;
@@ -63,20 +73,29 @@
             box-shadow: 0 0 15px var(--glow-color);
         }
 
-        /* ── Image slice wrappers ── */
-        .img-slice {
+        /* ── Single full-page SVG background (replaces the sliced-webp approach) ── */
+        .book-page {
             position: relative;
             width: 100%;
-        }
-        .img-slice img {
-            width: 100%;
-            height: auto;
-            display: block;
+            aspect-ratio: 1080 / 1920; /* Locks the coordinate space immediately, before the SVG loads */
+            overflow: hidden;
         }
 
-        /* ── Skeleton loader ── */
-        .img-skeleton {
+        .page-bg {
+            position: absolute;
+            inset: 0;
             width: 100%;
+            height: 100%;
+            display: block;
+            opacity: 0;
+            transition: opacity 0.35s ease;
+        }
+        .page-bg.loaded { opacity: 1; }
+
+        /* ── Skeleton loader: outline of the full page, shown until the background loads ── */
+        .page-skeleton {
+            position: absolute;
+            inset: 0;
             background: linear-gradient(90deg,
                 #0b1a3a 25%,
                 #132347 50%,
@@ -84,32 +103,33 @@
             background-size: 200% 100%;
             animation: shimmer 1.6s infinite;
         }
-        /* Aspect-ratio placeholders to prevent layout shift */
-        .img-skeleton.top-skeleton    { aspect-ratio: 1080 / 1094; }
-        .img-skeleton.bottom-skeleton { aspect-ratio: 1080 / 826;  }
 
         @keyframes shimmer {
             0%   { background-position: 200% 0; }
             100% { background-position: -200% 0; }
         }
 
-        /* Hide skeleton once image loaded */
-        .img-slice img.loaded + .img-skeleton,
-        .img-slice img.loaded ~ .img-skeleton { display: none; }
+        /* Hide skeleton once the background has loaded */
+        .page-bg.loaded ~ .page-skeleton { display: none; }
 
-        /* Buy Now hotspots — TOP SLICE */
-        #trilogy-buy     { top: 87.93%; left: 13.15%; width: 18.33%; height: 5.39%; }
-        #audiobooks-link { top: 77.70%; left: 68.98%; width: 16.48%; height: 16.92%; border-radius: 12px; }
+        /* Design-element overlays (positions extracted from oln_fulldesignBooks.svg, whole-page %) */
+        #oln-books-header  { top: var(--header-top);   left: var(--header-left);   width: var(--header-w); }
+        #oln-books-title   { top: var(--title-top);    left: var(--title-left);    width: var(--title-w); }
+        #oln-books-blurb   { top: var(--blurb-top);    left: var(--blurb-left);    width: var(--blurb-w); }
+        #oln-trilogy-section { top: var(--trilogy-top); left: var(--trilogy-left); width: var(--trilogy-w); }
+        #oln-shop-caption  { top: var(--shopcap-top);   left: var(--shopcap-left);  width: var(--shopcap-w); }
+        #oln-shop-books    { top: var(--shopbooks-top); left: var(--shopbooks-left); width: var(--shopbooks-w); }
+        #oln-books-footer  { top: var(--footer-top);    left: var(--footer-left);   width: var(--footer-w); }
 
-        /* Buy Now hotspots — BOTTOM SLICE */
-        #book1-buy  { top: 62.23%; left: 18.89%; width: 11.02%; height: 5.58%; }
-        #book2-buy  { top: 62.23%; left: 43.70%; width: 11.20%; height: 5.58%; }
-        #book3-buy  { top: 62.23%; left: 68.98%; width: 11.57%; height: 5.58%; }
+        /* Buy Now hotspots (whole-page %) */
+        #trilogy-buy     { top: 50.10%; left: 13.15%; width: 18.33%; height: 3.07%; }
+        #audiobooks-link { top: 44.27%; left: 68.98%; width: 16.48%; height: 9.64%; border-radius: 12px; }
+        #book1-buy       { top: 83.75%; left: 18.89%; width: 11.02%; height: 2.40%; }
+        #book2-buy       { top: 83.75%; left: 43.70%; width: 11.20%; height: 2.40%; }
+        #book3-buy       { top: 83.75%; left: 68.98%; width: 11.57%; height: 2.40%; }
 
-        /* Read hotspots — BOTTOM SLICE */
-        #book1-read { top: 25.55%; left: 15.83%; width: 17.13%; height: 31.96%; border-radius: 6px; }
-        #book2-read { top: 24.69%; left: 40.83%; width: 16.48%; height: 33.54%; border-radius: 6px; }
-        #book3-read { top: 25.55%; left: 66.48%; width: 17.13%; height: 33.54%; border-radius: 6px; }
+        .overlay-svg { position: absolute; z-index: 4; pointer-events: none; }
+        .overlay-svg img { width: 100%; height: auto; display: block; } /* height:auto preserves each SVG's own aspect ratio */
 
         .sr-only {
             position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -251,17 +271,44 @@
 
     <div class="page-wrapper">
 
-        <!-- ── TOP SLICE (rows 0–1094 of original 1080×1920 PNG) ── -->
-        <div class="img-slice" id="slice-top">
-            <img src="{% static 'mobile/images/books_top.webp' %}"
-                 alt="OLN Books – top section"
+        <!-- ── Single full-page SVG background, priority-loaded ── -->
+        <div class="book-page" id="book-page">
+            <div class="page-skeleton" aria-hidden="true"></div>
+
+            <img src="{% static 'mobile/images/booksbackground.svg' %}"
+                 alt="OLN Books"
+                 class="page-bg"
+                 id="page-bg"
+                 fetchpriority="high"
                  loading="eager"
                  decoding="async"
                  onload="this.classList.add('loaded')"
                  onerror="this.classList.add('loaded')">
-            <div class="img-skeleton top-skeleton" aria-hidden="true"></div>
 
-            <!-- Hotspots scoped to this slice -->
+            <!-- Design-element overlays, positions extracted from oln_fulldesignBooks.svg -->
+            <div id="oln-books-header" class="overlay-svg manual-pos">
+                <img src="{% static 'mobile/images/booksheader.svg' %}" alt="One Love Nation — OLN Books" loading="eager">
+            </div>
+            <div id="oln-books-title" class="overlay-svg manual-pos">
+                <img src="{% static 'mobile/images/olnbookstitle.svg' %}" alt="OLN Books" loading="eager">
+            </div>
+            <div id="oln-books-blurb" class="overlay-svg manual-pos">
+                <img src="{% static 'mobile/images/bookstext.svg' %}" alt="" loading="lazy">
+            </div>
+            <div id="oln-trilogy-section" class="overlay-svg manual-pos">
+                <img src="{% static 'mobile/images/trilogysectionn.svg' %}" alt="The Deep Shift Trilogy — Special Edition" loading="lazy">
+            </div>
+            <div id="oln-shop-caption" class="overlay-svg manual-pos">
+                <img src="{% static 'mobile/images/olnshoptext.svg' %}" alt="Also available individually at the OLN Shop or Kindle" loading="lazy">
+            </div>
+            <div id="oln-shop-books" class="overlay-svg manual-pos">
+                <img src="{% static 'mobile/images/olnshopbooks.svg' %}" alt="The Grand Remonstrance, We're Out Out, The Absolute End of Evil" loading="lazy">
+            </div>
+            <div id="oln-books-footer" class="overlay-svg manual-pos">
+                <img src="{% static 'mobile/images/booksfooter.svg' %}" alt="Book Four: Game Over — coming soon" loading="lazy">
+            </div>
+
+            <!-- Buy hotspots -->
             <a href="{% url 'shop' %}" id="trilogy-buy" class="hotspot manual-pos">
                 <span class="sr-only">Buy The Deep Shift Trilogy</span>
             </a>
@@ -270,19 +317,6 @@
                target="_blank" rel="noopener noreferrer">
                 <span class="sr-only">Listen to Audiobooks</span>
             </a>
-        </div>
-
-        <!-- ── BOTTOM SLICE (rows 1094–1920 of original PNG) ── -->
-        <div class="img-slice" id="slice-bottom">
-            <img src="{% static 'mobile/images/books_bottom.webp' %}"
-                 alt="OLN Books – book collection"
-                 loading="lazy"
-                 decoding="async"
-                 onload="this.classList.add('loaded')"
-                 onerror="this.classList.add('loaded')">
-            <div class="img-skeleton bottom-skeleton" aria-hidden="true"></div>
-
-            <!-- Buy hotspots -->
             <a href="{% url 'shop' %}" id="book1-buy" class="hotspot manual-pos">
                 <span class="sr-only">Buy The Grand Remonstrance</span>
             </a>
@@ -292,28 +326,6 @@
             <a href="{% url 'shop' %}" id="book3-buy" class="hotspot manual-pos">
                 <span class="sr-only">Buy The Absolute End of Evil</span>
             </a>
-
-            <!-- Read hotspots for the first three books -->
-            {% for book in oln_books|slice:":3" %}
-            <div id="book{{ forloop.counter }}-read" class="hotspot manual-pos"
-                 onclick="openReader(
-                    '{{ book.title|escapejs }}',
-                    '{% if book.pdf_file %}{{ book.pdf_file.url }}{% endif %}',
-                    '{{ book.id|default:0 }}',
-                    [
-                        {% for chapter in book.chapters.all %}
-                        {
-                            id: '{{ chapter.id|default:0 }}',
-                            title: '{{ chapter.title|escapejs }}',
-                            start: {{ chapter.start_page|default:1 }},
-                            end: {{ chapter.end_page|default:1 }}
-                        }{% if not forloop.last %},{% endif %}
-                        {% endfor %}
-                    ]
-                 )"
-                 title="Read {{ book.title|default:'this book' }}">
-            </div>
-            {% endfor %}
         </div>
 
     </div>

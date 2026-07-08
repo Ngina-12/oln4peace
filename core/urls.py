@@ -13,7 +13,7 @@ from main.views import (
     response_to_windrush_youtubepoems_page,
     device_test,uk_photos_page, egypt_photos_page, kenya_photos_page,
     unsubscribe_page, windrush_index_view, windrush_viewer_view, health_check,
-    signed_pdf_url,gallery_photos_by_location_json, maintenance_page,
+    signed_pdf_url,gallery_photos_by_location_json, maintenance_page, service_worker,
 )
 
 urlpatterns = [
@@ -47,6 +47,7 @@ urlpatterns = [
     path('health/', health_check, name='health-check'),
     path('api/signed-pdf/<int:workbook_id>/', signed_pdf_url, name='signed_pdf_url'),
     path('api/gallery-photos/<str:category>/<str:location>/', gallery_photos_by_location_json, name='gallery_photos_by_location'),
+    path('sw.js', service_worker, name='service_worker'),
     
     # 🛠️ FIXED: Added the secure routing path for the base64 encoded token strings
     path('unsubscribe/<str:uidb64>/', unsubscribe_page, name='unsubscribe'),

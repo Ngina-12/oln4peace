@@ -243,7 +243,12 @@
     </section>
 
     <script>
-        // TOP section (1080×1490px) — percentages relative to that image height
+        // ═══════════════════════════════════════════════════════════════
+        //  GEM HOTSPOT LAYOUT
+        //  Positions .gem-btn overlays as percentages of their section's
+        //  natural image height, so hotspots track the artwork at any
+        //  viewport width.
+        // ═══════════════════════════════════════════════════════════════
         const gemConfigsTop = [
             { id: 'gem-backstory', top: 18.83, height: 9.02 },
             { id: 'gem-response',  top: 30.51, height: 9.02 },
@@ -254,7 +259,6 @@
             { id: 'gem-music',     top: 90.70, height: 9.02 },
         ];
 
-        // BOTTOM section (1080×1310px) — percentages relative to that image height
         const gemConfigsBot = [
             { id: 'gem-gallery',   top:  2.40, height: 10.26 },
             { id: 'gem-merangles', top: 15.65, height: 10.26 },
@@ -272,27 +276,12 @@
             });
         }
 
-        // Re-position hotspots as soon as each background WebP reports its
-        // real rendered height.  We attach the listener before DOMContentLoaded
-        // so we never miss an early load event (e.g. from the disk cache on
-        // BFCache restores).  If the image is already complete (cached / BFCache)
-        // we call applyLayouts() immediately instead of waiting for an event
-        // that will never fire.
-        document.querySelectorAll('.gem-section .canvas-bg-img').forEach(img => {
-            if (img.complete && img.naturalHeight > 0) {
-                applyLayouts();
-            } else {
-                img.addEventListener('load', applyLayouts, { once: true });
-            }
-        });
-
-        // ─────────────────────────────────────────────────────────────────────
+        // ═══════════════════════════════════════════════════════════════
         //  MUSIC ENGINE
         //  Persistence key: sessionStorage 'olnMuted'
-        //    'true'  → user explicitly muted this session; stay silent
-        //    absent / 'false' → play (or resume) on every main-page display
-        // ─────────────────────────────────────────────────────────────────────
-
+        //    'true'            → user explicitly muted this session; stay silent
+        //    absent / 'false'  → play (or resume) on every main-page display
+        // ═══════════════════════════════════════════════════════════════
         const MAX_VOLUME = 0.40;
         const STORAGE_KEY = 'olnMuted';
         let fadeInterval = null;
@@ -335,10 +324,10 @@
             }, 40);
         }
 
-        function runAudioEngine(e) {
-            const music       = document.getElementById('background-music');
+        function runAudioEngine() {
+            const music        = document.getElementById('background-music');
             const musicControl = document.getElementById('music-control');
-            const musicMute   = document.getElementById('music-mute');
+            const musicMute    = document.getElementById('music-mute');
 
             if (!music) return;
 
@@ -385,11 +374,48 @@
             setTimeout(attemptPlay, 200);
         }
 
+        // ═══════════════════════════════════════════════════════════════
+        //  PREFETCHING
+        //  Warms the browser cache for the music page + its key assets
+        //  once the homepage has finished loading, so the nav feels instant.
+        // ═══════════════════════════════════════════════════════════════
+        function startPreloading() {
+            // 1. HTML prefetch (browser-level)
+            const link = document.createElement('link');
+            link.rel  = 'prefetch';
+            link.href = '{% url "music" %}';
+            document.head.appendChild(link);
+
+            // 2. Prefetch key images
+            const images = [
+                "{% static 'images/musicmobilebck.png' %}",
+                "{% static 'mobile/images/thedivinemagicduoep.svg' %}"
+            ];
+            images.forEach(src => {
+                const img = new Image();
+                img.src = src; // Triggers download + SW caching (see sw.js note)
+            });
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        //  SERVICE WORKER REGISTRATION
+        // ═══════════════════════════════════════════════════════════════
+        function registerServiceWorker() {
+            if (!('serviceWorker' in navigator)) return;
+            navigator.serviceWorker.register('/sw.js') 
+                .then(() => console.log('✅ SW registered'))
+                .catch(err => console.log('SW failed:', err));
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        //  DOM READY — one-time wiring
+        // ═══════════════════════════════════════════════════════════════
         document.addEventListener('DOMContentLoaded', () => {
             const music        = document.getElementById('background-music');
             const musicControl = document.getElementById('music-control');
             const musicMute    = document.getElementById('music-mute');
 
+            // Mute toggle
             if (musicMute) {
                 musicMute.addEventListener('change', () => {
                     if (!music) return;
@@ -410,6 +436,7 @@
                 });
             }
 
+            // Draggable music control
             if (musicControl) {
                 let isDragging = false;
                 let startX, startY, initialLeft, initialTop;
@@ -444,7 +471,7 @@
 
                     if (isDragging) {
                         if (e.cancelable) e.preventDefault();
-                        const pad    = 12;
+                        const pad     = 12;
                         const newLeft = Math.max(pad, Math.min(initialLeft + dx, window.innerWidth  - musicControl.offsetWidth  - pad));
                         const newTop  = Math.max(pad, Math.min(initialTop  + dy, window.innerHeight - musicControl.offsetHeight - pad));
                         musicControl.style.left = `${newLeft}px`;
@@ -473,6 +500,7 @@
                 musicControl.addEventListener('touchstart', dragStart, { passive: true });
             }
 
+            // Stop music before navigating away via a gem hotspot
             document.querySelectorAll('.gem-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     sessionStorage.setItem('olnScrollPos', String(window.scrollY));
@@ -483,6 +511,7 @@
                 });
             });
 
+            // Hero carousel
             const slides = document.querySelectorAll('.carousel-item');
             let currentSlide = 0;
             if (slides.length > 0) {
@@ -493,11 +522,31 @@
                 }, 4500);
             }
 
+            // Gem layout: apply once each section's background image has a
+            // known natural size (needed for percentage-based positioning)
+            document.querySelectorAll('.gem-section .canvas-bg-img').forEach(img => {
+                if (img.complete && img.naturalHeight > 0) {
+                    applyLayouts();
+                } else {
+                    img.addEventListener('load', applyLayouts, { once: true });
+                }
+            });
+
+            registerServiceWorker();
         });
 
+        // ═══════════════════════════════════════════════════════════════
+        //  PAGE-LEVEL EVENT LISTENERS
+        // ═══════════════════════════════════════════════════════════════
         window.addEventListener('pageshow', runAudioEngine);
         window.addEventListener('pageshow', applyLayouts);
         window.addEventListener('resize',   applyLayouts);
+
+        // Prefetch runs last, after the load event, so it never competes
+        // with the initial page render/paint
+        window.addEventListener('load', () => {
+            setTimeout(startPreloading, 1000);
+        });
     </script>
 </body>
 </html>

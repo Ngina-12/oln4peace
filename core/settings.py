@@ -16,10 +16,8 @@ SECRET_KEY = os.environ.get(
     'SECRET_KEY', 'django-insecure-fallback-key-for-dev-only'
 )
 
-# SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get('DEBUG', 'False') == 'True'
 
-# Allow all hosts temporarily – replace with your domain later
 ALLOWED_HOSTS = ['oln4peace.org','www.oln4peace.org','oln4peace.onrender.com','localhost', '127.0.0.1']
 
 RENDER_EXTERNAL_HOSTNAME = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
@@ -168,6 +166,7 @@ RATELIMIT_CACHE = 'default'
 # STORAGE CONFIGURATION
 # ------------------------------------------------------------------
 if not DEBUG:
+    # Production: Use Cloudinary
     STORAGES = {
         'default': {
             'BACKEND': 'cloudinary_storage.storage.RawMediaCloudinaryStorage',
@@ -176,11 +175,18 @@ if not DEBUG:
             'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage',
         },
     }
-    STATICFILES_STORAGE = 'whitenoise.storage.CompressedStaticFilesStorage'
-    MEDIA_URL = '/media/'
 else:
+    # Development: Use local storage
+    STORAGES = {
+        'default': {
+            'BACKEND': 'django.core.files.storage.FileSystemStorage',
+        },
+        'staticfiles': {
+            'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage',
+        },
+    }
     MEDIA_URL = '/media/'
-    MEDIA_ROOT = BASE_DIR / 'media'# ==================================================================
+    MEDIA_ROOT = BASE_DIR / 'media'
 # SECURITY HARDENING & CSP CONFIGURATION
 # ==================================================================
 CSP_DEFAULT_SRC = ("'self'",)

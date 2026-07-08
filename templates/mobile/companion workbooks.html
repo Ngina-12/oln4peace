@@ -573,7 +573,7 @@
         <div id="book{{ forloop.counter }}" class="hotspot"
              onclick="openReader(
                 '{{ workbook.chapters.all.0.title|escapejs }}',
-                '{% if workbook.pdf_file %}{{ workbook.pdf_file.url }}{% endif %}',
+                '{{ workbook.reader_url|default:''|escapejs }}',   <!-- ← NEW -->
                 '{{ workbook.id|default:0 }}',
                 [
                     {% for chapter in workbook.chapters.all %}
@@ -597,7 +597,7 @@
         <div id="book3" class="hotspot"
              onclick="openReader(
                 '{{ workbook.chapters.all.0.title|escapejs }}',
-                '{% if workbook.pdf_file %}{{ workbook.pdf_file.url }}{% endif %}',
+                '{{ workbook.reader_url|default:''|escapejs }}',   <!-- ← NEW -->
                 '{{ workbook.id|default:0 }}',
                 [
                     {% for chapter in workbook.chapters.all %}
