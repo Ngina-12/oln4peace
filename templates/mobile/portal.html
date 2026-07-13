@@ -5,6 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>OLN4PEACE • Portal</title>
+    
+    <link rel="preload" href="{% static 'mobile/images/OLN HOMEPAGE.webp' %}" as="image">
+    
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
     <style>
@@ -39,21 +42,69 @@
 </head>
 <body class="relative h-screen w-screen">
 
-    <img id="background-image" src="{% static 'mobile/images/portal.jpg' %}" alt="Background">
+    <img id="background-image" src="{% static 'mobile/images/portal.jpg' %}" alt="Background Space Vista Matrix Image">
 
     <canvas id="globe-canvas"></canvas>
 
-    <div onclick="enterPortal()" 
-         class="absolute bottom-[37%] left-1/2 -translate-x-1/2 w-[290px] h-[105px] cursor-pointer z-30"></div>
+    <button type="button" 
+            onclick="enterPortal()" 
+            aria-label="Unlock gateway and enter the One Love Nation Main Dashboard platform"
+            class="absolute bottom-[37%] left-1/2 -translate-x-1/2 w-[290px] h-[105px] cursor-pointer z-30 bg-transparent border-none outline-none appearance-none focus:ring-2 focus:ring-yellow-400/50 rounded-lg">
+    </button>
 
-    <div class="pond"></div>
+    <div class="pond" aria-hidden="true"></div>
 
     <script>
         function enterPortal() {
-            setTimeout(() => window.location.href = "/main", 1600);
+            setTimeout(() => window.location.href = "/main/", 1600);
         }
 
-        window.onload = initGlobe;
+        function registerServiceWorker() {
+            if (!('serviceWorker' in navigator)) return;
+            
+            navigator.serviceWorker.register('/sw.js') 
+                .then(registration => {
+                    console.log('✅ SW successfully registered from Portal');
+                    if (registration.active) {
+                        triggerSequentialPrefetch(registration.active);
+                    } else if (registration.installing) {
+                        registration.installing.addEventListener('statechange', (e) => {
+                            if (e.target.state === 'activated') {
+                                triggerSequentialPrefetch(e.target);
+                            }
+                        });
+                    }
+                })
+                .catch(err => console.log('SW failed to boot:', err));
+        }
+
+        function triggerSequentialPrefetch(activeWorker) {
+            const orderedUrls = [
+                "/main/", 
+                "{% url 'backstory' %}",
+                "{% url 'books' %}",
+                "{% url 'music' %}",
+                "{% url 'response-to-windrush' %}",
+                "{% url 'merangel_art' %}",
+                "{% url 'shop' %}",
+                "{% url 'rainbows_end' %}",
+                "{% url 'radio-shows' %}",
+                
+                "{% static 'mobile/images/OLN HOMEPAGE.webp' %}",
+                "{% static 'mobile/images/maingemsection_top.webp' %}",
+                "{% static 'mobile/images/maingemsection_bot.webp' %}"
+            ];
+
+            activeWorker.postMessage({
+                type: 'PREFETCH_ORDERED',
+                urls: orderedUrls
+            });
+        }
+
+        window.onload = function() {
+            if (typeof initGlobe === "function") initGlobe();
+            setTimeout(registerServiceWorker, 1000);
+        };
     </script>
 </body>
 </html>

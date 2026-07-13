@@ -3,8 +3,10 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>One Love Nation • The Adventures</title>
+
+    <link rel="preload" href="{% static 'mobile/images/OLN HOMEPAGE.webp' %}" as="image">
 
     <script src="https://cdn.tailwindcss.com"></script>
 
@@ -23,6 +25,19 @@
             overflow-x: hidden;
         }
 
+        /* Utility helper for screen-reader-only accessible labels */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
         /* ====================== CANVAS SECTIONS ====================== */
         .canvas-section {
             position: relative;
@@ -30,12 +45,6 @@
             display: block;
             overflow: hidden;
             z-index: 1;
-            /* No fixed aspect-ratio here — let the image drive the height */
-        }
-
-        /* The gem sections use their natural image height */
-        .canvas-section.gem-section {
-            /* height is driven entirely by the img inside */
         }
 
         .canvas-bg-img {
@@ -75,12 +84,10 @@
             cursor: pointer;
             z-index: 20;
             background: rgba(255, 255, 255, 0.0);
-            /* Subtle idle glow so users know these are interactive */
             animation: gemPulse 3s ease-in-out infinite;
             transition: background-color 0.2s ease, transform 0.2s ease;
         }
 
-        /* Interactive overlay feedback for baked-in buttons */
         .gem-btn:hover {
             background-color: rgba(255, 215, 0, 0.10);
             box-shadow: 0 0 22px 8px rgba(255, 215, 60, 0.55), inset 0 0 14px rgba(255, 215, 60, 0.25);
@@ -93,7 +100,6 @@
             animation: none;
         }
 
-        /* Stagger pulse timing so all gems don't pulse in unison */
         #gem-backstory { animation-delay: 0s;    }
         #gem-response  { animation-delay: 0.9s; }
         #gem-radio     { animation-delay: 0.18s; }
@@ -105,7 +111,6 @@
         #gem-merangles { animation-delay: 1.12s; }
         #gem-rainbow   { animation-delay: 1.21s; }
 
-        /* Specific override shape for the diamond shop hotspot */
         .gem-btn.diamond-shop {
             width: 50%;
             border-radius: 0;
@@ -120,7 +125,6 @@
             animation: none;
         }
 
-        /* Minimal Circular Music Control Box */
         #music-control {
             position: fixed;
             bottom: 20px;
@@ -147,7 +151,6 @@
             background: rgba(10, 5, 20, 0.85);
         }
 
-        /* CSS Engine for Icon States */
         #music-mute:checked ~ .unmute-icon { display: none; }
         #music-mute:not(:checked) ~ .mute-icon { display: none; }
     </style>
@@ -157,19 +160,16 @@
     {% if music_track and music_track.audio_file %}
     <audio id="background-music" loop>
         <source src="{{ music_track.audio_file.url }}" type="audio/mpeg">
-        Your browser does not support the audio element.
     </audio>
     {% endif %}
 
     <div id="music-control" class="hidden">
         <label for="music-mute" class="w-full h-full flex items-center justify-center cursor-pointer">
-            <input type="checkbox" id="music-mute" class="sr-only">
-            
-            <svg class="unmute-icon w-5 h-5 text-white/80 hover:text-white transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <input type="checkbox" id="music-mute" class="sr-only" aria-label="Mute or unmute global background audio soundtracks">
+            <svg class="unmute-icon w-5 h-5 text-white/80 hover:text-white transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
             </svg>
-            
-            <svg class="mute-icon w-5 h-5 text-yellow-400/90 transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <svg class="mute-icon w-5 h-5 text-yellow-400/90 transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" opacity="0.35"></path>
                 <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l2 2m-2-2l-2-2"></path>
             </svg>
@@ -177,7 +177,7 @@
     </div>
 
     <section class="canvas-section">
-        <img src="{% static 'mobile/images/OLN HOMEPAGE.webp' %}" class="canvas-bg-img" alt="Homepage Hero">
+        <img src="{% static 'mobile/images/OLN HOMEPAGE.webp' %}" class="canvas-bg-img" alt="Homepage Hero Background Graphic Grid">
         
         <div class="canvas-overlay">
             <div class="absolute w-full top-[7%] bottom-[49%]">
@@ -185,70 +185,58 @@
                     <img src="{% static 'images/image.webp' %}" class="absolute inset-0 w-full h-full object-contain" alt="Top Golden Frame Structure">
 
                     <div class="absolute inset-[16%] top-[20%] z-10 overflow-hidden rounded-[4px]">
-                        <img src="{% static 'mobile/images/1.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-100 transition-opacity duration-1000 ease-in-out" alt="Slide 1">
-                        <img src="{% static 'mobile/images/2.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 2">
-                        <img src="{% static 'mobile/images/5.png' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 3">
-                        <img src="{% static 'mobile/images/6.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 4">
-                        <img src="{% static 'mobile/images/7.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 5">
-                        <img src="{% static 'mobile/images/8.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 6">
-                        <img src="{% static 'mobile/images/9.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 7">
+                        <img src="{% static 'mobile/images/1.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-100 transition-opacity duration-1000 ease-in-out" alt="Slide 1 Showcase Presentation Graphic">
+                        
+                        <img src="{% static 'mobile/images/2.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" loading="lazy" alt="Slide 2 Showcase Presentation Graphic">
+                        <img src="{% static 'mobile/images/5.png' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" loading="lazy" alt="Slide 3 Showcase Presentation Graphic">
+                        <img src="{% static 'mobile/images/6.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" loading="lazy" alt="Slide 4 Showcase Presentation Graphic">
+                        <img src="{% static 'mobile/images/7.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" loading="lazy" alt="Slide 5 Showcase Presentation Graphic">
+                        <img src="{% static 'mobile/images/8.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" loading="lazy" alt="Slide 6 Showcase Presentation Graphic">
+                        <img src="{% static 'mobile/images/9.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" loading="lazy" alt="Slide 7 Showcase Presentation Graphic">
                     </div>
                 </div>
 
                 <div class="absolute bottom-[13%] left-1/2 transform -translate-x-1/2 h-[52%] aspect-video drop-shadow-2xl">
-                    <img src="{% static 'images/youtube.webp' %}" class="absolute inset-0 w-full h-full object-contain z-10" alt="Bottom Golden Frame">
-                    
+                    <img src="{% static 'images/youtube.webp' %}" class="absolute inset-0 w-full h-full object-contain z-10" alt="Bottom Golden Frame border mapping container">
                     <div class="absolute inset-[12.5%] z-20 overflow-hidden bg-black rounded-md pointer-events-none">
                         <iframe 
                             src="https://www.youtube.com/embed/DKffexpK348?autoplay=1&mute=1&end=15&controls=0&modestbranding=1&playsinline=1" 
+                            title="One Love Nation Introductory Theme Video Presentation"
                             class="w-full h-full object-cover" 
                             frameborder="0" 
                             allow="autoplay; encrypted-media">
                         </iframe>
                     </div>
-
-                    <a href="https://youtu.be/DKffexpK348" 
-                       target="_blank" 
-                       class="absolute inset-0 z-30 cursor-pointer"
-                       title="Watch on YouTube">
-                    </a>
+                    <a href="https://youtu.be/DKffexpK348" target="_blank" class="absolute inset-0 z-30 cursor-pointer" title="Watch on YouTube"><span class="sr-only">Open original trailer presentation on YouTube channel stream</span></a>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- GEM SECTION TOP: rows 0–1490px of maingemsection.webp (gems 1–7) -->
     <section class="canvas-section gem-section">
-        <img src="{% static 'mobile/images/maingemsection_top.webp' %}" class="canvas-bg-img" alt="Portals – top">
+        <img src="{% static 'mobile/images/maingemsection_top.webp' %}" class="canvas-bg-img" loading="lazy" alt="Portals Hub Map Matrix – Upper Configuration Set">
         <div class="canvas-overlay">
-            <a href="{% url 'backstory' %}"          id="gem-backstory"  class="gem-btn" title="OLN Backstory"></a>
-            <a href="{% url 'response-to-windrush' %}" id="gem-response" class="gem-btn" title="Response to Windrush"></a>
-            <a href="{% url 'radio-shows' %}"         id="gem-radio"     class="gem-btn" title="OLN Radio Shows"></a>
-            <a href="{% url 'books' %}"               id="gem-books"     class="gem-btn" title="OLN Books"></a>
-            <a href="{% url 'companion_workbooks' %}" id="gem-workbooks" class="gem-btn" title="OLN Companion Workbooks"></a>
-            <a href="{% url 'film_archives' %}"       id="gem-film"      class="gem-btn" title="OLN Film Archives"></a>
-            <a href="{% url 'music' %}"               id="gem-music"     class="gem-btn" title="OLN Music"></a>
+            <a href="{% url 'backstory' %}"          id="gem-backstory"  class="gem-btn" title="OLN Backstory" aria-label="Navigate to OLN Backstory archives"></a>
+            <a href="{% url 'response-to-windrush' %}" id="gem-response" class="gem-btn" title="Response to Windrush" aria-label="Navigate to Response to Windrush section"></a>
+            <a href="{% url 'radio-shows' %}"         id="gem-radio"     class="gem-btn" title="OLN Radio Shows" aria-label="Navigate to OLN Radio Shows hub"></a>
+            <a href="{% url 'books' %}"               id="gem-books"     class="gem-btn" title="OLN Books" aria-label="Navigate to OLN Books marketplace"></a>
+            <a href="{% url 'companion_workbooks' %}" id="gem-workbooks" class="gem-btn" title="OLN Companion Workbooks" aria-label="Navigate to OLN Companion Workbooks gallery"></a>
+            <a href="{% url 'film_archives' %}"       id="gem-film"      class="gem-btn" title="OLN Film Archives" aria-label="Navigate to OLN Film Archives streaming center"></a>
+            <a href="{% url 'music' %}"               id="gem-music"     class="gem-btn" title="OLN Music" aria-label="Navigate to OLN Music streaming portfolio"></a>
         </div>
     </section>
 
-    <!-- GEM SECTION BOTTOM: rows 1490–2800px of maingemsection.webp (gems 8–11) -->
     <section class="canvas-section gem-section">
-        <img src="{% static 'mobile/images/maingemsection_bot.webp' %}" class="canvas-bg-img" alt="Portals – bottom">
+        <img src="{% static 'mobile/images/maingemsection_bot.webp' %}" class="canvas-bg-img" loading="lazy" alt="Portals Hub Map Matrix – Lower Configuration Set">
         <div class="canvas-overlay">
-            <a href="{% url 'photo_gallery' %}" id="gem-gallery"   class="gem-btn" title="OLN Photo Gallery"></a>
-            <a href="{% url 'merangel_art' %}"  id="gem-merangles" class="gem-btn" title="Merangel's Art Gallery"></a>
-            <a href="{% url 'rainbows_end' %}"  id="gem-rainbow"   class="gem-btn" title="Rainbow's End"></a>
-            <a href="{% url 'shop' %}"          id="gem-shop"      class="gem-btn diamond-shop" title="OLN Shop"></a>
+            <a href="{% url 'photo_gallery' %}" id="gem-gallery"   class="gem-btn" title="OLN Photo Gallery" aria-label="Navigate to OLN Photo Gallery collections"></a>
+            <a href="{% url 'merangel_art' %}"  id="gem-merangles" class="gem-btn" title="Merangel's Art Gallery" aria-label="Navigate to Merangel's Art Gallery selection"></a>
+            <a href="{% url 'rainbows_end' %}"  id="gem-rainbow"   class="gem-btn" title="Rainbow's End" aria-label="Navigate to Rainbow's End gateway"></a>
+            <a href="{% url 'shop' %}"          id="gem-shop"      class="gem-btn diamond-shop" title="OLN Shop" aria-label="Navigate to main checkout shop marketplace store"></a>
         </div>
     </section>
 
     <script>
-        // ═══════════════════════════════════════════════════════════════
-        //  GEM HOTSPOT LAYOUT
-        //  Positions .gem-btn overlays as percentages of their section's
-        //  natural image height, so hotspots track the artwork at any
-        //  viewport width.
-        // ═══════════════════════════════════════════════════════════════
         const gemConfigsTop = [
             { id: 'gem-backstory', top: 18.83, height: 9.02 },
             { id: 'gem-response',  top: 30.51, height: 9.02 },
@@ -276,12 +264,6 @@
             });
         }
 
-        // ═══════════════════════════════════════════════════════════════
-        //  MUSIC ENGINE
-        //  Persistence key: sessionStorage 'olnMuted'
-        //    'true'            → user explicitly muted this session; stay silent
-        //    absent / 'false'  → play (or resume) on every main-page display
-        // ═══════════════════════════════════════════════════════════════
         const MAX_VOLUME = 0.40;
         const STORAGE_KEY = 'olnMuted';
         let fadeInterval = null;
@@ -330,13 +312,11 @@
             const musicMute    = document.getElementById('music-mute');
 
             if (!music) return;
-
             musicControl.classList.remove('hidden');
             clearFade();
 
             const muted = isMutedByUser();
             if (musicMute) musicMute.checked = muted;
-
             if (muted) {
                 music.muted = true;
                 music.volume = 0;
@@ -344,7 +324,6 @@
             }
 
             music.muted = false;
-
             let gestureArmed = true;
             const unlock = () => {
                 if (!gestureArmed) return;
@@ -360,7 +339,7 @@
             document.addEventListener('click',    unlock, true);
             document.addEventListener('touchend', unlock, true);
 
-            const attemptPlay = () => {
+            setTimeout(() => {
                 if (isMutedByUser()) return;
                 music.volume = 0;
                 music.play().then(() => {
@@ -369,57 +348,44 @@
                     document.removeEventListener('touchend', unlock, true);
                     fadeIn(music);
                 }).catch(() => {});
-            };
-
-            setTimeout(attemptPlay, 200);
+            }, 200);
         }
 
-        // ═══════════════════════════════════════════════════════════════
-        //  PREFETCHING
-        //  Warms the browser cache for the music page + its key assets
-        //  once the homepage has finished loading, so the nav feels instant.
-        // ═══════════════════════════════════════════════════════════════
         function startPreloading() {
-            // 1. HTML prefetch (browser-level)
             const link = document.createElement('link');
             link.rel  = 'prefetch';
             link.href = '{% url "music" %}';
             document.head.appendChild(link);
 
-            // 2. Prefetch key images
             const images = [
-                "{% static 'images/musicmobilebck.png' %}",
-                "{% static 'mobile/images/thedivinemagicduoep.svg' %}"
+                "{% static 'mobile/images/musicmobilebck.webp' %}",
+                "{% static 'mobile/images/introtext.svg' %}",
+                "{% static 'mobile/images/scrollcontainer.svg' %}", 
+                "{% static 'mobile/images/outershade.svg' %}", 
+                "{% static 'mobile/images/innerspinner.svg' %}", 
+                "{% static 'mobile/images/thedivinemagicduoep.svg' %}" 
             ];
             images.forEach(src => {
                 const img = new Image();
-                img.src = src; // Triggers download + SW caching (see sw.js note)
+                img.src = src;
             });
         }
 
-        // ═══════════════════════════════════════════════════════════════
-        //  SERVICE WORKER REGISTRATION
-        // ═══════════════════════════════════════════════════════════════
         function registerServiceWorker() {
             if (!('serviceWorker' in navigator)) return;
             navigator.serviceWorker.register('/sw.js') 
-                .then(() => console.log('✅ SW registered'))
-                .catch(err => console.log('SW failed:', err));
+                .then(() => console.log('✅ SW active cross-page connection confirmed'))
+                .catch(err => console.log('SW connection error:', err));
         }
 
-        // ═══════════════════════════════════════════════════════════════
-        //  DOM READY — one-time wiring
-        // ═══════════════════════════════════════════════════════════════
         document.addEventListener('DOMContentLoaded', () => {
             const music        = document.getElementById('background-music');
             const musicControl = document.getElementById('music-control');
             const musicMute    = document.getElementById('music-mute');
 
-            // Mute toggle
             if (musicMute) {
                 musicMute.addEventListener('change', () => {
                     if (!music) return;
-
                     if (musicMute.checked) {
                         sessionStorage.setItem(STORAGE_KEY, 'true');
                         fadeOut(music);
@@ -436,7 +402,6 @@
                 });
             }
 
-            // Draggable music control
             if (musicControl) {
                 let isDragging = false;
                 let startX, startY, initialLeft, initialTop;
@@ -475,7 +440,7 @@
                         const newLeft = Math.max(pad, Math.min(initialLeft + dx, window.innerWidth  - musicControl.offsetWidth  - pad));
                         const newTop  = Math.max(pad, Math.min(initialTop  + dy, window.innerHeight - musicControl.offsetHeight - pad));
                         musicControl.style.left = `${newLeft}px`;
-                        musicControl.style.top  = `${newTop}px`;
+                        musicControl.style.top = `${newTop}px`;
                     }
                 };
 
@@ -500,7 +465,6 @@
                 musicControl.addEventListener('touchstart', dragStart, { passive: true });
             }
 
-            // Stop music before navigating away via a gem hotspot
             document.querySelectorAll('.gem-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     sessionStorage.setItem('olnScrollPos', String(window.scrollY));
@@ -511,7 +475,6 @@
                 });
             });
 
-            // Hero carousel
             const slides = document.querySelectorAll('.carousel-item');
             let currentSlide = 0;
             if (slides.length > 0) {
@@ -522,8 +485,6 @@
                 }, 4500);
             }
 
-            // Gem layout: apply once each section's background image has a
-            // known natural size (needed for percentage-based positioning)
             document.querySelectorAll('.gem-section .canvas-bg-img').forEach(img => {
                 if (img.complete && img.naturalHeight > 0) {
                     applyLayouts();
@@ -535,15 +496,10 @@
             registerServiceWorker();
         });
 
-        // ═══════════════════════════════════════════════════════════════
-        //  PAGE-LEVEL EVENT LISTENERS
-        // ═══════════════════════════════════════════════════════════════
         window.addEventListener('pageshow', runAudioEngine);
         window.addEventListener('pageshow', applyLayouts);
         window.addEventListener('resize',   applyLayouts);
 
-        // Prefetch runs last, after the load event, so it never competes
-        // with the initial page render/paint
         window.addEventListener('load', () => {
             setTimeout(startPreloading, 1000);
         });
