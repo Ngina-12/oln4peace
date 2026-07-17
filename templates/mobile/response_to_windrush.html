@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Response to Windrush • One Love Nation</title>
     
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.tailwindcss.com" defer></script>
 
     <style>
         @font-face {
@@ -18,63 +18,55 @@
             margin: 0;
             padding: 0;
             width: 100%;
-            height: 100%;
-            background: #1a0000;
+            /* Use dvh so the background covers the page top to bottom dynamically */
+            min-height: 100vh; 
+            min-height: 100dvh;
+            
+            /* Apply the background image directly to the body */
+            background-color: #1a0000;
+            background-image: url('{% static "mobile/images/responsebackground.avif" %}');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            
             font-family: 'Great Vibes', cursive;
         }
 
-        /* Perspective stage — needed for the 3D page-flip */
+        /* Perspective stage — Flexbox centers the cover with equal padding */
         .book-stage {
             position: relative;
             width: 100%;
             height: 100vh;
             height: 100dvh;
             perspective: 1800px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 3rem; /* Equal padding top, bottom, left, and right */
+            box-sizing: border-box;
             overflow: hidden;
         }
 
-        /* Full-page cover image, fully visible on every viewport,
-           background colour fills any letterboxed space so there's
-           no visible "gap" even though nothing gets cropped */
+        /* Centered cover image sitting on top of the background */
         .cover-img {
+            position: relative;
+            z-index: 10;
             display: block;
-            width: 100%;
-            height: 100vh;
-            height: 100dvh; /* accounts for mobile browser chrome */
+            max-width: 100%;
+            max-height: 100%;
             object-fit: contain;
-            object-position: center;
-            transform-origin: left center;
+            transform-origin: center center; /* Reveal from the center */
             transform-style: preserve-3d;
             backface-visibility: hidden;
-            transition: transform 0.85s cubic-bezier(0.45, 0.05, 0.15, 1), box-shadow 0.85s ease;
-            will-change: transform;
+            transition: transform 0.85s ease-in, opacity 0.85s ease-in;
+            will-change: transform, opacity;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6); /* Adds depth to the standalone cover */
         }
 
-        /* Shadow that sweeps across the page as it lifts and turns,
-           the same trick real page-turn effects use for depth */
-        .flip-shadow {
-            position: fixed;
-            inset: 0;
-            background: linear-gradient(
-                90deg,
-                rgba(0,0,0,0) 0%,
-                rgba(0,0,0,0.55) 55%,
-                rgba(0,0,0,0) 100%
-            );
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.85s ease;
-            z-index: 30;
-        }
-
-        /* --- Flip-in-progress state, toggled via JS --- */
+        /* --- Flip-in-progress state (Only applies to the cover image) --- */
         body.page-flip .cover-img {
-            transform: rotateY(-150deg);
-            box-shadow: -60px 0 90px rgba(0, 0, 0, 0.65);
-        }
-
-        body.page-flip .flip-shadow {
-            opacity: 1;
+            transform: rotateY(-90deg) scale(1.1); /* Flips inward from the center */
+            opacity: 0; /* Turns transparent to see through into the next loading page */
         }
 
         body.page-flip .back-link,
@@ -125,10 +117,9 @@
 <body>
 
     <div class="book-stage">
-        <img src="{% static 'mobile/images/RESPONSETOWINDRUSHcover.svg' %}" alt="Response to Windrush cover" class="cover-img">
+        <!-- The cover page sits centrally as an element, while the background is handled by the body CSS -->
+        <img src="{% static 'mobile/images/responsecover.avif'%}" alt="Response to Windrush cover" class="cover-img">
     </div>
-
-    <div class="flip-shadow"></div>
 
     <a href="/main/" class="back-link">← Back</a>
 
@@ -158,9 +149,10 @@
                 window.location.href = destination;
             };
 
-            // Navigate once the flip transform finishes...
+            // Navigate once the flip/fade transition finishes...
             cover.addEventListener('transitionend', function handler(ev) {
-                if (ev.propertyName !== 'transform') return;
+                // Listen for opacity or transform to finish
+                if (ev.propertyName !== 'transform' && ev.propertyName !== 'opacity') return;
                 cover.removeEventListener('transitionend', handler);
                 goToNextPage();
             });

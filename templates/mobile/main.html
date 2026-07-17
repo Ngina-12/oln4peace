@@ -7,8 +7,9 @@
     <title>One Love Nation • The Adventures</title>
 
     <link rel="preload" href="{% static 'mobile/images/OLN HOMEPAGE.webp' %}" as="image">
+    <link rel="prefetch" href="{% static 'mobile/images/maingemsection_top.webp' %}" as="image">
 
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.tailwindcss.com" defer></script>
 
     <style>
         * {
@@ -60,71 +61,90 @@
             z-index: 1;
         }
 
-        /* ====================== GEM BUTTON GLOW ANIMATION ====================== */
-        @keyframes gemPulse {
-            0%   { box-shadow: 0 0 6px 2px rgba(255, 215, 60, 0.25), inset 0 0 6px rgba(255, 215, 60, 0.08); }
-            50%  { box-shadow: 0 0 18px 6px rgba(255, 215, 60, 0.50), inset 0 0 12px rgba(255, 215, 60, 0.18); }
-            100% { box-shadow: 0 0 6px 2px rgba(255, 215, 60, 0.25), inset 0 0 6px rgba(255, 215, 60, 0.08); }
+        /* ====================== FLEXBOX GEMS LAYOUT ====================== */
+        .gems-parent-container {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-evenly;
+            gap: 0.1%;
+            padding: 29% 0 10% 0; /* Increased top padding to create room for EXPLORE header */
+            z-index: 20;
         }
 
-        @keyframes shopPulse {
-            0%   { box-shadow: 0 0 8px 3px rgba(220, 240, 255, 0.20); }
-            50%  { box-shadow: 0 0 22px 8px rgba(220, 240, 255, 0.45); }
-            100% { box-shadow: 0 0 8px 3px rgba(220, 240, 255, 0.20); }
+        .gem-child {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 36%;
+            flex: 1 1 0; /* Consistent size for all standard gems */
+            min-height: 0; /* Allows shrinking within flex container */
+        }
+
+        .gem-child.diamond-child {
+            width: 50%;
+            flex: 1.5 1 0; /* Gives extra room for the last diamond shaped gem */
         }
         
-        /* ====================== HOTSPOT NAV BUTTONS ====================== */
+        /* ====================== HOTSPOT NAV BUTTONS (Relaxed State) ====================== */
         .gem-btn {
-            position: absolute;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 36%;
-            border-radius: 9999px;
+            position: relative;
+            width: 100%;
+            aspect-ratio: 129.59 / 62.75; /* Constant locked box for every standard gem */
+            display: flex;
+            align-items: center;
+            justify-content: center;
             text-decoration: none;
             cursor: pointer;
-            z-index: 20;
             background: rgba(255, 255, 255, 0.0);
-            animation: gemPulse 3s ease-in-out infinite;
-            transition: background-color 0.2s ease, transform 0.2s ease;
+            overflow: visible; /* lets scaled artwork breathe past the box edge */
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
+        .gem-btn img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transform-origin: center;
+            /* --gem-scale lets individual SVGs be visually enlarged without changing the box */
+            transform: scale(var(--gem-scale, 1));
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease, opacity 0.3s ease;
+            opacity: 0.95;
+        }
+
+        /* Relaxed hover: soft lift + gentle golden bloom, no jarring pop */
         .gem-btn:hover {
-            background-color: rgba(255, 215, 0, 0.10);
-            box-shadow: 0 0 22px 8px rgba(255, 215, 60, 0.55), inset 0 0 14px rgba(255, 215, 60, 0.25);
-            transform: translateX(-50%) scale(1.03);
-            animation: none;
+            transform: translateY(-4%);
+        }
+
+        .gem-btn:hover img {
+            transform: scale(calc(var(--gem-scale, 1) * 1.07));
+            filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.35)) drop-shadow(0 0 20px rgba(255, 214, 130, 0.5));
+            opacity: 1;
         }
 
         .gem-btn:active {
-            transform: translateX(-50%) scale(0.98);
-            animation: none;
+            transform: translateY(-1%) scale(0.97);
         }
 
-        #gem-backstory { animation-delay: 0s;    }
-        #gem-response  { animation-delay: 0.9s; }
-        #gem-radio     { animation-delay: 0.18s; }
-        #gem-books     { animation-delay: 0.27s; }
-        #gem-workbooks { animation-delay: 0.36s; }
-        #gem-film      { animation-delay: 0.45s; }
-        #gem-music     { animation-delay: 0.54s; }
-        #gem-gallery   { animation-delay: 1.03s; }
-        #gem-merangles { animation-delay: 1.12s; }
-        #gem-rainbow   { animation-delay: 1.21s; }
+        .gem-btn:active img {
+            transform: scale(calc(var(--gem-scale, 1) * 1.02));
+        }
 
         .gem-btn.diamond-shop {
-            width: 50%;
+            aspect-ratio: auto; /* Diamond keeps its own shape, independent of the standard gem ratio */
+            height: 100%;
             border-radius: 0;
             clip-path: polygon(50% 0%, 100% 38%, 50% 100%, 0% 38%);
-            animation: shopPulse 3s ease-in-out infinite;
-            animation-delay: 2.7s;
-        }
-        
-        .gem-btn.diamond-shop:hover {
-            background-color: rgba(255, 255, 255, 0.10);
-            box-shadow: 0 0 24px 10px rgba(220, 240, 255, 0.55);
-            animation: none;
         }
 
+        .gem-btn.diamond-shop:hover img {
+            filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.3)) drop-shadow(0 0 20px rgba(220, 240, 255, 0.55));
+        }
+
+        /* ====================== MUSIC CONTROL ====================== */
         #music-control {
             position: fixed;
             bottom: 20px;
@@ -213,57 +233,85 @@
         </div>
     </section>
 
-    <section class="canvas-section gem-section">
-        <img src="{% static 'mobile/images/maingemsection_top.webp' %}" class="canvas-bg-img" loading="lazy" alt="Portals Hub Map Matrix – Upper Configuration Set">
-        <div class="canvas-overlay">
-            <a href="{% url 'backstory' %}"          id="gem-backstory"  class="gem-btn" title="OLN Backstory" aria-label="Navigate to OLN Backstory archives"></a>
-            <a href="{% url 'response-to-windrush' %}" id="gem-response" class="gem-btn" title="Response to Windrush" aria-label="Navigate to Response to Windrush section"></a>
-            <a href="{% url 'radio-shows' %}"         id="gem-radio"     class="gem-btn" title="OLN Radio Shows" aria-label="Navigate to OLN Radio Shows hub"></a>
-            <a href="{% url 'books' %}"               id="gem-books"     class="gem-btn" title="OLN Books" aria-label="Navigate to OLN Books marketplace"></a>
-            <a href="{% url 'companion_workbooks' %}" id="gem-workbooks" class="gem-btn" title="OLN Companion Workbooks" aria-label="Navigate to OLN Companion Workbooks gallery"></a>
-            <a href="{% url 'film_archives' %}"       id="gem-film"      class="gem-btn" title="OLN Film Archives" aria-label="Navigate to OLN Film Archives streaming center"></a>
-            <a href="{% url 'music' %}"               id="gem-music"     class="gem-btn" title="OLN Music" aria-label="Navigate to OLN Music streaming portfolio"></a>
-        </div>
-    </section>
+    <section class="canvas-section gem-section relative">
+        <div class="flex flex-col w-full relative">
+            <img src="{% static 'mobile/images/Gembackground.avif' %}" class="w-full h-auto block" alt="Portals Section">
+            
+            <div class="absolute top-[1%] w-full flex justify-center items-center z-30 pointer-events-none">
+                <img src="{% static 'mobile/images/Portalheader.svg' %}" class="w-[95%] max-w-sm h-auto" alt="Explore Portals Header">
+            </div>
 
-    <section class="canvas-section gem-section">
-        <img src="{% static 'mobile/images/maingemsection_bot.webp' %}" class="canvas-bg-img" loading="lazy" alt="Portals Hub Map Matrix – Lower Configuration Set">
-        <div class="canvas-overlay">
-            <a href="{% url 'photo_gallery' %}" id="gem-gallery"   class="gem-btn" title="OLN Photo Gallery" aria-label="Navigate to OLN Photo Gallery collections"></a>
-            <a href="{% url 'merangel_art' %}"  id="gem-merangles" class="gem-btn" title="Merangel's Art Gallery" aria-label="Navigate to Merangel's Art Gallery selection"></a>
-            <a href="{% url 'rainbows_end' %}"  id="gem-rainbow"   class="gem-btn" title="Rainbow's End" aria-label="Navigate to Rainbow's End gateway"></a>
-            <a href="{% url 'shop' %}"          id="gem-shop"      class="gem-btn diamond-shop" title="OLN Shop" aria-label="Navigate to main checkout shop marketplace store"></a>
+            <div class="gems-parent-container">
+                <div class="gem-child">
+                    <a href="{% url 'backstory' %}" id="gem-backstory" class="gem-btn" title="OLN Backstory" aria-label="Navigate to OLN Backstory archives">
+                        <img src="{% static 'mobile/images/backstorygem.svg' %}" loading="lazy" alt="Backstory Gem" style="--gem-scale: 1.10;">
+                    </a>
+                </div>
+
+                <div class="gem-child">
+                    <a href="{% url 'response-to-windrush' %}" id="gem-response" class="gem-btn" title="Response to Windrush" aria-label="Navigate to Response to Windrush section">
+                        <img src="{% static 'mobile/images/responsegem.svg' %}" loading="lazy" alt="Response to Windrush Gem" style="--gem-scale: 1.26;">
+                    </a>
+                </div>
+
+                <div class="gem-child">
+                    <a href="{% url 'radio-shows' %}" id="gem-radio" class="gem-btn" title="OLN Radio Shows" aria-label="Navigate to OLN Radio Shows hub">
+                        <img src="{% static 'mobile/images/radioshowsgem.svg' %}" loading="lazy" alt="Radio Shows Gem" style="--gem-scale: 1.1;">
+                    </a>
+                </div>
+
+                <div class="gem-child">
+                    <a href="{% url 'books' %}" id="gem-books" class="gem-btn" title="OLN Books" aria-label="Navigate to OLN Books marketplace">
+                        <img src="{% static 'mobile/images/booksgem.svg' %}" loading="lazy" alt="Books Gem" style="--gem-scale: 1.11;">
+                    </a>
+                </div>
+
+                <div class="gem-child">
+                    <a href="{% url 'companion_workbooks' %}" id="gem-workbooks" class="gem-btn" title="OLN Companion Workbooks" aria-label="Navigate to OLN Companion Workbooks gallery">
+                        <img src="{% static 'mobile/images/companionworkbooksgem.svg' %}" loading="lazy" alt="Workbooks Gem">
+                    </a>
+                </div>
+
+                <div class="gem-child">
+                    <a href="{% url 'film_archives' %}" id="gem-film" class="gem-btn" title="OLN Film Archives" aria-label="Navigate to OLN Film Archives streaming center">
+                        <img src="{% static 'mobile/images/filmgem.svg' %}" loading="lazy" alt="Film Archives Gem">
+                    </a>
+                </div>
+
+                <div class="gem-child">
+                    <a href="{% url 'music' %}" id="gem-music" class="gem-btn" title="OLN Music" aria-label="Navigate to OLN Music streaming portfolio">
+                        <img src="{% static 'mobile/images/musicgem.svg' %}" loading="lazy" alt="Music Gem">
+                    </a>
+                </div>
+
+                <div class="gem-child">
+                    <a href="{% url 'photo_gallery' %}" id="gem-gallery" class="gem-btn" title="OLN Photo Gallery" aria-label="Navigate to OLN Photo Gallery collections">
+                        <img src="{% static 'mobile/images/photogallerygem.svg' %}" loading="lazy" alt="Photo Gallery Gem">
+                    </a>
+                </div>
+
+                <div class="gem-child">
+                    <a href="{% url 'merangel_art' %}" id="gem-merangles" class="gem-btn" title="Merangel's Art Gallery" aria-label="Navigate to Merangel's Art Gallery selection">
+                        <img src="{% static 'mobile/images/meranglegem.svg' %}" loading="lazy" alt="Merangel's Art Gallery Gem">
+                    </a>
+                </div>
+
+                <div class="gem-child">
+                    <a href="{% url 'rainbows_end' %}" id="gem-rainbow" class="gem-btn" title="Rainbow's End" aria-label="Navigate to Rainbow's End gateway">
+                        <img src="{% static 'mobile/images/rainbowsendgem.svg' %}" loading="lazy" alt="Rainbow's End Gem">
+                    </a>
+                </div>
+
+                <div class="gem-child diamond-child">
+                    <a href="{% url 'shop' %}" id="gem-shop" class="gem-btn diamond-shop" title="OLN Shop" aria-label="Navigate to main checkout shop marketplace store">
+                        <img src="{% static 'mobile/images/shopgem.svg' %}" loading="lazy" alt="Shop Diamond Gem" style="width: 100%; height: 100%;">
+                    </a>
+                </div>
+            </div>
         </div>
     </section>
 
     <script>
-        const gemConfigsTop = [
-            { id: 'gem-backstory', top: 18.83, height: 9.02 },
-            { id: 'gem-response',  top: 30.51, height: 9.02 },
-            { id: 'gem-radio',     top: 43.49, height: 9.02 },
-            { id: 'gem-books',     top: 54.34, height: 9.02 },
-            { id: 'gem-workbooks', top: 66.40, height: 9.02 },
-            { id: 'gem-film',      top: 79.05, height: 9.02 },
-            { id: 'gem-music',     top: 90.70, height: 9.02 },
-        ];
-
-        const gemConfigsBot = [
-            { id: 'gem-gallery',   top:  2.40, height: 10.26 },
-            { id: 'gem-merangles', top: 15.65, height: 10.26 },
-            { id: 'gem-rainbow',   top: 29.90, height: 10.26 },
-            { id: 'gem-shop',      top: 44.85, height: 27.79 },
-        ];
-
-        function applyLayouts() {
-            [...gemConfigsTop, ...gemConfigsBot].forEach(config => {
-                const el = document.getElementById(config.id);
-                if (el) {
-                    el.style.top    = `${config.top}%`;
-                    el.style.height = `${config.height}%`;
-                }
-            });
-        }
-
         const MAX_VOLUME = 0.40;
         const STORAGE_KEY = 'olnMuted';
         let fadeInterval = null;
@@ -485,20 +533,10 @@
                 }, 4500);
             }
 
-            document.querySelectorAll('.gem-section .canvas-bg-img').forEach(img => {
-                if (img.complete && img.naturalHeight > 0) {
-                    applyLayouts();
-                } else {
-                    img.addEventListener('load', applyLayouts, { once: true });
-                }
-            });
-
             registerServiceWorker();
         });
 
         window.addEventListener('pageshow', runAudioEngine);
-        window.addEventListener('pageshow', applyLayouts);
-        window.addEventListener('resize',   applyLayouts);
 
         window.addEventListener('load', () => {
             setTimeout(startPreloading, 1000);

@@ -3,50 +3,245 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Response to Windrush • YouTube Poems</title>
-    <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --gold: #f0c14b;
+            --gold-deep: #d4a437;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+        }
+
         body {
-            /* Using response_to_windushyoutube.svg as the background */
-            background: url('{% static "mobile/images/response_to_windushyoutube.webp" %}') center/cover fixed;
-            min-height: 100vh;
+            position: relative;
+            min-height: 100dvh;
+            width: 100%;
+            background: url('{% static "mobile/images/responseyoutubebackground.svg" %}') center center / cover no-repeat fixed;
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
             align-items: center;
-            margin: 0;
-            padding: 4rem 1rem;
-			transform: scale(0.65);
+            overflow-x: hidden;
         }
 
-        .cursive-title {
-            font-family: 'Great Vibes', cursive;
-            text-shadow: 2px 2px 0px #000;
+        /* ---------- Top Hero ---------- */
+        .hero {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 2dvh;
         }
 
-        /* Subtle Button Styling */
+        .hero__header {
+            width: 62vw;
+            max-width: 340px;
+            height: auto;
+            display: block;
+        }
+
+        .hero__title {
+            width: 78vw;
+            max-width: 420px;
+            height: auto;
+            display: block;
+            margin-top: 0.5dvh;
+        }
+
+        .hero__collection {
+            margin: 0.8dvh 0 0;
+            font-family: Georgia, 'Times New Roman', serif;
+            font-weight: 700;
+            letter-spacing: 0.28em;
+            text-transform: uppercase;
+            font-size: clamp(0.85rem, 3.4vw, 1.15rem);
+            color: var(--gold);
+            text-shadow: 1px 1px 0 #000, 0 0 10px rgba(240, 193, 75, 0.35);
+        }
+
+        /* ---------- Telly Flex Container ---------- */
+        .telly-flex {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6vw 5vw; /* Increased horizontal gap for more left/right breathing room */
+            width: 92vw; /* Slightly wider container */
+            max-width: 520px;
+            margin: 4dvh auto 0;
+            padding: 0 4vw; /* Extra left/right padding relative to screen edges */
+        }
+
+        .telly-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1 1 calc(50% - 6vw); /* Responsive flex children */
+            min-width: 140px;
+            text-decoration: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .telly-group__inner {
+            position: relative;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .telly-card__frame {
+            width: 100%;
+            height: auto;
+            display: block;
+            filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.5));
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .telly-card__label {
+            width: 88%;
+            height: auto;
+            display: block;
+            margin-top: 1dvh;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+        }
+
+        /* Animations */
+        @keyframes popOut {
+            0% {
+                transform: scale(0.6) translateY(30px);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.15) translateY(-10px);
+            }
+            100% {
+                transform: scale(1) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(-3deg); }
+            50% { transform: rotate(3deg); }
+        }
+
+        @keyframes bounceIn {
+            0% {
+                transform: scale(0.3) rotate(-15deg);
+                opacity: 0;
+            }
+            60% {
+                transform: scale(1.1) rotate(8deg);
+            }
+            100% {
+                transform: scale(1) rotate(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { filter: drop-shadow(0 8px 16px rgba(240, 193, 75, 0.4)); }
+            50% { filter: drop-shadow(0 8px 24px rgba(240, 193, 75, 0.8)); }
+        }
+
+        /* Specific animations per telly */
+        .telly-group:nth-child(1) .telly-card__frame {
+            animation: popOut 0.9s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+            animation-delay: 300ms;
+        }
+
+        .telly-group:nth-child(2) .telly-card__frame {
+            animation: wiggle 0.8s ease-in-out 3 alternate, glowPulse 2.5s ease-in-out infinite;
+            animation-delay: 600ms, 1200ms;
+        }
+
+        .telly-group:nth-child(3) .telly-card__frame {
+            animation: bounceIn 1.1s cubic-bezier(0.68, -0.55, 0.265, 1.55) both;
+            animation-delay: 900ms;
+        }
+
+        .telly-group:nth-child(4) .telly-card__frame {
+            animation: popOut 1s ease-out both, glowPulse 3s ease-in-out infinite;
+            animation-delay: 400ms, 1400ms;
+        }
+
+        .telly-group:hover .telly-card__frame,
+        .telly-group:focus .telly-card__frame {
+            transform: scale(1.08) !important;
+        }
+
+        /* ---------- Footer ---------- */
+        footer.next-page {
+            margin-top: auto;
+            padding: 4dvh 0 1dvh;
+        }
+
         .btn-subtle {
-            color: rgba(0, 0, 0, 0.4);
-            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            color: rgba(255, 255, 255, 0.55);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.25);
             transition: all 0.3s ease;
-            font-size: 0.9rem;
+            font-size: 0.85rem;
             letter-spacing: 0.1em;
             text-transform: uppercase;
             text-decoration: none;
+            font-family: Georgia, serif;
         }
 
         .btn-subtle:hover {
-            color: rgba(0, 0, 0, 0.8);
-            border-bottom: 1px solid rgba(0, 0, 0, 0.5);
+            color: rgba(255, 255, 255, 0.9);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.6);
         }
     </style>
 </head>
 <body>
-    
-     <!-- Subtle Next Page Button[cite: 1] -->
-    <footer class="mt-auto">
+
+    <!-- Top Hero: header pinned near the top, title below it -->
+    <section class="hero">
+        <img class="hero__header" src="{% static 'mobile/images/responseyoutubeheader.svg' %}" alt="">
+        <img class="hero__title" src="{% static 'mobile/images/responseyoutubetitle.svg' %}" alt="Response to Windrush">
+    </section>
+
+    <!-- Flex-based Telly Groups -->
+    <div class="telly-flex">
+        <a class="telly-group" href="#" aria-label="Response to Windrush">
+            <div class="telly-group__inner">
+                <img class="telly-card__frame" src="{% static 'mobile/images/responsetowindrushyoutubetelly.svg' %}" alt="Response to Windrush">
+                <img class="telly-card__label" src="{% static 'mobile/images/responsetowindrushyoutubetellytitle.svg' %}" alt="Response to Windrush">
+            </div>
+        </a>
+
+        <a class="telly-group" href="#" aria-label="One Love Nation">
+            <div class="telly-group__inner">
+                <img class="telly-card__frame" src="{% static 'mobile/images/onelovenationyoutubetelly.svg' %}" alt="One Love Nation">
+                <img class="telly-card__label" src="{% static 'mobile/images/onelovenationyoutubetellytitle.svg' %}" alt="One Love Nation">
+            </div>
+        </a>
+
+        <a class="telly-group" href="#" aria-label="The New Earth Season">
+            <div class="telly-group__inner">
+                <img class="telly-card__frame" src="{% static 'mobile/images/thenewearthsseasonyoutubetelly.svg' %}" alt="The New Earth Season">
+                <img class="telly-card__label" src="{% static 'mobile/images/thenewearthsseasonyoutubetellytitle.svg' %}" alt="The New Earth Season">
+            </div>
+        </a>
+
+        <a class="telly-group" href="#" aria-label="Bridie's Love Bomb">
+            <div class="telly-group__inner">
+                <img class="telly-card__frame" src="{% static 'mobile/images/bridieslovebombyoutubetelly.svg' %}" alt="Bridie's Love Bomb">
+                <img class="telly-card__label" src="{% static 'mobile/images/bridieslovebombyoutubetellytitle.svg' %}" alt="Bridie's Love Bomb">
+            </div>
+        </a>
+    </div>
+
+    <!-- Subtle Next Page Button -->
+    <footer class="next-page">
         <a href="/response-to-windrush-index/" class="btn-subtle">
             Next Page —&gt;
         </a>

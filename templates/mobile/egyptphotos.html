@@ -142,7 +142,7 @@
             position: relative;
             max-height: 100%;
             max-width: 100%;
-            border-radius: 24px;
+            border-radius: 1px;
             overflow: hidden;
             background: rgba(255,255,255,0.03);
             border: 1px solid rgba(255,255,255,0.08);
@@ -260,10 +260,8 @@
                 style="top: 0%; height: 63.6%;" aria-label="View Luxor market and street photos"></button>
     </div>
 
-    <!-- Modern Photo Viewer -->
     <div id="photoViewOverlay" role="dialog" aria-modal="true" aria-label="Photo viewer">
         <div class="photo-view-inner">
-            <!-- Minimal modern header -->
             <div class="photo-view-header">
                 <div class="header-meta">
                     <h2 id="photoViewTitle" class="header-title"></h2>
@@ -286,235 +284,223 @@
         </div>
     </div>
 
-    <script>
-        const overlay = document.getElementById('photoViewOverlay');
-        const titleEl = document.getElementById('photoViewTitle');
-        const countEl = document.getElementById('photoViewCount');
-        const closeBtn = document.getElementById('photoViewClose');
-        const carouselTrack = document.getElementById('carouselTrack');
-        const dotsWrapper = document.getElementById('dotsWrapper');
-        const dotsTrack = document.getElementById('dotsTrack');
+<script>
+    const overlay = document.getElementById('photoViewOverlay');
+    const titleEl = document.getElementById('photoViewTitle');
+    const countEl = document.getElementById('photoViewCount');
+    const closeBtn = document.getElementById('photoViewClose');
+    const carouselTrack = document.getElementById('carouselTrack');
+    const dotsWrapper = document.getElementById('dotsWrapper');
+    const dotsTrack = document.getElementById('dotsTrack');
 
-        let currentPhotos = [];
-        let currentIndex = 0;
-        let isDragging = false;
-        let startX = 0;
-        let currentTranslate = 0;
-        let prevTranslate = 0;
+    let currentPhotos = [];
+    let currentIndex = 0;
+    let isDragging = false;
+    let startX = 0;
+    let currentTranslate = 0;
+    let prevTranslate = 0;
 
-        const DOT_SLOT = 12; // px width per dot slot, must match CSS
+    const DOT_SLOT = 12;
+    const CATEGORY = 'egypt';
 
-        // Global gallery: fetched once, cached, then "pivoted" per hotspot click
-        let allPhotos = null;
-        let isFetchingGallery = false;
+    let allPhotos = null;
+    let isFetchingGallery = false;
 
-        // Map location -> display title, built from the hotspots already on the page
-        const locationTitles = {};
-        document.querySelectorAll('.hotspot').forEach((h) => {
-            if (!(h.dataset.location in locationTitles)) {
-                locationTitles[h.dataset.location] = h.dataset.title;
-            }
+    const locationTitles = {};
+    document.querySelectorAll('.hotspot').forEach((h) => {
+        if (!(h.dataset.location in locationTitles)) {
+            locationTitles[h.dataset.location] = h.dataset.title;
+        }
+    });
+
+    function openPhotoView(title) {
+        titleEl.textContent = title;
+        countEl.textContent = '';
+        carouselTrack.innerHTML = '';
+        dotsTrack.innerHTML = '';
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closePhotoView() {
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+        currentPhotos = [];
+        currentIndex = 0;
+    }
+
+    function renderCarousel(photos, startIndex = 0) {
+        currentPhotos = photos;
+        currentIndex = Math.max(0, Math.min(startIndex, photos.length - 1));
+        carouselTrack.innerHTML = '';
+
+        photos.forEach((photo, index) => {
+            const slide = document.createElement('div');
+            slide.className = 'carousel-slide';
+            slide.innerHTML = `
+                <div class="photo-card">
+                    <img src="${photo.url}" alt="${photo.title || ''}" loading="${index === currentIndex ? 'eager' : 'lazy'}">
+                </div>
+            `;
+            carouselTrack.appendChild(slide);
         });
 
-        function openPhotoView(title) {
-            titleEl.textContent = title;
-            countEl.textContent = '';
-            carouselTrack.innerHTML = '';
-            dotsTrack.innerHTML = '';
-            overlay.classList.add('open');
-            document.body.style.overflow = 'hidden';
-        }
+        dotsTrack.innerHTML = photos.map((_, i) => `
+            <span class="dot-slot" data-index="${i}"><span class="dot"></span></span>
+        `).join('');
+        dotsWrapper.style.display = photos.length > 1 ? 'block' : 'none';
 
-        function closePhotoView() {
-            overlay.classList.remove('open');
-            document.body.style.overflow = '';
-            currentPhotos = [];
-            currentIndex = 0;
-        }
-
-        function renderCarousel(photos, startIndex = 0) {
-            currentPhotos = photos;
-            currentIndex = Math.max(0, Math.min(startIndex, photos.length - 1));
-            carouselTrack.innerHTML = '';
-
-            photos.forEach((photo, index) => {
-                const slide = document.createElement('div');
-                slide.className = 'carousel-slide';
-                slide.innerHTML = `
-                    <div class="photo-card">
-                        <img src="${photo.url}" alt="${photo.title || ''}" loading="${index === currentIndex ? 'eager' : 'lazy'}">
-                    </div>
-                `;
-                carouselTrack.appendChild(slide);
-            });
-
-            // Build sliding dot scrollbar (Instagram style)
-            dotsTrack.innerHTML = photos.map((_, i) => `
-                <span class="dot-slot" data-index="${i}"><span class="dot"></span></span>
-            `).join('');
-            dotsWrapper.style.display = photos.length > 1 ? 'block' : 'none';
-
-            document.querySelectorAll('.dot-slot').forEach(slot => {
-                slot.addEventListener('click', () => {
-                    currentIndex = parseInt(slot.dataset.index);
-                    updateCarouselPosition();
-                });
-            });
-
-            // Jump straight to the pivot photo with no slide animation,
-            // then re-enable smooth transitions for subsequent navigation.
-            carouselTrack.style.transition = 'none';
-            updateCarouselPosition();
-            requestAnimationFrame(() => {
-                carouselTrack.style.transition = 'transform 0.4s cubic-bezier(0.32, 0.72, 0, 1)';
-            });
-        }
-
-        function updateCarouselPosition() {
-            currentTranslate = -currentIndex * 100;
-            prevTranslate = currentTranslate;
-            carouselTrack.style.transform = `translateX(${currentTranslate}%)`;
-
-            const activePhoto = currentPhotos[currentIndex];
-            if (activePhoto && locationTitles[activePhoto.location]) {
-                titleEl.textContent = locationTitles[activePhoto.location];
-            }
-
-            if (countEl) {
-                countEl.textContent = currentPhotos.length ? `${currentIndex + 1} of ${currentPhotos.length}` : '';
-            }
-
-            updateDots();
-        }
-
-        function updateDots() {
-            const slots = document.querySelectorAll('.dot-slot');
-            slots.forEach((slot, i) => {
-                const distance = Math.abs(i - currentIndex);
-                slot.classList.remove('active', 'mid', 'small', 'tiny');
-                if (distance === 0) slot.classList.add('active');
-                else if (distance === 1) { /* normal size */ }
-                else if (distance === 2) slot.classList.add('mid');
-                else if (distance === 3) slot.classList.add('small');
-                else slot.classList.add('tiny');
-            });
-
-            const wrapperWidth = dotsWrapper.clientWidth || 84;
-            const totalWidth = currentPhotos.length * DOT_SLOT;
-            let target = -(currentIndex * DOT_SLOT) + (wrapperWidth / 2 - DOT_SLOT / 2);
-            const minTranslate = Math.min(0, wrapperWidth - totalWidth);
-            target = Math.max(minTranslate, Math.min(0, target));
-            dotsTrack.style.transform = `translateX(${target}px)`;
-        }
-
-        function goToNext() {
-            if (currentIndex < currentPhotos.length - 1) {
-                currentIndex++;
+        document.querySelectorAll('.dot-slot').forEach(slot => {
+            slot.addEventListener('click', () => {
+                currentIndex = parseInt(slot.dataset.index);
                 updateCarouselPosition();
-            }
-        }
-
-        function goToPrev() {
-            if (currentIndex > 0) {
-                currentIndex--;
-                updateCarouselPosition();
-            }
-        }
-
-        // Event Listeners
-        closeBtn.addEventListener('click', closePhotoView);
-        overlay.addEventListener('click', (e) => {
-            if (e.target === overlay) closePhotoView();
-        });
-        document.addEventListener('keydown', (e) => {
-            if (!overlay.classList.contains('open')) return;
-            if (e.key === 'Escape') closePhotoView();
-            if (e.key === 'ArrowRight') goToNext();
-            if (e.key === 'ArrowLeft') goToPrev();
+            });
         });
 
-        // Touch / Swipe support
-        carouselTrack.addEventListener('touchstart', (e) => {
-            isDragging = true;
-            startX = e.touches[0].clientX;
-        });
-
-        carouselTrack.addEventListener('touchmove', (e) => {
-            if (!isDragging) return;
-            const currentX = e.touches[0].clientX;
-            const diff = currentX - startX;
-            const move = prevTranslate + (diff / window.innerWidth * 100);
-            carouselTrack.style.transition = 'none';
-            carouselTrack.style.transform = `translateX(${move}%)`;
-        });
-
-        carouselTrack.addEventListener('touchend', (e) => {
-            if (!isDragging) return;
-            isDragging = false;
+        carouselTrack.style.transition = 'none';
+        updateCarouselPosition();
+        requestAnimationFrame(() => {
             carouselTrack.style.transition = 'transform 0.4s cubic-bezier(0.32, 0.72, 0, 1)';
+        });
+    }
 
-            const movedBy = parseFloat(carouselTrack.style.transform.replace('translateX(', '').replace('%)', '')) - prevTranslate;
+    function updateCarouselPosition() {
+        currentTranslate = -currentIndex * 100;
+        prevTranslate = currentTranslate;
+        carouselTrack.style.transform = `translateX(${currentTranslate}%)`;
 
-            if (movedBy < -15 && currentIndex < currentPhotos.length - 1) {
-                currentIndex++;
-            } else if (movedBy > 15 && currentIndex > 0) {
-                currentIndex--;
-            }
+        const activePhoto = currentPhotos[currentIndex];
+        if (activePhoto && locationTitles[activePhoto.location]) {
+            titleEl.textContent = locationTitles[activePhoto.location];
+        }
 
-            updateCarouselPosition();
+        if (countEl) {
+            countEl.textContent = currentPhotos.length ? `${currentIndex + 1} of ${currentPhotos.length}` : '';
+        }
+
+        updateDots();
+    }
+
+    function updateDots() {
+        const slots = document.querySelectorAll('.dot-slot');
+        slots.forEach((slot, i) => {
+            const distance = Math.abs(i - currentIndex);
+            slot.classList.remove('active', 'mid', 'small', 'tiny');
+            if (distance === 0) slot.classList.add('active');
+            else if (distance === 1) { /* normal size */ }
+            else if (distance === 2) slot.classList.add('mid');
+            else if (distance === 3) slot.classList.add('small');
+            else slot.classList.add('tiny');
         });
 
-        // Hotspot handlers — fetch the full ordered gallery once, cache it,
-        // then pivot the carousel to start at the clicked location. Swiping
-        // continues seamlessly into the neighboring locations on either side.
-        document.querySelectorAll('.hotspot').forEach((hotspot) => {
-            hotspot.addEventListener('click', async () => {
-                const location = hotspot.dataset.location;
-                const title = hotspot.dataset.title;
-                openPhotoView(title);
+        const wrapperWidth = dotsWrapper.clientWidth || 84;
+        const totalWidth = currentPhotos.length * DOT_SLOT;
+        let target = -(currentIndex * DOT_SLOT) + (wrapperWidth / 2 - DOT_SLOT / 2);
+        const minTranslate = Math.min(0, wrapperWidth - totalWidth);
+        target = Math.max(minTranslate, Math.min(0, target));
+        dotsTrack.style.transform = `translateX(${target}px)`;
+    }
 
-                try {
-                    if (!allPhotos) {
-                        if (isFetchingGallery) return;
-                        isFetchingGallery = true;
-                        carouselTrack.innerHTML = `
-                            <div class="flex items-center justify-center h-full text-white/50 text-base">
-                                Loading gallery…
-                            </div>
-                        `;
+    function goToNext() {
+        if (currentIndex < currentPhotos.length - 1) {
+            currentIndex++;
+            updateCarouselPosition();
+        }
+    }
 
-                        const response = await fetch(`/api/gallery-photos/egypt/red-sea/`);
-                        if (!response.ok) throw new Error('Request failed');
-                        const data = await response.json();
-                        allPhotos = data.photos || data || [];
-                        isFetchingGallery = false;
-                    }
+    function goToPrev() {
+        if (currentIndex > 0) {
+            currentIndex--;
+            updateCarouselPosition();
+        }
+    }
 
-                    if (!allPhotos.length) {
-                        carouselTrack.innerHTML = `
-                            <div class="flex items-center justify-center h-full text-white/60 text-xl">
-                                No full-size photos have been tagged yet.<br>Check back soon!
-                            </div>
-                        `;
-                        return;
-                    }
+    closeBtn.addEventListener('click', closePhotoView);
+    overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) closePhotoView();
+    });
+    document.addEventListener('keydown', (e) => {
+        if (!overlay.classList.contains('open')) return;
+        if (e.key === 'Escape') closePhotoView();
+        if (e.key === 'ArrowRight') goToNext();
+        if (e.key === 'ArrowLeft') goToPrev();
+    });
 
-                    // Pivot: jump straight to the first photo belonging to the clicked
-                    // location, with every other location's photos loaded around it
-                    // in their natural on-page order (before and after).
-                    const pivotIndex = allPhotos.findIndex(p => p.location === location);
-                    renderCarousel(allPhotos, pivotIndex !== -1 ? pivotIndex : 0);
-                } catch (err) {
-                    isFetchingGallery = false;
-                    allPhotos = null; // allow retry on next click
+    carouselTrack.addEventListener('touchstart', (e) => {
+        isDragging = true;
+        startX = e.touches[0].clientX;
+    });
+
+    carouselTrack.addEventListener('touchmove', (e) => {
+        if (!isDragging) return;
+        const currentX = e.touches[0].clientX;
+        const diff = currentX - startX;
+        const move = prevTranslate + (diff / window.innerWidth * 100);
+        carouselTrack.style.transition = 'none';
+        carouselTrack.style.transform = `translateX(${move}%)`;
+    });
+
+    carouselTrack.addEventListener('touchend', (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        carouselTrack.style.transition = 'transform 0.4s cubic-bezier(0.32, 0.72, 0, 1)';
+
+        const movedBy = parseFloat(carouselTrack.style.transform.replace('translateX(', '').replace('%)', '')) - prevTranslate;
+
+        if (movedBy < -15 && currentIndex < currentPhotos.length - 1) {
+            currentIndex++;
+        } else if (movedBy > 15 && currentIndex > 0) {
+            currentIndex--;
+        }
+
+        updateCarouselPosition();
+    });
+
+    document.querySelectorAll('.hotspot').forEach((hotspot) => {
+        hotspot.addEventListener('click', async () => {
+            const location = hotspot.dataset.location;
+            const title = hotspot.dataset.title;
+            openPhotoView(title);
+
+            try {
+                if (!allPhotos) {
+                    if (isFetchingGallery) return;
+                    isFetchingGallery = true;
                     carouselTrack.innerHTML = `
-                        <div class="flex items-center justify-center h-full text-red-300 text-xl">
-                            Something went wrong loading these photos.<br>Please try again.
+                        <div class="flex items-center justify-center h-full text-white/50 text-base">
+                            Loading gallery…
                         </div>
                     `;
+
+                    const response = await fetch(`/api/gallery-photos/${CATEGORY}/`);
+                    if (!response.ok) throw new Error('Request failed');
+                    const data = await response.json();
+                    allPhotos = data.photos || [];
+                    isFetchingGallery = false;
                 }
-            });
+
+                if (!allPhotos.length) {
+                    carouselTrack.innerHTML = `
+                        <div class="flex items-center justify-center h-full text-white/60 text-xl">
+                            No full-size photos have been tagged yet.<br>Check back soon!
+                        </div>
+                    `;
+                    return;
+                }
+
+                const pivotIndex = allPhotos.findIndex(p => p.location === location);
+                renderCarousel(allPhotos, pivotIndex !== -1 ? pivotIndex : 0);
+            } catch (err) {
+                isFetchingGallery = false;
+                allPhotos = null;
+                carouselTrack.innerHTML = `
+                    <div class="flex items-center justify-center h-full text-red-300 text-xl">
+                        Something went wrong loading these photos.<br>Please try again.
+                    </div>
+                `;
+            }
         });
-    </script>
+    });
+</script>
 </body>
 </html>

@@ -5,75 +5,420 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rainbow's End • One Love Nation</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.tailwindcss.com" defer></script>
     <style>
-        /* ── Only the font needed for the paragraph text ── */
         @font-face {
             font-family: 'GreatVibes';
             src: url('{% static "Fonts/GreatVibes-Regular.ttf" %}') format('truetype');
             font-weight: normal;
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+        }
+
+        html {
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        html::-webkit-scrollbar {
+            display: none;
+        }
 
         body {
-            min-height: 100vh;
-            /* Using the new background image with the title baked in */
-            background: url("{% static 'mobile/images/mobilerainbowsend.webp' %}") center/cover fixed;
+            min-height: 100dvh;
+            background: url('{% static "mobile/images/RainbowsEndbackground.avif" %}') center/cover no-repeat;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            position: relative;
+            color: #000;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        /* Full-bleed atmospheric background as a real <img>, not a CSS
+           background-size:cover. height:auto preserves the artwork's full
+           aspect ratio (nothing cropped on short/landscape viewports), and
+           because it's an in-page element it adds genuine scrollable height
+           to the page instead of being squeezed to fit one screen. Sits
+           behind all content via z-index, and the page simply scrolls to
+           reveal the rest of it — footer included. */
+        .bg-atmosphere {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: auto;
+            z-index: -1;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        body::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Back link */
+        .back-link {
+            position: fixed;
+            top: 1.25rem;
+            left: 1.25rem;
+            color: #ffe066;
+            font-size: 1.25rem;
+            text-decoration: none;
+            font-family: system-ui, sans-serif;
+            text-shadow: 0 0 10px rgba(0,0,0,0.7);
+            z-index: 100;
+            transition: transform 0.2s ease;
+        }
+
+        .back-link:hover {
+            transform: scale(1.1);
+        }
+
+        /* ============ HERO SECTION ============ */
+        .hero-section {
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 0rem 1.25rem 0.5rem;
+            display: flex;
+            justify-content: center;
+        }
+
+        .hero-grid {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 0rem;
+        }
+
+        .hero-grid-item {
+            flex: 1 1 100%;
+            display: flex;
+            justify-content: center;
+        }
+
+        .hero-title-svg {
+            width: 100%;
+            max-width: 600px;
+            height: auto;
+            margin-top: 0rem;
+        }
+
+        /* ============ TELLY SECTION ============ */
+        .telly-section {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            margin-bottom: 0rem;
+        }
+
+        .hero-banner-img {
+            width: 100%;
+            max-width: 330px;
+            height: auto;
+            margin-top: -2.4rem;
+			z-index: 90;
+        }
+
+        /* ============ MAIN CONTENT ============ */
+        .main-content {
+            flex: 1 0 auto;
+            width: 100%;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center; /* Centers the content area vertically */
+            padding: 0 1.25rem 5.5rem;
+        }
+        .characters-stage {
             position: relative;
-            overflow-x: hidden;
-        }
-
-        /* ── Back link ── */
-        .back-link {
-            position: absolute;
-            top: 1rem;
-            left: 1.2rem;
-            color: #ffe066;
-            font-size: 1.1rem;
-            text-decoration: none;
-            font-family: sans-serif;
-            text-shadow: 0 0 8px rgba(0,0,0,0.6);
-            z-index: 10;
-        }
-
-        /* ── Content / paragraph area ── */
-        .content-area {
             width: 100%;
-            max-width: 700px;
-            padding: 2rem 2.5rem;
-            text-align: center;
-            position: relative;
-            z-index: 1;
-            /* Pushes the text slightly down to perfectly align with the starburst center */
-            margin-top: 10vh; 
+            max-width: 540px;
+            margin: -3rem auto 9.5rem;
         }
 
-        .paragraph-text {
-            font-family: 'GreatVibes', cursive;
-            font-size: clamp(2rem, 5vw, 3rem);
-            color: #000000;
-            line-height: 1.7;
-            /* Keeps the white glow so black text pops against the yellow background */
-            text-shadow: 
-                0 0 10px rgba(255,255,255,0.9), 
-                0 0 20px rgba(255,255,255,0.8);
+        .stage-illustration {
+            z-index: 1;
+            max-width: 200px;
+            width: 80%;
+            height: auto;
+            display: block;
+            margin-top: 0rem;
+            margin-left: 7rem;
+            pointer-events: none;
+            position: relative;
+        }
+		
+		.farylee-shadow {
+            z-index: 1;
+            max-width: 200px;
+            width: 80%;
+            height: auto;
+            display: block;
+            margin-top: 0rem;
+            margin-left: 5rem;
+            pointer-events: none;
+            position: relative;
+        }
+
+
+        .avatar-wrapper {
+            position: absolute;
+            z-index: 100;
+            cursor: pointer;
+            pointer-events: auto;
+            animation: floatGentle 10.2s ease-in-out infinite;
+        }
+
+        .avatar-wrapper:hover {
+            transform: scale(1.08) rotate(6deg) !important;
+        }
+
+
+        .avatar-wrapper img {
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+            display: block;
+        }
+
+        .bendy-group {
+            position: absolute;
+            left: -2rem;
+            top: 40%;
+            width: 50%;
+        }
+
+        #bendy {
+            position: relative;
+            margin: 0;
+            top: 0;
+            left: 0;
+            width: 100%;
+        }
+
+        .bendy-text-svg {
+            position: absolute;
+            top: 100%;
+            left: 5%;
+            width: 100%;
+            height: auto;
+            margin-top: 0.5rem;
+            z-index: 2;
+            pointer-events: none;
+            user-select: none;
+        }
+        #fairylee {
+            left: 23%;
+            top:  1%;
+            width: 55%;
+            animation-delay: 1.4s;
+        }
+        #merangle {
+            left: 50%;
+            top: 99%;
+            width: 52%;
+            animation-delay: 0.7s;
+            z-index: 3;
+        }
+
+        /* ============ FOOTER SECTION ============ */
+        .rainbows-footer {
+            width: 90%;
+            margin: 6px 3px 4px 0;
+            display: flex;
+            justify-content: center;
+            padding-bottom: 0rem;
+        }
+
+        .footer-img {
+            width: 85%;
+            max-width: 640px;
+            height: auto;
+            margin-bottom: 1px;
+            display: block;
+        }
+
+        /* Popup */
+        .popup-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(17, 17, 17, 0.88);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+        }
+
+        .popup-content {
+            background: transparent;
+            border-radius: 1.75rem;
+            max-width: 480px;
+            width: 92%;
+            padding: 0;
+            text-align: center;
+            box-shadow: 0 0 70px rgba(234, 179, 8, 0.95);
+            transform: scale(0.75);
+            animation: popupPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            position: relative;
+        }
+
+        @keyframes popupPop {
+            to { transform: scale(1); }
+        }
+
+        .popup-close {
+            position: absolute;
+            top: -0.85rem;
+            right: -0.85rem;
+            width: 2.5rem;
+            height: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.9rem;
+            line-height: 1;
+            color: #1c1917;
+            background: #fefce8;
+            border-radius: 9999px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+            cursor: pointer;
+            z-index: 2;
+        }
+
+        .popup-image {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 1.75rem;
         }
     </style>
 </head>
 <body>
 
+    <img class="bg-atmosphere" src="{% static 'mobile/images/RainbowsEndbackground.avif' %}" alt="" aria-hidden="true" loading="eager">
+
     <a href="/main/" class="back-link">← </a>
 
-    <div class="content-area">
-        <p class="paragraph-text">
-            
-        </p>
+    <!-- HERO SECTION -->
+    <header class="hero-section">
+        <div class="hero-grid">
+            <div class="hero-grid-item">
+                <img class="hero-title-svg" src="{% static 'mobile/images/RainbowsEndhero.svg' %}" alt="Rainbow's End - Consciousness 4 Kids" loading="eager">
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <div class="telly-section">
+            <img class="hero-banner-img" src="{% static 'mobile/images/rainbowstelly.png' %}" alt="Rainbow's End - One Love Nation" loading="eager">
+        </div>
+
+        <div class="characters-stage">
+            <div class="bendy-group">
+                <div id="bendy" class="avatar-wrapper" onclick="showPopup(this)">
+                    <img src="{% static 'mobile/images/bendy.svg' %}" alt="Bendy" loading="eager">
+                </div>
+
+                <img class="bendy-text-svg" src="{% static 'mobile/images/RainbowsEndtext.svg' %}" alt="Welcome to our consciousness4kids portal at Rainbow's End" loading="lazy">
+            </div>
+
+            <div id="fairylee" class="avatar-wrapper" onclick="showPopup(this)">
+                <img src="{% static 'mobile/images/fairylee.svg' %}" alt="Fairylee" loading="lazy">
+            </div>
+
+            <img class="farylee-shadow" src="{% static 'mobile/images/fairyleeshadow.png' %}" alt="" loading="lazy">
+
+            <!-- Underlying z-indexed turtle png positioned directly below the fairy lee character -->
+            <div id="merangle" class="avatar-wrapper" onclick="showPopup(this)">
+                <img src="{% static 'mobile/images/merangle.svg' %}" alt="Merangle" loading="eager">
+            </div>
+        </div>
+
+    </main>
+
+    <!-- FOOTER SECTION -->
+    <footer class="rainbows-footer">
+        <img class="footer-img" src="{% static 'mobile/images/rainbowsfooter.png' %}" alt="Community, Dongo Kundu Tribe, and Dare to Dream" loading="lazy">
+    </footer>
+
+    <!-- Popup -->
+    <div id="popup-modal" class="popup-modal">
+        <div class="popup-content">
+            <span class="popup-close" onclick="closePopup()">×</span>
+            <img id="popup-image" class="popup-image" src="" alt="">
+        </div>
     </div>
 
+    <script>
+        const characters = {
+            bendy: {
+                name: "Bendy Bakti Yogi",
+                image: "{% static 'mobile/images/Bendypopup.avif' %}",
+                glow: "rgba(220, 38, 38, 0.9)"
+            },
+            merangle: {
+                name: "Merangel 108",
+                image: "{% static 'mobile/images/meranglepopup.avif' %}",
+                glow: "rgba(59, 130, 246, 0.9)"
+            },
+            fairylee: {
+                name: "Rasta Fairy Lee",
+                image: "{% static 'mobile/images/fairyleepopup.avif' %}",
+                glow: "rgba(34, 197, 94, 0.9)"
+            }
+        };
+
+        function showPopup(el) {
+            const id = el.id;
+            const char = characters[id];
+            const modal = document.getElementById('popup-modal');
+            const content = modal.querySelector('.popup-content');
+            const imgEl = document.getElementById('popup-image');
+
+            imgEl.src = char.image;
+            imgEl.alt = char.name;
+            content.style.boxShadow = `0 0 70px ${char.glow}`;
+
+            modal.style.display = 'flex';
+        }
+
+        function closePopup() {
+            document.getElementById('popup-modal').style.display = 'none';
+        }
+
+        document.getElementById('popup-modal').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) closePopup();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === "Escape") closePopup();
+        });
+
+        // Initial load animation
+        window.addEventListener('load', () => {
+            document.querySelectorAll('.avatar-wrapper').forEach((wrapper, index) => {
+                wrapper.style.opacity = '0';
+                setTimeout(() => {
+                    wrapper.style.transition = 'opacity 0.8s ease, transform 0.8s ease';
+                    wrapper.style.opacity = '1';
+                }, 180 + index * 140);
+            });
+        });
+    </script>
 </body>
 </html>
