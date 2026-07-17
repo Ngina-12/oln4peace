@@ -346,37 +346,34 @@ def kenya_photos_page(request):
 
 
 @ratelimit(key=get_client_ip, rate='120/m', block=True)
-def gallery_photos_by_location_json(request, category, location):
-    """
-    Called by the hotspot lightbox JS on the country collage pages.
-    Returns the full-size photos tagged with a given category + location
-    (e.g. category='egypt', location='luxor') as JSON.
-    """
+def gallery_photos_by_category_json(request, category):
     valid_categories = dict(GalleryPhoto.CATEGORY_CHOICES)
     if category not in valid_categories:
         return JsonResponse({'error': 'Unknown category'}, status=404)
 
-    photos = GalleryPhoto.objects.filter(
-        category=category,
-        location__slug=location,
-        location__category=category,
+    photos = (
+        GalleryPhoto.objects
+        .filter(category=category)
+        .select_related('location')
+        .order_by('location__order', 'order', 'id')
     )
+
     data = [
         {
             'title': p.title,
             'description': p.description,
             'url': p.image.url,
+            'location': p.location.slug if p.location_id else None,
         }
         for p in photos
     ]
+
     return JsonResponse({
         'category': category,
-        'location': location,
         'label': valid_categories[category],
         'count': len(data),
         'photos': data,
-    })
-    
+    })    
     
 def maintenance_page(request):
          return render_hybrid(request, 'maintenance.html')
