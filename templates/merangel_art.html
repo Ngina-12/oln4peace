@@ -5,14 +5,45 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>OLN Merangel Art • One Love Nation</title>
+    
+    <!-- Preloading background and logo as requested -->
+    <link rel="preload" as="image" href="{% static 'MerangleBackground.avif' %}">
+    <link rel="preload" as="image" href="{% static 'MerangleLogo.avif' %}">
+    
     <script src="https://cdn.tailwindcss.com"></script>
-    <style>body { background: url('{% static "images/Newbackground.jpeg" %}') center/cover fixed; }</style>
+    
+    <style>
+        /* Using dvh units for viewport height optimization and the new background */
+        body { 
+            background: url('{% static 'MerangleBackground.avif' %}') center/cover fixed no-repeat; 
+            min-height: 100dvh;
+            margin: 0;
+        }
+    </style>
 </head>
-<body class="min-h-screen text-white py-12">
-    <div class="max-w-4xl mx-auto px-6">
-        <a href="/main/" class="text-yellow-300 text-lg">← Back to Homepage</a>
-        <h1 class="text-5xl font-bold text-yellow-300 text-center my-12">OLN Merangle Art</h1>
-        <!-- Add your content here -->
+<body class="text-white py-12">
+    <div class="max-w-5xl mx-auto px-6 flex flex-col items-center">
+        
+        <!-- Navigation -->
+        <div class="w-full mb-8">
+            <a href="/main/" class="text-yellow-300 text-lg hover:underline transition-all">← Back to Homepage</a>
+        </div>
+
+        <!-- Logo Section -->
+        <header class="w-full flex justify-center mb-8">
+            <img src="{% static 'MerangleLogo.avif' %}" alt="Merangel Art Gallery Logo" class="max-w-full h-auto object-contain drop-shadow-2xl">
+        </header>
+
+        <!-- Intro Text Section -->
+        <section class="w-full flex justify-center mb-16">
+            <img src="{% static 'Merangleintrotext.avif' %}" alt="Merangel Intro Text: The canvas becomes an altar..." class="max-w-full h-auto object-contain px-4">
+        </section>
+
+        <!-- Canvas for Art Assets -->
+        <main id="art-assets-canvas" class="w-full flex-grow flex flex-col md:flex-row flex-wrap justify-center gap-8 items-center min-h-[40dvh]">
+            <!-- Future art assets will be placed here -->
+        </main>
+        
     </div>
 </body>
 </html>

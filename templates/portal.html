@@ -1,65 +1,328 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" style="overflow-x: hidden;">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>OLN4PEACE • Portal</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="preload" href="{% static 'mobile/images/portalbackground.png' %}" as="image" fetchpriority="high">
+    <link rel="preload" href="{% static 'mobile/images/globecover.jpg' %}" as="image">
+    <link rel="preload" href="{% static 'mobile/images/globebanner.svg' %}" as="image">
+    <link rel="preload" href="{% static 'mobile/images/allthings.png' %}" as="image">
+
+    <script src="https://cdn.tailwindcss.com" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js" defer></script>
     <style>
-        body { 
-            overflow: hidden; 
-            margin: 0;
-            padding: 0;
-            background: #000;
+        html, body {
+            overflow-x: hidden;
+            max-width: 100%;
         }
-        
-        /* Pond ripple */
-        .pond {
-            position: absolute; 
-            bottom: 0; 
-            left: 0; 
-            width: 100%; 
-            height: 38%;
-            overflow: hidden; 
+        body {
+            /* Changed width from 100vw to 100% to prevent scrollbar overflow */
+            overflow: hidden; margin: 0; padding: 0; background: #000;
+            position: relative; height: 100vh; width: 100%; 
+        }
+        #background-image {
+            position: absolute; inset: 0; width: 100%; height: 100%;
+            object-fit: cover; z-index: -2;
+        }
+
+        /* Globe stage */
+        #globe-stage {
+            position: absolute;
+            top: 10%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 66vw;
+            height: 66vw;
+            max-width: 330px;
+            max-height: 330px;
+            z-index: -1;
             pointer-events: none;
         }
-        .pond::after {
-            content: ''; 
-            position: absolute; 
+        canvas#globe-canvas {
+            position: absolute;
             inset: 0;
-            background: radial-gradient(circle at 50% 80%, rgba(255,255,255,0.25) 10%, transparent 60%);
-            animation: waterRipple 7s linear infinite;
+            width: 100%;
+            height: 100%;
+            display: block;
         }
-        @keyframes waterRipple { 
-            0% { transform: scale(1) translateY(0); opacity: 0.7; } 
-            100% { transform: scale(3) translateY(80px); opacity: 0; } 
+
+        /* Globe banner overlay */
+        #globe-wrap {
+            position: absolute;
+            top: 15%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 85vw;
+            max-width: 630px;
+            height: auto;
+            z-index: 1;
+            pointer-events: none;
+            filter: drop-shadow(0 6px 16px rgba(0,0,0,0.05));
         }
+
+        /* Portal Button with removed shadow box & new hover animation */
+        #portal-in-2-btn {
+            position: absolute;
+            top: 49%;
+            left: 30%;
+            transform: translateX(-50%);
+            width: 34vw;
+            max-width: 150px;
+            /* Removed height: auto and aspect-ratio to prevent cyclic width stretching */
+            background: transparent;
+            box-shadow: none;
+            border: none;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.3s ease;
+        }
+        #portal-in-2-btn:hover {
+            transform: translateX(-50%) scale(1.08);
+            filter: drop-shadow(0 0 15px rgba(74, 222, 128, 0.6));
+        }
+        #portal-in-2-btn:active {
+            transform: translateX(-50%) scale(0.94);
+            filter: drop-shadow(0 0 5px rgba(74, 222, 128, 0.4));
+        }
+
+        /* Replaced "all things" image styling */
+        #all-things-img {
+            position: absolute;
+            top: 60%;
+            left: 54%;
+            transform: translateX(-50%);
+            z-index: 5;
+            width: 55vw;
+            max-width: 180px;
+            height: auto;
+            pointer-events: none;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+        }
+
+       /* Unified portal footer */
+         #portal-footer {
+            position: absolute;
+            bottom: 4%; 
+            left: 53%;
+            transform: translateX(-50%);
+            z-index: 5;
+            width: 93vw;
+            max-width: 420px;
+            height: auto;
+            pointer-events: none;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+        }    
     </style>
 </head>
-<body class="relative h-screen w-screen">
+<!-- Changed w-screen to w-full to avoid scroll tracking bugs -->
+<body class="relative h-screen w-full">
 
-    <!-- NEW BACKGROUND - fills screen perfectly on desktop & mobile -->
-    <img src="{% static 'images/portal.jpg' %}" 
-         class="absolute inset-0 w-full h-full object-cover z-[-1]">
+<img id="background-image"
+     src="{% static 'mobile/images/portalbackground.png' %}"
+     alt="Background Space Vista Matrix Image"
+     fetchpriority="high"
+     decoding="sync">
 
-    <!-- Invisible clickable area over the embedded "portal in 2" -->
-    <!-- Adjusted for the new image layout -->
-    <div onclick="enterPortal()" 
-         class="absolute bottom-[37%] left-1/2 -translate-x-1/2 w-[290px] h-[105px] cursor-pointer z-30"></div>
+    <div id="globe-stage">
+        <canvas id="globe-canvas"></canvas>
+    </div>
 
-    <!-- Pond ripple -->
-    <div class="pond"></div>
+    <img id="globe-wrap"
+         src="{% static 'mobile/images/globebanner.svg' %}"
+         alt="OLN4PEACE emblem"
+         draggable="false">
+
+    <button id="portal-in-2-btn"
+            type="button"
+            onclick="enterPortal()"
+            aria-label="Portal in 2 seconds"
+            class="cursor-pointer z-30 outline-none appearance-none focus:ring-2 focus:ring-emerald-400/50">
+        <!-- Changed h-full to h-auto to fix the intrinsic size layout break causing the scrollbar -->
+        <img src="{% static 'mobile/images/portalin2.png' %}"
+             alt="Portal in 2"
+             class="w-full h-auto object-contain pointer-events-none select-none"
+             draggable="false">
+    </button>
+
+    <img id="all-things-img" 
+         src="{% static 'mobile/images/allthings.png' %}" 
+         alt="all things" 
+         draggable="false">
+
+    <div id="onelovenation-brand">
+        <img id="portal-footer" 
+             src="{% static 'mobile/images/portalfooter.svg' %}" 
+             alt="One Love Nation" 
+             draggable="false">
+    </div>
 
     <script>
         function enterPortal() {
-            document.body.style.transition = "all 1.8s cubic-bezier(0.4, 0, 0.2, 1)";
-            document.body.style.opacity = "0";
-            document.body.style.transform = "scale(0.92)";
-            setTimeout(() => { 
-                window.location.href = "/main"; 
-            }, 1600);
+            setTimeout(() => window.location.href = "/main/", 1600);
         }
+
+        function registerServiceWorker() {
+            if (!('serviceWorker' in navigator)) return;
+
+            navigator.serviceWorker.register('/sw.js')
+                .then(registration => {
+                    console.log('✅ SW successfully registered from Portal');
+                    if (registration.active) {
+                        triggerSequentialPrefetch(registration.active);
+                    } else if (registration.installing) {
+                        registration.installing.addEventListener('statechange', (e) => {
+                            if (e.target.state === 'activated') {
+                                triggerSequentialPrefetch(e.target);
+                            }
+                        });
+                    }
+                })
+                .catch(err => console.log('SW failed to boot:', err));
+        }
+
+        function triggerSequentialPrefetch(activeWorker) {
+            const orderedUrls = [
+                "/main/",
+                "{% url 'backstory' %}",
+                "{% url 'books' %}",
+                "{% url 'music' %}",
+                "{% url 'response-to-windrush' %}",
+                "{% url 'merangel_art' %}",
+                "{% url 'shop' %}",
+                "{% url 'rainbows_end' %}",
+                "{% url 'radio-shows' %}",
+
+                "{% static 'mobile/images/OLN HOMEPAGE.webp' %}",
+                "{% static 'mobile/images/maingemsection_top.webp' %}",
+                "{% static 'mobile/images/maingemsection_bot.webp' %}",
+                "{% static 'mobile/images/portalbackground.png' %}",
+                "{% static 'mobile/images/globecover.jpg' %}",
+                "{% static 'mobile/images/portalin2.png' %}",
+                "{% static 'mobile/images/globebanner.svg' %}",
+                "{% static 'mobile/images/allthings.png' %}",
+            ];
+
+            activeWorker.postMessage({
+                type: 'PREFETCH_ORDERED',
+                urls: orderedUrls
+            });
+        }
+
+        /* ---------- Three.js spinning globe (Updated to dual-layer Gold Gradient Continent Shade) ---------- */
+        function initGlobe() {
+            const stage = document.getElementById('globe-stage');
+            const canvas = document.getElementById('globe-canvas');
+            if (!stage || !canvas || typeof THREE === 'undefined') return;
+
+            const EARTH_RADIUS = 2;
+            const ROTATION_SPEED = 0.52; // radians/sec
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 50);
+            camera.position.set(0, 0, 6.5);
+
+            const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+            renderer.outputEncoding = THREE.sRGBEncoding;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 2.75;
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+            function resize() {
+                const w = stage.clientWidth || 4;
+                const h = stage.clientHeight || 4;
+                renderer.setSize(w, h, false);
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            /* --- Base Geometry --- */
+            const earthGeo = new THREE.SphereGeometry(EARTH_RADIUS, 96, 96);
+
+            /* --- Layer 1: Base Ocean Sphere --- */
+            const oceanMat = new THREE.MeshPhongMaterial({
+                color: 0x0033aa, // Blue base
+                shininess: 8,
+                specular: new THREE.Color(0x2255cc), 
+                emissive: new THREE.Color(0x001133), 
+                emissiveIntensity: 0.25
+            });
+            const earthOcean = new THREE.Mesh(earthGeo, oceanMat);
+            scene.add(earthOcean);
+
+            /* --- Dynamically Generated Gradient Canvas Texture --- */
+            const gradCanvas = document.createElement('canvas');
+            gradCanvas.width = 1; // 1 pixel wide is enough for mapping vertical gradients
+            gradCanvas.height = 512;
+            const ctx = gradCanvas.getContext('2d');
+            const gradient = ctx.createLinearGradient(0, 0, 0, 512); // Top to bottom gradient
+            
+            // Add user specified hex colors top to bottom
+            gradient.addColorStop(0.00, '#bf953f');
+            gradient.addColorStop(0.25, '#fcf6ba');
+            gradient.addColorStop(0.50, '#b38728');
+            gradient.addColorStop(0.75, '#fbf5b7');
+            gradient.addColorStop(1.00, '#aa771c');
+            
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, 1, 512);
+            
+            const gradientTexture = new THREE.CanvasTexture(gradCanvas);
+            gradientTexture.encoding = THREE.sRGBEncoding;
+
+            /* --- Layer 2: Transparent Continents Mask Layer --- */
+            const continentMat = new THREE.MeshPhongMaterial({
+                map: gradientTexture, 
+                transparent: true,
+                opacity: 1.0,
+                shininess: 25,
+                specular: new THREE.Color(0xffea00) // Golden specular reflection
+            });
+            const earthContinents = new THREE.Mesh(earthGeo, continentMat);
+            
+            // Scale up barely to prevent z-fighting clipping while layering over ocean
+            earthContinents.scale.set(1.002, 1.002, 1.002); 
+            earthOcean.add(earthContinents); // Add as child so they rotate simultaneously
+
+            new THREE.TextureLoader().load(
+                "{% static 'mobile/images/globecover.jpg' %}",
+                (tex) => {
+                    tex.encoding = THREE.sRGBEncoding;
+                    tex.anisotropy = 18;
+                    // Use standard texture map as the alpha cut-out mask for continents 
+                    continentMat.alphaMap = tex;
+                    continentMat.needsUpdate = true;
+                }
+            );
+
+            /* --- Lights --- */
+            scene.add(new THREE.AmbientLight(0x334455, 70.0));
+            const sun = new THREE.DirectionalLight(0xffd9a0, 0.08);
+            sun.position.set(7.5, -26.5, -10.5);
+            scene.add(sun);
+            const fillLight = new THREE.DirectionalLight(0x4a5fcc, 0.08);
+            fillLight.position.set(-4, 3, -3);
+            scene.add(fillLight);
+
+            /* --- Spin Forever --- */
+            let last = performance.now();
+            function animate(now) {
+                requestAnimationFrame(animate);
+                const dt = (now - last) / 1000;
+                last = now;
+                // Rotate parent base layer to rotate both inner and outer bounds
+                earthOcean.rotation.y += ROTATION_SPEED * dt;
+                renderer.render(scene, camera);
+            }
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function() {
+            if (typeof initGlobe === "function") initGlobe();
+            setTimeout(registerServiceWorker, 1000);
+        };
     </script>
 </body>
 </html>

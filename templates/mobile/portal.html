@@ -10,8 +10,6 @@
     <link rel="preload" href="{% static 'mobile/images/globecover.jpg' %}" as="image">
     <link rel="preload" href="{% static 'mobile/images/globebanner.svg' %}" as="image">
     <link rel="preload" href="{% static 'mobile/images/allthings.png' %}" as="image">
-    <link rel="preload" href="{% static 'mobile/images/onelovenation.png' %}" as="image">
-    <link rel="preload" href="{% static 'mobile/images/heartlion.png' %}" as="image">
 
     <script src="https://cdn.tailwindcss.com" defer></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js" defer></script>
@@ -64,7 +62,7 @@
         #portal-in-2-btn {
             position: absolute;
             top: 49%;
-            left: 35%;
+            left: 30%;
             transform: translateX(-50%);
             width: 34vw;
             max-width: 150px;
@@ -87,8 +85,8 @@
         /* Replaced "all things" image styling */
         #all-things-img {
             position: absolute;
-            top: 55%;
-            left: 50%;
+            top: 60%;
+            left: 54%;
             transform: translateX(-50%);
             z-index: 5;
             width: 55vw;
@@ -98,36 +96,19 @@
             filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
         }
 
-        /* Replaced "onelovenation" and icon brand lockup */
-        #onelovenation-brand {
+       /* Unified portal footer */
+         #portal-footer {
             position: absolute;
-            top: 83%;
-            left: 50%;
+            bottom: 4%; 
+            left: 53%;
             transform: translateX(-50%);
             z-index: 5;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 1.5vw;
-            width: 90vw;
-            max-width: 450px;
+            width: 93vw; /* Scales with the screen width */
+            max-width: 420px; /* Prevents it from getting too large on tablets/desktop */
+            height: auto;
             pointer-events: none;
-        }
-        #onelovenation-brand .brand-text {
-            height: 4vh;
-            max-height: 78px;
-            width: 90vw;
-            object-fit: contain;
             filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
-        }
-        #onelovenation-brand .brand-icons {
-            height: 2.5vh;
-            max-height: 92px;
-            width: auto;
-            object-fit: contain;
-            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
-        }
-    </style>
+}    </style>
 </head>
 <body class="relative h-screen w-screen">
 
@@ -163,8 +144,10 @@
          draggable="false">
 
     <div id="onelovenation-brand">
-        <img src="{% static 'mobile/images/onelovenation.png' %}" alt="One Love Nation" class="brand-text" draggable="false">
-        <img src="{% static 'mobile/images/heartlion.png' %}" alt="Hearts and Lion" class="brand-icons" draggable="false">
+        <img id="portal-footer" 
+             src="{% static 'mobile/images/portalfooter.svg' %}" 
+             alt="One Love Nation" 
+             draggable="false">
     </div>
 
     <script>
@@ -211,8 +194,6 @@
                 "{% static 'mobile/images/portalin2.png' %}",
                 "{% static 'mobile/images/globebanner.svg' %}",
                 "{% static 'mobile/images/allthings.png' %}",
-                "{% static 'mobile/images/onelovenation.png' %}",
-                "{% static 'mobile/images/heartlion.png' %}"
             ];
 
             activeWorker.postMessage({

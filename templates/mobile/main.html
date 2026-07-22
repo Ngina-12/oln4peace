@@ -7,7 +7,7 @@
     <title>One Love Nation • The Adventures</title>
 
     <link rel="preload" href="{% static 'mobile/images/OLN HOMEPAGE.webp' %}" as="image">
-    <link rel="prefetch" href="{% static 'mobile/images/maingemsection_top.webp' %}" as="image">
+    <link rel="prefetch" href="{% static 'mobile/images/Portalheader.svg' %}" as="image">
 
     <script src="https://cdn.tailwindcss.com" defer></script>
 
@@ -70,11 +70,18 @@
             align-items: center;
             justify-content: space-evenly;
             gap: 0.1%;
-            padding: 29% 0 10% 0; /* Increased top padding to create room for EXPLORE header */
+            padding: 25% 0 10% 0; /* Increased top padding to create room for EXPLORE header */
             z-index: 20;
         }
 
         .gem-child {
+            /* Position relative allows individual tweaking without affecting the flow of other gems */
+            position: relative;
+            top: var(--gem-top, auto);
+            bottom: var(--gem-bottom, auto);
+            left: var(--gem-left, auto);
+            right: var(--gem-right, auto);
+
             display: flex;
             justify-content: center;
             align-items: center;
@@ -242,67 +249,68 @@
             </div>
 
             <div class="gems-parent-container">
-                <div class="gem-child">
+                <!-- Example Tweaks: Adjust --gem-top, --gem-left, etc. to physically move the gem around. Keep at 0px to leave standard. -->
+                <div class="gem-child" style="--gem-top: 0px; --gem-left: 0px;">
                     <a href="{% url 'backstory' %}" id="gem-backstory" class="gem-btn" title="OLN Backstory" aria-label="Navigate to OLN Backstory archives">
                         <img src="{% static 'mobile/images/backstorygem.svg' %}" loading="lazy" alt="Backstory Gem" style="--gem-scale: 1.10;">
                     </a>
                 </div>
 
-                <div class="gem-child">
+                <div class="gem-child" style="--gem-top: 0px; --gem-left: -5px;">
                     <a href="{% url 'response-to-windrush' %}" id="gem-response" class="gem-btn" title="Response to Windrush" aria-label="Navigate to Response to Windrush section">
                         <img src="{% static 'mobile/images/responsegem.svg' %}" loading="lazy" alt="Response to Windrush Gem" style="--gem-scale: 1.26;">
                     </a>
                 </div>
 
-                <div class="gem-child">
+                <div class="gem-child" style="--gem-top: 0px; --gem-left: -3px;">
                     <a href="{% url 'radio-shows' %}" id="gem-radio" class="gem-btn" title="OLN Radio Shows" aria-label="Navigate to OLN Radio Shows hub">
-                        <img src="{% static 'mobile/images/radioshowsgem.svg' %}" loading="lazy" alt="Radio Shows Gem" style="--gem-scale: 1.1;">
+                        <img src="{% static 'mobile/images/radioshowsgem.svg' %}" loading="lazy" alt="Radio Shows Gem" style="--gem-scale: 1.14;">
                     </a>
                 </div>
 
-                <div class="gem-child">
+                <div class="gem-child" style="--gem-top: -4px; --gem-left: 0px;">
                     <a href="{% url 'books' %}" id="gem-books" class="gem-btn" title="OLN Books" aria-label="Navigate to OLN Books marketplace">
-                        <img src="{% static 'mobile/images/booksgem.svg' %}" loading="lazy" alt="Books Gem" style="--gem-scale: 1.11;">
+                        <img src="{% static 'mobile/images/booksgem.svg' %}" loading="lazy" alt="Books Gem" style="--gem-scale: 1.16;">
                     </a>
                 </div>
 
-                <div class="gem-child">
+                <div class="gem-child" style="--gem-top: 0px; --gem-left: 0px;">
                     <a href="{% url 'companion_workbooks' %}" id="gem-workbooks" class="gem-btn" title="OLN Companion Workbooks" aria-label="Navigate to OLN Companion Workbooks gallery">
                         <img src="{% static 'mobile/images/companionworkbooksgem.svg' %}" loading="lazy" alt="Workbooks Gem">
                     </a>
                 </div>
 
-                <div class="gem-child">
+                <div class="gem-child" style="--gem-top: 0px; --gem-left: 0px;">
                     <a href="{% url 'film_archives' %}" id="gem-film" class="gem-btn" title="OLN Film Archives" aria-label="Navigate to OLN Film Archives streaming center">
                         <img src="{% static 'mobile/images/filmgem.svg' %}" loading="lazy" alt="Film Archives Gem">
                     </a>
                 </div>
 
-                <div class="gem-child">
+                <div class="gem-child" style="--gem-top: 0px; --gem-left: 0px;">
                     <a href="{% url 'music' %}" id="gem-music" class="gem-btn" title="OLN Music" aria-label="Navigate to OLN Music streaming portfolio">
                         <img src="{% static 'mobile/images/musicgem.svg' %}" loading="lazy" alt="Music Gem">
                     </a>
                 </div>
 
-                <div class="gem-child">
+                <div class="gem-child" style="--gem-top: 0px; --gem-left: 0px;">
                     <a href="{% url 'photo_gallery' %}" id="gem-gallery" class="gem-btn" title="OLN Photo Gallery" aria-label="Navigate to OLN Photo Gallery collections">
                         <img src="{% static 'mobile/images/photogallerygem.svg' %}" loading="lazy" alt="Photo Gallery Gem">
                     </a>
                 </div>
 
-                <div class="gem-child">
+                <div class="gem-child" style="--gem-top: 0px; --gem-left: 0px;">
                     <a href="{% url 'merangel_art' %}" id="gem-merangles" class="gem-btn" title="Merangel's Art Gallery" aria-label="Navigate to Merangel's Art Gallery selection">
                         <img src="{% static 'mobile/images/meranglegem.svg' %}" loading="lazy" alt="Merangel's Art Gallery Gem">
                     </a>
                 </div>
 
-                <div class="gem-child">
+                <div class="gem-child" style="--gem-top: 0px; --gem-left: 0px;">
                     <a href="{% url 'rainbows_end' %}" id="gem-rainbow" class="gem-btn" title="Rainbow's End" aria-label="Navigate to Rainbow's End gateway">
                         <img src="{% static 'mobile/images/rainbowsendgem.svg' %}" loading="lazy" alt="Rainbow's End Gem">
                     </a>
                 </div>
 
-                <div class="gem-child diamond-child">
+                <div class="gem-child diamond-child" style="--gem-top: 0px; --gem-left: 0px;">
                     <a href="{% url 'shop' %}" id="gem-shop" class="gem-btn diamond-shop" title="OLN Shop" aria-label="Navigate to main checkout shop marketplace store">
                         <img src="{% static 'mobile/images/shopgem.svg' %}" loading="lazy" alt="Shop Diamond Gem" style="width: 100%; height: 100%;">
                     </a>

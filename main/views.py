@@ -110,7 +110,7 @@ def send_welcome_email(email: str, request=None):
             <ul style="padding-left: 20px; line-height: 1.8;">
                 {links_html}
             </ul>
-            <p>You can also access your workbooks through the online reading engine on the <a href="https://oln4peace.onrender.com/companion-workbooks" style="color:#5588ff;">Companion Workbooks</a> page.</p>
+            <p>You can also access your workbooks through the online reading engine on the <a href="https://oln4peace.org/companion-workbooks" style="color:#5588ff;">Companion Workbooks</a> page.</p>
             <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
             <p style="text-align: center; margin: 0;">
                 <a href="{unsubscribe_url}" style="font-size: 0.85em; color: #999; text-decoration: none;">Unsubscribe from these emails</a>
@@ -186,7 +186,7 @@ def companion_workbooks_page(request):
             return redirect('companion_workbooks')
         
         if is_ratelimited(request, group='companion_workbooks', key=get_client_ip, rate='10/h', method='POST', increment=True):
-            messages.error(request, "You've reached the maximum number of signups for now. Try again later.")
+            messages.error(request, "You've reached the maximum number of signups for now. Try again after two hours.")
             return redirect('companion_workbooks')
 
         email_input = request.POST.get('email', '').strip()
@@ -245,7 +245,6 @@ def community_page(request):
 def backstory_page(request):
     return render_hybrid(request, 'backstory.html')
 
-@maintenance_mode('response_to_windrush')
 @ratelimit(key=get_client_ip, rate='30/m', block=True)
 def response_to_windrush_page(request):
     return render_hybrid(request, 'response_to_windrush.html')
@@ -255,12 +254,10 @@ def response_to_windrush_page(request):
 def books_page(request):
     return render_hybrid(request, 'books.html', {'books': Book.objects.all()})
 
-@maintenance_mode('film_archives') 
 @ratelimit(key=get_client_ip, rate='60/m', block=True)
 def film_archives_page(request):
     return render_hybrid(request, 'film_archive.html', {'films': Film.objects.all()})
 
-@maintenance_mode('merangel_art') 
 @ratelimit(key=get_client_ip, rate='80/m', block=True)
 def merangel_art_page(request):
     return render_hybrid(request, 'merangel_art.html')
@@ -312,7 +309,6 @@ def service_worker(request):
      return HttpResponse(f.read(), content_type='application/javascript')
 
 
-@ratelimit(key=get_client_ip, rate='10/m', block=True)
 def device_test(request):
     user_agent = request.user_agent
     context = {
