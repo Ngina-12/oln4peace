@@ -167,7 +167,7 @@
             width: 80%;
             height: auto;
             display: block;
-            margin-top: 0rem;
+            margin-top: -1rem;
             margin-left: 5rem;
             pointer-events: none;
             position: relative;
@@ -219,25 +219,28 @@
             z-index: 2;
             pointer-events: none;
             user-select: none;
+            transform: scale(1.30);
+            transform-origin: left top;
         }
         #fairylee {
-            left: 23%;
+            left: 29%;
             top:  1%;
             width: 55%;
             animation-delay: 1.4s;
         }
         #merangle {
             left: 50%;
-            top: 99%;
-            width: 52%;
+            top: 96%;
+            width: 55%;
             animation-delay: 0.7s;
-            z-index: 3;
+            z-index: 20;
+            transform: scale(1.10);
         }
 
         /* ============ FOOTER SECTION ============ */
         .rainbows-footer {
             width: 90%;
-            margin: 6px 3px 4px 0;
+            margin: 6px 3px 4px 15px;
             display: flex;
             justify-content: center;
             padding-bottom: 0rem;
@@ -247,7 +250,7 @@
             width: 85%;
             max-width: 640px;
             height: auto;
-            margin-bottom: 1px;
+            margin-bottom: 5px;
             display: block;
         }
 
@@ -255,7 +258,7 @@
         .popup-modal {
             position: fixed;
             inset: 0;
-            background: rgba(17, 17, 17, 0.88);
+            background: rgba(17, 17, 17, 0.008);
             display: none;
             align-items: center;
             justify-content: center;
@@ -368,17 +371,17 @@
         const characters = {
             bendy: {
                 name: "Bendy Bakti Yogi",
-                image: "{% static 'mobile/images/Bendypopup.avif' %}",
-                glow: "rgba(220, 38, 38, 0.9)"
+                image: "{% static 'mobile/images/Bendypopup.svg' %}",
+                glow: "rgba(220, 38, 38, 0.09)"
             },
             merangle: {
                 name: "Merangel 108",
-                image: "{% static 'mobile/images/meranglepopup.avif' %}",
+                image: "{% static 'mobile/images/merangelpopup.svg' %}",
                 glow: "rgba(59, 130, 246, 0.9)"
             },
             fairylee: {
                 name: "Rasta Fairy Lee",
-                image: "{% static 'mobile/images/fairyleepopup.avif' %}",
+                image: "{% static 'mobile/images/fairyleepopup.svg' %}",
                 glow: "rgba(34, 197, 94, 0.9)"
             }
         };
