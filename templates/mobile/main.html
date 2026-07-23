@@ -203,43 +203,51 @@
         </label>
     </div>
 
-    <section class="canvas-section">
-        <img src="{% static 'mobile/images/OLN HOMEPAGE.webp' %}" class="canvas-bg-img" alt="Homepage Hero Background Graphic Grid">
+   <section class="canvas-section">
+        <!-- 1. Added an onload event to reveal the overlay once height is established -->
+        <img src="{% static 'mobile/images/OLN HOMEPAGE.webp' %}" class="canvas-bg-img" alt="Homepage Hero" onload="document.getElementById('hero-overlay').classList.remove('opacity-0')">
         
-        <div class="canvas-overlay">
-            <div class="absolute w-full top-[7%] bottom-[49%]">
-                <div class="absolute top-[-6%] left-1/2 transform -translate-x-1/2 h-[55%] aspect-square drop-shadow-2xl">
-                    <img src="{% static 'images/image.webp' %}" class="absolute inset-0 w-full h-full object-contain" alt="Top Golden Frame Structure">
+        <!-- 2. Added an ID and set initial opacity to 0 with a transition -->
+        <div id="hero-overlay" class="canvas-overlay opacity-0 transition-opacity duration-700">
+            <div class="absolute w-full top-[6%] bottom-[49%]">
+                <div class="absolute top-[-3%] left-1/2 transform -translate-x-1/2 h-[52%] aspect-square drop-shadow-2xl">
+                    <img src="{% static 'images/image.webp' %}" class="absolute inset-0 w-full h-full object-contain" alt="Top Golden Frame Structure" loading="lazy">
 
-                    <div class="absolute inset-[16%] top-[20%] z-10 overflow-hidden rounded-[4px]">
-                        <img src="{% static 'mobile/images/1.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-100 transition-opacity duration-1000 ease-in-out" alt="Slide 1 Showcase Presentation Graphic">
-                        
-                        <img src="{% static 'mobile/images/2.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" loading="lazy" alt="Slide 2 Showcase Presentation Graphic">
-                        <img src="{% static 'mobile/images/5.png' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" loading="lazy" alt="Slide 3 Showcase Presentation Graphic">
-                        <img src="{% static 'mobile/images/6.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" loading="lazy" alt="Slide 4 Showcase Presentation Graphic">
-                        <img src="{% static 'mobile/images/7.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" loading="lazy" alt="Slide 5 Showcase Presentation Graphic">
-                        <img src="{% static 'mobile/images/8.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" loading="lazy" alt="Slide 6 Showcase Presentation Graphic">
-                        <img src="{% static 'mobile/images/9.webp' %}" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" loading="lazy" alt="Slide 7 Showcase Presentation Graphic">
+                    <div class="absolute inset-[18%] top[-3%] z-10 overflow-hidden rounded-[4px]">
+                        <!-- 3. Added loading="lazy" to ALL carousel images -->
+                        <img src="{% static 'mobile/images/1.webp' %}" loading="lazy" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-100 transition-opacity duration-1000 ease-in-out" alt="Slide 1">
+                        <img src="{% static 'mobile/images/2.webp' %}" loading="lazy" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 2">
+                        <img src="{% static 'mobile/images/5.webp' %}" loading="lazy" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 3">
+                        <img src="{% static 'mobile/images/6.webp' %}" loading="lazy" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 4">
+                        <img src="{% static 'mobile/images/7.webp' %}" loading="lazy" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 5">
+                        <img src="{% static 'mobile/images/8.webp' %}" loading="lazy" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 6">
+                        <img src="{% static 'mobile/images/9.webp' %}" loading="lazy" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 7">
                     </div>
                 </div>
 
                 <div class="absolute bottom-[13%] left-1/2 transform -translate-x-1/2 h-[52%] aspect-video drop-shadow-2xl">
-                    <img src="{% static 'images/youtube.webp' %}" class="absolute inset-0 w-full h-full object-contain z-10" alt="Bottom Golden Frame border mapping container">
+                    <img src="{% static 'images/youtube.webp' %}" class="absolute inset-0 w-full h-full object-contain z-10" alt="Bottom Golden Frame" loading= "lazy">
+                    
                     <div class="absolute inset-[12.5%] z-20 overflow-hidden bg-black rounded-md pointer-events-none">
+                        <!-- 4. Added loading="lazy" to the iframe -->
                         <iframe 
                             src="https://www.youtube.com/embed/DKffexpK348?autoplay=1&mute=1&end=15&controls=0&modestbranding=1&playsinline=1" 
-                            title="One Love Nation Introductory Theme Video Presentation"
                             class="w-full h-full object-cover" 
                             frameborder="0" 
-                            allow="autoplay; encrypted-media">
+                            allow="autoplay; encrypted-media"
+                            loading="lazy">
                         </iframe>
                     </div>
-                    <a href="https://youtu.be/DKffexpK348" target="_blank" class="absolute inset-0 z-30 cursor-pointer" title="Watch on YouTube"><span class="sr-only">Open original trailer presentation on YouTube channel stream</span></a>
+
+                    <a href="https://youtu.be/DKffexpK348" 
+                       target="_blank" 
+                       class="absolute inset-0 z-30 cursor-pointer"
+                       title="Watch on YouTube">
+                    </a>
                 </div>
             </div>
         </div>
     </section>
-
     <section class="canvas-section gem-section relative">
         <div class="flex flex-col w-full relative">
             <img src="{% static 'mobile/images/Gembackground.avif' %}" class="w-full h-auto block" alt="Portals Section">
@@ -531,16 +539,21 @@
                 });
             });
 
+// Carousel
             const slides = document.querySelectorAll('.carousel-item');
             let currentSlide = 0;
+            const displayTime = 3000; 
+
             if (slides.length > 0) {
                 setInterval(() => {
-                    slides[currentSlide].classList.replace('opacity-100', 'opacity-0');
+                    slides[currentSlide].classList.remove('opacity-100');
+                    slides[currentSlide].classList.add('opacity-0');
+                    
                     currentSlide = (currentSlide + 1) % slides.length;
-                    slides[currentSlide].classList.replace('opacity-0', 'opacity-100');
-                }, 4500);
+                    slides[currentSlide].classList.remove('opacity-0');
+                    slides[currentSlide].classList.add('opacity-100');
+                }, displayTime);
             }
-
             registerServiceWorker();
         });
 

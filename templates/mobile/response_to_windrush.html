@@ -5,15 +5,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Response to Windrush • One Love Nation</title>
-    
+	
+    <link rel="preload" href="{% static 'mobile/images/responsecover.avif' %}" as="image" fetchpriority="high">
+    <link rel="prefetch" href="{% static 'mobile/images/responsebackground.avif' %}" as="image">
+
     <script src="https://cdn.tailwindcss.com" defer></script>
 
     <style>
-        @font-face {
-            font-family: 'Great Vibes';
-            src: url('{% static device_type|add:"/fonts/GreatVibes-Regular.ttf" %}') format('truetype');
-        }
-
         html, body {
             margin: 0;
             padding: 0;
@@ -117,8 +115,8 @@
 <body>
 
     <div class="book-stage">
-        <!-- The cover page sits centrally as an element, while the background is handled by the body CSS -->
-        <img src="{% static 'mobile/images/responsecover.avif'%}" alt="Response to Windrush cover" class="cover-img">
+        <!-- Added fetchpriority="high" to flag this as the LCP instantly -->
+        <img src="{% static 'mobile/images/responsecover.avif'%}" alt="Response to Windrush cover" class="cover-img" fetchpriority="high">
     </div>
 
     <a href="/main/" class="back-link">← Back</a>
@@ -131,6 +129,14 @@
     </a>
 
     <script>
+        // BFCACHE FIX: Listen for page reveal and wipe the flip state
+        window.addEventListener('pageshow', function(event) {
+            // event.persisted is true if the page was loaded from the browser's back-forward cache
+            if (event.persisted || document.body.classList.contains('page-flip')) {
+                document.body.classList.remove('page-flip');
+            }
+        });
+
         document.querySelector('.next-arrow').addEventListener('click', function (e) {
             e.preventDefault();
 
@@ -159,7 +165,7 @@
 
             // ...with a safety-net timeout in case transitionend
             // doesn't fire (e.g. reduced-motion or a slow device).
-            setTimeout(goToNextPage, 950);
+            setTimeout(goToNextPage, 350);
         });
     </script>
 

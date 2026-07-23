@@ -3,21 +3,28 @@ const CACHE_NAME = 'oln-unified-v2';
 // 1. Critical assets needed to make the Portal screen load instantly on repeat visits
 const PORTAL_STATIC_ASSETS = [
     '/',
-    '/static/mobile/images/portal.jpg',
+    '/static/mobile/images/portalbackground.avif',
     'https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js'
 ];
 
-// Install Event: Cache immediate Portal splash screen assets
+// Install Event: Resilient individual asset pre-caching
 self.addEventListener('install', (event) => {
     self.skipWaiting(); // Force active activation immediately
     event.waitUntil(
         caches.open(CACHE_NAME).then((cache) => {
-            return cache.addAll(PORTAL_STATIC_ASSETS);
+            // Promise.allSettled ensures ONE failing path won't break the entire SW installation
+            return Promise.allSettled(
+                PORTAL_STATIC_ASSETS.map((url) =>
+                    cache.add(url).catch((err) =>
+                        console.warn(`[SW Install] Skipped unresolvable asset: ${url}`, err)
+                    )
+                )
+            );
         })
     );
 });
 
-// Activate Event: Clean up legacy caches (sw.js & sw2.js old versions)
+// Activate Event: Clean up legacy caches
 self.addEventListener('activate', (event) => {
     event.waitUntil(
         caches.keys().then((keys) =>
@@ -33,37 +40,47 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
     const url = new URL(event.request.url);
 
+    // Only handle GET requests
+    if (event.request.method !== 'GET') return;
+
     // Strategy A: Backstory Page WebP Images -> Cache First Pattern Matching
-    const isBackstoryImage = event.request.method === 'GET' && /\/backstory\d.*\.webp$/.test(url.pathname);
+    const isBackstoryImage = /\/backstory\d.*\.webp$/.test(url.pathname);
     if (isBackstoryImage) {
         event.respondWith(
             caches.match(event.request).then((cachedResponse) => {
-                return cachedResponse || fetch(event.request).then((networkResponse) => {
-                    if (networkResponse && networkResponse.ok) {
-                        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, networkResponse.clone()));
-                    }
-                    return networkResponse;
-                });
+                return (
+                    cachedResponse ||
+                    fetch(event.request).then((networkResponse) => {
+                        if (networkResponse && networkResponse.status === 200) {
+                            const clone = networkResponse.clone();
+                            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+                        }
+                        return networkResponse;
+                    })
+                );
             })
         );
         return;
     }
 
     // Strategy B: Main HTML Pages & Documents -> Stale-While-Revalidate
-    const isDocument = event.request.destination === 'document' || 
-                       url.pathname === '/music/' || 
-                       url.pathname === '/main/';
+    const isDocument =
+        event.request.destination === 'document' ||
+        url.pathname === '/music/' ||
+        url.pathname === '/main/';
 
     if (isDocument) {
         event.respondWith(
             caches.match(event.request).then((cachedResponse) => {
-                const networkFetch = fetch(event.request).then((networkResponse) => {
-                    const responseClone = networkResponse.clone();
-                    caches.open(CACHE_NAME).then((cache) => {
-                        cache.put(event.request, responseClone);
-                    });
-                    return networkResponse;
-                }).catch(() => cachedResponse); // Safe offline fallback
+                const networkFetch = fetch(event.request)
+                    .then((networkResponse) => {
+                        if (networkResponse && networkResponse.status === 200) {
+                            const clone = networkResponse.clone();
+                            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+                        }
+                        return networkResponse;
+                    })
+                    .catch(() => cachedResponse); // Safe offline fallback
 
                 return cachedResponse || networkFetch;
             })
@@ -81,8 +98,6 @@ self.addEventListener('fetch', (event) => {
 
 // ═══════════════════════════════════════════════════════════════
 //  PORTAL BACKGROUND PREFETCH ENGINE
-//  Listens for the payload sent from portal.html and loops through 
-//  the target routes strictly one-by-one to protect thread performance.
 // ═══════════════════════════════════════════════════════════════
 self.addEventListener('message', (event) => {
     if (event.data && event.data.type === 'PREFETCH_ORDERED') {
@@ -92,7 +107,6 @@ self.addEventListener('message', (event) => {
             (async () => {
                 const cache = await caches.open(CACHE_NAME);
 
-                // Runs sequentially down the precise array pipeline you passed
                 for (const url of urls) {
                     try {
                         const response = await fetch(url);

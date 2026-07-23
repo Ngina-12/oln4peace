@@ -10,7 +10,6 @@
     <link rel="preload" href="{% static 'mobile/images/portalbackground.avif' %}" as="image" fetchpriority="high">
     
     <!-- 2. Secondary Asset Preloads -->
-    <link rel="preload" href="{% static 'mobile/images/globecover.jpg' %}" as="image">
     <link rel="preload" href="{% static 'mobile/images/globebanner.svg' %}" as="image">
     <link rel="preload" href="{% static 'mobile/images/allthings.png' %}" as="image">
 
@@ -304,10 +303,9 @@
             requestAnimationFrame(animate);
         }
 
-        window.onload = function() {
-            if (typeof initGlobe === "function") initGlobe();
-            setTimeout(registerServiceWorker, 1000);
-        };
-    </script>
+document.addEventListener("DOMContentLoaded", function () {
+    if (typeof initGlobe === "function") initGlobe();
+    setTimeout(registerServiceWorker, 1000);
+});    </script>
 </body>
 </html>

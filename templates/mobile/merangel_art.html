@@ -7,15 +7,16 @@
     <title>OLN Merangel Art • One Love Nation</title>
     
     <!-- Preloading background and logo as requested -->
-    <link rel="preload" as="image" href="{% static 'mobile/Merangle/MerangleLogo.svg' %}">
+    <link rel="preload" as="image" href="{% static 'mobile/Merangel/Merangellogo.svg' %}">
     
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)" defer></script>
     
     <style>
         body { 
-            background: url('{% static 'mobile/Merangle/Meranglebackground.avif' %}') center/cover scroll no-repeat; 
+            background: url('{% static 'mobile/Merangel/Merangelbackground.avif' %}') center/cover scroll no-repeat; 
             min-height: 100dvh;
             margin: 0;
+            overflow-x: hidden;
         }
 
         .art-piece {
@@ -25,6 +26,27 @@
         .art-piece img {
             position: relative;
             z-index: 1;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 1 / 1; /* Default to 1/1 for the rest */
+        }
+
+        /* Aspect Ratio: 16/9 */
+        #art-1 img,  /* divinemagic2set */
+        #art-9 img,  /* kggsss */
+        #art-15 img, /* mdmaa */
+        #art-16 img, /* the mother painting */
+        #art-19 img, /* olnmusicrelease */
+        #art-25 img  /* androglyph codex */ {
+            aspect-ratio: 16 / 9;
+        }
+
+        /* Aspect Ratio: Portrait (3/4) */
+        #art-11 img, /* immaculate concepts */
+        #art-12 img, /* harmonic convergence */
+        #art-18 img, /* street corner general */
+        #art-26 img  /* cosmic totem */ {
+            aspect-ratio: 3 / 4;
         }
 
         /* ============================================================
@@ -34,13 +56,13 @@
            ============================================================ */
 
         #art-assets-canvas {
-            overflow: visible;
+            overflow: hidden;
         }
 
         .art-piece,
         #intro-text,
         #top-logo {
-            --w: 100%;
+            --w: 30%;
             --x: 0px;
             --y: 0px;
             --z: 1;
@@ -54,13 +76,13 @@
         #top-logo     { --w: 100%; --x: 0px; --y: 0px; --z: 1; }
         #intro-text   { --w: 100%; --x: -15px; --y: 0px; --z: 5; }
 
-        #merangle108-btn,
+        #Merangel108-btn,
         #kalyani-overlay {
             position: absolute;
             transform: translate(-50%, -50%);
         }
 
-        #merangle108-btn {
+        #Merangel108-btn {
             --108-left: 35%;
             --108-top: 49%;
             --108-w: 62%;
@@ -252,175 +274,175 @@
         #art-23       { --w: 100%; --x: 0px; --y: 0px; --z: 1; }
         #art-24       { --w: 100%; --x: 0px; --y: 0px; --z: 1; }
         #art-25       { --w: 70%;  --x: 0px; --y: 0px; --z: 1; }
-        #art-26       { --w: 120%; --x: 0px; --y: 0px; --z: 1; }
+        #art-26       { --w: 90%; --x: 0px; --y: 0px; --z: 1; }
         #art-27       { --w: 75%;  --x: 0px; --y: 0px; --z: 1; }
-        #art-28       { --w: 120%; --x: 0px; --y: 0px; --z: 1; }
+        #art-28       { --w: 100%; --x: 0px; --y: 0px; --z: 1; }
         #art-29       { --w: 75%;  --x: 0px; --y: 0px; --z: 1; }
     </style>
 </head>
 <body class="text-white py-1">
 
     <header id="top-logo" class="w-full flex justify-center items-center">
-        <img src="{% static 'mobile/Merangle/Meranglelogo.svg' %}" alt="meranglelogo" class="w-full h-auto object-contain">
-        <img id="merangle108-btn" src="{% static 'mobile/Merangle/Merangle108.svg' %}" alt="108 button" onclick="openMerangle108Popup(this)">
-        <img id="kalyani-overlay" src="{% static 'mobile/Merangle/MerangleKalyani.svg' %}" alt="Kalyani" onclick="openPopup('kalyani-popup', this)">
+        <img src="{% static 'mobile/Merangel/Merangellogo.svg' %}" alt="Merangellogo" class="w-full h-auto object-contain">
+        <img id="Merangel108-btn" src="{% static 'mobile/Merangel/Merangel108.svg' %}" alt="108 button" onclick="openMerangel108Popup(this)">
+        <img id="kalyani-overlay" src="{% static 'mobile/Merangel/MerangelKalyani.svg' %}" alt="Kalyani" onclick="openPopup('kalyani-popup', this)">
     </header>
 
     <!-- Intro Text Section -->
     <section id="intro-text" class="w-full flex justify-center mb-1">
-        <img src="{% static 'mobile/Merangle/Merangleintrotext.svg' %}" alt="Merangleintrotext" class="max-w-full h-auto object-contain px-4">
+        <img src="{% static 'mobile/Merangel/Merangelintrotext.svg' %}" alt="Merangelintrotext" class="max-w-full h-auto object-contain px-4">
     </section>
 
     <main id="art-assets-canvas" class="w-full flex-grow flex flex-col items-center gap-1 min-h-[40dvh] pb-12">
 
         <!-- 0. perfect harmony -->
         <div id="art-0" class="art-piece w-full flex justify-center">
-            <img src="{% static 'mobile/Merangle/perfectharmonyart.svg' %}" alt="perfectharmonyart" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300 cursor-pointer" onclick="openPopup('perfectharmony-popup', this)">
+            <img src="{% static 'mobile/Merangel/perfectharmonyart.svg' %}" alt="perfectharmonyart" loading="lazy" decoding="async" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300 cursor-pointer" onclick="openPopup('perfectharmony-popup', this)">
         </div>
 
         <!-- 1. divinemagix2set -->
         <div id="art-1" class="art-piece w-full flex justify-center">
-            <img src="{% static 'mobile/Merangle/divinemagic2set.svg' %}" alt="divinemagic2set" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300 cursor-pointer" onclick="openPopup('divinemagic2set-popup', this)">
+            <img src="{% static 'mobile/Merangel/divinemagic2set.svg' %}" alt="divinemagic2set" loading="lazy" decoding="async" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300 cursor-pointer" onclick="openPopup('divinemagic2set-popup', this)">
         </div>
 
         <!-- 2. flehing4dream -->
         <div id="art-2" class="art-piece w-full flex justify-center">
-            <img src="{% static 'mobile/Merangle/flehing4dreams.svg' %}" alt="fleihing4dreams" class="max-w-full h-auto object-contain hover:scale-155 transition-transform duration-300">
+            <img src="{% static 'mobile/Merangel/flehing4dreams.svg' %}" alt="fleihing4dreams" loading="lazy" decoding="async" class="max-w-full h-auto object-contain hover:scale-155 transition-transform duration-300">
         </div>
 
         <!-- 3. kleeoflife -->
         <div id="art-3" class="art-piece w-full flex justify-center">
-            <img src="{% static 'mobile/Merangle/kleeoflifeart.svg' %}" alt="kleeoflifeart" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300">
+            <img src="{% static 'mobile/Merangel/kleeoflifeart.svg' %}" alt="kleeoflifeart" loading="lazy" decoding="async" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300">
         </div>
 
         <!-- 4. gday mate -->
         <div id="art-4" class="art-piece w-full flex justify-center">
-            <img src="{% static 'mobile/Merangle/gdaymate.svg' %}" alt="gdaymate" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300">
+            <img src="{% static 'mobile/Merangel/gdaymate.svg' %}" alt="gdaymate" loading="lazy" decoding="async" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300">
         </div>
 
         <!-- 5. granddad -->
         <div id="art-5" class="art-piece w-full flex justify-center">
-            <img src="{% static 'mobile/Merangle/granddadart.svg' %}" alt="granddadart" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300">
+            <img src="{% static 'mobile/Merangel/granddadart.svg' %}" alt="granddadart" loading="lazy" decoding="async" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300">
         </div>
 
         <!-- 6. eve -->
         <div id="art-6" class="art-piece w-full flex justify-center">
-            <img src="{% static 'mobile/Merangle/eveart.svg' %}" alt="eveart" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300">
+            <img src="{% static 'mobile/Merangel/eveart.svg' %}" alt="eveart" loading="lazy" decoding="async" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300">
         </div>
 
         <!-- 7. the swimmer -->
         <div id="art-7" class="art-piece w-full flex justify-center">
-            <img src="{% static 'mobile/Merangle/theswimmerart.svg' %}" alt="the swimmer" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300">
+            <img src="{% static 'mobile/Merangel/theswimmerart.svg' %}" alt="the swimmer" loading="lazy" decoding="async" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300">
         </div>
 
         <!-- 8. theperennialcoefficientofsanctity -->
         <div id="art-8" class="art-piece w-full flex justify-center">
-            <img src="{% static 'mobile/Merangle/theperennialcoefficientofsanctity.svg' %}" alt="theperennialcoefficientofsanctity" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300">
+            <img src="{% static 'mobile/Merangel/theperennialcoefficientofsanctity.svg' %}" alt="theperennialcoefficientofsanctity" loading="lazy" decoding="async" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300">
         </div>
 
         <!-- 9. kgsss -->
         <div id="art-9" class="art-piece w-full flex justify-center">
-            <img src="{% static 'mobile/Merangle/kggsss.svg' %}" alt="kggsss" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300">
+            <img src="{% static 'mobile/Merangel/kggsss.svg' %}" alt="kggsss" loading="lazy" decoding="async" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300">
         </div>
 
         <!-- 10. divine grace -->
         <div id="art-10" class="art-piece w-full flex justify-center">
-            <img src="{% static 'mobile/Merangle/divinegrace.svg' %}" alt="divine grace" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300">
+            <img src="{% static 'mobile/Merangel/divinegrace.svg' %}" alt="divine grace" loading="lazy" decoding="async" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300">
         </div>
 
         <!-- 11. immaculateconcepts -->
         <div id="art-11" class="art-piece w-full flex justify-center">
-            <img src="{% static 'mobile/Merangle/immaculateconcepts.svg' %}" alt="Immaculate Concepts" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300">
+            <img src="{% static 'mobile/Merangel/immaculateconcepts.svg' %}" alt="Immaculate Concepts" loading="lazy" decoding="async" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300">
         </div>
 
         <!-- 12. harmonic convergence -->
         <div id="art-12" class="art-piece w-full flex justify-center">
-            <img src="{% static 'mobile/Merangle/harmonicconvergence.svg' %}" alt="harmonic convergence" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300">
+            <img src="{% static 'mobile/Merangel/harmonicconvergence.svg' %}" alt="harmonic convergence" loading="lazy" decoding="async" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300">
         </div>
 
         <!-- 13. portal of divine light -->
         <div id="art-13" class="art-piece w-full flex justify-center">
-            <img src="{% static 'mobile/Merangle/portalofdivinelight.svg' %}" alt="portal of divine light" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300">
+            <img src="{% static 'mobile/Merangel/portalofdivinelight.svg' %}" alt="portal of divine light" loading="lazy" decoding="async" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300">
         </div>
 
         <!-- 14. twin flame -->
         <div id="art-14" class="art-piece w-full flex justify-center">
-            <img src="{% static 'mobile/Merangle/twinflame.svg' %}" alt="twin flame" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300">
+            <img src="{% static 'mobile/Merangel/twinflame.svg' %}" alt="twin flame" loading="lazy" decoding="async" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300">
         </div>
 
         <!-- 15. mdmaa -->
         <div id="art-15" class="art-piece w-full flex justify-center">
-            <img src="{% static 'mobile/Merangle/mdmaa.svg' %}" alt="mdmaa" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300 cursor-pointer" onclick="openPopup('mdmaa-popup', this)">
+            <img src="{% static 'mobile/Merangel/mdmaa.svg' %}" alt="mdmaa" loading="lazy" decoding="async" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300 cursor-pointer" onclick="openPopup('mdmaa-popup', this)">
         </div>
 
         <!-- 16. the mother painting -->
         <div id="art-16" class="art-piece w-full flex justify-center">
-            <img src="{% static 'mobile/Merangle/themotherpainting.svg' %}" alt="the mother painting" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300">
+            <img src="{% static 'mobile/Merangel/themotherpainting.svg' %}" alt="the mother painting" loading="lazy" decoding="async" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300">
         </div>
 
         <!-- 17. zoom ins -->
         <div id="art-17" class="art-piece w-full flex justify-center">
-            <img src="{% static 'mobile/Merangle/zoomins.svg' %}" alt="zoom ins" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300 cursor-pointer" onclick="openPopup('zoomins-popup', this)">
+            <img src="{% static 'mobile/Merangel/zoomins.svg' %}" alt="zoom ins" loading="lazy" decoding="async" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300 cursor-pointer" onclick="openPopup('zoomins-popup', this)">
         </div>
 
         <!-- 18. street corner general (Sliding enabled) -->
         <div id="art-18" class="art-piece w-full flex justify-center">
-            <img src="{% static 'mobile/Merangle/streetcornergeneral.svg' %}" alt="street corner general" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300 cursor-pointer" onclick="openArtSlider('art-18', this)">
+            <img src="{% static 'mobile/Merangel/streetcornergeneral.svg' %}" alt="street corner general" loading="lazy" decoding="async" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300 cursor-pointer" onclick="openArtSlider('art-18', this)">
         </div>
 
         <!-- 19. oln music release -->
         <div id="art-19" class="art-piece w-full flex justify-center">
-            <img src="{% static 'mobile/Merangle/olnmusicrelease.svg' %}" alt="oln music release" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300 cursor-pointer" onclick="openPopup('olnmusicrelease-popup', this)">
+            <img src="{% static 'mobile/Merangel/olnmusicrelease.svg' %}" alt="oln music release" loading="lazy" decoding="async" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300 cursor-pointer" onclick="openPopup('olnmusicrelease-popup', this)">
         </div>
 
         <!-- 20. the new earth season mix (Sliding enabled) -->
         <div id="art-20" class="art-piece w-full flex justify-center">
-            <img src="{% static 'mobile/Merangle/thenewearthseasonmix.svg' %}" alt="the new earth season mix" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300 cursor-pointer" onclick="openArtSlider('art-20', this)">
+            <img src="{% static 'mobile/Merangel/thenewearthseasonmix.svg' %}" alt="the new earth season mix" loading="lazy" decoding="async" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300 cursor-pointer" onclick="openArtSlider('art-20', this)">
         </div>
 
         <!-- 21. kaleidoscopic fractals -->
         <div id="art-21" class="art-piece w-full flex justify-center">
-            <img src="{% static 'mobile/Merangle/kaleidoscopicfractals.svg' %}" alt="kaleidoscopic fractals" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300 cursor-pointer" onclick="openPopup('kaleidoscopicfractals-popup', this)">
+            <img src="{% static 'mobile/Merangel/kaleidoscopicfractals.svg' %}" alt="kaleidoscopic fractals" loading="lazy" decoding="async" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300 cursor-pointer" onclick="openPopup('kaleidoscopicfractals-popup', this)">
         </div>
 
         <!-- 22. mother of the most high (Sliding enabled) -->
         <div id="art-22" class="art-piece w-full flex justify-center">
-            <img src="{% static 'mobile/Merangle/motherofthemosthigh.svg' %}" alt="mother of the most high" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300 cursor-pointer" onclick="openArtSlider('art-22', this)">
+            <img src="{% static 'mobile/Merangel/motherofthemosthigh.svg' %}" alt="mother of the most high" loading="lazy" decoding="async" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300 cursor-pointer" onclick="openArtSlider('art-22', this)">
         </div>
 
         <!-- 23. prayer 4 peace wall -->
         <div id="art-23" class="art-piece w-full flex justify-center">
-            <img src="{% static 'mobile/Merangle/prayer4peacewall.svg' %}" alt="prayer 4 peace wall" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300 cursor-pointer" onclick="openPopup('prayer4peace-popup', this)">
+            <img src="{% static 'mobile/Merangel/prayer4peacewall.svg' %}" alt="prayer 4 peace wall" loading="lazy" decoding="async" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300 cursor-pointer" onclick="openPopup('prayer4peace-popup', this)">
         </div>
 
         <!-- 24. loka samasta sukhino bhavantu (Sliding enabled) -->
         <div id="art-24" class="art-piece w-full flex justify-center">
-            <img src="{% static 'mobile/Merangle/lokasamastasukhinobhavantu.svg' %}" alt="loka samasta sukhino bhavantu" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300 cursor-pointer" onclick="openArtSlider('art-24', this)">
+            <img src="{% static 'mobile/Merangel/lokasamastasukhinobhavantu.svg' %}" alt="loka samasta sukhino bhavantu" loading="lazy" decoding="async" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300 cursor-pointer" onclick="openArtSlider('art-24', this)">
         </div>
 
         <!-- 25. Androglyph Codex -->
         <div id="art-25" class="art-piece w-full flex justify-center">
-            <img src="{% static 'mobile/Merangle/androglyphcodex.svg' %}" alt="androglyph codex" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300 cursor-pointer" onclick="openPopup('androglyphcodex-popup', this)">
+            <img src="{% static 'mobile/Merangel/androglyphcodex.svg' %}" alt="androglyph codex" loading="lazy" decoding="async" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300 cursor-pointer" onclick="openPopup('androglyphcodex-popup', this)">
         </div>
 
         <!-- 26. Cosmic Totem (Sliding enabled) -->
         <div id="art-26" class="art-piece w-full flex justify-center">
-            <img src="{% static 'mobile/Merangle/cosmictotem.svg' %}" alt="cosmic totem" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300 cursor-pointer" onclick="openArtSlider('art-26', this)">
+            <img src="{% static 'mobile/Merangel/cosmictotem.svg' %}" alt="cosmic totem" loading="lazy" decoding="async" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300 cursor-pointer" onclick="openArtSlider('art-26', this)">
         </div>
         
         <!-- 27. Miscellaneous -->
         <div id="art-27" class="art-piece w-full flex justify-center">
-            <img src="{% static 'mobile/Merangle/miscellaneous.svg' %}" alt="miscellaneous" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300 cursor-pointer" onclick="openPopup('miscellaneous-popup', this)">
+            <img src="{% static 'mobile/Merangel/miscellaneous.svg' %}" alt="miscellaneous" loading="lazy" decoding="async" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300 cursor-pointer" onclick="openPopup('miscellaneous-popup', this)">
         </div>
 
         <!-- 28. Unnamed -->
         <div id="art-28" class="art-piece w-full flex justify-center">
-            <img src="{% static 'mobile/Merangle/unnamed.svg' %}" alt="unnamed" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300">
+            <img src="{% static 'mobile/Merangel/unnamed.svg' %}" alt="unnamed" loading="lazy" decoding="async" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300">
         </div>
 
         <!-- 29. Zealous -->
         <div id="art-29" class="art-piece w-full flex justify-center">
-            <img src="{% static 'mobile/Merangle/zealous.svg' %}" alt="zealous" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300">
+            <img src="{% static 'mobile/Merangel/zealous.svg' %}" alt="zealous" loading="lazy" decoding="async" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300">
         </div>
 
     </main>
@@ -436,10 +458,10 @@
     </div>
 
     <!-- 108 Popup -->
-    <div id="merangle108-popup" class="merangel-popup" onclick="if(event.target === this) closePopup('merangle108-popup')">
+    <div id="Merangel108-popup" class="merangel-popup" onclick="if(event.target === this) closePopup('Merangel108-popup')">
         <div class="popup-inner">
-            <button class="popup-close" onclick="closePopup('merangle108-popup')" aria-label="Close">&times;</button>
-            <img src="{% static 'mobile/Merangle/Merangle108popup.svg' %}" alt="Merangel 108 details" class="max-w-full h-auto object-contain">
+            <button class="popup-close" onclick="closePopup('Merangel108-popup')" aria-label="Close">&times;</button>
+            <img src="{% static 'mobile/Merangel/Merangel108popup.svg' %}" alt="Merangel 108 details" class="max-w-full h-auto object-contain">
         </div>
     </div>
 
@@ -448,9 +470,9 @@
         <div class="popup-inner">
             <button class="popup-close" onclick="closePopup('perfectharmony-popup')" aria-label="Close">&times;</button>
             <div class="popup-frame">
-                <img src="{% static 'mobile/Merangle/perfectharmonypopupcontainer.avif' %}" alt="" class="popup-frame-bg">
+                <img src="{% static 'mobile/Merangel/perfectharmonypopupcontainer.avif' %}" alt="" class="popup-frame-bg">
                 <div id="perfectharmony-scroll" class="popup-scroll-window">
-                    <img src="{% static 'mobile/Merangle/perfectharmonypopuptext.svg' %}" alt="Perfect Harmony text" class="popup-scroll-content">
+                    <img src="{% static 'mobile/Merangel/perfectharmonypopuptext.svg' %}" alt="Perfect Harmony text" class="popup-scroll-content">
                 </div>
             </div>
         </div>
@@ -461,9 +483,9 @@
         <div class="popup-inner">
             <button class="popup-close" onclick="closePopup('divinemagic2set-popup')" aria-label="Close">&times;</button>
             <div class="popup-frame">
-                <img src="{% static 'mobile/Merangle/utilitybluecontainer.avif' %}" alt="" class="popup-frame-bg">
+                <img src="{% static 'mobile/Merangel/utilitybluecontainer.avif' %}" alt="" class="popup-frame-bg">
                 <div id="divinemagic2set-scroll" class="popup-scroll-window">
-                    <img src="{% static 'mobile/Merangle/divinemagic2settext.svg' %}" alt="Divine Magic 2 Set text" class="popup-scroll-content">
+                    <img src="{% static 'mobile/Merangel/divinemagic2settext.svg' %}" alt="Divine Magic 2 Set text" class="popup-scroll-content">
                 </div>
             </div>
         </div>
@@ -474,9 +496,9 @@
         <div class="popup-inner">
             <button class="popup-close" onclick="closePopup('kalyani-popup')" aria-label="Close">&times;</button>
             <div class="popup-frame">
-                <img src="{% static 'mobile/Merangle/utilitybluecontainer.avif' %}" alt="" class="popup-frame-bg">
+                <img src="{% static 'mobile/Merangel/utilitybluecontainer.avif' %}" alt="" class="popup-frame-bg">
                 <div id="kalyani-scroll" class="popup-scroll-window">
-                    <img src="{% static 'mobile/Merangle/MerangleKalyanipopuptext.svg' %}" alt="Kalyani text" class="popup-scroll-content">
+                    <img src="{% static 'mobile/Merangel/MerangelKalyanipopuptext.svg' %}" alt="Kalyani text" class="popup-scroll-content">
                 </div>
             </div>
         </div>
@@ -487,9 +509,9 @@
         <div class="popup-inner">
             <button class="popup-close" onclick="closePopup('kaleidoscopicfractals-popup')" aria-label="Close">&times;</button>
             <div class="popup-frame">
-                <img src="{% static 'mobile/Merangle/utilitybluecontainer.avif' %}" alt="" class="popup-frame-bg">
+                <img src="{% static 'mobile/Merangel/utilitybluecontainer.avif' %}" alt="" class="popup-frame-bg">
                 <div id="kaleidoscopicfractals-scroll" class="popup-scroll-window">
-                    <img src="{% static 'mobile/Merangle/kaleidoscopicfractalspopuptext.svg' %}" alt="Kaleidoscopic fractals text" class="popup-scroll-content">
+                    <img src="{% static 'mobile/Merangel/kaleidoscopicfractalspopuptext.svg' %}" alt="Kaleidoscopic fractals text" class="popup-scroll-content">
                 </div>
             </div>
         </div>
@@ -500,9 +522,9 @@
         <div class="popup-inner">
             <button class="popup-close" onclick="closePopup('androglyphcodex-popup')" aria-label="Close">&times;</button>
             <div class="popup-frame">
-                <img src="{% static 'mobile/Merangle/utilitybluecontainer.avif' %}" alt="" class="popup-frame-bg">
+                <img src="{% static 'mobile/Merangel/utilitybluecontainer.avif' %}" alt="" class="popup-frame-bg">
                 <div id="androglyphcodex-scroll" class="popup-scroll-window">
-                    <img src="{% static 'mobile/Merangle/androglyphcodexpopuptext.svg' %}" alt="Androglyph Codex text" class="popup-scroll-content">
+                    <img src="{% static 'mobile/Merangel/androglyphcodexpopuptext.svg' %}" alt="Androglyph Codex text" class="popup-scroll-content">
                 </div>
             </div>
         </div>
@@ -512,7 +534,7 @@
     <div id="olnmusicrelease-popup" class="merangel-popup" onclick="if(event.target === this) closePopup('olnmusicrelease-popup')">
         <div class="popup-inner">
             <button class="popup-close" onclick="closePopup('olnmusicrelease-popup')" aria-label="Close">&times;</button>
-            <img src="{% static 'mobile/Merangle/thenewearthseasonmixpopup.svg' %}" alt="the new earth season mix details" class="max-w-full h-auto object-contain">
+            <img src="{% static 'mobile/Merangel/thenewearthseasonmixpopup.svg' %}" alt="the new earth season mix details" class="max-w-full h-auto object-contain">
         </div>
     </div>
 
@@ -521,9 +543,9 @@
         <div class="popup-inner">
             <button class="popup-close" onclick="closePopup('prayer4peace-popup')" aria-label="Close">&times;</button>
             <div class="popup-frame">
-                <img src="{% static 'mobile/Merangle/prayer4peacewallpopupcontainer.avif' %}" alt="" class="popup-frame-bg">
+                <img src="{% static 'mobile/Merangel/prayer4peacewallpopupcontainer.avif' %}" alt="" class="popup-frame-bg">
                 <div id="prayer4peace-scroll" class="popup-scroll-window">
-                    <img src="{% static 'mobile/Merangle/prayer4peacewallpopuptext.svg' %}" alt="Prayer 4 Peace text" class="popup-scroll-content">
+                    <img src="{% static 'mobile/Merangel/prayer4peacewallpopuptext.svg' %}" alt="Prayer 4 Peace text" class="popup-scroll-content">
                 </div>
             </div>
         </div>
@@ -534,9 +556,9 @@
         <div class="popup-inner">
             <button class="popup-close" onclick="closePopup('miscellaneous-popup')" aria-label="Close">&times;</button>
             <div class="popup-frame">
-                <img src="{% static 'mobile/Merangle/utilitybluecontainer.avif' %}" alt="" class="popup-frame-bg">
+                <img src="{% static 'mobile/Merangel/utilitybluecontainer.avif' %}" alt="" class="popup-frame-bg">
                 <div id="miscellaneous-scroll" class="popup-scroll-window">
-                    <img src="{% static 'mobile/Merangle/miscellaneouspopuptext.svg' %}" alt="Miscellaneous text" class="popup-scroll-content">
+                    <img src="{% static 'mobile/Merangel/miscellaneouspopuptext.svg' %}" alt="Miscellaneous text" class="popup-scroll-content">
                 </div>
             </div>
         </div>
@@ -546,7 +568,7 @@
     <div id="mdmaa-popup" class="merangel-popup" onclick="if(event.target === this) closePopup('mdmaa-popup')">
         <div class="popup-inner">
             <button class="popup-close" onclick="closePopup('mdmaa-popup')" aria-label="Close">&times;</button>
-            <img src="{% static 'mobile/Merangle/mdmaapopup.svg' %}" alt="mdmaa details" class="max-w-full h-auto object-contain">
+            <img src="{% static 'mobile/Merangel/mdmaapopup.svg' %}" alt="mdmaa details" class="max-w-full h-auto object-contain">
         </div>
     </div>
 
@@ -554,7 +576,7 @@
     <div id="zoomins-popup" class="merangel-popup" onclick="if(event.target === this) closePopup('zoomins-popup')">
         <div class="popup-inner">
             <button class="popup-close" onclick="closePopup('zoomins-popup')" aria-label="Close">&times;</button>
-            <img src="{% static 'mobile/Merangle/zoominspopup.svg' %}" alt="zoom ins details" class="max-w-full h-auto object-contain">
+            <img src="{% static 'mobile/Merangel/zoominspopup.svg' %}" alt="zoom ins details" class="max-w-full h-auto object-contain">
         </div>
     </div>
 
@@ -582,14 +604,14 @@
             if (popup) popup.classList.remove('open');
         }
 
-        function openMerangle108Popup(triggerEl) { openPopup('merangle108-popup', triggerEl); }
-        function closeMerangle108Popup() { closePopup('merangle108-popup'); }
+        function openMerangel108Popup(triggerEl) { openPopup('Merangel108-popup', triggerEl); }
+        function closeMerangel108Popup() { closePopup('Merangel108-popup'); }
 
         // ============================================================
         // SLIDING DISPLAY LOGIC
         // Base static folder path for slides
         // ============================================================
-        const SLIDES_BASE_PATH = "{% static 'mobile/Merangle/slides/' %}";
+        const SLIDES_BASE_PATH = "{% static 'mobile/Merangel/slides/' %}";
         const builtSlideTracks = {}; // caches built <img> nodes per artId so they only load/decode once
 
         // Single source of truth for every slider-enabled art piece.
@@ -640,6 +662,7 @@
                         img.alt = `${artId} slide ${idx + 1}`;
                         img.className = 'slide-item rounded-lg';
                         img.loading = 'lazy';
+                        img.decoding = 'async'; // Added explicit async decoding to dynamically generated images
                         built.push(img);
                     });
                 }

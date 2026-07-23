@@ -1,5 +1,6 @@
 from django.contrib import admin
 from django.urls import path
+from django.views.generic.base import RedirectView
 from django.urls import include
 from django.conf import settings
 from django.conf.urls.static import static
@@ -21,7 +22,7 @@ urlpatterns = [
     path(f'{settings.DJANGO_ADMIN_URL}/', admin.site.urls),
     path('', portal, name='portal'),
     path('main/', main_page, name='main'),
-
+    path('favicon.ico', RedirectView.as_view(url='/static/mobile/images/favicon.svg', permanent=True)),
     path('radio-shows/', radio_page, name='radio-shows'),
     path('companion-workbooks/', companion_workbooks_page, name='companion_workbooks'),
     path('shop/', shop_page, name='shop'),
