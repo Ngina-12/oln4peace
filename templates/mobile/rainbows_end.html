@@ -44,13 +44,6 @@
             -ms-overflow-style: none;
         }
 
-        /* Full-bleed atmospheric background as a real <img>, not a CSS
-           background-size:cover. height:auto preserves the artwork's full
-           aspect ratio (nothing cropped on short/landscape viewports), and
-           because it's an in-page element it adds genuine scrollable height
-           to the page instead of being squeezed to fit one screen. Sits
-           behind all content via z-index, and the page simply scrolls to
-           reveal the rest of it — footer included. */
         .bg-atmosphere {
             position: absolute;
             top: 0;
@@ -112,9 +105,9 @@
 
         .hero-title-svg {
             width: 100%;
-            max-width: 600px;
+            max-width: 680px;
             height: auto;
-            margin-top: 0rem;
+            margin-top: -2rem;
         }
 
         /* ============ TELLY SECTION ============ */
@@ -127,7 +120,7 @@
 
         .hero-banner-img {
             width: 100%;
-            max-width: 330px;
+            max-width: 320px;
             height: auto;
             margin-top: -2.4rem;
 			z-index: 90;
@@ -212,7 +205,7 @@
         .bendy-text-svg {
             position: absolute;
             top: 100%;
-            left: 5%;
+            left: 1%;
             width: 100%;
             height: auto;
             margin-top: 0.5rem;
@@ -230,8 +223,8 @@
         }
         #merangle {
             left: 50%;
-            top: 96%;
-            width: 55%;
+            top: 99%;
+            width: 50%;
             animation-delay: 0.7s;
             z-index: 20;
             transform: scale(1.10);
@@ -240,17 +233,17 @@
         /* ============ FOOTER SECTION ============ */
         .rainbows-footer {
             width: 90%;
-            margin: 6px 3px 4px 15px;
+            margin: 6px 3px 1px 15px;
             display: flex;
             justify-content: center;
-            padding-bottom: 0rem;
+            padding-bottom: 1rem;
         }
 
         .footer-img {
             width: 85%;
             max-width: 640px;
             height: auto;
-            margin-bottom: 5px;
+            margin-bottom: 4px;
             display: block;
         }
 
