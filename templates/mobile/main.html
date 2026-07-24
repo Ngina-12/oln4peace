@@ -9,7 +9,7 @@
     <link rel="preload" href="{% static 'mobile/images/OLN HOMEPAGE.webp' %}" as="image">
     <link rel="prefetch" href="{% static 'mobile/images/Portalheader.svg' %}" as="image">
 
-    <script src="https://cdn.tailwindcss.com" defer></script>
+    <link rel="stylesheet" href="{% static 'css/output.css' %}">
 
     <style>
         * {
@@ -272,17 +272,17 @@
 
                 <div class="gem-child" style="--gem-top: 0px; --gem-left: -3px;">
                     <a href="{% url 'radio-shows' %}" id="gem-radio" class="gem-btn" title="OLN Radio Shows" aria-label="Navigate to OLN Radio Shows hub">
-                        <img src="{% static 'mobile/images/radioshowsgem.svg' %}" loading="lazy" alt="Radio Shows Gem" style="--gem-scale: 1.14;">
+                        <img src="{% static 'mobile/images/radioshowsgem.svg' %}" loading="lazy" alt="Radio Shows Gem" style="--gem-scale: 1.10;">
                     </a>
                 </div>
 
                 <div class="gem-child" style="--gem-top: -4px; --gem-left: 0px;">
                     <a href="{% url 'books' %}" id="gem-books" class="gem-btn" title="OLN Books" aria-label="Navigate to OLN Books marketplace">
-                        <img src="{% static 'mobile/images/booksgem.svg' %}" loading="lazy" alt="Books Gem" style="--gem-scale: 1.16;">
+                        <img src="{% static 'mobile/images/booksgem.svg' %}" loading="lazy" alt="Books Gem" style="--gem-scale: 1.10;">
                     </a>
                 </div>
 
-                <div class="gem-child" style="--gem-top: 0px; --gem-left: 0px;">
+                <div class="gem-child" style="--gem-top: -2px; --gem-left: 0px;">
                     <a href="{% url 'companion_workbooks' %}" id="gem-workbooks" class="gem-btn" title="OLN Companion Workbooks" aria-label="Navigate to OLN Companion Workbooks gallery">
                         <img src="{% static 'mobile/images/companionworkbooksgem.svg' %}" loading="lazy" alt="Workbooks Gem">
                     </a>

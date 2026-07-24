@@ -9,7 +9,7 @@
     <!-- Preloading background and logo as requested -->
     <link rel="preload" as="image" href="{% static 'mobile/Merangel/Merangellogo.svg' %}">
     
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{% static 'css/output.css' %}">
     
     <style>
         body { 
@@ -34,7 +34,7 @@
            ============================================================ */
 
         #art-assets-canvas {
-            overflow: visible;
+            overflow: hidden;
         }
 
         .art-piece,
@@ -448,7 +448,7 @@
         <div class="popup-inner">
             <button class="popup-close" onclick="closePopup('perfectharmony-popup')" aria-label="Close">&times;</button>
             <div class="popup-frame">
-                <img src="{% static 'mobile/Merangel/perfectharmonypopupcontainer.svg' %}" alt="" class="popup-frame-bg">
+                <img src="{% static 'mobile/Merangel/perfectharmonypopupcontainer.avif' %}" alt="" class="popup-frame-bg">
                 <div id="perfectharmony-scroll" class="popup-scroll-window">
                     <img src="{% static 'mobile/Merangel/perfectharmonypopuptext.svg' %}" alt="Perfect Harmony text" class="popup-scroll-content">
                 </div>
@@ -461,7 +461,7 @@
         <div class="popup-inner">
             <button class="popup-close" onclick="closePopup('divinemagic2set-popup')" aria-label="Close">&times;</button>
             <div class="popup-frame">
-                <img src="{% static 'mobile/Merangel/utilitybluecontainer.svg' %}" alt="" class="popup-frame-bg">
+                <img src="{% static 'mobile/Merangel/utilitybluecontainer.avif' %}" alt="" class="popup-frame-bg">
                 <div id="divinemagic2set-scroll" class="popup-scroll-window">
                     <img src="{% static 'mobile/Merangel/divinemagic2settext.svg' %}" alt="Divine Magic 2 Set text" class="popup-scroll-content">
                 </div>
