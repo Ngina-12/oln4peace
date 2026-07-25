@@ -3,7 +3,8 @@ full_generate_book.py  –  Realistic Encyclopedia-Style Book
 Integrated with: Programmatic Image Texturing, Planar Geometry, and Ordered Animation
 """
 
-import bpy, os
+import bpy
+import os
 from math import pi, radians
 
 # ========================  CONFIGURATION  ========================

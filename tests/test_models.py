@@ -30,6 +30,7 @@ class ModelSanityTests(TestCase):
         self.assertEqual(chapter.workbook, workbook)
         self.assertEqual(Chapter.objects.filter(workbook=workbook).count(), 1)
         self.assertEqual(str(chapter), "Parent Workbook - Chapter 1")
+
     def test_product_slug_and_str(self):
         product = Product.objects.create(
             name="Test Product",
@@ -68,8 +69,12 @@ class ModelSanityTests(TestCase):
         self.assertEqual(book.slug, slugify("Test Book"))
 
     def test_galleryphoto_str(self):
-        photo = GalleryPhoto.objects.create(title="Test Photo", image="gallery/test.jpg")
-        self.assertEqual(str(photo), "Test Photo")
+        photo = GalleryPhoto.objects.create(
+            title="Test Photo", 
+            category=GalleryPhoto.CATEGORY_EGYPT, 
+            image="gallery/test.jpg"
+        )
+        self.assertEqual(str(photo), "[Egypt] Test Photo")
 
     def test_musictrack_creation(self):
         track = MusicTrack.objects.create(

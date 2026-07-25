@@ -1,14 +1,15 @@
 from django.conf import settings
 from django.contrib import messages
+from django.contrib.staticfiles import finders
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from django_ratelimit.core import is_ratelimited
 from django_ratelimit.decorators import ratelimit
-from .maintenance import maintenance_mode
 
 from .forms import EmailSignupForm
+from .maintenance import maintenance_mode
 from .models import (
     Audio,
     Book,
@@ -22,6 +23,8 @@ from .models import (
 )
 
 import resend
+
+
 # ====================== PROXY-SAFE IP DETECTION ======================
 def get_client_ip(group, request):
     """
@@ -55,8 +58,9 @@ def render_hybrid(request, template_name, context=None):
     context['desktop_template'] = f'desktop/{template_name}'
     context['is_mobile'] = (folder == 'mobile')
 
-    return render(request, 'master_wrapper.html', context)    
-    
+    return render(request, 'master_wrapper.html', context)
+
+
 # ====================== AUTOMATED UNSUBSCRIBE HANDLING ======================
 def unsubscribe_page(request, uidb64):
     """Decrypts user and cleanly shifts subscription status to inactive"""
@@ -98,7 +102,7 @@ def send_welcome_email(email: str, request=None):
         if request:
             domain = request.build_absolute_uri('/')[:-1]
         else:
-            domain = "https://oln4peace.onrender.com"
+            domain = "https://oln4peace.org"
         
         unsubscribe_url = f"{domain}/unsubscribe/{uidb64}/"
 
@@ -230,6 +234,7 @@ def companion_workbooks_page(request):
         'form': form
     })
 
+
 @maintenance_mode('shop')
 @ratelimit(key=get_client_ip, rate='70/m', block=True)
 def shop_page(request):
@@ -245,6 +250,7 @@ def community_page(request):
 def backstory_page(request):
     return render_hybrid(request, 'backstory.html')
 
+
 @ratelimit(key=get_client_ip, rate='30/m', block=True)
 def response_to_windrush_page(request):
     return render_hybrid(request, 'response_to_windrush.html')
@@ -254,9 +260,11 @@ def response_to_windrush_page(request):
 def books_page(request):
     return render_hybrid(request, 'books.html', {'books': Book.objects.all()})
 
+
 @ratelimit(key=get_client_ip, rate='60/m', block=True)
 def film_archives_page(request):
     return render_hybrid(request, 'film_archive.html', {'films': Film.objects.all()})
+
 
 @ratelimit(key=get_client_ip, rate='80/m', block=True)
 def merangel_art_page(request):
@@ -290,23 +298,22 @@ def windrush_index_view(request):
     # Desktop & Tablet Logic
     return render_hybrid(request, 'response_to_windrush_index.html', {'poems': poems})
 
+
 @ratelimit(key=get_client_ip, rate='50/m', block=True)
 def windrush_viewer_view(request, slug):
     poem = get_object_or_404(Poem.objects.prefetch_related('images'), slug=slug)
-    return render_hybrid(request, 'windrush_viewer.html', {'poem': poem}) 
-    
-@ratelimit(key=get_client_ip, rate='50/m', block=True)
+    return render_hybrid(request, 'windrush_viewer.html', {'poem': poem})
 
+
+@ratelimit(key=get_client_ip, rate='50/m', block=True)
 def response_to_windrush_youtubepoems_page(request):
     return render_hybrid(request, 'response_to_windrush_youtubepoems.html')
-    
-from django.http import HttpResponse
-from django.contrib.staticfiles import finders
+
 
 def service_worker(request):
     path = finders.find('js/sw.js')
     with open(path, 'rb') as f:
-     return HttpResponse(f.read(), content_type='application/javascript')
+        return HttpResponse(f.read(), content_type='application/javascript')
 
 
 def device_test(request):
@@ -321,7 +328,7 @@ def device_test(request):
         'user_agent_string': request.META.get('HTTP_USER_AGENT', 'No UA'),
     }
     return render_hybrid(request, 'device_test.html', context)
-    
+
 
 @ratelimit(key=get_client_ip, rate='50/m', block=True)
 def uk_photos_page(request):
@@ -369,11 +376,13 @@ def gallery_photos_by_category_json(request, category):
         'label': valid_categories[category],
         'count': len(data),
         'photos': data,
-    })    
-    
+    })
+
+
 def maintenance_page(request):
-         return render_hybrid(request, 'maintenance.html')
-    
+    return render_hybrid(request, 'maintenance.html')
+
+
 @ratelimit(key=get_client_ip, rate='30/m', block=True)
 def signed_pdf_url(request, workbook_id):
     """
