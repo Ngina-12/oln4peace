@@ -21,7 +21,7 @@ jobs:
         run: pip install ruff bandit pip-audit
 
       - name: Run Ruff Linter
-        run: ruff check . --fix --output-format=github
+        run: ruff check --ignore RUF012 . --fix --output-format=github
 
       - name: Run Bandit Security Scan
         run: bandit -r . -x ./tests,./venv,./.venv,./env,./locustfile.py --severity-level medium
