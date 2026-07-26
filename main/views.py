@@ -398,3 +398,31 @@ def signed_pdf_url(request, workbook_id):
 
 def health_check(request):
     return HttpResponse("OK", status=200)
+    
+# ====================== ERROR HANDLERS ======================
+
+def custom_404(request, exception):
+    """Handles Page Not Found errors"""
+    # Only return JSON if it's an explicit API route or an AJAX/Fetch request
+    if request.path.startswith('/api/') or request.headers.get('x-requested-with') == 'XMLHttpRequest':
+        return JsonResponse({'error': 'Resource not found'}, status=404)
+    
+    # Otherwise, safely render your custom HTML template via render_hybrid
+    return render_hybrid(request, '404.html')
+
+def custom_500(request):
+    """Handles Internal Server Errors (Crashes)"""
+    if request.accepts('application/json'):
+        return JsonResponse({'error': 'Internal server error. Our team has been notified.'}, status=500)
+    
+    # CRITICAL: We DO NOT use render_hybrid here. If the error was caused by 
+    # the user_agent parser or DB, render_hybrid will crash again. 
+    # Keep it simple and bulletproof.
+    return render(request, '500.html', status=500)
+
+
+def custom_403(request, exception):
+    """Handles Permission Denied / CSRF failures"""
+    if request.path.startswith('/api/') or request.headers.get('x-requested-with') == 'XMLHttpRequest':
+        return JsonResponse({'error': 'Permission denied or session expired'}, status=403)
+    return render_hybrid(request, '403.html')

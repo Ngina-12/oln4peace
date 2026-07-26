@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Server Error • One Love Nation</title>
+    <!-- We use inline styles here so the page still looks good even if your static CSS fails to load during a crash -->
+    <style>
+        body { 
+            margin: 0; 
+            padding: 0; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            min-height: 100vh; 
+            text-align: center; 
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+            background-color: #f9f9f9; 
+        }
+        .error-container { 
+            padding: 40px 20px; 
+            max-width: 500px;
+        }
+        h1 { 
+            font-size: 6rem; 
+            margin: 0 0 10px 0; 
+            color: #d9534f; 
+            line-height: 1;
+        }
+        h2 { 
+            font-size: 1.75rem; 
+            margin-bottom: 20px; 
+            color: #333; 
+        }
+        p { 
+            color: #555; 
+            margin: 0 auto 30px auto; 
+            line-height: 1.6; 
+            font-size: 1.1rem;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background-color: #5588ff;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="error-container">
+        <h1>500</h1>
+        <h2>Something went wrong</h2>
+        <p>We are experiencing an internal server problem. Our technical team has been notified and is working to resolve the issue. Please try again in a few minutes.</p>
+        <a href="/" class="btn">Try Loading Homepage</a>
+    </div>
+</body>
+</html>

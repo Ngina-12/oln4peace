@@ -101,6 +101,40 @@
     }, DEBOUNCE_MS);
   });
 })();
+
+// 1. Global JS Error Catcher (Syntax errors, undefined variables)
+    window.addEventListener('error', function(event) {
+        console.error("Global UI Error caught: ", event.message);
+        // Optional: Send this error to your backend or analytics
+        // Avoid alerting the user for background JS errors unless critical
+    });
+
+    // 2. Global Async/Promise Error Catcher (Failed fetch calls)
+    window.addEventListener('unhandledrejection', function(event) {
+        console.error("Unhandled Promise Rejection: ", event.reason);
+    });
+
+    // 3. Safe Fetch Wrapper
+    // Use this function instead of raw fetch() in your custom scripts
+    async function safeFetch(url, options = {}) {
+        try {
+            const response = await fetch(url, options);
+            
+            // Check if the backend returned our custom 404/500 JSON
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({}));
+                throw new Error(errorData.error || `HTTP Error: ${response.status}`);
+            }
+            
+            return await response.json();
+        } catch (error) {
+            console.error("Fetch failed:", error);
+            // Show a friendly UI notification here (e.g., toast notification)
+            alert("Something went wrong connecting to the server. Please try again.");
+            return null; // Return null so the calling function doesn't crash
+        }
+    }
+
 </script>
 
 </body>
