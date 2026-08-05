@@ -5,33 +5,82 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>OLN Backstory • One Love Nation</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Global CSS Stylesheet -->
+
     <style>
         @font-face {
             font-family: 'ITC Bauhaus';
             src: local('ITC Bauhaus Light Regular'); 
         }
         
-        body, html {
+        html, body {
             margin: 0;
             padding: 0;
             font-family: 'ITC Bauhaus', sans-serif;
             background-color: #4a0000;
             scroll-behavior: smooth;
+            width: 100%;
+            min-height: 100vh;
+            overflow-y: auto; /* Fluid scrolling */
         }
 
-        .long-page-container {
+        /* Full viewport height section */
+        .viewport-section {
             position: relative;
             width: 100%;
-            max-width: 1200px;
-            margin: 0 auto;
+            height: 100vh;
+            overflow: visible; /* Changed from hidden to allow content to overflow to sections below */
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
         }
 
-        .long-svg-bg {
-            display: block;
-            width: 100%;
-            height: auto;
+        /*
+         * Many content SVGs are positioned with negative top offsets or
+         * heights greater than 100vh, so they intentionally spill past the
+         * top/bottom edge of their own 100vh section box. Without an
+         * explicit z-index, each <section> just paints in DOM order, so a
+         * later section's opaque background was painting over an earlier
+         * section's overflowing content, making it look "cut off". Giving
+         * each section a descending z-index makes every section its own
+         * stacking context and keeps earlier sections (and anything
+         * spilling out of them) on top of later ones wherever they overlap.
+         */
+        #section-1 { z-index: 1; }
+        #section-2 { z-index: 1; }
+        #section-3 { z-index: 1; }
+        #section-4 { z-index: 1; }
+        #section-5 { z-index: 1; }
+        #section-6 { z-index: 1; }
+        #section-7 { z-index: 1; }
+        #section-8 { z-index: 1; }
+
+        /* Alternating section background classes */
+     	 .bg-1 {
+            background-image: url("{% static 'desktop/images/1backstory.svg' %}");
         }
+
+        .bg-2 {
+            background-image: url("{% static 'desktop/images/2backstory.svg' %}");
+        }
+
+        /* Generic layer for section SVG elements */
+        .section-element {
+            position: absolute;
+            pointer-events: none;
+            object-fit: contain;
+        }
+
+        /*
+         * These were referenced on nearly every section-element (z-0, z-10,
+         * z-15) but never actually declared, so none of the intended
+         * layering (assets above headers above body-text SVGs) was taking
+         * effect - everything was stacking in plain DOM order instead.
+         */
+        .z-0 { z-index: 0; }
+        .z-10 { z-index: 10; }
+        .z-15 { z-index: 15; }
 
         .hotspot-container {
             position: absolute;
@@ -52,60 +101,582 @@
             background-color: rgba(255, 215, 0, 0.1); 
             transform: scale(1.02);
         }
+
+        /*
+         * backstorysectionfivebg.svg and backstorysectionsixbg.svg are each
+         * independent exports, so they just cut off abruptly at the 100vh
+         * boundary instead of dissolving into one another like the source
+         * Canva canvas does. These two overlays sit above each section's own
+         * background (z-index -1, but later in DOM order so they paint on
+         * top of it) and below all real content (z-index 0+), and fade to
+         * the page's base color so the seam softens into a blend instead of
+         * a hard edge.
+         */
+        .section-fade-bottom {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 22vh;
+            z-index: -1;
+            pointer-events: none;
+            background: linear-gradient(to bottom, rgba(74, 0, 0, 0) 0%, rgba(74, 0, 0, 1) 100%);
+        }
+
+        .section-fade-top {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 22vh;
+            z-index: -1;
+            pointer-events: none;
+            background: linear-gradient(to top, rgba(74, 0, 0, 0) 0%, rgba(74, 0, 0, 1) 100%);
+        }
     </style>
 </head>
 <body>
 
-    <!-- ====================== PAGE 1 ====================== -->
-    <div class="long-page-container">
-        <img src="{% static 'desktop/images/OLNbackstory.svg' %}" alt="OLN Backstory" class="long-svg-bg">
-        
+    <!-- ====================== SECTION 1 ====================== -->
+    <section class="viewport-section bg-1" id="section-1">
+        <!-- Section 1 Header -->
+        <img 
+            src="{% static 'mobile/images/favicon.svg' %}" 
+            alt="Backstory Section One Header" 
+            class="section-element z-10"
+            style="top: -1%; left: 8%; transform: translateX(-50%); width: 100%; max-width: 4000px; height: 17vh;"
+        >
+
+        <img 
+            src="{% static 'desktop/images/backstorysectiononeheader.svg' %}" 
+            alt="Backstory Section One Header" 
+            class="section-element z-10"
+            style="top: -2.3%; left: 45.5%; transform: translateX(-50%); width: 100%; max-width: 2000px; height: 23.5vh;"
+        >
+
+        <!-- Section 1 Content SVG -->
+        <img 
+            src="{% static 'desktop/backstorythestorytext.svg' %}" 
+            alt="Backstory Section One Content" 
+            class="section-element z-0"
+            style="top: -16.5%; left: 3.5%; width: 23.5%; height: 75vh;"
+        >
+        <img 
+            src="{% static 'desktop/backstoryitsdeeper.svg' %}" 
+            alt="Backstory Section One Content" 
+            class="section-element z-0"
+            style="top: -17%; left: 27%; width: 36.5%; height: 75vh;"
+        >
+        <img 
+            src="{% static 'desktop/backstory2012text.svg' %}" 
+            alt="Backstory Section One Content" 
+            class="section-element z-0"
+            style="top: -10.5%; left: 19.5%; width: 19%; height: 75vh;"
+        >
+        <img 
+            src="{% static 'desktop/backstory1994text.svg' %}" 
+            alt="Backstory Section One Content" 
+            class="section-element z-0"
+            style="top: -1%; left: 4.5%; width: 15.5%; height: 75vh;"
+        >
+        <img 
+            src="{% static 'desktop/backstoryseptember2012.svg' %}" 
+            alt="Backstory Section One Content" 
+            class="section-element z-0"
+            style="top: 56.8%; left: 7%; width: 19%; height: 75vh;"
+        >
+        <img 
+            src="{% static 'desktop/backstoryaugust2012.svg' %}" 
+            alt="Backstory Section One Content" 
+            class="section-element z-0"
+            style="top: 53.4%; left: 36%; width: 29%; height: 75vh;"
+        >
+
+        <img 
+            src="{% static 'desktop/backstorysolstice.svg' %}" 
+            alt="Backstory Section One Content" 
+            class="section-element z-0"
+            style="top: -5.5%; left: 36.8%; width: 39%; height: 74vh;"
+        >
+
+        <img 
+            src="{% static 'desktop/backstory3rdwedding.svg' %}" 
+            alt="Backstory Section One Content" 
+            class="section-element z-0"
+            style="top: 5%; right: 4%; width: 23%; height: 85vh;"
+        >
+
+        <!-- Section 1 Assets -->
+        <img 
+            src="{% static 'desktop/images/backstorysection1logo.svg' %}" 
+            alt="Section 1 Logo" 
+            class="section-element z-15"
+            style="top: 0.5%; left: 78%; width: 17.5%; height: auto; transform: rotate(0deg);"
+        >
+        <img 
+            src="{% static 'desktop/images/backstorysection1august.svg' %}" 
+            alt="Section 1 August" 
+            class="section-element z-15"
+            style="top: 35%; left: 35%; width: 33%; height: auto; transform: rotate(0deg);"
+        >
+        <img 
+            src="{% static 'desktop/images/backstorysection1october.svg' %}" 
+            alt="Section 1 October" 
+            class="section-element z-15"
+            style="top: 60%; left: 68%; width: 27%; height: auto; transform: rotate(0deg);"
+        >
+        <img 
+            src="{% static 'desktop/images/backstorysection12012.svg' %}" 
+            alt="Section 1 2012" 
+            class="section-element z-15"
+            style="top: 50%; left: 4%; width: 25%; height: auto; transform: rotate(0deg);"
+        >
+
         <div class="hotspot-container">
             <a href="/main/" class="absolute top-4 left-6 text-yellow-300 text-lg hover:text-white z-20 transition-colors">
-                ← 
+                ←
             </a>
-            
-            <button class="hotspot rounded-md" style="top: 5%; right: 10%; width: 20%; height: 2%;" onclick="openModal('intro')"></button>
-            <button class="hotspot" style="top: 50%; left: 15%; width: 70%; height: 3%; border-radius: 2%;" onclick="playVideo()"></button>
-            <a href="/youtube-link/" class="hotspot" style="top: 90%; left: 15%; width: 33%; height: 4%; transform: skewY(-2deg);"></a>
         </div>
-    </div>
+    </section>
 
-    <!-- ====================== PAGE 2 ====================== -->
-    <div class="long-page-container">
-        <img src="{% static 'desktop/images/OLNbackstory.svg' %}" alt="OLN Page 2" class="long-svg-bg">
-        
-        <div class="hotspot-container">
-            <!-- Add your new hotspots for page 2 here later -->
-        </div>
-    </div>
+    <!-- ====================== SECTION 2 ====================== -->
+    <section class="viewport-section bg-2" id="section-2">
+        <img 
+            src="{% static 'desktop/images/backstorysectiontwoheader.svg' %}" 
+            alt="Backstory Section Two Header" 
+            class="section-element z-10"
+            style="top: -3%; left: 25%; transform: translateX(-50%); width: 80%; max-width: 900px; height: 12vh;"
+        >
 
-    <!-- ====================== PAGE 3 ====================== -->
-    <div class="long-page-container">
-        <img src="{% static 'desktop/images/OLNbackstory.svg' %}" alt="OLN Page 3" class="long-svg-bg">
-        
-        <div class="hotspot-container">
-            <!-- Add your new hotspots for page 3 here later -->
-        </div>
-    </div>
+        <!-- Section 2 Split Content SVGs -->
+        <img 
+            src="{% static 'desktop/backstorymichaelsbirthday.svg' %}" 
+            alt="Backstory Section Two Text Content 1" 
+            class="section-element z-0"
+            style="top: -15%; left: 39%; width: 19%; height: 75vh;"
+        >
+        <img 
+            src="{% static 'desktop/backstory2fast.svg' %}" 
+            alt="Backstory Section Two Text Content 2" 
+            class="section-element z-0"
+            style="top: -7%; left: 56%; width: 36%; height: 75vh;"
+        >
+        <img 
+            src="{% static 'desktop/backstory2atitsheart.svg' %}" 
+            alt="Backstory Section Two Text Content 2" 
+            class="section-element z-0"
+            style="top: 10%; left: 6.5%; width: 42.5%; height: 75vh;"
+        >
+        <img 
+            src="{% static 'desktop/backstory2response.svg' %}" 
+            alt="Backstory Section Two Text Content 2" 
+            class="section-element z-0"
+            style="top: 35%; left: 7%; width: 19%; height: 75vh;"
+        >
+        <img 
+            src="{% static 'desktop/backstory2withinthatstream.svg' %}" 
+            alt="Backstory Section Two Text Content 2" 
+            class="section-element z-0"
+            style="top: 27%; left: 45%; width: 47%; height: 75vh;"
+        >
+        <img 
+            src="{% static 'desktop/whatemerged.svg' %}" 
+            alt="Backstory Section Two Text Content 2" 
+            class="section-element z-0"
+            style="top: 54%; left: 44%; width: 41%; height: 75vh;"
+        >
 
-    <!-- ====================== PAGE 4 ====================== -->
-    <div class="long-page-container">
-        <img src="{% static 'images/OLNbackstory.svg' %}" alt="OLN Page 4" class="long-svg-bg">
-        
-        <div class="hotspot-container">
-            <!-- Add your new hotspots for page 4 here later -->
-        </div>
-    </div>
+        <img 
+            src="{% static 'desktop/whatfollowed.svg' %}" 
+            alt="Backstory Section Two Text Content 2" 
+            class="section-element z-0"
+            style="top: 60%; left: 8%; width: 31%; height: 75vh;"
+        >
+        <img 
+            src="{% static 'mobile/images/lion&hearts.svg' %}" 
+            alt="Backstory Section Two Text Content 3" 
+            class="section-element z-0"
+            style="top: -25%; left: 70%; width: 22%; height: 75vh;"
+        >
 
-    <!-- ====================== PAGE 5 ====================== -->
-    <div class="long-page-container">
-        <img src="{% static 'desktop/images/OLNbackstory.svg' %}" alt="OLN Page 5" class="long-svg-bg">
-        
+        <!-- Section 2 Assets -->
+        <img 
+            src="{% static 'desktop/images/backstorysection2pieceforpeacetv.svg' %}" 
+            alt="Section 2 Piece For Peace TV" 
+            class="section-element z-15"
+            style="top: 7%; left: 2%; width: 34%; height: auto; transform: rotate(0deg);"
+        >
+
+        <img 
+            src="{% static 'desktop/images/responsecover.svg' %}" 
+            alt="Section 2 Response Cover" 
+            class="section-element z-15"
+            style="top: 54%; left: 28%; width: 13%; height: auto; transform: rotate(0deg);"
+        >
         <div class="hotspot-container">
-            <!-- Add your new hotspots for page 5 here later -->
+            <!-- Add hotspots for section 2 here -->
         </div>
-    </div>
+    </section>
+
+    <!-- ====================== SECTION 3 ====================== -->
+    <section class="viewport-section bg-1" id="section-3">
+        <!-- Section 3 Split Content SVGs -->
+        <img 
+            src="{% static 'desktop/backstory3inMAYtext.svg' %}" 
+            alt="Backstory Section Three Text Content 1" 
+            class="section-element z-0"
+            style="top: -17%; left: 7%; width: 24%; height: 75vh;"
+        >
+        <img 
+            src="{% static 'desktop/backstory3top.svg' %}" 
+            alt="Backstory Section Three Text Content 2" 
+            class="section-element z-0"
+            style="top: -20%; left: 67%; width: 24%; height: 75vh;"
+        >
+        <img 
+            src="{% static 'desktop/backstory3leading.svg' %}" 
+            alt="Backstory Section Three Text Content 3" 
+            class="section-element z-0"
+            style="top: 39%; left: 4%; width: 29%; height: 75vh;"
+        >
+        <img 
+            src="{% static 'desktop/backstory3justweeks.svg' %}" 
+            alt="Backstory Section Three Text Content 3" 
+            class="section-element z-0"
+            style="top: 40%; left: 73%; width: 23%; height: 75vh;"
+        >
+
+        <!-- Section 3 Assets -->
+        <img 
+            src="{% static 'desktop/images/backstorysection3windrushreggaetv.svg' %}" 
+            alt="Section 3 Windrush Reggae TV" 
+            class="section-element z-15"
+            style="top: 51%; left: 36%; width: 35%; height: auto; transform: rotate(0deg);"
+        >
+        <img 
+            src="{% static 'desktop/images/backstorysection3newearthseasontv.svg' %}" 
+            alt="Section 3 New Earth Season TV" 
+            class="section-element z-15"
+            style="top: -1%; left: 35%; width: 30%; height: auto; transform: rotate(0deg);"
+        >
+
+        <div class="hotspot-container">
+            <!-- Add hotspots for section 3 here -->
+        </div>
+    </section>
+
+    <!-- ====================== SECTION 4 ====================== -->
+    <section class="viewport-section bg-2" id="section-4">
+
+        <!-- Section 4 Split Content SVGs -->
+        <img 
+            src="{% static 'desktop/backstory4onchristmas.svg' %}" 
+            alt="Backstory Section Four Text Content 1" 
+            class="section-element z-0"
+            style="top: 41%; left: 10%; width: 34%; height: 75vh;"
+        
+        <img 
+            src="{% static 'desktop/backstory4onchristmas.svg' %}" 
+            alt="Backstory Section Four Text Content 2" 
+            class="section-element z-0"
+            style="z-index: 10;top: 10%; left: 55%; width: 30%; height: 75vh;"
+        >
+        <img 
+            src="{% static 'desktop/images/backstorysection4text3.svg' %}" 
+            alt="Backstory Section Four Text Content 3" 
+            class="section-element z-0"
+            style="top: 18%; left: 70%; width: 25%; height: 75vh;"
+        >
+
+        <!-- Section 4 Assets -->
+        <img 
+            src="{% static 'desktop/images/backstorysection4endtimemeditationtv.svg' %}" 
+            alt="Section 4 End Time Meditation TV" 
+            class="section-element z-15"
+            style="top: 5%; left: 6%; width: 35%; height: auto; transform: rotate(0deg);"
+        >
+        <img 
+            src="{% static 'desktop/images/backstorysection4spirituallockdowntv.svg' %}" 
+            alt="Section 4 Spiritual Lockdown TV" 
+            class="section-element z-15"
+            style="top: 5%; left: 60%; width: 35%; height: auto; transform: rotate(0deg);"
+        >
+
+        <div class="hotspot-container">
+            <!-- Add hotspots for section 4 here -->
+        </div>
+    </section>
+
+    <!-- ====================== SECTION 5 ====================== -->
+    <section class="viewport-section bg-1" id="section-5">
+        <!-- Section 5 Background Tag -->
+        <div class="section-fade-bottom"></div>
+
+        <!-- Section 5 Split Content SVGs -->
+        <img 
+            src="{% static 'desktop/backstory5thefirstof.svg' %}" 
+            alt="Backstory Section Five Text Content 1" 
+            class="section-element z-0"
+            style="top: 51%; left: 10%; width: 22%; height: 75vh;"
+        >
+        <img 
+            src="{% static 'desktop/backstory5kalyani.svg' %}" 
+            alt="Backstory Section Five Text Content 2" 
+            class="section-element z-0"
+            style="top: 40%; left: 35%; width: 30%; height: 75vh;"
+        >
+        <img 
+            src="{% static 'desktop/backstory52021.svg' %}" 
+            alt="Backstory Section Five Text Content 3" 
+            class="section-element z-0"
+            style="top: -13%; left: 64%; width: 28%; height: 70vh;"
+        >
+
+        <!-- Section 5 Assets -->
+        <img 
+            src="{% static 'desktop/images/backstorysection5uknstmagazine.svg' %}" 
+            alt="Section 5 Ukunst Magazine" 
+            class="section-element z-15"
+            style="top: 19%; left: 4%; width: 30%; height: auto; transform: rotate(0deg);"
+        >
+        <img 
+            src="{% static 'desktop/images/backstory5rainbowsend.svg' %}" 
+            alt="Section 5 Rainbow Stelly" 
+            class="section-element z-15"
+            style="top: 6%; left: 35%; width: 25%; height: auto; transform: rotate(0deg);"
+        >
+        <img 
+            src="{% static 'desktop/images/backstorysection5returnofthewindrushchildrentv.svg' %}" 
+            alt="Section 5 Return of the Windrush Children TV" 
+            class="section-element z-15"
+            style="top: 52%; left: 67%; width: 30%; height: auto; transform: rotate(0deg);"
+        >
+
+        <div class="hotspot-container">
+            <!-- Add hotspots for section 5 here -->
+        </div>
+    </section>
+
+    <!-- ====================== SECTION 6 ====================== -->
+    <section class="viewport-section bg-2" id="section-6">
+        <!-- Section 6 Background Tag -->
+
+        <img 
+            src="{% static 'desktop/backstory6header.svg' %}" 
+            alt="Backstory Section Six Header" 
+            class="section-element z-10"
+            style="top: -2%; left: 29%; transform: translateX(-50%); width: 51%; max-width: 900px; height: 12vh;"
+        >
+
+        <!-- Section 6 Split Content SVGs -->
+        <img 
+            src="{% static 'desktop/backstory6in2022.svg' %}" 
+            alt="Backstory Section Six Text Content 1" 
+            class="section-element z-0"
+            style="top: -19%; left: 5%; width: 25%; height: 75vh;"
+        >
+        <img 
+            src="{% static 'desktop/backstory6aplannedtrip.svg' %}" 
+            alt="Backstory Section Six Text Content 2" 
+            class="section-element z-0"
+            style="top: -17%; left: 55%; width: 20%; height: 75vh;"
+        >
+        <img 
+            src="{% static 'desktop/backstory6thanksto.svg' %}" 
+            alt="Backstory Section Six Text Content 3" 
+            class="section-element z-0"
+            style="top: 43%; left: 7%; width: 20%; height: 75vh;"
+        >
+        <img 
+            src="{% static 'desktop/backstory6longtimelover.svg' %}" 
+            alt="Backstory Section Six Text Content 3" 
+            class="section-element z-0"
+            style="top: 18%; left: 36%; width: 23%; height: 75vh;"
+        >
+        <img 
+            src="{% static 'desktop/backstory6on14th.svg' %}" 
+            alt="Backstory Section Six Text Content 3" 
+            class="section-element z-0"
+            style="top: 50%; right: 13%; width: 17%; height: 75vh;"
+        >
+        <img 
+            src="{% static 'desktop/images/backstory6thanksto.svg' %}" 
+            alt="Backstory Section Six Text Content 3" 
+            class="section-element z-0"
+            style="top: 48%; left: 5%; width: 25%; height: 75vh;"
+        >
+        <img 
+            src="{% static 'desktop/images/backstory6afurthersymbollic.svg' %}" 
+            alt="Backstory Section Six Text Content 3" 
+            class="section-element z-0"
+            style="top: 53%; left: 5%; width: 25%; height: 75vh;"
+        >
+
+
+        <!-- Section 6 Assets -->
+        <img 
+            src="{% static 'desktop/images/backstorysection6brighton.svg' %}" 
+            alt="Section 6 Brighton" 
+            class="section-element z-15"
+            style="top: 65%; left: 34%; width: 25%; height: auto; transform: rotate(0deg);"
+        >
+        <img 
+            src="{% static 'desktop/images/backstorysection6hastingspierreggae.svg' %}" 
+            alt="Section 6 Hastings Pier Reggae" 
+            class="section-element z-15"
+            style="top: 7%; left: 32%; width: 20%; height: auto; transform: rotate(0deg);"
+        >
+        <img 
+            src="{% static 'desktop/images/backstorysection6thenehrucentre.svg' %}" 
+            alt="Section 6 The Nehru Centre" 
+            class="section-element z-15"
+            style="top: 38%; left: 64%; width: 30%; height: auto; transform: rotate(0deg);"
+        >
+        <img 
+            src="{% static 'desktop/images/backstorysection6lughnasadh.svg' %}" 
+            alt="Section 6 Lughnasadh" 
+            class="section-element z-15"
+            style="top: 31%; left: 1%; width: 28%; height: auto; transform: rotate(0deg);"
+        >
+        <img 
+            src="{% static 'desktop/images/backstorysection6nightworkshastingspiers.svg' %}" 
+            alt="Section 6 Night Works Hastings Piers" 
+            class="section-element z-15"
+            style="top: 1%; right: 2%; width: 22%; height: auto; transform: rotate(0deg);"
+        >
+
+        <div class="hotspot-container">
+            <!-- Add hotspots for section 6 here -->
+        </div>
+    </section>
+
+    <!-- ====================== SECTION 7 ====================== -->
+    <section class="viewport-section bg-1" id="section-7">
+        <!-- Section 7 Background Tag -->
+
+        <!-- Section 7 Split Content SVGs -->
+        <img 
+            src="{% static 'desktop/backstory7ukunstpublish.svg' %}" 
+            alt="Backstory Section Seven Text Content 1" 
+            class="section-element z-0"
+            style="top: 1%; left: 15%; width: 15%; height: 68vh;"
+        >
+        <img 
+            src="{% static 'desktop/backstory7alsoin2024.svg' %}" 
+            alt="Backstory Section Seven Text Content 2" 
+            class="section-element z-0"
+            style="top: 52%; left: 8%; width: 15%; height: 68vh;"
+        >
+        <img 
+            src="{% static 'desktop/backstory7earlyone.svg' %}" 
+            alt="Backstory Section Seven Text Content 3" 
+            class="section-element z-0"
+            style="top: 28%; left: 32%; width: 28%; height: 68vh;"
+        >
+        <img 
+            src="{% static 'desktop/backstory7everywheretheywent.svg' %}" 
+            alt="Backstory Section Seven Text Content 3" 
+            class="section-element z-0"
+            style="top: 60%; left: 33%; width: 28%; height: 68vh;"
+        >
+        <img 
+            src="{% static 'desktop/backstory7inaddition.svg' %}" 
+            alt="Backstory Section Seven Text Content 3" 
+            class="section-element z-0"
+            style="top: 58%; left: 68%; width: 26%; height: 68vh;"
+        >
+
+        <!-- Section 7 Assets -->
+        <img 
+            src="{% static 'desktop/images/backstorysection7helloegypt.svg' %}" 
+            alt="Section 7 Hello Egypt" 
+            class="section-element z-15"
+            style="top: 38.4%; left: 64.8%; width: 32%; height: auto; transform: rotate(0deg);"
+        >
+        <img 
+            src="{% static 'desktop/images/backstorysection7underonesun.svg' %}" 
+            alt="Section 7 Under One Sun" 
+            class="section-element z-15"
+            style="top: 40%; left: 4%; width: 25%; height: auto; transform: rotate(0deg);"
+        >
+        <img 
+            src="{% static 'desktop/images/backstorysection7radioillumini.svg' %}" 
+            alt="Section 7 Radio Illumini" 
+            class="section-element z-15"
+            style="top: 4%; left: 38%; width: 23%; height: auto; transform: rotate(0deg);"
+        >
+        <img 
+            src="{% static 'desktop/images/backstorysection7ukunst.svg' %}" 
+            alt="Section 7 Ukunst" 
+            class="section-element z-15"
+            style="top: 4%; left: 2%; width: 22%; height: auto; transform: rotate(-10deg);"
+        >
+
+        <div class="hotspot-container">
+            <!-- Add hotspots for section 7 here -->
+        </div>
+    </section>
+
+    <!-- ====================== SECTION 8 ====================== -->
+    <section class="viewport-section bg-2" id="section-8">
+        <!-- Section 8 Background Tag -->
+
+        <!-- Section 8 Split Content SVGs -->
+        <img 
+            src="{% static 'desktop/images/backstorysection8text1.svg' %}" 
+            alt="Backstory Section Eight Text Content 1" 
+            class="section-element z-0"
+            style="top: 14%; left: 5%; width: 30%; height: 79vh;"
+        >
+        <img 
+            src="{% static 'desktop/images/backstorysection8text2.svg' %}" 
+            alt="Backstory Section Eight Text Content 2" 
+            class="section-element z-0"
+            style="top: 14%; left: 38%; width: 30%; height: 79vh;"
+        >
+        <img 
+            src="{% static 'desktop/images/backstorysection8text3.svg' %}" 
+            alt="Backstory Section Eight Text Content 3" 
+            class="section-element z-0"
+            style="top: 14%; left: 72%; width: 25%; height: 79vh;"
+        >
+
+        <!-- Section 8 Assets -->
+        <img 
+            src="{% static 'desktop/images/backstorysection8simbahouse.svg' %}" 
+            alt="Section 8 Simba House" 
+            class="section-element z-15"
+            style="top: 95%; left: 54%; width: 10%; height: auto; transform: rotate(0deg);"
+        >
+        <img 
+            src="{% static 'desktop/images/backstorysection8builtby.svg' %}" 
+            alt="Section 8 Built By" 
+            class="section-element z-15"
+            style="top: 85%; left: 83%; width: 5%; height: auto; transform: rotate(0deg);"
+        >
+        <img 
+            src="{% static 'desktop/images/backstorysection8worldoceanday.svg' %}" 
+            alt="Section 8 World Ocean Day" 
+            class="section-element z-15"
+            style="top: 49%; left: 68%; width: 15%; height: auto; transform: rotate(0deg);"
+        >
+        <img 
+            src="{% static 'desktop/images/backstorysection8kibera.svg' %}" 
+            alt="Section 8 Kibera" 
+            class="section-element z-15"
+            style="top: 35%; left: 40%; width: 15%; height: auto; transform: rotate(0deg);"
+        >
+        <img 
+            src="{% static 'desktop/images/backstorysection8capitalfm.svg' %}" 
+            alt="Section 8 Capital FM" 
+            class="section-element z-15"
+            style="top: 32%; left: 17%; width: 18%; height: auto; transform: rotate(0deg);"
+        >
+
+        <div class="hotspot-container">
+            <!-- Add hotspots for section 8 here -->
+        </div>
+    </section>
 
     <script>
         function openModal(sectionId) {

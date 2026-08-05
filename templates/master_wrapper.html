@@ -5,136 +5,147 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>One Love Nation • OLN4PEACE</title>
+
+    <!-- 1. Global layout fixes & rules -->
     <link rel="stylesheet" href="{% static 'css/global.css' %}">
+
+    <!-- 2. Compiled Tailwind CSS -->
+    <link rel="stylesheet" href="{% static 'css/output.css' %}">
+
+    <!-- 3. Dynamic Device-Specific Stylesheet (Only loads the one needed for the current screen) -->
+    <link 
+        rel="stylesheet" 
+        id="device-stylesheet" 
+        href="{% if is_mobile %}{% static 'css/mobile.css' %}{% else %}{% static 'css/desktop.css' %}{% endif %}"
+        data-mobile-url="{% static 'css/mobile.css' %}"
+        data-desktop-url="{% static 'css/desktop.css' %}"
+    >
+
+    <style>
+        /* CSS transition class for smooth template swapping */
+        #hybrid-view-container {
+            transition: opacity 0.3s ease-in-out;
+            opacity: 1;
+        }
+        .is-swapping {
+            opacity: 0 !important;
+        }
+    </style>
 </head>
+
 <body style="margin: 0; padding: 0;">
 
-{% if is_mobile %}
-    <div class="hybrid-view-mobile-tablet">
-        {% include mobile_template %}
-    </div>
-{% else %}
-    <div class="hybrid-view-desktop">
-        {% include desktop_template %}
-    </div>
-{% endif %}
+<!-- Single Container for Dynamic Content Injection -->
+<div id="hybrid-view-container" class="{% if is_mobile %}hybrid-view-mobile-tablet{% else %}hybrid-view-desktop{% endif %}">
+    {% include active_template %}
+</div>
 
 <script>
 (function () {
-  var BREAKPOINT = 1024;
-  var COOKIE_NAME = 'oln_device_type';
-  var SCROLL_KEY = 'oln_scroll_restore';
-  var DEBOUNCE_MS = 300;
-  var FADE_MS = 200;
+    const COOKIE_NAME = 'oln_device_type';
+    const mediaQuery = window.matchMedia('(max-width: 1024px)');
 
-  // ── Restore scroll position if we just reloaded for a resize ──
-  var savedScroll = sessionStorage.getItem(SCROLL_KEY);
-  if (savedScroll !== null) {
-    window.scrollTo(0, parseInt(savedScroll, 10));
-    sessionStorage.removeItem(SCROLL_KEY);
-  }
-
-  // ── Cookie helpers ──
-  function getCookie(name) {
-    var match = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
-    return match ? match[1] : null;
-  }
-
-  function setCookie(name, value) {
-    var expires = new Date(Date.now() + 86400000).toUTCString();
-    document.cookie = name + '=' + value + '; path=/; expires=' + expires + '; SameSite=Lax';
-  }
-
-  // ── Initial cookie set (first visit or mismatch) ──
-  var w = window.innerWidth || screen.width;
-  var initialType = w <= BREAKPOINT ? 'mobile' : 'desktop';
-  var current = getCookie(COOKIE_NAME);
-  if (!current || current !== initialType) {
-    setCookie(COOKIE_NAME, initialType);
-    if (current) location.reload();  // only reload if cookie existed but was wrong
-  }
-
-  var currentType = getCookie(COOKIE_NAME) || initialType;
-
-  // ── Guards ──
-  function isAudioPlaying() {
-    var audioEls = document.querySelectorAll('audio');
-    for (var i = 0; i < audioEls.length; i++) {
-      if (!audioEls[i].paused) return true;
+    // ── Cookie helpers ──
+    function getCookie(name) {
+        const match = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+        return match ? match[1] : null;
     }
-    return false;
-  }
 
-  function isLongFormPage() {
-    // Match URL paths for pages where scroll position matters
-    var longFormPaths = ['/backstory', '/response-to-windrush'];
-    var path = window.location.pathname;
-    return longFormPaths.some(function (p) { return path.indexOf(p) !== -1; });
-  }
+    function setCookie(name, value) {
+        const expires = new Date(Date.now() + 86400000).toUTCString();
+        document.cookie = name + '=' + value + '; path=/; expires=' + expires + '; SameSite=Lax';
+    }
 
-  // ── Resize handler ──
-  var resizeTimer;
-  window.addEventListener('resize', function () {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(function () {
-      var newType = (window.innerWidth <= BREAKPOINT) ? 'mobile' : 'desktop';
+    // ── Ensure accurate cookie on initial load ──
+    const initialType = mediaQuery.matches ? 'mobile' : 'desktop';
+    if (getCookie(COOKIE_NAME) !== initialType) {
+        setCookie(COOKIE_NAME, initialType);
+    }
 
-      if (newType === currentType) return;
+    // ── Template & CSS Swapping Logic via Fetch ──
+    async function handleDeviceSwitch(e) {
+        const newType = e.matches ? 'mobile' : 'desktop';
+        const currentType = getCookie(COOKIE_NAME);
+        
+        // Prevent duplicate requests
+        if (newType === currentType) return;
+        setCookie(COOKIE_NAME, newType);
 
-      if (isAudioPlaying()) return;  // skip reload, don't disrupt playback
+        const container = document.getElementById('hybrid-view-container');
+        const stylesheet = document.getElementById('device-stylesheet');
+        
+        // Fade out
+        container.classList.add('is-swapping');
 
-      currentType = newType;
-      setCookie(COOKIE_NAME, newType);
-
-      // Save scroll position before reload — useful on long-form pages
-      if (isLongFormPage()) {
-        sessionStorage.setItem(SCROLL_KEY, window.scrollY);
-      }
-
-      // Fade out then reload
-      document.body.style.transition = 'opacity ' + FADE_MS + 'ms';
-      document.body.style.opacity = '0';
-      setTimeout(function () {
-        window.location.reload();
-      }, FADE_MS);
-
-    }, DEBOUNCE_MS);
-  });
-})();
-
-// 1. Global JS Error Catcher (Syntax errors, undefined variables)
-    window.addEventListener('error', function(event) {
-        console.error("Global UI Error caught: ", event.message);
-        // Optional: Send this error to your backend or analytics
-        // Avoid alerting the user for background JS errors unless critical
-    });
-
-    // 2. Global Async/Promise Error Catcher (Failed fetch calls)
-    window.addEventListener('unhandledrejection', function(event) {
-        console.error("Unhandled Promise Rejection: ", event.reason);
-    });
-
-    // 3. Safe Fetch Wrapper
-    // Use this function instead of raw fetch() in your custom scripts
-    async function safeFetch(url, options = {}) {
         try {
-            const response = await fetch(url, options);
-            
-            // Check if the backend returned our custom 404/500 JSON
-            if (!response.ok) {
-                const errorData = await response.json().catch(() => ({}));
-                throw new Error(errorData.error || `HTTP Error: ${response.status}`);
+            // 1. Dynamically swap the active CSS stylesheet
+            if (stylesheet) {
+                stylesheet.href = (newType === 'mobile') 
+                    ? stylesheet.dataset.mobileUrl 
+                    : stylesheet.dataset.desktopUrl;
             }
+
+            // 2. Fetch the new layout template HTML
+            const response = await fetch(window.location.href, {
+                headers: {
+                    'X-Template-Swap': 'true',
+                    'X-Requested-Format': newType
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error("Failed to load new device template");
+            }
+
+            const newHtml = await response.text();
             
-            return await response.json();
+            // Inject new HTML and update container class
+            container.innerHTML = newHtml;
+            container.className = newType === 'mobile' ? 'hybrid-view-mobile-tablet' : 'hybrid-view-desktop';
+
         } catch (error) {
-            console.error("Fetch failed:", error);
-            // Show a friendly UI notification here (e.g., toast notification)
-            alert("Something went wrong connecting to the server. Please try again.");
-            return null; // Return null so the calling function doesn't crash
+            console.error("Template/CSS swap error:", error);
+            // Fallback: If fetch fails, force a standard page reload to guarantee layout integrity
+            window.location.reload();
+        } finally {
+            // Fade back in
+            setTimeout(() => {
+                container.classList.remove('is-swapping');
+            }, 50);
         }
     }
 
+    // ── Listen for exact breakpoint crossings ──
+    mediaQuery.addEventListener('change', handleDeviceSwitch);
+})();
+
+// 1. Global JS Error Catcher (Syntax errors, undefined variables)
+window.addEventListener('error', function(event) {
+    console.error("Global UI Error caught: ", event.message);
+});
+
+// 2. Global Async/Promise Error Catcher (Failed fetch calls)
+window.addEventListener('unhandledrejection', function(event) {
+    console.error("Unhandled Promise Rejection: ", event.reason);
+});
+
+// 3. Safe Fetch Wrapper
+async function safeFetch(url, options = {}) {
+    try {
+        const response = await fetch(url, options);
+        
+        if (!response.ok) {
+            const errorData = await response.json().catch(() => ({}));
+            throw new Error(errorData.error || `HTTP Error: ${response.status}`);
+        }
+        
+        return await response.json();
+    } catch (error) {
+        console.error("Fetch failed:", error);
+        alert("Something went wrong connecting to the server. Please try again.");
+        return null; 
+    }
+}
 </script>
 
 </body>

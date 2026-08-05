@@ -6,7 +6,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Response to Windrush • One Love Nation</title>
     
-    <script src="https://cdn.tailwindcss.com"></script>
 
     <style>
         @font-face {
@@ -17,12 +16,15 @@
         body {
             margin: 0;
             padding: 0;
-            min-height: 100vh;
-            background: url('{% static "desktop/images/Coverpage.jpeg" %}') center/cover fixed;
-            background-attachment: fixed;
-            overflow: hidden;
-            position: relative;
+            width: 100vw;
+            height: 100vh;
+            /* Responsive background adjusting to desktop viewport */
+            background: url('{% static "desktop/images/responsebackground.svg" %}') no-repeat center center fixed;
+            background-size: cover;
+            /* Pinned content to prevent overspill */
+            overflow: hidden; 
             font-family: 'Great Vibes', cursive;
+            color: #f5e8c7;
         }
 
         .back-link {
@@ -35,31 +37,86 @@
             z-index: 20;
         }
 
-        .open-btn-container {
-            position: fixed;
-            bottom: 45px;
-            right: 45px;
-			transform: scale(0.48);
-            z-index: 50;
+        /* Responsive flex box to hold the cover and index */
+        .main-content {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-evenly;
+            width: 100%;
+            height: 90%;
+            box-sizing: border-box;
+            padding: 20px 60px;
+            z-index: 10;
         }
 
-        .open-btn {
-            padding: 18px 52px;
-            font-size: 2.1rem;
-            background: linear-gradient(#f7d94a, #e0b52a);
-            color: #111;
-            border-radius: 50px;
-            border: none;
-            box-shadow: 0 12px 35px rgba(207, 162, 31, 0.75);
-            cursor: pointer;
-			transform: scale(0.48);
-            transition: all 0.3s ease;
-            font-family: 'Great Vibes', cursive;
+        /* Left column for Header and Cover */
+        .left-column {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            max-width: 40%;
+            gap: 2px;
         }
 
-        .open-btn:hover {
-            transform: scale(0.48);
-            box-shadow: 0 15px 40px rgba(207, 162, 31, 0.9);
+        .header-img {
+            width: 80%;
+            height: auto;
+            max-width: 420px;
+           margin-bottom: -50px;
+        }
+
+        .cover-img {
+            width: 90%;
+            height: 90%;
+            max-width: 260px;
+            box-shadow: 0 0 25px rgba(255, 215, 0, 0.2);
+            border-radius: 5px;
+        }
+
+        /* Right column for the list of poems */
+        .right-column {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            flex: 1;
+            max-width: 60%;
+            height: 85%;
+        }
+
+        .poem-list {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 1.8vh; /* Viewport-based gap to dynamically prevent overspill */
+        }
+
+        .poem-list li {
+            display: flex;
+            align-items: center;
+        }
+
+        .poem-link {
+            text-decoration: none;
+            transition: transform 0.3s ease, filter 0.3s ease;
+            display: block;
+        }
+
+        .poem-link:hover {
+            transform: scale(1.03);
+            filter: brightness(1.2);
+        }
+        
+        .poem-index-img {
+            height: 7vh; /* Responsive height keeping items contained in desktop view */
+            width: auto;
+            max-height: 60px; 
+        }
+
         }
     </style>
 </head>
@@ -67,11 +124,71 @@
 
     <a href="/main/" class="back-link">← Back to Homepage</a>
 
-    <div class="open-btn-container">
-        <a href="/response-to-windrush-youtubepoems/" class="open-btn">
-            Open the Book →
-        </a>
+    <!-- Responsive Flex Container -->
+    <div class="main-content">
+        
+        <!-- Left Column -->
+        <div class="left-column">
+            <!-- Header -->
+            <img src="{% static 'desktop/images/responsetowindrushheader.svg' %}" alt="Response to Windrush" class="header-img">
+            <!-- Cover -->
+            <img src="{% static 'desktop/images/responsecover.svg' %}" alt="Book Cover" class="cover-img">
+        </div>
+
+        <!-- Right Column -->
+        <div class="right-column">
+            <ul class="poem-list">
+                <li>
+                    <a href="/response-to-windrush-poems/" class="poem-link">
+                        <img src="{% static 'desktop/images/responsetowindrushindex.svg' %}" alt="i. Response to Windrush" class="poem-index-img">
+                    </a>
+                </li>
+                <li>
+                    <a href="/response-to-windrush-poems/" class="poem-link">
+                        <img src="{% static 'desktop/images/comeonecomeallindex.svg' %}" alt="ii. Come One, Come All" class="poem-index-img">
+                    </a>
+                </li>
+                <li>
+                    <a href="/response-to-windrush-poems/" class="poem-link">
+                        <img src="{% static 'desktop/images/winloseordrawindex.svg' %}" alt="iii. Win, Lose or Draw" class="poem-index-img">
+                    </a>
+                </li>
+                <li>
+                    <a href="/response-to-windrush-poems/" class="poem-link">
+                        <img src="{% static 'desktop/images/onelovenationindex.svg' %}" alt="iv. One Love Nation" class="poem-index-img">
+                    </a>
+                </li>
+                <li>
+                    <a href="/response-to-windrush-poems/" class="poem-link">
+                        <img src="{% static 'desktop/images/evolutionlovessolutionindex.svg' %}" alt="v. Evolution: Love's Solution" class="poem-index-img">
+                    </a>
+                </li>
+                <li>
+                    <a href="/response-to-windrush-poems/" class="poem-link">
+                        <img src="{% static 'desktop/images/messengersfromjahindex.svg' %}" alt="vii. The New Earth Season" class="poem-index-img">
+                    </a>
+                </li>
+                <li>
+                    <a href="/response-to-windrush-poems/" class="poem-link">
+                        <img src="{% static 'desktop/images/thenewearthseasonindex.svg' %}" alt="viii. Overseeing the Return of the Windrush Children" class="poem-index-img">
+                    </a>
+                </li>
+                <li>
+                    <a href="/response-to-windrush-poems/" class="poem-link">
+                        <img src="{% static 'desktop/images/overseeingthereturnofindex.svg' %}" alt="ix. Entroducing: HRH Lady Hindsight" class="poem-index-img">
+                    </a>
+                </li>
+                <li>
+                    <a href="/response-to-windrush-poems/" class="poem-link">
+                        <img src="{% static 'desktop/images/entroducinghrhindex.svg' %}" alt="ix. Entroducing: HRH Lady Hindsight" class="poem-index-img">
+                    </a>
+                </li>
+
+            </ul>
+        </div>
+
     </div>
+
 
 </body>
 </html>

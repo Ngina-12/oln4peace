@@ -5,81 +5,146 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>OLN Books • One Love Nation</title>
+
+    <!-- Preload the heaviest / most immediately visible layers -->
+    <link rel="preload" as="image" href="{% static 'desktop/images/booksbackground.svg' %}">
+    <link rel="preload" as="image" href="{% static 'desktop/images/bookscontentborder.svg' %}">
+    <link rel="preload" as="image" href="{% static 'desktop/images/booksdeepshifttrilogy.svg' %}">
     <style>
         :root {
             --hotspot-hover: rgba(254, 223, 16, 0.2);
             --glow-color: #fedf10;
         }
 
-        /* Prevent layout distortions across devices */
         * {
             box-sizing: border-box;
         }
 
-        body {
+        html, body {
             margin: 0;
             padding: 0;
-            /* Dynamic path logic applied to background image */
-            background-image: url("{% static 'desktop/images/bookbckg.png' %}");
+            width: 100%;
+            height: 100%;
+            background-image: url("{% static 'desktop/images/booksbackground.svg' %}");
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-position: center;
+            overflow: hidden; 
+        }
+
+        body {
             display: flex;
-            flex-direction: column;
-            justify-content: flex-start; 
-            align-items: center; 
-            min-height: 100vh; 
-            overflow-x: hidden;
+            align-items: center;
+            justify-content: center;
         }
 
         .page-wrapper {
             position: relative;
-            width: 100%;
-            max-width: 1920px; /* Expanded max-width to look spectacular on wide desktop screens */
-            font-size: 0;   
-            line-height: 0; 
+            width: 100vw;
+            height: 100vh;
         }
 
-        .base-image {
+        .layer {
+            position: absolute;
+        }
+
+        .layer img {
             display: block;
-            width: 100%;
-            height: auto;
+            width: 170%;
+            height: 100%;
+            object-fit: fill;
         }
 
+        /* Decorative gem border framing the whole canvas — sits above the
+           starfield, below every piece of content */
+        .l-border {
+            top: 25%;
+            left: 0.1%;
+            width: 100%;
+            height: 48%;
+            z-index: 1;
+            transform: scale(2.23);
+            pointer-events: none;
+        }
+
+        /* Logo + title */
+        .l-logo   { top: 3.7%; left: 7.8%; width: 80.5%; height: 23.5%;  z-index: 3; }
+        .l-title  { top: -2.5%;   left: -1%;  width: 100%; height: 11.5%; z-index: 3; }
+
+        /* Content text blocks */
+        .l-ten-book-series  { top: 24.9%; left: 3.2%;  width: 50%; height: 20.5%; z-index: 3; }
+        .l-about-author     { top: 45.4%; left: 12.8%;  width: 23.5%; height: 25%; z-index: 3; }
+        .l-oln-shop         { top: 71.3%; left: 17.5%; width: 15%; height: 15%; z-index: 3; }
+        .l-game-over        { top: 63.7%; left: 76.5%; width: 13.5%; height: 15%; z-index: 3; }
+        .l-deep-shift-trilogy  { top: 37%; left: 26.4%;  width: 41%; height: 28%; z-index: 3; }
+
+        /* Trilogy cover + audiobooks button */
+        .l-trilogy    { top: 22.5%; left: 46.3%; width: 44%; height: 62%; z-index: 3; }
+        .l-audiobooks { top: 34.6%; left: 78.8%; width: 10%;  height: 9.7%;  z-index: 3; }
+
+        /* Mini covers */
+        .l-cover-1 { top: 68%; left: 26%; width: 15.5%; height: 20%; z-index: 3; }
+        .l-cover-2 { top: 68%; left: 32.38%; width: 21%; height: 20%; z-index: 3; }
+        .l-cover-3 { top: 68%; left: 41.91%; width: 20.5%; height: 20%; z-index: 3; }
+
+        /* Buy now buttons */
+        .l-buy-1 { top: 89%; left: 28.9%; width: 9%; height: 5%; z-index: 3; }
+        .l-buy-2 { top: 89%; left: 38.9%; width: 8%; height: 5%; z-index: 3; }
+        .l-buy-3 { top: 89%; left: 47.5%; width: 9%; height: 5%; z-index: 3; }
+
+        /* Invisible hotspot — no dedicated artwork supplied for the
+           trilogy's own big buy-now circle */
         .hotspot {
             position: absolute;
             cursor: pointer;
-            background: rgba(255, 255, 255, 0);
+            background: rgba(255, 255, 255, 0.005);
             border-radius: 999px;
             transition: background 0.3s, box-shadow 0.3s;
             z-index: 10;
         }
 
-        .hotspot:hover {
-            background: var(--hotspot-hover);
-            box-shadow: 0 0 15px var(--glow-color);
+        #trilogy-buy { top: 86%; left: 64%; width: 11%; height: 9%; }
+
+        /* Hover — book covers */
+        .book-cover img {
+            transition: transform 0.3s ease, filter 0.3s ease;
         }
 
-        /* --- Recalculated Desktop Hotspot Coordinates --- */
-        
-        /* Large Yellow "BUY NOW" button under the main Trilogy cover */
-        #trilogy-buy { 
-            top: 84.1%; 
-            left: 65.3%; 
-            width: 8.4%; 
-            height: 4.6%; 
+        .book-cover:hover img {
+            transform: scale(1.045);
+            filter: drop-shadow(0 0 22px rgba(254, 223, 16, 0.55));
         }
 
-        /* Yellow Audiobooks square icon to the right of the main cover */
-        #audiobooks-link { 
-            top: 34.2%; 
-            left: 82.2%; 
-            width: 5.1%; 
-            height: 8.8%; 
-            border-radius: 12px;
+        /* Hover — buy-now buttons & audiobooks button */
+        .buy-btn img,
+        .l-audiobooks img {
+            transition: transform 0.25s ease, filter 0.25s ease;
         }
 
-        /* Individual Book Buy Links centered precisely over the mini capsule buttons */
-        #book1-buy { top: 87.7%; left: 31.3%; width: 5.1%; height: 2.1%; } /* Pink Button */
-        #book2-buy { top: 87.7%; left: 40.5%; width: 5.1%; height: 2.1%; } /* Blue Button */
-        #book3-buy { top: 87.7%; left: 49.7%; width: 5.1%; height: 2.1%; } /* Green Button */
+        .buy-btn:hover img,
+        .l-audiobooks:hover img {
+            transform: scale(1.1);
+            filter: drop-shadow(0 0 16px rgba(254, 223, 16, 0.08)) brightness(1.12);
+        }
+
+        /* Hover — individual text elements, for readability */
+        .text-block {
+            border-radius: 10px;
+            transition: background-color 0.25s ease, transform 0.25s ease;
+        }
+
+        .text-block img {
+            transition: filter 0.25s ease, transform 0.25s ease;
+        }
+
+        .text-block:hover {
+            background-color: rgba(2, 4, 20, 0.04);
+        }
+
+        .text-block:hover img {
+            transform: scale(1.03);
+            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.035)) brightness(1.15) contrast(1.08);
+        }
 
         .sr-only {
             position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -90,27 +155,76 @@
 <body>
 
     <div class="page-wrapper">
-        <img src="{% static 'desktop/images/desktopbooks.webp' %}" alt="OLN Books Library" class="base-image">
+
+        <!-- Gem-like content border, separated from the starfield background -->
+        <div class="layer l-border">
+            <img src="{% static 'desktop/images/bookscontentborder.svg' %}" alt="">
+        </div>
+
+        <!-- Logo -->
+        <div class="layer l-logo">
+            <img src="{% static 'desktop/images/bookslogo.svg' %}" alt="OLN Books">
+        </div>
+
+        <!-- Title -->
+        <div class="layer l-title">
+            <img src="{% static 'desktop/images/bookstitle.svg' %}" alt="The Adventures of One Love Nation">
+        </div>
+
+        <!-- Content text blocks -->
+        <div class="layer l-ten-book-series text-block">
+            <img src="{% static 'desktop/images/booksthetenbookseriestext.svg' %}" alt="The ten book series of the Adventures of One Love Nation">
+        </div>
+        <div class="layer l-about-author text-block">
+            <img src="{% static 'desktop/images/booksabouttheauthortext.svg' %}" alt="About the author, Michael Mavrik">
+        </div>
+        <div class="layer l-oln-shop text-block">
+            <img src="{% static 'desktop/images/booksolnshoptext.svg' %}" alt="The first three books are also available individually at the OLN Shop or Kindle">
+        </div>
+        <div class="layer l-game-over text-block">
+            <img src="{% static 'desktop/images/booksgameovertext.svg' %}" alt="Book Four: Game Over, coming soon">
+        </div>
+        <div class="layer l-deep-shift-trilogy text-block">
+            <img src="{% static 'desktop/images/booksdeepshifttrilogytext.svg' %}" alt="The ten book series of the Adventures of One Love Nation">
+        </div>
+
+
+        <!-- Deep Shift Trilogy cover -->
+        <a href="{% url 'shop' %}" class="layer l-trilogy book-cover">
+            <img src="{% static 'desktop/images/booksdeepshifttrilogy.svg' %}" alt="The Deep Shift Trilogy Special Edition">
+        </a>
+
+        <!-- Audiobooks button — links to the OLN audiobooks playlist -->
+        <a href="https://youtube.com/playlist?list=PLcyyruGe1PZ8&si=BrzKkAtUmQgbsK5d" class="layer l-audiobooks" target="_blank" rel="noopener">
+            <img src="{% static 'desktop/images/booksaudiobookslink.svg' %}" alt="Listen to the OLN audiobooks playlist">
+        </a>
+
+        <!-- Mini book covers -->
+        <a href="{% url 'shop' %}" class="layer l-cover-1 book-cover">
+            <img src="{% static 'desktop/images/grandremonstrancebooks.svg' %}" alt="The Grand Remonstrance">
+        </a>
+        <a href="{% url 'shop' %}" class="layer l-cover-2 book-cover">
+            <img src="{% static 'desktop/images/wereouutoutbooks.svg' %}" alt="We're Out Out">
+        </a>
+        <a href="{% url 'shop' %}" class="layer l-cover-3 book-cover">
+            <img src="{% static 'desktop/images/absoluteendofevilbooks.svg' %}" alt="The Absolute End of Evil">
+        </a>
+
+        <!-- Buy now buttons -->
+        <a href="{% url 'shop' %}" class="layer l-buy-1 buy-btn">
+            <img src="{% static 'desktop/images/grandremonstrancebuynow.svg' %}" alt="Buy The Grand Remonstrance">
+        </a>
+        <a href="{% url 'shop' %}" class="layer l-buy-2 buy-btn">
+            <img src="{% static 'desktop/images/wereouutoutbuynow.svg' %}" alt="Buy We're Out Out">
+        </a>
+        <a href="{% url 'shop' %}" class="layer l-buy-3 buy-btn">
+            <img src="{% static 'desktop/images/absoluteendofevilbuynow.svg' %}" alt="Buy The Absolute End of Evil">
+        </a>
 
         <a href="{% url 'shop' %}" id="trilogy-buy" class="hotspot">
-            <span class="sr-only">Buy The Deep Shift Trilogy</span>
+            <img src="{% static 'desktop/images/thedeepshifttrilogybuynow.svg' %}" alt="Buy The Deep Shift Trilogy">
         </a>
 
-        <a href="https://www.amazon.com/kindle" id="audiobooks-link" class="hotspot" target="_blank" rel="noopener">
-            <span class="sr-only">Buy on Kindle</span>
-        </a>
-
-        <a href="{% url 'shop' %}" id="book1-buy" class="hotspot">
-            <span class="sr-only">Buy The Grand Remonstrance</span>
-        </a>
-
-        <a href="{% url 'shop' %}" id="book2-buy" class="hotspot">
-            <span class="sr-only">Buy We're Out Out</span>
-        </a>
-
-        <a href="{% url 'shop' %}" id="book3-buy" class="hotspot">
-            <span class="sr-only">Buy The Absolute End of Evil</span>
-        </a>
     </div>
 
 </body>
