@@ -5,137 +5,355 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>OLN Photo Gallery • One Love Nation</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+
+
     <style>
-        body, html { margin: 0; padding: 0; background-color: #000; overflow-x: hidden; }
-        .page-wrapper { position: relative; width: 100%; }
-        
-        /* Layer 1: Backgrounds */
-        .background-layer { display: flex; flex-direction: column; width: 100%; }
-        .background-layer img { width: 100%; display: block; }
-
-        /* Layer 2: Frames Overlay */
-        .frames-overlay {
-            position: absolute; top: 0; left: 0; width: 100%; z-index: 20; padding-top: 45%; transform: scale(1.05);
-            display: flex; flex-direction: column; align-items: center;
+        :root {
+            --lightbox-arrow: #fde047;
         }
 
-        .frame-item {
-            position: relative; width: 88%; max-width: 650px;
-            margin-bottom: 12vw; filter: drop-shadow(0 15px 30px rgba(0,0,0,0.6));
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100vh;
+            background-color: #000;
+            color: #fff;
+            overflow-x: hidden;
         }
 
-        /* Common Container Logic */
+        /* Desktop viewport background — swapped in above the breakpoint so
+           smaller viewports (served their own template) never load it. */
+        @media (min-width: 1024px) {
+            body.gallery-page {
+                background-image: url("{% static 'desktop/images/photogalleybackground.svg' %}");
+                background-size: cover;
+                background-position: center;
+                background-repeat: no-repeat;
+                background-attachment: fixed;
+            }
+        }
+
+        /* Back navigation */
+        .back-nav {
+            position: fixed;
+            top: 2rem;
+            left: 2rem;
+            z-index: 50;
+        }
+
+        .back-nav a {
+            color: var(--lightbox-arrow);
+            font-size: 1.75rem;
+            font-weight: 700;
+            text-decoration: none;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.8));
+        }
+
+        /* Page layout */
+        .gallery-main {
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 2.5rem 1.5rem;
+            box-sizing: border-box;
+        }
+
+        /* Header rebuilt from the oln / photo / gallery logo SVGs */
+        .gallery-header {
+            width: 100%;
+            max-width: 2100px;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(-10rem, -10vw, -10rem);
+            margin: 1rem 0;
+            transform: scale(2.40);
+        }
+
+        .gallery-header img {
+            height: clamp(73px, 11vw, 128px);
+            width: auto;
+            object-fit: contain;
+            flex-shrink: 0;
+            margin-top: 30px;
+        }
+
+        /* Gallery frames */
+        .gallery-frames {
+            width: 100%;
+            max-width: 1280px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            align-items: center;
+            justify-items: center;
+            margin: auto 0;
+        }
+
+        @media (max-width: 900px) {
+            .gallery-frames {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .frame-card {
+            position: relative;
+            width: 100%;
+            max-width: 380px;
+        }
+
+        /* The frame graphic enlarges on hover; the photos beneath (in
+           .hotspot-container, a sibling) are untouched by this transform
+           so they stay put at their normal size/position. */
+        .frame-card > .frame-img {
+            width: 100%;
+            height: auto;
+            display: block;
+            position: relative;
+            transform-origin: center center;
+            transition: transform 0.35s ease, filter 0.35s ease;
+        }
+
+        .frame-card:hover > .frame-img {
+            transform: scale(1.07);
+            filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.55));
+        }
+
+        .frame-card:hover {
+            z-index: 5;
+        }
+
+        /* Sits above the frame graphic, sized to the frame-card itself.
+           Each hotspot photo below is positioned individually (per-country
+           percentages) to match that frame's window cutouts. */
         .hotspot-container {
             position: absolute;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            grid-template-rows: 1fr 1fr;
-            gap: 2px; /* Small positive gap instead of negative */
-            overflow: hidden; /* Stops pictures from spilling outside the frame */
-            border-radius: 5px;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
         }
 
-        /* --- SPECIFIC FRAME CALIBRATION --- */
-        /* Adjust these percentages to line up with the silver area of each SVG */
-        
-        .uk-grid {
-            top: 21%; left: 10.5%; width: 79%; height: 68%;
-        }
-
-        .egypt-grid {
-            top: 22%; left: 11%; width: 78%; height: 66%;
-        }
-
-        .kenya-grid {
-            top: 20%; left: 10%; width: 80%; height: 70%;
-        }
-
-        /* The Pictures */
         .hotspot {
-            width: 100%; height: 100%; object-fit: cover; cursor: pointer;
-            /* Use scale here to shrink the image slightly inside its grid cell */
-            transform: scale(0.96); 
-            transition: transform 0.3s ease;
+            position: absolute;
+            object-fit: cover;
+            cursor: pointer;
+            pointer-events: auto;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            transform-origin: center center;
         }
-        .hotspot:hover { transform: scale(1.02); z-index: 10; }
+
+        /* Only the specific photo being hovered animates - hovering
+           elsewhere on the frame does not affect it. */
+        .hotspot:hover {
+            transform: scale(1.06);
+            z-index: 10;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+        }
+
+        .hotspot-circle {
+            border-radius: 50%;
+        }
+
+        /* UK & Kenya frames share the same window layout:
+           two large windows up top, a large + a circular window below. */
+        .frame-card[data-country="uk"] .hotspot-1,
+        .frame-card[data-country="kenya"] .hotspot-1 {
+            top: 20%; left: 7%; width: 27%; height: 38%;
+        }
+        .frame-card[data-country="uk"] .hotspot-2,
+        .frame-card[data-country="kenya"] .hotspot-2 {
+            top: 23%; left: 36%; width: 57%; height: 32%;
+        }
+        .frame-card[data-country="uk"] .hotspot-3,
+        .frame-card[data-country="kenya"] .hotspot-3 {
+            top: 63%; left: 9%; width: 50%; height: 30%;
+        }
+        .frame-card[data-country="uk"] .hotspot-4,
+        .frame-card[data-country="kenya"] .hotspot-4 {
+            top: 57%; left: 65%; width: 25%; height: 38%;
+        }
+
+        /* Egypt frame has its own layout: a small circular window and one
+           larger rectangular window. */
+        .frame-card[data-country="egypt"] .hotspot-1 {
+            top: 22%; left: 9%; width: 31%; height: 25%;
+        }
+        .frame-card[data-country="egypt"] .hotspot-2 {
+            top: 19%; left: 56%; width: 32%; height: 33%;
+        }
+        .frame-card[data-country="egypt"] .hotspot-3 {
+            top: 54%; left: 8%; width: 25%; height: 36%;
+        }
+        .frame-card[data-country="egypt"] .hotspot-4 {
+            top: 55%; left: 38%; width: 26%; height: 35%;
+        }
+        .frame-card[data-country="egypt"] .hotspot-5 {
+            top: 58%; left: 70%; width: 24%; height: 30%;
+        }
+        /* NOTE: the percentages above were measured against the uploaded
+           frame SVGs and should be close, but nudge them if a window edge
+           looks slightly off once real photos are in place. */
 
         /* Lightbox */
         #lightbox {
-            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.98);
-            z-index: 100; justify-content: center; align-items: center; touch-action: none;
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: url("{% static 'desktop/images/photogalleybackground.svg' %}");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            z-index: 0;
+            justify-content: center;
+            align-items: center;
+            touch-action: none;
         }
-        #lightbox img { max-width: 90%; max-height: 85vh; border-radius: 8px; box-shadow: 0 0 40px rgba(0,0,0,0.5); }
-        #counter { position: absolute; bottom: 5%; color: #888; font-family: monospace; }
+
+        #lightbox img {
+            max-width: 90%;
+            z-index: 100;
+            max-height: 85vh;
+            border-radius: 8px;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+        }
+
+        #counter {
+            position: absolute;
+            bottom: 5%;
+            color: #888;
+            font-family: monospace;
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 2.5rem;
+            right: 2.5rem;
+            font-size: 2.25rem;
+            color: #fff;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .lightbox-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 3rem;
+            color: var(--lightbox-arrow);
+            background: none;
+            border: none;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .lightbox-arrow.prev { left: 1.25rem; }
+        .lightbox-arrow.next { right: 1.25rem; }
     </style>
 </head>
-<body class="text-white">
+<body class="gallery-page">
 
-    <nav class="fixed top-8 left-8 z-50">
-        <a href="/main/" class="text-yellow-300 text-lg font-bold drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">← </a>
+    <!-- Back Navigation Button -->
+    <nav class="back-nav">
+        <a href="/main/">&larr;</a>
     </nav>
 
-    <main class="page-wrapper">
-        <div class="background-layer">
-            <img src="{% static 'desktop/images/OLN photogallery1.svg' %}" alt="Top">
-            <img src="{% static 'desktop/images/OLN photogallery2.svg' %}" alt="Bottom">
-        </div>
+    <!-- Main Container Layout -->
+    <main class="gallery-main">
 
-        <div class="frames-overlay">
-            
-            <div class="frame-item">
-                <img src="{% static 'images/5.svg' %}" class="w-full">
-                <div class="hotspot-container uk-grid">
-                    <img src="https://picsum.photos/id/60/400/400" class="hotspot" onclick="openLightbox(0, 'uk')">
-                    <img src="https://picsum.photos/id/61/400/400" class="hotspot" onclick="openLightbox(1, 'uk')">
-                    <img src="https://picsum.photos/id/62/400/400" class="hotspot" onclick="openLightbox(2, 'uk')">
-                    <img src="https://picsum.photos/id/63/400/400" class="hotspot" onclick="openLightbox(3, 'uk')">
+        <!-- HEADER: rebuilt from the oln / photo / gallery SVGs -->
+        <header class="gallery-header">
+            <img src="{% static 'desktop/images/companionheader.svg' %}" alt="OLN">
+        </header>
+
+        <!-- GALLERY SECTION: 3 frames side by side on desktop -->
+        <section class="gallery-frames">
+
+            <!-- UK Frame -->
+            <div class="frame-card" data-country="uk">
+                <img class="frame-img" src="{% static 'desktop/images/ukframe.svg' %}" alt="UK Frame">
+                <div class="hotspot-container">
+                    <img class="hotspot hotspot-1" src="{% static 'desktop/images/uk1.svg' %}" alt="UK photo 1" onclick="openLightbox(0, 'uk')">
+                    <img class="hotspot hotspot-2" src="{% static 'desktop/images/uk2.svg' %}" alt="UK photo 2" onclick="openLightbox(1, 'uk')">
+                    <img class="hotspot hotspot-3" src="{% static 'desktop/images/uk3.svg' %}" alt="UK photo 3" onclick="openLightbox(2, 'uk')">
+                    <img class="hotspot hotspot-4" src="{% static 'desktop/images/uk4.svg' %}" alt="UK photo 4" onclick="openLightbox(3, 'uk')">
                 </div>
             </div>
 
-            <div class="frame-item">
-                <img src="{% static 'images/4.svg' %}" class="w-full">
-                <div class="hotspot-container egypt-grid">
-                    <img src="https://picsum.photos/id/70/400/400" class="hotspot" onclick="openLightbox(0, 'egypt')">
-                    <img src="https://picsum.photos/id/71/400/400" class="hotspot" onclick="openLightbox(1, 'egypt')">
-                    <img src="https://picsum.photos/id/72/400/400" class="hotspot" onclick="openLightbox(2, 'egypt')">
-                    <img src="https://picsum.photos/id/73/400/400" class="hotspot" onclick="openLightbox(3, 'egypt')">
+            <!-- Egypt Frame -->
+            <div class="frame-card" data-country="egypt">
+                <img class="frame-img" src="{% static 'desktop/images/egyptframe.svg' %}" alt="Egypt Frame">
+                <div class="hotspot-container">
+                    <img class="hotspot hotspot-1 " src="{% static 'desktop/images/egypt1.svg' %}" alt="Egypt photo 1" onclick="openLightbox(0, 'egypt')">
+                    <img class="hotspot hotspot-2" src="{% static 'desktop/images/egypt2.svg' %}" alt="Egypt photo 2" onclick="openLightbox(1, 'egypt')">
+                    <img class="hotspot hotspot-3" src="{% static 'desktop/images/egypt3.svg' %}" alt="Egypt photo 3" onclick="openLightbox(2, 'egypt')">
+                    <img class="hotspot hotspot-4" src="{% static 'desktop/images/egypt4.svg' %}" alt="Egypt photo 4" onclick="openLightbox(3, 'egypt')">
+                    <img class="hotspot hotspot-5" src="{% static 'desktop/images/egypt5.svg' %}" alt="Egypt photo 5" onclick="openLightbox(4, 'egypt')">
                 </div>
             </div>
 
-            <div class="frame-item">
-                <img src="{% static 'images/3.svg' %}" class="w-full">
-                <div class="hotspot-container kenya-grid">
-                    <img src="https://picsum.photos/id/80/400/400" class="hotspot" onclick="openLightbox(0, 'kenya')">
-                    <img src="https://picsum.photos/id/81/400/400" class="hotspot" onclick="openLightbox(1, 'kenya')">
-                    <img src="https://picsum.photos/id/82/400/400" class="hotspot" onclick="openLightbox(2, 'kenya')">
-                    <img src="https://picsum.photos/id/83/400/400" class="hotspot" onclick="openLightbox(3, 'kenya')">
+            <!-- Kenya Frame -->
+            <div class="frame-card" data-country="kenya">
+                <img class="frame-img" src="{% static 'desktop/images/kenyaframe.svg' %}" alt="Kenya Frame">
+                <div class="hotspot-container">
+                    <img class="hotspot hotspot-1" src="{% static 'desktop/images/kenya1.svg' %}" alt="Kenya photo 1" onclick="openLightbox(0, 'kenya')">
+                    <img class="hotspot hotspot-2" src="{% static 'desktop/images/kenya2.svg' %}" alt="Kenya photo 2" onclick="openLightbox(1, 'kenya')">
+                    <img class="hotspot hotspot-3" src="{% static 'desktop/images/kenya3.svg' %}" alt="Kenya photo 3" onclick="openLightbox(2, 'kenya')">
+                    <img class="hotspot hotspot-4 "src="{% static 'desktop/images/kenya4.svg' %}" alt="Kenya photo 4" onclick="openLightbox(3, 'kenya')">
                 </div>
             </div>
-        </div>
+
+        </section>
+
     </main>
 
+    <!-- Lightbox Modal -->
     <div id="lightbox" onclick="closeLightbox()">
-        <button class="absolute top-10 right-10 text-4xl">&times;</button>
-        <button class="absolute left-5 top-1/2 -translate-y-1/2 text-5xl text-yellow-300" onclick="event.stopPropagation(); changeImage(-1)">&#10094;</button>
-        <img id="lightbox-img" src="">
-        <button class="absolute right-5 top-1/2 -translate-y-1/2 text-5xl text-yellow-300" onclick="event.stopPropagation(); changeImage(1)">&#10095;</button>
+        <button class="lightbox-close">&times;</button>
+        <button class="lightbox-arrow prev" onclick="event.stopPropagation(); changeImage(-1)">&#10094;</button>
+        <img id="lightbox-img" src="" alt="Lightbox Preview" onerror="this.style.opacity=0.2;">
+        <button class="lightbox-arrow next" onclick="event.stopPropagation(); changeImage(1)">&#10095;</button>
         <div id="counter"></div>
     </div>
 
+    <!-- Script Handling Lightbox -->
     <script>
+        const STATIC_DESKTOP_BASE = "{% static 'desktop/' %}";
+
+        // Swipe-gallery photo count per country. Update these numbers to
+        const gallerySizes = { uk: 22, egypt: 15, kenya: 19 };
+
+        function buildGallery(country) {
+            const count = gallerySizes[country] || 0;
+            const urls = [];
+            for (let n = 1; n <= count; n++) {
+                urls.push(`${STATIC_DESKTOP_BASE}photo gallery/${country}/${n}.svg`);
+            }
+            return urls;
+        }
+
         const galleries = {
-            uk: ["https://picsum.photos/id/60/1200/800", "https://picsum.photos/id/61/1200/800", "https://picsum.photos/id/62/1200/800", "https://picsum.photos/id/63/1200/800"], // Add more...
-            egypt: ["https://picsum.photos/id/70/1200/800", "https://picsum.photos/id/71/1200/800", "https://picsum.photos/id/72/1200/800", "https://picsum.photos/id/73/1200/800"], // Add more...
-            kenya: ["https://picsum.photos/id/80/1200/800", "https://picsum.photos/id/81/1200/800", "https://picsum.photos/id/82/1200/800", "https://picsum.photos/id/83/1200/800"]  // Add more...
+            uk: buildGallery('uk'),
+            egypt: buildGallery('egypt'),
+            kenya: buildGallery('kenya')
         };
 
         let currentActiveGallery = [];
         let currentIndex = 0;
 
+        // index is the position of the clicked frame photo within that
+        // country's full swipe gallery, so the lightbox opens on the
+        // photo the user actually clicked before swiping through the rest.
         function openLightbox(index, category) {
             currentActiveGallery = galleries[category];
-            currentIndex = index;
+            currentIndex = Math.min(index, currentActiveGallery.length - 1);
             updateDisplay();
             document.getElementById('lightbox').style.display = 'flex';
         }
@@ -150,7 +368,16 @@
             document.getElementById('counter').innerText = `${currentIndex + 1} / ${currentActiveGallery.length}`;
         }
 
-        function closeLightbox() { document.getElementById('lightbox').style.display = 'none'; }
+        function closeLightbox() {
+            document.getElementById('lightbox').style.display = 'none';
+        }
+
+        document.addEventListener('keydown', e => {
+            if (document.getElementById('lightbox').style.display !== 'flex') return;
+            if (e.key === 'ArrowLeft') changeImage(-1);
+            if (e.key === 'ArrowRight') changeImage(1);
+            if (e.key === 'Escape') closeLightbox();
+        });
 
         let touchstartX = 0;
         let touchendX = 0;
