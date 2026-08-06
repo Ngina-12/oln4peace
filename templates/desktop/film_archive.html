@@ -5,16 +5,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>OLN Film Archives • One Love Nation</title>
+    
+    <!-- Preload Critical Images -->
+    <link rel="preload" as="image" href="{% static 'desktop/images/filmbackground.svg' %}">
+    <link rel="preload" as="image" href="{% static 'desktop/images/filmarchivegalactictv.svg' %}">
+
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        /* Apply the new background and keep it fixed to avoid stretching when scrolling */
+        /* Apply the background and pin it to prevent scrolling */
         body { 
-            background: url('{% static "desktop/images/OLNfilm.svg" %}') center top/cover fixed no-repeat; 
-            background-color: #12002b; /* Dark purple fallback */
+            background: url('{% static "desktop/images/filmbackground.svg" %}') center center/cover fixed no-repeat; 
+            background-color: #12002b; 
         }
         
         /* Custom screen positioning for the video inside the TV */
-        /* Adjust these percentages slightly if the video doesn't perfectly align with the screen */
         .tv-screen-hotspot {
             position: absolute;
             top: 21%;
@@ -22,58 +26,156 @@
             width: 61%;
             height: 56%;
             z-index: 20;
+            background-color: #000; 
+        }
+
+        /* Animation for text stacking down */
+        .stack-down {
+            opacity: 0;
+            transform: translateY(-20px);
+            animation: stackDownAnim 0.6s ease-out forwards;
+        }
+
+        @keyframes stackDownAnim {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Highlight style for linked active items */
+        .active-text img {
+            filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.8));
+            transform: scale(1.05);
+            transition: all 0.3s ease;
+        }
+        
+        .media-btn {
+            transition: transform 0.2s;
+        }
+        .media-btn:hover {
+            transform: scale(1.1);
         }
     </style>
 </head>
-<body class="min-h-screen text-white py-8">
-    <div class="max-w-5xl mx-auto px-6 relative z-30">
-        <a href="/main/" class="text-yellow-300 text-lg font-semibold hover:underline drop-shadow-md relative z-50">←</a>
+<!-- Removed overflow and pinned content to viewport height -->
+<body class="h-screen w-screen overflow-hidden text-white flex flex-col justify-center">
+    <div class="max-w-7xl w-full mx-auto px-6 relative z-30">
+        <a href="/main/" class="text-yellow-300 text-lg font-semibold hover:underline drop-shadow-md relative z-50 mb-2 inline-block">← Back</a>
         
-        <div class="mt-56 flex flex-col items-center gap-20 pb-24">
-
-            <div class="relative w-full max-w-3xl drop-shadow-2xl hover:scale-[1.02] transition-transform duration-300">
-                <img src="{% static 'desktop/images/OLNfilmtv.svg' %}" alt="OLN TV Container" class="w-full relative z-10 pointer-events-none">
-                
-                <div class="tv-screen-hotspot">
-                    <iframe class="w-full h-full rounded-lg" 
-                        src="https://www.youtube.com/embed/dQw4w9WgXcQ" 
-                        title="YouTube video player" 
-                        frameborder="0" 
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                        allowfullscreen>
-                    </iframe>
+        <!-- Main Layout: Split Left (Logo) and Right (Media Archives) -->
+        <div class="flex flex-col lg:flex-row gap-8 w-full mt-2 items-center">
+            
+            <!-- Left Side: Main Logo (Placeholder matching image layout) -->
+            <div class="lg:w-1/2 flex items-center justify-center">
+                <div class="w-10/12 aspect-square border-2 border-dashed border-purple-500/30 rounded-full flex items-center justify-center text-purple-300/50">
+                    [OLN 4 PEACE Globe Logo Area]
                 </div>
             </div>
 
-            <div class="relative w-full max-w-3xl drop-shadow-2xl hover:scale-[1.02] transition-transform duration-300">
-                <img src="{% static 'desktop/images/OLNfilmtv.svg' %}" alt="OLN TV Container" class="w-full relative z-10 pointer-events-none">
+            <!-- Right Side: Media Assets -->
+            <div class="lg:w-1/2 flex flex-col gap-8">
                 
-                <div class="tv-screen-hotspot">
-                    <iframe class="w-full h-full rounded-lg" 
-                        src="https://www.youtube.com/embed/dQw4w9WgXcQ" 
-                        title="YouTube video player" 
-                        frameborder="0" 
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                        allowfullscreen>
-                    </iframe>
+                <!-- YouTube Flex Box -->
+                <div class="flex flex-row gap-6 w-full items-center">
+                    <!-- Galactic TV & Buttons -->
+                    <div class="flex flex-col items-center w-[45%]">
+                        <div class="relative w-full">
+                            <img src="{% static 'desktop/images/filmarchivegalactictv.svg' %}" alt="Galactic TV" class="w-full drop-shadow-2xl">
+                            <div class="tv-screen-hotspot rounded-lg overflow-hidden">
+                                <!-- YouTube Video Iframe Goes Here -->
+                            </div>
+                        </div>
+                        
+                        <!-- YouTube Buttons (1-10) using SVG format -->
+                        <div class="grid grid-cols-5 gap-2 mt-3 w-full px-2">
+                            <button class="media-btn" onclick="activateItem('youtube', 1)"><img src="{% static 'desktop/images/filmarchiveonebutton.svg' %}" alt="1"></button>
+                            <button class="media-btn" onclick="activateItem('youtube', 2)"><img src="{% static 'desktop/images/filmarchivetwobutton.svg' %}" alt="2"></button>
+                            <button class="media-btn" onclick="activateItem('youtube', 3)"><img src="{% static 'desktop/images/filmarchivethreebutton.svg' %}" alt="3"></button>
+                            <button class="media-btn" onclick="activateItem('youtube', 4)"><img src="{% static 'desktop/images/filmarchivefourbutton.svg' %}" alt="4"></button>
+                            <button class="media-btn" onclick="activateItem('youtube', 5)"><img src="{% static 'desktop/images/filmarchivefivebutton.svg' %}" alt="5"></button>
+                            <button class="media-btn" onclick="activateItem('youtube', 6)"><img src="{% static 'desktop/images/filmarchivesixbutton.svg' %}" alt="6"></button>
+                            <button class="media-btn" onclick="activateItem('youtube', 7)"><img src="{% static 'desktop/images/filmarchivesevenbutton.svg' %}" alt="7"></button>
+                            <button class="media-btn" onclick="activateItem('youtube', 8)"><img src="{% static 'desktop/images/filmarchiveeightbutton.svg' %}" alt="8"></button>
+                            <button class="media-btn" onclick="activateItem('youtube', 9)"><img src="{% static 'desktop/images/filmarchiveninebutton.svg' %}" alt="9"></button>
+                            <button class="media-btn" onclick="activateItem('youtube', 10)"><img src="{% static 'desktop/images/filmarchivetenbutton.svg' %}" alt="10"></button>
+                        </div>
+                    </div>
+                    
+                    <!-- YouTube Header & Text Content (With blank links) -->
+                    <div class="flex flex-col w-[55%]">
+                        <img src="{% static 'desktop/images/fimarchiveyoutube.svg' %}" alt="YouTube Header" class="w-40 mb-4 drop-shadow-lg">
+                        <div class="flex flex-col space-y-2 pl-2">
+                            <a href="" target="_blank" id="youtube-text-1" class="stack-down block hover:scale-105 transition-transform" style="animation-delay: 0.1s"><img src="{% static 'desktop/images/youtube1.svg' %}" class="h-3 object-contain object-left"></a>
+                            <a href="" target="_blank" id="youtube-text-2" class="stack-down block hover:scale-105 transition-transform" style="animation-delay: 0.2s"><img src="{% static 'desktop/images/youtube2.svg' %}" class="h-3 object-contain object-left"></a>
+                            <a href="" target="_blank" id="youtube-text-3" class="stack-down block hover:scale-105 transition-transform" style="animation-delay: 0.3s"><img src="{% static 'desktop/images/youtube3.svg' %}" class="h-3 object-contain object-left"></a>
+                            <a href="" target="_blank" id="youtube-text-4" class="stack-down block hover:scale-105 transition-transform" style="animation-delay: 0.4s"><img src="{% static 'desktop/images/youtube4.svg' %}" class="h-3 object-contain object-left"></a>
+                            <a href="" target="_blank" id="youtube-text-5" class="stack-down block hover:scale-105 transition-transform" style="animation-delay: 0.5s"><img src="{% static 'desktop/images/youtube5.svg' %}" class="h-3 object-contain object-left"></a>
+                            <a href="" target="_blank" id="youtube-text-6" class="stack-down block hover:scale-105 transition-transform" style="animation-delay: 0.6s"><img src="{% static 'desktop/images/youtube6.svg' %}" class="h-3 object-contain object-left"></a>
+                            <a href="" target="_blank" id="youtube-text-7" class="stack-down block hover:scale-105 transition-transform" style="animation-delay: 0.7s"><img src="{% static 'desktop/images/youtube7.svg' %}" class="h-3 object-contain object-left"></a>
+                            <a href="" target="_blank" id="youtube-text-8" class="stack-down block hover:scale-105 transition-transform" style="animation-delay: 0.8s"><img src="{% static 'desktop/images/youtube8.svg' %}" class="h-3 object-contain object-left"></a>
+                            <a href="" target="_blank" id="youtube-text-9" class="stack-down block hover:scale-105 transition-transform" style="animation-delay: 0.9s"><img src="{% static 'desktop/images/youtube9.svg' %}" class="h-3 object-contain object-left"></a>
+                            <a href="" target="_blank" id="youtube-text-10" class="stack-down block hover:scale-105 transition-transform" style="animation-delay: 1.0s"><img src="{% static 'desktop/images/youtube10.svg' %}" class="h-3 object-contain object-left"></a>
+                        </div>
+                    </div>
                 </div>
-            </div>
 
-            <div class="relative w-full max-w-3xl drop-shadow-2xl hover:scale-[1.02] transition-transform duration-300">
-                <img src="{% static 'desktop/images/OLNfilmtv.svg' %}" alt="OLN TV Container" class="w-full relative z-10 pointer-events-none">
-                
-                <div class="tv-screen-hotspot">
-                    <iframe class="w-full h-full rounded-lg" 
-                        src="https://www.youtube.com/embed/dQw4w9WgXcQ" 
-                        title="YouTube video player" 
-                        frameborder="0" 
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                        allowfullscreen>
-                    </iframe>
+                <!-- Facebook Flex Box -->
+                <div class="flex flex-row gap-6 w-full items-center">
+                    <!-- Galactic TV & Buttons -->
+                    <div class="flex flex-col items-center w-[45%]">
+                        <div class="relative w-full">
+                            <img src="{% static 'desktop/images/filmarchivegalactictv.svg' %}" alt="Galactic TV" class="w-full drop-shadow-2xl">
+                            <div class="tv-screen-hotspot rounded-lg overflow-hidden">
+                                <!-- Facebook Video Iframe Goes Here -->
+                            </div>
+                        </div>
+                        
+                        <!-- Facebook Buttons (1-5) using SVG format -->
+                        <div class="grid grid-cols-5 gap-2 mt-3 w-full px-2">
+                            <button class="media-btn" onclick="activateItem('facebook', 1)"><img src="{% static 'desktop/images/filmarchiveonebutton.svg' %}" alt="1"></button>
+                            <button class="media-btn" onclick="activateItem('facebook', 2)"><img src="{% static 'desktop/images/filmarchivetwobutton.svg' %}" alt="2"></button>
+                            <button class="media-btn" onclick="activateItem('facebook', 3)"><img src="{% static 'desktop/images/filmarchivethreebutton.svg' %}" alt="3"></button>
+                            <button class="media-btn" onclick="activateItem('facebook', 4)"><img src="{% static 'desktop/images/filmarchivefourbutton.svg' %}" alt="4"></button>
+                            <button class="media-btn" onclick="activateItem('facebook', 5)"><img src="{% static 'desktop/images/filmarchivefivebutton.svg' %}" alt="5"></button>
+                        </div>
+                    </div>
+                    
+                    <!-- Facebook Header & Text Content (With blank links) -->
+                    <div class="flex flex-col w-[55%]">
+                        <img src="{% static 'desktop/images/fimarchivefacebook.svg' %}" alt="Facebook Header" class="w-40 mb-4 drop-shadow-lg">
+                        <div class="flex flex-col space-y-2 pl-2">
+                            <a href="" target="_blank" id="facebook-text-1" class="stack-down block hover:scale-105 transition-transform" style="animation-delay: 0.1s"><img src="{% static 'desktop/images/facebook1.svg' %}" class="h-3 object-contain object-left"></a>
+                            <a href="" target="_blank" id="facebook-text-2" class="stack-down block hover:scale-105 transition-transform" style="animation-delay: 0.2s"><img src="{% static 'desktop/images/facebook2.svg' %}" class="h-3 object-contain object-left"></a>
+                            <a href="" target="_blank" id="facebook-text-3" class="stack-down block hover:scale-105 transition-transform" style="animation-delay: 0.3s"><img src="{% static 'desktop/images/facebook3.svg' %}" class="h-3 object-contain object-left"></a>
+                            <a href="" target="_blank" id="facebook-text-4" class="stack-down block hover:scale-105 transition-transform" style="animation-delay: 0.4s"><img src="{% static 'desktop/images/facebook4.svg' %}" class="h-3 object-contain object-left"></a>
+                            <a href="" target="_blank" id="facebook-text-5" class="stack-down block hover:scale-105 transition-transform" style="animation-delay: 0.5s"><img src="{% static 'desktop/images/facebook5.svg' %}" class="h-3 object-contain object-left"></a>
+                        </div>
+                    </div>
                 </div>
-            </div>
 
+            </div>
         </div>
     </div>
+
+    <!-- Script to link buttons to text -->
+    <script>
+        function activateItem(platform, index) {
+            // First, remove active class from all items in this platform
+            const totalItems = platform === 'youtube' ? 10 : 5;
+            for (let i = 1; i <= totalItems; i++) {
+                const item = document.getElementById(`${platform}-text-${i}`);
+                if (item) {
+                    item.classList.remove('active-text');
+                }
+            }
+            
+            // Add active class to the clicked item's anchor wrapper
+            const targetItem = document.getElementById(`${platform}-text-${index}`);
+            if (targetItem) {
+                targetItem.classList.add('active-text');
+            }
+        }
+    </script>
 </body>
 </html>
