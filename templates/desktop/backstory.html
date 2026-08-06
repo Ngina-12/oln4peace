@@ -30,23 +30,12 @@
             position: relative;
             width: 100%;
             height: 100vh;
-            overflow: visible; /* Changed from hidden to allow content to overflow to sections below */
+            overflow: visible; /* Allowed content to overflow to sections below */
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
         }
 
-        /*
-         * Many content SVGs are positioned with negative top offsets or
-         * heights greater than 100vh, so they intentionally spill past the
-         * top/bottom edge of their own 100vh section box. Without an
-         * explicit z-index, each <section> just paints in DOM order, so a
-         * later section's opaque background was painting over an earlier
-         * section's overflowing content, making it look "cut off". Giving
-         * each section a descending z-index makes every section its own
-         * stacking context and keeps earlier sections (and anything
-         * spilling out of them) on top of later ones wherever they overlap.
-         */
         #section-1 { z-index: 1; }
         #section-2 { z-index: 1; }
         #section-3 { z-index: 1; }
@@ -57,7 +46,7 @@
         #section-8 { z-index: 1; }
 
         /* Alternating section background classes */
-     	 .bg-1 {
+     	.bg-1 {
             background-image: url("{% static 'desktop/images/1backstory.svg' %}");
         }
 
@@ -72,12 +61,6 @@
             object-fit: contain;
         }
 
-        /*
-         * These were referenced on nearly every section-element (z-0, z-10,
-         * z-15) but never actually declared, so none of the intended
-         * layering (assets above headers above body-text SVGs) was taking
-         * effect - everything was stacking in plain DOM order instead.
-         */
         .z-0 { z-index: 0; }
         .z-10 { z-index: 10; }
         .z-15 { z-index: 15; }
@@ -102,16 +85,6 @@
             transform: scale(1.02);
         }
 
-        /*
-         * backstorysectionfivebg.svg and backstorysectionsixbg.svg are each
-         * independent exports, so they just cut off abruptly at the 100vh
-         * boundary instead of dissolving into one another like the source
-         * Canva canvas does. These two overlays sit above each section's own
-         * background (z-index -1, but later in DOM order so they paint on
-         * top of it) and below all real content (z-index 0+), and fade to
-         * the page's base color so the seam softens into a blend instead of
-         * a hard edge.
-         */
         .section-fade-bottom {
             position: absolute;
             bottom: 0;
@@ -156,51 +129,51 @@
 
         <!-- Section 1 Content SVG -->
         <img 
-            src="{% static 'desktop/backstorythestorytext.svg' %}" 
+            src="{% static 'desktop/images/backstorythestorytext.svg' %}" 
             alt="Backstory Section One Content" 
             class="section-element z-0"
             style="top: -16.5%; left: 3.5%; width: 23.5%; height: 75vh;"
         >
         <img 
-            src="{% static 'desktop/backstoryitsdeeper.svg' %}" 
+            src="{% static 'desktop/images/backstoryitsdeeper.svg' %}" 
             alt="Backstory Section One Content" 
             class="section-element z-0"
             style="top: -17%; left: 27%; width: 36.5%; height: 75vh;"
         >
         <img 
-            src="{% static 'desktop/backstory2012text.svg' %}" 
+            src="{% static 'desktop/images/backstory2012text.svg' %}" 
             alt="Backstory Section One Content" 
             class="section-element z-0"
             style="top: -10.5%; left: 19.5%; width: 19%; height: 75vh;"
         >
         <img 
-            src="{% static 'desktop/backstory1994text.svg' %}" 
+            src="{% static 'desktop/images/backstory1994text.svg' %}" 
             alt="Backstory Section One Content" 
             class="section-element z-0"
             style="top: -1%; left: 4.5%; width: 15.5%; height: 75vh;"
         >
         <img 
-            src="{% static 'desktop/backstoryseptember2012.svg' %}" 
+            src="{% static 'desktop/images/backstoryseptember2012.svg' %}" 
             alt="Backstory Section One Content" 
             class="section-element z-0"
             style="top: 56.8%; left: 7%; width: 19%; height: 75vh;"
         >
         <img 
-            src="{% static 'desktop/backstoryaugust2012.svg' %}" 
+            src="{% static 'desktop/images/backstoryaugust2012.svg' %}" 
             alt="Backstory Section One Content" 
             class="section-element z-0"
             style="top: 53.4%; left: 36%; width: 29%; height: 75vh;"
         >
 
         <img 
-            src="{% static 'desktop/backstorysolstice.svg' %}" 
+            src="{% static 'desktop/images/backstorysolstice.svg' %}" 
             alt="Backstory Section One Content" 
             class="section-element z-0"
             style="top: -5.5%; left: 36.8%; width: 39%; height: 74vh;"
         >
 
         <img 
-            src="{% static 'desktop/backstory3rdwedding.svg' %}" 
+            src="{% static 'desktop/images/backstory3rdwedding.svg' %}" 
             alt="Backstory Section One Content" 
             class="section-element z-0"
             style="top: 5%; right: 4%; width: 23%; height: 85vh;"
@@ -250,44 +223,44 @@
 
         <!-- Section 2 Split Content SVGs -->
         <img 
-            src="{% static 'desktop/backstorymichaelsbirthday.svg' %}" 
+            src="{% static 'desktop/images/backstorymichaelsbirthday.svg' %}" 
             alt="Backstory Section Two Text Content 1" 
             class="section-element z-0"
             style="top: -15%; left: 39%; width: 19%; height: 75vh;"
         >
         <img 
-            src="{% static 'desktop/backstory2fast.svg' %}" 
+            src="{% static 'desktop/images/backstory2fast.svg' %}" 
             alt="Backstory Section Two Text Content 2" 
             class="section-element z-0"
             style="top: -7%; left: 56%; width: 36%; height: 75vh;"
         >
         <img 
-            src="{% static 'desktop/backstory2atitsheart.svg' %}" 
+            src="{% static 'desktop/images/backstory2atitsheart.svg' %}" 
             alt="Backstory Section Two Text Content 2" 
             class="section-element z-0"
             style="top: 10%; left: 6.5%; width: 42.5%; height: 75vh;"
         >
         <img 
-            src="{% static 'desktop/backstory2response.svg' %}" 
+            src="{% static 'desktop/images/backstory2response.svg' %}" 
             alt="Backstory Section Two Text Content 2" 
             class="section-element z-0"
             style="top: 35%; left: 7%; width: 19%; height: 75vh;"
         >
         <img 
-            src="{% static 'desktop/backstory2withinthatstream.svg' %}" 
+            src="{% static 'desktop/images/backstory2withinthatstream.svg' %}" 
             alt="Backstory Section Two Text Content 2" 
             class="section-element z-0"
             style="top: 27%; left: 45%; width: 47%; height: 75vh;"
         >
         <img 
-            src="{% static 'desktop/whatemerged.svg' %}" 
+            src="{% static 'desktop/images/whatemerged.svg' %}" 
             alt="Backstory Section Two Text Content 2" 
             class="section-element z-0"
             style="top: 54%; left: 44%; width: 41%; height: 75vh;"
         >
 
         <img 
-            src="{% static 'desktop/whatfollowed.svg' %}" 
+            src="{% static 'desktop/images/whatfollowed.svg' %}" 
             alt="Backstory Section Two Text Content 2" 
             class="section-element z-0"
             style="top: 60%; left: 8%; width: 31%; height: 75vh;"
@@ -322,25 +295,25 @@
     <section class="viewport-section bg-1" id="section-3">
         <!-- Section 3 Split Content SVGs -->
         <img 
-            src="{% static 'desktop/backstory3inMAYtext.svg' %}" 
+            src="{% static 'desktop/images/backstory3inMAYtext.svg' %}" 
             alt="Backstory Section Three Text Content 1" 
             class="section-element z-0"
             style="top: -17%; left: 7%; width: 24%; height: 75vh;"
         >
         <img 
-            src="{% static 'desktop/backstory3top.svg' %}" 
+            src="{% static 'desktop/images/backstory3top.svg' %}" 
             alt="Backstory Section Three Text Content 2" 
             class="section-element z-0"
             style="top: -20%; left: 67%; width: 24%; height: 75vh;"
         >
         <img 
-            src="{% static 'desktop/backstory3leading.svg' %}" 
+            src="{% static 'desktop/images/backstory3leading.svg' %}" 
             alt="Backstory Section Three Text Content 3" 
             class="section-element z-0"
             style="top: 39%; left: 4%; width: 29%; height: 75vh;"
         >
         <img 
-            src="{% static 'desktop/backstory3justweeks.svg' %}" 
+            src="{% static 'desktop/images/backstory3justweeks.svg' %}" 
             alt="Backstory Section Three Text Content 3" 
             class="section-element z-0"
             style="top: 40%; left: 73%; width: 23%; height: 75vh;"
@@ -370,13 +343,13 @@
 
         <!-- Section 4 Split Content SVGs -->
         <img 
-            src="{% static 'desktop/backstory4onchristmas.svg' %}" 
+            src="{% static 'desktop/images/backstory4onchristmas.svg' %}" 
             alt="Backstory Section Four Text Content 1" 
             class="section-element z-0"
             style="top: 41%; left: 10%; width: 34%; height: 75vh;"
-        
+        >
         <img 
-            src="{% static 'desktop/backstory4onchristmas.svg' %}" 
+            src="{% static 'desktop/images/backstory4onchristmas.svg' %}" 
             alt="Backstory Section Four Text Content 2" 
             class="section-element z-0"
             style="z-index: 10;top: 10%; left: 55%; width: 30%; height: 75vh;"
@@ -414,19 +387,19 @@
 
         <!-- Section 5 Split Content SVGs -->
         <img 
-            src="{% static 'desktop/backstory5thefirstof.svg' %}" 
+            src="{% static 'desktop/images/backstory5thefirstof.svg' %}" 
             alt="Backstory Section Five Text Content 1" 
             class="section-element z-0"
             style="top: 51%; left: 10%; width: 22%; height: 75vh;"
         >
         <img 
-            src="{% static 'desktop/backstory5kalyani.svg' %}" 
+            src="{% static 'desktop/images/backstory5kalyani.svg' %}" 
             alt="Backstory Section Five Text Content 2" 
             class="section-element z-0"
             style="top: 40%; left: 35%; width: 30%; height: 75vh;"
         >
         <img 
-            src="{% static 'desktop/backstory52021.svg' %}" 
+            src="{% static 'desktop/images/backstory52021.svg' %}" 
             alt="Backstory Section Five Text Content 3" 
             class="section-element z-0"
             style="top: -13%; left: 64%; width: 28%; height: 70vh;"
@@ -462,7 +435,7 @@
         <!-- Section 6 Background Tag -->
 
         <img 
-            src="{% static 'desktop/backstory6header.svg' %}" 
+            src="{% static 'desktop/images/backstory6header.svg' %}" 
             alt="Backstory Section Six Header" 
             class="section-element z-10"
             style="top: -2%; left: 29%; transform: translateX(-50%); width: 51%; max-width: 900px; height: 12vh;"
@@ -470,31 +443,31 @@
 
         <!-- Section 6 Split Content SVGs -->
         <img 
-            src="{% static 'desktop/backstory6in2022.svg' %}" 
+            src="{% static 'desktop/images/backstory6in2022.svg' %}" 
             alt="Backstory Section Six Text Content 1" 
             class="section-element z-0"
             style="top: -19%; left: 5%; width: 25%; height: 75vh;"
         >
         <img 
-            src="{% static 'desktop/backstory6aplannedtrip.svg' %}" 
+            src="{% static 'desktop/images/backstory6aplannedtrip.svg' %}" 
             alt="Backstory Section Six Text Content 2" 
             class="section-element z-0"
             style="top: -17%; left: 55%; width: 20%; height: 75vh;"
         >
         <img 
-            src="{% static 'desktop/backstory6thanksto.svg' %}" 
+            src="{% static 'desktop/images/backstory6thanksto.svg' %}" 
             alt="Backstory Section Six Text Content 3" 
             class="section-element z-0"
             style="top: 43%; left: 7%; width: 20%; height: 75vh;"
         >
         <img 
-            src="{% static 'desktop/backstory6longtimelover.svg' %}" 
+            src="{% static 'desktop/images/backstory6longtimelover.svg' %}" 
             alt="Backstory Section Six Text Content 3" 
             class="section-element z-0"
             style="top: 18%; left: 36%; width: 23%; height: 75vh;"
         >
         <img 
-            src="{% static 'desktop/backstory6on14th.svg' %}" 
+            src="{% static 'desktop/images/backstory6on14th.svg' %}" 
             alt="Backstory Section Six Text Content 3" 
             class="section-element z-0"
             style="top: 50%; right: 13%; width: 17%; height: 75vh;"
@@ -511,7 +484,6 @@
             class="section-element z-0"
             style="top: 53%; left: 5%; width: 25%; height: 75vh;"
         >
-
 
         <!-- Section 6 Assets -->
         <img 
@@ -556,31 +528,31 @@
 
         <!-- Section 7 Split Content SVGs -->
         <img 
-            src="{% static 'desktop/backstory7ukunstpublish.svg' %}" 
+            src="{% static 'desktop/images/backstory7ukunstpublish.svg' %}" 
             alt="Backstory Section Seven Text Content 1" 
             class="section-element z-0"
             style="top: 1%; left: 15%; width: 15%; height: 68vh;"
         >
         <img 
-            src="{% static 'desktop/backstory7alsoin2024.svg' %}" 
+            src="{% static 'desktop/images/backstory7alsoin2024.svg' %}" 
             alt="Backstory Section Seven Text Content 2" 
             class="section-element z-0"
             style="top: 52%; left: 8%; width: 15%; height: 68vh;"
         >
         <img 
-            src="{% static 'desktop/backstory7earlyone.svg' %}" 
+            src="{% static 'desktop/images/backstory7earlyone.svg' %}" 
             alt="Backstory Section Seven Text Content 3" 
             class="section-element z-0"
             style="top: 28%; left: 32%; width: 28%; height: 68vh;"
         >
         <img 
-            src="{% static 'desktop/backstory7everywheretheywent.svg' %}" 
+            src="{% static 'desktop/images/backstory7everywheretheywent.svg' %}" 
             alt="Backstory Section Seven Text Content 3" 
             class="section-element z-0"
             style="top: 60%; left: 33%; width: 28%; height: 68vh;"
         >
         <img 
-            src="{% static 'desktop/backstory7inaddition.svg' %}" 
+            src="{% static 'desktop/images/backstory7inaddition.svg' %}" 
             alt="Backstory Section Seven Text Content 3" 
             class="section-element z-0"
             style="top: 58%; left: 68%; width: 26%; height: 68vh;"
