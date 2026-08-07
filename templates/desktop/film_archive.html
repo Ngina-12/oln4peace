@@ -66,10 +66,12 @@
         <!-- Main Layout: Split Left (Logo) and Right (Media Archives) -->
         <div class="flex flex-col lg:flex-row gap-8 w-full mt-2 items-center">
             
-            <!-- Left Side: Main Logo (Placeholder matching image layout) -->
-            <div class="lg:w-1/2 flex items-center justify-center">
-                <div class="w-10/12 aspect-square border-2 border-dashed border-purple-500/30 rounded-full flex items-center justify-center text-purple-300/50">
-                    [OLN 4 PEACE Globe Logo Area]
+            <!-- Left Side: Main Logo (Header + Globe on Platform) -->
+            <div class="lg:w-1/2 flex flex-col items-center justify-center gap-2">
+                <img src="{% static 'desktop/images/filmarchiveheader.svg' %}" alt="Film Archives" class="w-3/4 drop-shadow-2xl">
+                <div class="relative w-11/12 flex items-center justify-center">
+                    <img src="{% static 'desktop/images/filmglobeplatform.svg' %}" alt="Globe Platform" class="absolute inset-0 m-auto w-full drop-shadow-2xl">
+                    <img src="{% static 'desktop/images/filmarchiveglobe.svg' %}" alt="OLN 4 Peace Globe" class="relative w-3/5 drop-shadow-2xl">
                 </div>
             </div>
 
@@ -145,12 +147,13 @@
                     <div class="flex flex-col w-[55%]">
                         <img src="{% static 'desktop/images/fimarchivefacebook.svg' %}" alt="Facebook Header" class="w-40 mb-4 drop-shadow-lg">
                         <div class="flex flex-col space-y-2 pl-2">
-                            <a href="" target="_blank" id="facebook-text-1" class="stack-down block hover:scale-105 transition-transform" style="animation-delay: 0.1s"><img src="{% static 'desktop/images/facebook1.svg' %}" class="h-3 object-contain object-left"></a>
+                            <a href="" target="https://www.facebook.com/share/v/1GyjHKarY2/" id="facebook-text-1" class="stack-down block hover:scale-105 transition-transform" style="animation-delay: 0.1s"><img src="{% static 'desktop/images/facebook1.svg' %}" class="h-3 object-contain object-left"></a>
                             <a href="" target="_blank" id="facebook-text-2" class="stack-down block hover:scale-105 transition-transform" style="animation-delay: 0.2s"><img src="{% static 'desktop/images/facebook2.svg' %}" class="h-3 object-contain object-left"></a>
                             <a href="" target="_blank" id="facebook-text-3" class="stack-down block hover:scale-105 transition-transform" style="animation-delay: 0.3s"><img src="{% static 'desktop/images/facebook3.svg' %}" class="h-3 object-contain object-left"></a>
                             <a href="" target="_blank" id="facebook-text-4" class="stack-down block hover:scale-105 transition-transform" style="animation-delay: 0.4s"><img src="{% static 'desktop/images/facebook4.svg' %}" class="h-3 object-contain object-left"></a>
                             <a href="" target="_blank" id="facebook-text-5" class="stack-down block hover:scale-105 transition-transform" style="animation-delay: 0.5s"><img src="{% static 'desktop/images/facebook5.svg' %}" class="h-3 object-contain object-left"></a>
-                        </div>
+                            <a href="" target="_blank" id="facebook-text-5" class="stack-down block hover:scale-105 transition-transform" style="animation-delay: 0.5s"><img src="{% static 'desktop/images/facebook6.svg' %}" class="h-3 object-contain object-left"></a>
+                 </div>
                     </div>
                 </div>
 
@@ -174,6 +177,12 @@
             const targetItem = document.getElementById(`${platform}-text-${index}`);
             if (targetItem) {
                 targetItem.classList.add('active-text');
+
+                // Button shares the same link as its matching text item
+                const link = targetItem.getAttribute('href');
+                if (link && link.trim() !== '' && link !== '#') {
+                    window.open(link, '_blank');
+                }
             }
         }
     </script>

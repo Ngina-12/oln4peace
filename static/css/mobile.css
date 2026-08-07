@@ -1,0 +1,61 @@
+/* =======================================================
+   MOBILE-ONLY STYLES & TOUCH UX
+   ======================================================= */
+
+/* 1. iOS Safe Area Utility Classes (Home Bar & Top Notch) */
+.pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 20px);
+}
+
+.pt-safe {
+    padding-top: env(safe-area-inset-top, 20px);
+}
+
+.mb-safe {
+    margin-bottom: env(safe-area-inset-bottom, 20px);
+}
+
+/* 2. Touch UX Optimizations */
+body {
+    /* Removes the gray/blue highlight box when tapping links/buttons on iOS & Android */
+    -webkit-tap-highlight-color: transparent;
+    
+    /* Prevents pull-to-refresh overscroll bounce on mobile browsers */
+    overscroll-behavior-y: contain;
+}
+
+/* Prevents accidental text selection on double-taps */
+.no-select {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+/* 3. Mobile Navigation Drawer Animation */
+@keyframes slideInLeft {
+    0% {
+        transform: translateX(-100%);
+        opacity: 0;
+    }
+    100% {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes fadeInBackdrop {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 0.5;
+    }
+}
+
+.mobile-drawer-open {
+    animation: slideInLeft 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.mobile-backdrop {
+    animation: fadeInBackdrop 0.25s ease-out forwards;
+}

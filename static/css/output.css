@@ -445,6 +445,9 @@
       max-width: 96rem;
     }
   }
+  .m-auto {
+    margin: auto;
+  }
   .mx-auto {
     margin-inline: auto;
   }
@@ -574,6 +577,15 @@
   .min-h-screen {
     min-height: 100vh;
   }
+  .w-3 {
+    width: calc(var(--spacing) * 3);
+  }
+  .w-3\/4 {
+    width: calc(3 / 4 * 100%);
+  }
+  .w-3\/5 {
+    width: calc(3 / 5 * 100%);
+  }
   .w-5 {
     width: calc(var(--spacing) * 5);
   }
@@ -582,6 +594,12 @@
   }
   .w-10\/12 {
     width: calc(10 / 12 * 100%);
+  }
+  .w-11 {
+    width: calc(var(--spacing) * 11);
+  }
+  .w-11\/12 {
+    width: calc(11 / 12 * 100%);
   }
   .w-40 {
     width: calc(var(--spacing) * 40);
@@ -624,6 +642,9 @@
   }
   .w-\[69\%\] {
     width: 69%;
+  }
+  .w-\[75\%\] {
+    width: 75%;
   }
   .w-\[95\%\] {
     width: 95%;
@@ -1320,6 +1341,12 @@
     }
     .md\:order-2 {
       order: 2;
+    }
+    .md\:h-\[200px\] {
+      height: 200px;
+    }
+    .md\:h-\[400px\] {
+      height: 400px;
     }
     .md\:grid-cols-2 {
       grid-template-columns: repeat(2, minmax(0, 1fr));

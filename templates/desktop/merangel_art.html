@@ -6,87 +6,144 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>OLN Merangel Art • One Love Nation</title>
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    
     <!-- Preloading background and primary headers -->
     <link rel="preload" as="image" href="{% static 'desktop/images/merangel108icon.svg' %}">
     <link rel="preload" as="image" href="{% static 'desktop/images/merangelbackground.svg' %}" fetchpriority="high">
     
     <style>
         body { 
-            background: url('{% static "desktop/images/merangelbackground.svg" %}') center/cover no-repeat fixed; 
-            min-height: 100vh;
+            background:url('{% static "desktop/images/merangelbackground.svg" %}') top center no-repeat;
+            background-size: 100% auto;
+            height: 100dvh;
             width: 100%;
             margin: 0;
-            overflow-x: hidden;
         }
 
         #art-assets-canvas {
+            position: relative;
+            width: 100%;
+            min-height: 2800px;
             overflow: hidden;
         }
 
         .art-piece {
-            position: relative;
+            position: absolute;
         }
 
-        .art-piece img {
+        .art-piece img,
+        .positioned-asset img {
             position: relative;
             z-index: 1;
             opacity: 0;
             transition: opacity 0.6s ease, transform 0.3s ease;
         }
 
-        .art-piece img.stack-loaded {
+        /* Hover scaling disabled while adjusting art positions */
+        .hover\:scale-105:hover {
+            transform: none !important;
+        }
+
+        .art-piece img.stack-loaded,
+        .positioned-asset img.stack-loaded {
             opacity: 1;
         }
 
         /* ============================================================
-           CUSTOM SIZE & POSITION CONTROLS (PER-PIECE OVERRIDES)
+           INDEPENDENT VIEWPORT POSITIONING SYSTEM (CSS VARIABLES)
            ============================================================ */
         .art-piece,
+        .positioned-asset,
         #intro-text,
-        #top-header-assets {
-            --w: 100%;
-            --x: 0px;
-            --y: 0px;
-            --z: 1;
-            width: var(--w);
-            transform: translate(var(--x), var(--y));
-            z-index: var(--z);
-            position: relative;
+        #merangel-header-text,
+        #Merangel108-btn,
+        #kalyani-overlay {
+            position: absolute;
+            top: var(--top, 0px);
+            left: var(--left, 0px);
+            width: var(--w, auto);
+            transform: translate(var(--x, 0px), var(--y, 0px)) var(--transform, scale(1));
+            z-index: var(--z, 1);
         }
 
-        /* Per-piece CSS Variables */
-        #art-0        { --w: 80%; --x: 0px; --y: 0px; --z: 1; }  /* perfect harmony */
-        #art-1        { --w: 110%;  --x: 0px; --y: 0px; --z: 1; }  /* divine magic 2 set */
-        #art-2        { --w: 100%; --x: 0px; --y: 0px; --z: 1; }  /* flehing4dreams */
-        #art-3        { --w: 100%; --x: 0px; --y: 0px; --z: 1; }  /* klee of life */
-        #art-4        { --w: 100%; --x: 0px; --y: 0px; --z: 1; }  /* g'day mate */
-        #art-5        { --w: 100%; --x: 0px; --y: 0px; --z: 1; }  /* granddad */
-        #art-6        { --w: 100%; --x: 0px; --y: 0px; --z: 1; }  /* eve */
-        #art-7        { --w: 100%; --x: 0px; --y: 0px; --z: 1; }  /* the swimmer */
-        #art-8        { --w: 100%; --x: 0px; --y: 0px; --z: 1; }  /* the perennial coefficient of sanctity */
-        #art-9        { --w: 75%;  --x: 0px; --y: 0px; --z: 1; }  /* kggsss */
-        #art-10       { --w: 120%; --x: 0px; --y: -200px; --z: 1; }  /* divine grace */
-        #art-11       { --w: 100%; --x: 0px; --y: 0px; --z: 1; }  /* unused / reserved */
-        #art-12       { --w: 100%; --x: 0px; --y: 0px; --z: 1; }  /* unused / reserved */
-        #art-13       { --w: 100%; --x: 0px; --y: 0px; --z: 1; }  /* unused / reserved */
-        #art-14       { --w: 100%; --x: 0px; --y: 0px; --z: 1; }  /* unused / reserved */
-        #art-15       { --w: 70%;  --x: 0px; --y: 0px; --z: 1; }  /* mdmaa */
-        #art-16       { --w: 120%; --x: 0px; --y: -250px; --z: 1; }  /* the mother painting */
-        #art-17       { --w: 70%;  --x: 0px; --y: 0px; --z: 1; }  /* zoom ins */
-        #art-18       { --w: 100%; --x: 0px; --y: 0px; --z: 1; }  /* street corner general */
-        #art-19       { --w: 80%;  --x: 0px; --y: 0px; --z: 1; }  /* oln music release */
-        #art-20       { --w: 150%; --x: 0px; --y: -100px; --z: 1; }  /* the new earth season mix */
-        #art-21       { --w: 75%;  --x: 0px; --y: 0px; --z: 1; }  /* kaleidoscopic fractals */
-        #art-22       { --w: 100%; --x: 0px; --y: 0px; --z: 1; }  /* mother of the most high */
-        #art-23       { --w: 80%;  --x: 0px; --y: 0px; --z: 1; }  /* prayer 4 peace wall */
-        #art-24       { --w: 100%; --x: 0px; --y: 0px; --z: 1; }  /* loka samasta sukhino bhavantu */
-        #art-25       { --w: 80%;  --x: 0px; --y: 0px; --z: 1; }  /* androglyph codex */
-        #art-26       { --w: 100%; --x: 0px; --y: 0px; --z: 1; }  /* cosmic totem */
-        #art-27       { --w: 75%;  --x: 0px; --y: 0px; --z: 1; }  /* miscellaneous */
-        #art-28       { --w: 75%;  --x: 0px; --y: 0px; --z: 1; }  /* unnamed */
-        #art-29       { --w: 85%;  --x: 0px; --y: 0px; --z: 1; }  /* zealous */
+        /* ------------------------------------------------------------
+           SPLIT CSS: HEADER SECTION COMPONENTS
+           ------------------------------------------------------------ */
+        #Merangel108-btn { 
+            --top: 45px; 
+            --left: 43%; 
+            --w: 520px; 
+            --x: 0px; 
+            --y: 0px; 
+            --z: 5; 
+            --transform: scale(1.35);
+
+        }
+
+        #kalyani-overlay { 
+            --top: 70px; 
+            --left:82.6%; 
+            --w: 145px; 
+            --x: 0px; 
+            --y: 0px; 
+            --z: 10; 
+            --transform: scale(1.20);
+        }
+
+        #merangel-header-text { 
+            --top: 205px; 
+            --left: 33%; 
+            --w: 100%; 
+            --x: 0px; 
+            --y: 0px; 
+            --z: 5;
+            --transform: scale(1.0);
+        }
+
+        /* ------------------------------------------------------------
+           SPLIT CSS: INTRO TEXT COMPONENT
+           ------------------------------------------------------------ */
+        #intro-text { 
+            --top: 450px; 
+            --left: -4.2%; 
+            --w: 41%; 
+            --x: 0px; 
+            --y: 0px; 
+            --z: 5; 
+        }
+
+        /* ------------------------------------------------------------
+           SPLIT CSS: INDIVIDUAL ART PIECES (CANVAS POSITIONED)
+           ------------------------------------------------------------ */
+        #art-0        { --top: 65px;   --left: 7%;   --w: 29%;  --x: -68px; --y: -43px; --z: 1; --transform: scale(1.05); }  /* perfect harmony */
+        #art-1        { --top: 585px;  --left: 78.4%;  --w: 19%;  --x: 0px;   --y: 0px;   --z: 1;--transform: scale(1.15);  }  /* divinemagic2set */
+        #art-2        { --top: 255px;  --left: 72%;  --w: 31.7%;  --x: 0px;   --y: 0px;   --z: 1; }  /* flehing4dreams */
+        #art-3        { --top: 300px;  --left: 29%;  --w: 20%;  --x: 0px;   --y: 0px;   --z: 1; }  /* klee of life */
+        #art-4        { --top: 491px;  --left: 28.5%;  --w: 20%;  --x: 0px;   --y: 0px;   --z: 1; }  /* g'day mate */
+        #art-5        { --top: 503px;  --left: 44.4%;  --w: 19%;  --x: 0px;   --y: 0px;   --z: 1; }  /* granddad */
+        #art-6        { --top: 310px;  --left: 44%;  --w: 21%;  --x: 0px;   --y: 0px;   --z: 1; }  /* eve */
+        #art-7        { --top: 305px;  --left: 59%;  --w: 19%;  --x: 0px;   --y: 0px;   --z: 1; }  /* the swimmer */
+        #art-8        { --top: 515px;  --left: 59.5%;  --w: 19%;  --x: 0px;   --y: 0px;   --z: 1; }  /* perennial coefficient */
+        #art-9        { --top: 890px; --left: 5%;   --w: 18%;  --x: 0px;   --y: 0px;   --z: 1; }  /* kggsss */
+        #art-10       { --top: 615px;  --left: 2.1%;   --w: 23%;  --x: 0px;   --y: -200px;--z: 1; transform: scale(1.64); }  /* divine grace */
+        #art-11       { --top: 0px;    --left: 0px;  --w: 100%; --x: 0px;   --y: 0px;   --z: 1; }  /* unused / reserved */
+        #art-12       { --top: 0px;    --left: 0px;  --w: 100%; --x: 0px;   --y: 0px;   --z: 1; }  /* unused / reserved */
+        #art-13       { --top: 0px;    --left: 0px;  --w: 100%; --x: 0px;   --y: 0px;   --z: 1; }  /* unused / reserved */
+        #art-14       { --top: 0px;    --left: 0px;  --w: 100%; --x: 0px;   --y: 0px;   --z: 1; }  /* unused / reserved */
+        #art-15       { --top: 920px; --left: 39.3%;  --w: 13%;  --x: 0px;   --y: 0px;   --z: 1; }  /* mdmaa */
+        #art-16       { --top: 960px;  --left: 30%;  --w: 32%;  --x: 0px;   --y: -250px;--z: 1; }  /* the mother painting */
+        #art-17       { --top: 940px; --left: 67%;  --w: 9%;  --x: 0px;   --y: 0px;   --z: 1; }  /* zoom ins */
+        #art-18       { --top: 700px;  --left: 63%;  --w: 15%;  --x: 0px;   --y: 0px;   --z: 1; }  /* street corner general */
+        #art-19       { --top: 962px; --left: 83.7%;  --w: 12%;  --x: 0px;   --y: 0px;   --z: 1; }  /* oln music release */
+        #art-20       { --top: 700px;  --left: 78.3%;  --w: 22%;  --x: 0px;   --y: -100px;--z: 1; transform: scale(1.10); }  /* new earth season mix */
+        #art-21       { --top: 1330px; --left: 37%;  --w: 14%;  --x: 0px;   --y: 0px;   --z: 1; }  /* kaleidoscopic fractals */
+        #art-22       { --top: 1020px; --left: 30.4%;  --w: 26%;  --x: 0px;   --y: 0px;   --z: 1;  transfrom: scale(1.10); }  /* mother of the most high */
+        #art-23       { --top: 1350px; --left: 5%;   --w: 18%;  --x: 0px;   --y: 0px;   --z: 1; }  /* prayer 4 peace wall */
+        #art-24       { --top: 1055px; --left: 3.9%;   --w: 20%;  --x: 0px;   --y: 0px;   --z: 1;  transform: scale(1.50); }  /* loka samasta */
+        #art-25       { --top: 1379px; --left: 62%;  --w: 13%;  --x: 0px;   --y: 0px;   --z: 1; }  /* androglyph codex */
+        #art-26       { --top: 1018px; --left: 56.8%;  --w: 25.5%;  --x: 0px;   --y: 0px;   --z: 1;  transfrom: scale(1.60) }  /* cosmic totem */
+        #art-27       { --top: 1285px; --left: 83%;  --w: 12%;  --x: 0px;   --y: 0px;   --z: 1; }  /* miscellaneous */
+        #art-28       { --top: 1100px; --left: 80%;  --w: 18%;  --x: 0px;   --y: 0px;   --z: 1; }  /* unnamed */
+        #art-29       { --top: 1360px; --left: 80%;  --w: 18%;  --x: 0px;   --y: 0px;   --z: 1;  transform: scale(1.10); }  /* zealous */
 
         /* Popup Modal Setup */
         .merangel-popup {
@@ -196,435 +253,217 @@
 </head>
 <body class="text-white py-6">
 
-    <div class="max-w-[1600px] mx-auto px-6">
-        <!-- Back Navigation -->
-        <div class="mb-4">
-            <a href="/main/" class="text-yellow-300 text-lg hover:underline">← Back to Homepage</a>
-        </div>
 
-        <main id="art-assets-canvas" class="w-full flex flex-col gap-12">
+        <!-- MAIN CANVAS CONTAINER: FLAT ABSOLUTE VIEWPORT LAYOUT -->
+        <main id="art-assets-canvas">
 
-            <!-- ============================================================
-               TOP SECTION: HEADER (RIGHT) + PERFECT HARMONY (LEFT)
-               ============================================================ -->
-            <div class="grid grid-cols-12 gap-6 items-start">
-                
-                <!-- Left Column: Perfect Harmony Art & Canvas Text -->
-                <div class="col-span-5 flex flex-col items-center space-y-6">
-                    <!-- 0. perfect harmony -->
-                    <div id="art-0" class="art-piece w-full flex justify-center">
-                        <img data-src="{% static 'desktop/images/perfectharmonyart.svg' %}" alt="perfectharmonyart" 
-                             class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300 cursor-pointer" 
-                             onmouseenter="handleHoverOpen('perfectharmony-popup', this)" 
-                             onmouseleave="handleHoverClose('perfectharmony-popup')">
-                    </div>
+            <!-- HEADER SECTION COMPONENTS (INDEPENDENTLY POSITIONED) -->
+            <img id="Merangel108-btn" src="{% static 'desktop/images/merangel108icon.svg' %}" alt="108 button" 
+                 class="h-auto object-contain cursor-pointer hover:scale-105 transition-transform" 
+                 onmouseenter="handleHoverOpen('Merangel108-popup', this)" 
+                 onmouseleave="handleHoverClose('Merangel108-popup')">
 
-                    <!-- Text Below Perfect Harmony -->
-                    <div id="intro-text" class="w-full flex justify-center">
-                        <img data-src="{% static 'desktop/images/merangelthecanvastext.svg' %}" alt="merangelthecanvastext" class="max-w-full h-auto object-contain">
-                    </div>
-                </div>
+            <img id="kalyani-overlay" src="{% static 'desktop/images/MerangelKalyani.svg' %}" alt="Kalyani" 
+                 class="h-auto object-contain cursor-pointer hover:scale-105 transition-transform" 
+                 onmouseenter="handleHoverOpen('kalyani-popup', this)" 
+                 onmouseleave="handleHoverClose('kalyani-popup')">
 
-                <!-- Right Column: Header Icons, Header Text & Grid Art -->
-                <div class="col-span-7 flex flex-col space-y-6">
-                    
-                    <!-- Top Right Header Icons -->
-                    <div class="flex justify-end items-center space-x-6 pr-4">
-                        <img id="Merangel108-btn" src="{% static 'desktop/images/merangel108icon.svg' %}" alt="108 button" 
-                             class="h-[180px] md:h-[400px]object-contain cursor-pointer hover:scale-105 transition-transform" 
-                             onmouseenter="handleHoverOpen('Merangel108-popup', this)" 
-                             onmouseleave="handleHoverClose('Merangel108-popup')">
-
-                        <img id="kalyani-overlay" src="{% static 'desktop/images/MerangelKalyani.svg' %}" alt="Kalyani" 
-                             class="h-[190px] md:h-[200px]object-contain cursor-pointer hover:scale-105 transition-transform" 
-                             onmouseenter="handleHoverOpen('kalyani-popup', this)" 
-                             onmouseleave="handleHoverClose('kalyani-popup')">
-                    </div>
-
-                    <!-- Header Text (Between Header Icons & Grid) -->
-                    <div class="w-full flex justify-start">
-                        <img src="{% static 'desktop/images/merangelheadertext.svg' %}" alt="merangelheadertext" class="max-w-xl h-auto object-contain">
-                    </div>
-
-                    <!-- Top Right Art Pieces Grid (3x2 + Flehing4Dreams) -->
-                    <div class="grid grid-cols-12 gap-4 items-center pt-4">
-                        
-                        <!-- 3x2 Grid Block -->
-                        <div class="col-span-8 grid grid-cols-3 gap-1">
-                            <!-- 3. kleeoflife -->
-                            <div id="art-3" class="art-piece flex justify-center">
-                                <img data-src="{% static 'desktop/images/kleeoflifeart.svg' %}" alt="kleeoflifeart" class="max-w-full h-auto object-contain hover:scale-105">
-                            </div>
-
-                            <!-- 6. eve -->
-                            <div id="art-6" class="art-piece flex justify-center">
-                                <img data-src="{% static 'desktop/images/eveart.svg' %}" alt="eveart" class="max-w-full h-auto object-contain hover:scale-105">
-                            </div>
-
-                            <!-- 7. the swimmer -->
-                            <div id="art-7" class="art-piece flex justify-center">
-                                <img data-src="{% static 'desktop/images/theswimmerart.svg' %}" alt="the swimmer" class="max-w-full h-auto object-contain hover:scale-105">
-                            </div>
-
-                            <!-- 4. gday mate -->
-                            <div id="art-4" class="art-piece flex justify-center">
-                                <img data-src="{% static 'desktop/images/gdaymate.svg' %}" alt="gdaymate" class="max-w-full h-auto object-contain hover:scale-105">
-                            </div>
-
-                            <!-- 5. granddad -->
-                            <div id="art-5" class="art-piece flex justify-center">
-                                <img data-src="{% static 'desktop/images/granddadart.svg' %}" alt="granddadart" class="max-w-full h-auto object-contain hover:scale-105">
-                            </div>
-
-                            <!-- 8. theperennialcoefficientofsanctity -->
-                            <div id="art-8" class="art-piece flex justify-center">
-                                <img data-src="{% static 'desktop/images/theperennialcoefficientofsanctity.svg' %}" alt="theperennialcoefficientofsanctity" class="max-w-full h-auto object-contain hover:scale-105">
-                            </div>
-                        </div>
-
-                        <!-- Flehing4Dreams + Divine Magic 2 Set -->
-                        <div class="col-span-4 flex flex-col items-center space-y-3">
-                            <!-- 2. flehing4dream -->
-                            <div id="art-2" class="art-piece flex justify-center">
-                                <img data-src="{% static 'desktop/images/flehing4dreams.svg' %}" alt="flehing4dreams" class="max-w-full h-auto object-contain hover:scale-105">
-                            </div>
-                            
-                            <!-- 1. divinemagix2set -->
-                            <div id="art-1" class="art-piece flex justify-center">
-                                <img data-src="{% static 'desktop/images/divinemagic2set.svg' %}" alt="divinemagic2set" 
-                                     class="max-w-full h-auto object-contain hover:scale-105 transition-transform cursor-pointer" 
-                                     onmouseenter="handleHoverOpen('divinemagic2set-popup', this)" 
-                                     onmouseleave="handleHoverClose('divinemagic2set-popup')">
-                            </div>
-                        </div>
-
-                    </div>
-
-                </div>
+            <div id="merangel-header-text" class="positioned-asset flex justify-start">
+                <img data-src="{% static 'desktop/images/merangelheadertext.svg' %}" alt="merangelheadertext" class="max-w-full h-auto object-contain">
             </div>
 
-            <!-- ============================================================
-               MIDDLE ROW GALLERY (Divine Grace, Mother Painting, Street Corner, New Earth Mix)
-               ============================================================ -->
-            <div class="grid grid-cols-4 gap-4 items-end">
-                
-                <!-- Divine Grace + KGGSSS -->
-                <div class="flex flex-col items-center space-y-4">
-                    <div id="art-10" class="art-piece flex justify-center">
-                        <img data-src="{% static 'desktop/images/divinegrace.svg' %}" alt="divine grace" class="max-w-full h-auto object-contain hover:scale-105">
-                    </div>
-                    <div id="art-9" class="art-piece flex justify-center">
-                        <img data-src="{% static 'desktop/images/kggsss.svg' %}" alt="kggsss" class="max-w-full h-auto object-contain hover:scale-105">
-                    </div>
-                </div>
-
-                <!-- Mother Painting + MDMAA -->
-                <div class="flex flex-col items-center space-y-4">
-                    <div id="art-16" class="art-piece flex justify-center">
-                        <img data-src="{% static 'desktop/images/themotherpainting.svg' %}" alt="the mother painting" class="max-w-full h-auto object-contain hover:scale-105">
-                    </div>
-                    <div id="art-15" class="art-piece flex justify-center">
-                        <img data-src="{% static 'desktop/images/mdmaa.svg' %}" alt="mdmaa" 
-                             class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
-                             onmouseenter="handleHoverOpen('mdmaa-popup', this)" 
-                             onmouseleave="handleHoverClose('mdmaa-popup')">
-                    </div>
-                </div>
-
-                <!-- Street Corner General + Zoom Ins -->
-                <div class="flex flex-col items-center space-y-4">
-                    <div id="art-18" class="art-piece flex justify-center">
-                        <img data-src="{% static 'desktop/images/streetcornergeneral.svg' %}" alt="street corner general" 
-                             class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
-                             onmouseenter="handleSliderHoverOpen('art-18', this)" 
-                             onmouseleave="handleHoverClose('slider-popup')">
-                    </div>
-                    <div id="art-17" class="art-piece flex justify-center">
-                        <img data-src="{% static 'desktop/images/zoomins.svg' %}" alt="zoom ins" 
-                             class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
-                             onmouseenter="handleHoverOpen('zoomins-popup', this)" 
-                             onmouseleave="handleHoverClose('zoomins-popup')">
-                    </div>
-                </div>
-
-                <!-- New Earth Season Mix + OLN Music Release -->
-                <div class="flex flex-col items-center space-y-2">
-                    <div id="art-20" class="art-piece flex justify-center">
-                        <img data-src="{% static 'desktop/images/thenewearthseasonmix.svg' %}" alt="the new earth season mix" 
-                             class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
-                             onmouseenter="handleSliderHoverOpen('art-20', this)" 
-                             onmouseleave="handleHoverClose('slider-popup')">
-                    </div>
-                    <div id="art-19" class="art-piece flex justify-center">
-                        <img data-src="{% static 'desktop/images/olnmusicrelease.svg' %}" alt="oln music release" 
-                             class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
-                             onmouseenter="handleHoverOpen('olnmusicrelease-popup', this)" 
-                             onmouseleave="handleHoverClose('olnmusicrelease-popup')">
-                    </div>
-                </div>
-
+            <!-- INTRO TEXT COMPONENT (INDEPENDENTLY POSITIONED) -->
+            <div id="intro-text" class="positioned-asset flex justify-center">
+                <img data-src="{% static 'desktop/images/merangelthecanvastext.svg' %}" alt="merangelthecanvastext" class="max-w-full h-auto object-contain">
             </div>
 
-            <!-- ============================================================
-               BOTTOM ROW GALLERY (Loka Samasta, Mother of Most High, Cosmic Totem, Misc)
-               ============================================================ -->
-            <div class="grid grid-cols-4 gap-6 items-end">
-                
-                <!-- Loka Samasta + Prayer 4 Peace Wall -->
-                <div class="flex flex-col items-center space-y-4">
-                    <div id="art-24" class="art-piece flex justify-center">
-                        <img data-src="{% static 'desktop/images/lokasamastasukhinobhavantu.svg' %}" alt="loka samasta sukhino bhavantu" 
-                             class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
-                             onmouseenter="handleSliderHoverOpen('art-24', this)" 
-                             onmouseleave="handleHoverClose('slider-popup')">
-                    </div>
-                    <div id="art-23" class="art-piece flex justify-center">
-                        <img data-src="{% static 'desktop/images/prayer4peacewall.svg' %}" alt="prayer 4 peace wall" 
-                             class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
-                             onmouseenter="handleHoverOpen('prayer4peace-popup', this)" 
-                             onmouseleave="handleHoverClose('prayer4peace-popup')">
-                    </div>
-                </div>
+            <!-- ART PIECES (INDEPENDENTLY POSITIONED CANVAS ELEMENTS) -->
+            <!-- 0. perfect harmony -->
+            <div id="art-0" class="art-piece flex justify-center">
+                <img data-src="{% static 'desktop/images/perfectharmonyart.svg' %}" alt="perfectharmonyart" 
+                     class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300 cursor-pointer" 
+                     onmouseenter="handleHoverOpen('perfectharmony-popup', this)" 
+                     onmouseleave="handleHoverClose('perfectharmony-popup')">
+            </div>
 
-                <!-- Mother of the Most High + Kaleidoscopic Fractals -->
-                <div class="flex flex-col items-center space-y-4">
-                    <div id="art-22" class="art-piece flex justify-center">
-                        <img data-src="{% static 'desktop/images/motherofthemosthigh.svg' %}" alt="mother of the most high" 
-                             class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
-                             onmouseenter="handleSliderHoverOpen('art-22', this)" 
-                             onmouseleave="handleHoverClose('slider-popup')">
-                    </div>
-                    <div id="art-21" class="art-piece flex justify-center">
-                        <img data-src="{% static 'desktop/images/kaleidoscopicfractals.svg' %}" alt="kaleidoscopic fractals" 
-                             class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
-                             onmouseenter="handleHoverOpen('kaleidoscopicfractals-popup', this)" 
-                             onmouseleave="handleHoverClose('kaleidoscopicfractals-popup')">
-                    </div>
-                </div>
+            <!-- 1. divinemagic2set -->
+            <div id="art-1" class="art-piece flex justify-center">
+                <img data-src="{% static 'desktop/images/divinemagic2set.svg' %}" alt="divinemagic2set" 
+                     class="max-w-full h-auto object-contain hover:scale-105 transition-transform cursor-pointer" 
+                     onmouseenter="handleHoverOpen('divinemagic2set-popup', this)" 
+                     onmouseleave="handleHoverClose('divinemagic2set-popup')">
+            </div>
 
-                <!-- Cosmic Totem + Androglyph Codex -->
-                <div class="flex flex-col items-center space-y-4">
-                    <div id="art-26" class="art-piece flex justify-center">
-                        <img data-src="{% static 'desktop/images/cosmictotem.svg' %}" alt="cosmic totem" 
-                             class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
-                             onmouseenter="handleSliderHoverOpen('art-26', this)" 
-                             onmouseleave="handleHoverClose('slider-popup')">
-                    </div>
-                    <div id="art-25" class="art-piece flex justify-center">
-                        <img data-src="{% static 'desktop/images/androglyphcodex.svg' %}" alt="androglyph codex" 
-                             class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
-                             onmouseenter="handleHoverOpen('androglyphcodex-popup', this)" 
-                             onmouseleave="handleHoverClose('androglyphcodex-popup')">
-                    </div>
-                </div>
+            <!-- 2. flehing4dream -->
+            <div id="art-2" class="art-piece flex justify-center">
+                <img data-src="{% static 'desktop/images/flehing4dreams.svg' %}" alt="flehing4dreams" class="max-w-full h-auto object-contain hover:scale-105">
+            </div>
 
-                <!-- Unnamed + Miscellaneous + Zealous -->
-                <div class="flex flex-col items-center space-y-4">
-                    <div id="art-28" class="art-piece flex justify-center">
-                        <img data-src="{% static 'desktop/images/unnamed.svg' %}" alt="unnamed" class="max-w-full h-auto object-contain hover:scale-105">
-                    </div>
-                    <div id="art-27" class="art-piece flex justify-center">
-                        <img data-src="{% static 'desktop/images/miscellaneous.svg' %}" alt="miscellaneous" 
-                             class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
-                             onmouseenter="handleHoverOpen('miscellaneous-popup', this)" 
-                             onmouseleave="handleHoverClose('miscellaneous-popup')">
-                    </div>
-                    <div id="art-29" class="art-piece flex justify-center">
-                        <img data-src="{% static 'desktop/images/zealous.svg' %}" alt="zealous" class="max-w-full h-auto object-contain hover:scale-105">
-                    </div>
-                </div>
+            <!-- 3. kleeoflife -->
+            <div id="art-3" class="art-piece flex justify-center">
+                <img data-src="{% static 'desktop/images/kleeoflifeart.svg' %}" alt="kleeoflifeart" class="max-w-full h-auto object-contain hover:scale-105">
+            </div>
 
+            <!-- 4. gday mate -->
+            <div id="art-4" class="art-piece flex justify-center">
+                <img data-src="{% static 'desktop/images/gdaymate.svg' %}" alt="gdaymate" class="max-w-full h-auto object-contain hover:scale-105">
+            </div>
+
+            <!-- 5. granddad -->
+            <div id="art-5" class="art-piece flex justify-center">
+                <img data-src="{% static 'desktop/images/granddadart.svg' %}" alt="granddadart" class="max-w-full h-auto object-contain hover:scale-105">
+            </div>
+
+            <!-- 6. eve -->
+            <div id="art-6" class="art-piece flex justify-center">
+                <img data-src="{% static 'desktop/images/eveart.svg' %}" alt="eveart" class="max-w-full h-auto object-contain hover:scale-105">
+            </div>
+
+            <!-- 7. the swimmer -->
+            <div id="art-7" class="art-piece flex justify-center">
+                <img data-src="{% static 'desktop/images/theswimmerart.svg' %}" alt="the swimmer" class="max-w-full h-auto object-contain hover:scale-105">
+            </div>
+
+            <!-- 8. theperennialcoefficientofsanctity -->
+            <div id="art-8" class="art-piece flex justify-center">
+                <img data-src="{% static 'desktop/images/theperennialcoefficientofsanctity.svg' %}" alt="theperennialcoefficientofsanctity" class="max-w-full h-auto object-contain hover:scale-105">
+            </div>
+
+            <!-- 9. kggsss -->
+            <div id="art-9" class="art-piece flex justify-center">
+                <img data-src="{% static 'desktop/images/kggsss.svg' %}" alt="kggsss" class="max-w-full h-auto object-contain hover:scale-105">
+            </div>
+
+            <!-- 10. divine grace -->
+            <div id="art-10" class="art-piece flex justify-center">
+                <img data-src="{% static 'desktop/images/divinegrace.svg' %}" alt="divine grace" class="max-w-full h-auto object-contain hover:scale-105">
+            </div>
+
+            <!-- 15. mdmaa -->
+            <div id="art-15" class="art-piece flex justify-center">
+                <img data-src="{% static 'desktop/images/mdmaa.svg' %}" alt="mdmaa" 
+                     class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
+                     onmouseenter="handleHoverOpen('mdmaa-popup', this)" 
+                     onmouseleave="handleHoverClose('mdmaa-popup')">
+            </div>
+
+            <!-- 16. the mother painting -->
+            <div id="art-16" class="art-piece flex justify-center">
+                <img data-src="{% static 'desktop/images/themotherpainting.svg' %}" alt="the mother painting" class="max-w-full h-auto object-contain hover:scale-105">
+            </div>
+
+            <!-- 17. zoom ins -->
+            <div id="art-17" class="art-piece flex justify-center">
+                <img data-src="{% static 'desktop/images/zoomins.svg' %}" alt="zoom ins" 
+                     class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
+                     onmouseenter="handleHoverOpen('zoomins-popup', this)" 
+                     onmouseleave="handleHoverClose('zoomins-popup')">
+            </div>
+
+            <!-- 18. street corner general -->
+            <div id="art-18" class="art-piece flex justify-center">
+                <img data-src="{% static 'desktop/images/streetcornergeneral.svg' %}" alt="street corner general" 
+                     class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
+                     onmouseenter="handleSliderHoverOpen('art-18', this)" 
+                     onmouseleave="handleHoverClose('slider-popup')">
+            </div>
+
+            <!-- 19. oln music release -->
+            <div id="art-19" class="art-piece flex justify-center">
+                <img data-src="{% static 'desktop/images/olnmusicrelease.svg' %}" alt="oln music release" 
+                     class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
+                     onmouseenter="handleHoverOpen('olnmusicrelease-popup', this)" 
+                     onmouseleave="handleHoverClose('olnmusicrelease-popup')">
+            </div>
+
+            <!-- 20. the new earth season mix -->
+            <div id="art-20" class="art-piece flex justify-center">
+                <img data-src="{% static 'desktop/images/thenewearthseasonmix.svg' %}" alt="the new earth season mix" 
+                     class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
+                     onmouseenter="handleSliderHoverOpen('art-20', this)" 
+                     onmouseleave="handleHoverClose('slider-popup')">
+            </div>
+
+            <!-- 21. kaleidoscopic fractals -->
+            <div id="art-21" class="art-piece flex justify-center">
+                <img data-src="{% static 'desktop/images/kaleidoscopicfractals.svg' %}" alt="kaleidoscopic fractals" 
+                     class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
+                     onmouseenter="handleHoverOpen('kaleidoscopicfractals-popup', this)" 
+                     onmouseleave="handleHoverClose('kaleidoscopicfractals-popup')">
+            </div>
+
+            <!-- 22. mother of the most high -->
+            <div id="art-22" class="art-piece flex justify-center">
+                <img data-src="{% static 'desktop/images/motherofthemosthigh.svg' %}" alt="mother of the most high" 
+                     class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
+                     onmouseenter="handleSliderHoverOpen('art-22', this)" 
+                     onmouseleave="handleHoverClose('slider-popup')">
+            </div>
+
+            <!-- 23. prayer 4 peace wall -->
+            <div id="art-23" class="art-piece flex justify-center">
+                <img data-src="{% static 'desktop/images/prayer4peacewall.svg' %}" alt="prayer 4 peace wall" 
+                     class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
+                     onmouseenter="handleHoverOpen('prayer4peace-popup', this)" 
+                     onmouseleave="handleHoverClose('prayer4peace-popup')">
+            </div>
+
+            <!-- 24. loka samasta sukhino bhavantu -->
+            <div id="art-24" class="art-piece flex justify-center">
+                <img data-src="{% static 'desktop/images/lokasamastasukhinobhavantu.svg' %}" alt="loka samasta sukhino bhavantu" 
+                     class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
+                     onmouseenter="handleSliderHoverOpen('art-24', this)" 
+                     onmouseleave="handleHoverClose('slider-popup')">
+            </div>
+
+            <!-- 25. androglyph codex -->
+            <div id="art-25" class="art-piece flex justify-center">
+                <img data-src="{% static 'desktop/images/androglyphcodex.svg' %}" alt="androglyph codex" 
+                     class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
+                     onmouseenter="handleHoverOpen('androglyphcodex-popup', this)" 
+                     onmouseleave="handleHoverClose('androglyphcodex-popup')">
+            </div>
+
+            <!-- 26. cosmic totem -->
+            <div id="art-26" class="art-piece flex justify-center">
+                <img data-src="{% static 'desktop/images/cosmictotem.svg' %}" alt="cosmic totem" 
+                     class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
+                     onmouseenter="handleSliderHoverOpen('art-26', this)" 
+                     onmouseleave="handleHoverClose('slider-popup')">
+            </div>
+
+            <!-- 27. miscellaneous -->
+            <div id="art-27" class="art-piece flex justify-center">
+                <img data-src="{% static 'desktop/images/miscellaneous.svg' %}" alt="miscellaneous" 
+                     class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
+                     onmouseenter="handleHoverOpen('miscellaneous-popup', this)" 
+                     onmouseleave="handleHoverClose('miscellaneous-popup')">
+            </div>
+
+            <!-- 28. unnamed -->
+            <div id="art-28" class="art-piece flex justify-center">
+                <img data-src="{% static 'desktop/images/unnamed.svg' %}" alt="unnamed" class="max-w-full h-auto object-contain hover:scale-105">
+            </div>
+
+            <!-- 29. zealous -->
+            <div id="art-29" class="art-piece flex justify-center">
+                <img data-src="{% static 'desktop/images/zealous.svg' %}" alt="zealous" class="max-w-full h-auto object-contain hover:scale-105">
             </div>
 
         </main>
-    </div>
-
-    <!-- ============================================================
-       POPUP MODALS SECTION
-       ============================================================ -->
-
-    <!-- Dynamic Slider Popup Modal -->
-    <div id="slider-popup" class="merangel-popup" onmouseenter="cancelHoverClose()" onmouseleave="handleHoverClose('slider-popup')">
-        <div class="popup-inner !max-w-3xl">
-            <button class="popup-close" onclick="closePopup('slider-popup')" aria-label="Close">&times;</button>
-            <div id="slider-track" class="w-full">
-                <!-- Dynamic Slides -->
-            </div>
-        </div>
-    </div>
-
-    <!-- 108 Popup -->
-    <div id="Merangel108-popup" class="merangel-popup" onmouseenter="cancelHoverClose()" onmouseleave="handleHoverClose('Merangel108-popup')">
-        <div class="popup-inner">
-            <button class="popup-close" onclick="closePopup('Merangel108-popup')" aria-label="Close">&times;</button>
-            <img src="{% static 'desktop/images/Merangel108popup.svg' %}" alt="Merangel 108 details" class="max-w-full h-auto object-contain">
-        </div>
-    </div>
-
-    <!-- Perfect Harmony Popup -->
-    <div id="perfectharmony-popup" class="merangel-popup" onmouseenter="cancelHoverClose()" onmouseleave="handleHoverClose('perfectharmony-popup')">
-        <div class="popup-inner">
-            <button class="popup-close" onclick="closePopup('perfectharmony-popup')" aria-label="Close">&times;</button>
-            <div class="popup-frame">
-                <img src="{% static 'desktop/images/perfectharmonypopupcontainer.avif' %}" alt="" class="popup-frame-bg">
-                <div id="perfectharmony-scroll" class="popup-scroll-window">
-                    <img src="{% static 'desktop/images/perfectharmonypopuptext.svg' %}" alt="Perfect Harmony text" class="popup-scroll-content">
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Divine Magic 2 Set Popup -->
-    <div id="divinemagic2set-popup" class="merangel-popup" onmouseenter="cancelHoverClose()" onmouseleave="handleHoverClose('divinemagic2set-popup')">
-        <div class="popup-inner">
-            <button class="popup-close" onclick="closePopup('divinemagic2set-popup')" aria-label="Close">&times;</button>
-            <div class="popup-frame">
-                <img src="{% static 'desktop/images/utilitybluecontainer.avif' %}" alt="" class="popup-frame-bg">
-                <div id="divinemagic2set-scroll" class="popup-scroll-window">
-                    <img src="{% static 'desktop/images/divinemagic2settext.svg' %}" alt="Divine Magic 2 Set text" class="popup-scroll-content">
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Kalyani Popup -->
-    <div id="kalyani-popup" class="merangel-popup" onmouseenter="cancelHoverClose()" onmouseleave="handleHoverClose('kalyani-popup')">
-        <div class="popup-inner">
-            <button class="popup-close" onclick="closePopup('kalyani-popup')" aria-label="Close">&times;</button>
-            <div class="popup-frame">
-                <img src="{% static 'desktop/images/utilitybluecontainer.avif' %}" alt="" class="popup-frame-bg">
-                <div id="kalyani-scroll" class="popup-scroll-window">
-                    <img src="{% static 'desktop/images/MerangelKalyanipopuptext.svg' %}" alt="Kalyani text" class="popup-scroll-content">
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Kaleidoscopic Fractals Popup -->
-    <div id="kaleidoscopicfractals-popup" class="merangel-popup" onmouseenter="cancelHoverClose()" onmouseleave="handleHoverClose('kaleidoscopicfractals-popup')">
-        <div class="popup-inner">
-            <button class="popup-close" onclick="closePopup('kaleidoscopicfractals-popup')" aria-label="Close">&times;</button>
-            <div class="popup-frame">
-                <img src="{% static 'desktop/images/utilitybluecontainer.avif' %}" alt="" class="popup-frame-bg">
-                <div id="kaleidoscopicfractals-scroll" class="popup-scroll-window">
-                    <img src="{% static 'desktop/images/kaleidoscopicfractalspopuptext.svg' %}" alt="Kaleidoscopic fractals text" class="popup-scroll-content">
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Androglyph Codex Popup -->
-    <div id="androglyphcodex-popup" class="merangel-popup" onmouseenter="cancelHoverClose()" onmouseleave="handleHoverClose('androglyphcodex-popup')">
-        <div class="popup-inner">
-            <button class="popup-close" onclick="closePopup('androglyphcodex-popup')" aria-label="Close">&times;</button>
-            <div class="popup-frame">
-                <img src="{% static 'desktop/images/utilitybluecontainer.avif' %}" alt="" class="popup-frame-bg">
-                <div id="androglyphcodex-scroll" class="popup-scroll-window">
-                    <img src="{% static 'desktop/images/androglyphcodexpopuptext.svg' %}" alt="Androglyph Codex text" class="popup-scroll-content">
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- olnmusicrelease Popup -->
-    <div id="olnmusicrelease-popup" class="merangel-popup" onmouseenter="cancelHoverClose()" onmouseleave="handleHoverClose('olnmusicrelease-popup')">
-        <div class="popup-inner">
-            <button class="popup-close" onclick="closePopup('olnmusicrelease-popup')" aria-label="Close">&times;</button>
-            <img src="{% static 'desktop/images/thenewearthseasonmixpopup.svg' %}" alt="the new earth season mix details" class="max-w-full h-auto object-contain">
-        </div>
-    </div>
-
-    <!-- Prayer 4 Peace Popup -->
-    <div id="prayer4peace-popup" class="merangel-popup" onmouseenter="cancelHoverClose()" onmouseleave="handleHoverClose('prayer4peace-popup')">
-        <div class="popup-inner">
-            <button class="popup-close" onclick="closePopup('prayer4peace-popup')" aria-label="Close">&times;</button>
-            <div class="popup-frame">
-                <img src="{% static 'desktop/images/prayer4peacewallpopupcontainer.svg' %}" alt="" class="popup-frame-bg">
-                <div id="prayer4peace-scroll" class="popup-scroll-window">
-                    <img src="{% static 'desktop/images/prayer4peacewallpopuptext.svg' %}" alt="Prayer 4 Peace text" class="popup-scroll-content">
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Miscellaneous Popup -->
-    <div id="miscellaneous-popup" class="merangel-popup" onmouseenter="cancelHoverClose()" onmouseleave="handleHoverClose('miscellaneous-popup')">
-        <div class="popup-inner">
-            <button class="popup-close" onclick="closePopup('miscellaneous-popup')" aria-label="Close">&times;</button>
-            <div class="popup-frame">
-                <img src="{% static 'desktop/images/utilitybluecontainer.avif' %}" alt="" class="popup-frame-bg">
-                <div id="miscellaneous-scroll" class="popup-scroll-window">
-                    <img src="{% static 'desktop/images/miscellaneouspopuptext.svg' %}" alt="Miscellaneous text" class="popup-scroll-content">
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- MDMAA Popup -->
-    <div id="mdmaa-popup" class="merangel-popup" onmouseenter="cancelHoverClose()" onmouseleave="handleHoverClose('mdmaa-popup')">
-        <div class="popup-inner">
-            <button class="popup-close" onclick="closePopup('mdmaa-popup')" aria-label="Close">&times;</button>
-            <img src="{% static 'desktop/images/mdmaapopup.svg' %}" alt="mdmaa details" class="max-w-full h-auto object-contain">
-        </div>
-    </div>
-
-    <!-- Zoom Ins Popup -->
-    <div id="zoomins-popup" class="merangel-popup" onmouseenter="cancelHoverClose()" onmouseleave="handleHoverClose('zoomins-popup')">
-        <div class="popup-inner">
-            <button class="popup-close" onclick="closePopup('zoomins-popup')" aria-label="Close">&times;</button>
-            <img src="{% static 'desktop/images/zoominspopup.svg' %}" alt="zoom ins details" class="max-w-full h-auto object-contain">
-        </div>
     </div>
 
     <!-- Javascript Handlers -->
     <script>
         let hoverTimer = null;
 
-        function openPopup(id, triggerEl) {
-            const popup = document.getElementById(id);
-            if (!popup) return;
-            const inner = popup.querySelector('.popup-inner');
-            if (triggerEl && inner) {
-                const originRect = triggerEl.getBoundingClientRect();
-                const originX = originRect.left + originRect.width / 2;
-                const originY = originRect.top + originRect.height / 2;
-                const centerX = window.innerWidth / 2;
-                const centerY = window.innerHeight / 2;
-                inner.style.setProperty('--tx', (originX - centerX) + 'px');
-                inner.style.setProperty('--ty', (originY - centerY) + 'px');
-                inner.style.setProperty('--s', '0.15');
-            }
-            popup.classList.add('open');
-        }
-
-        function closePopup(id) {
-            const popup = document.getElementById(id);
-            if (popup) popup.classList.remove('open');
-        }
-
-        /* Hover Event Handler Logic */
-        function handleHoverOpen(id, triggerEl) {
-            cancelHoverClose();
-            openPopup(id, triggerEl);
-        }
-
-        function handleHoverClose(id) {
-            hoverTimer = setTimeout(() => {
-                closePopup(id);
-            }, 250); // Grace period for hovering into the modal container
-        }
-
-        function cancelHoverClose() {
-            if (hoverTimer) {
-                clearTimeout(hoverTimer);
-                hoverTimer = null;
-            }
-        }
-
-        function handleSliderHoverOpen(artId, triggerEl) {
-            cancelHoverClose();
-            openArtSlider(artId, triggerEl);
-        }
+        // Placeholder no-ops so inline handlers do nothing
+        function openPopup(id, triggerEl) {}
+        function closePopup(id) {}
+        function handleHoverOpen(id, triggerEl) {}
+        function handleHoverClose(id) {}
+        function cancelHoverClose() {}
+        function handleSliderHoverOpen(artId, triggerEl) {}
 
         // Slide Registry setup for desktop/images/
         const SLIDES_BASE_PATH = "{% static 'desktop/images/Slides/' %}";
@@ -642,46 +481,12 @@
         registerArtSlides('art-24', ['prayer4peacewall(1).svg','prayer4peacewall(2).svg','prayer4peacewall(3).svg','prayer4peacewall(4).svg','prayer4peacewall(5).svg','prayer4peacewall(6).svg','prayer4peacewall(7).svg','prayer4peacewall(8).svg','prayer4peacewall(9).svg','prayer4peacewall(10).svg','prayer4peacewall(11).svg','prayer4peacewall(12).svg','prayer4peacewall(13).svg','prayer4peacewall(14).svg','prayer4peacewall(15).svg','prayer4peacewall(16).svg','prayer4peacewall(17).svg','prayer4peacewall(18).svg','prayer4peacewall(19).svg','prayer4peacewall(20).svg','prayer4peacewall(21).svg']);
         registerArtSlides('art-26', ['androglyph(1).svg', 'androglyph(2).svg', 'androglyph(3).svg']);
 
-        function openArtSlider(artId, triggerEl) {
-            const track = document.getElementById('slider-track');
-            track.innerHTML = '';
-
-            if (!builtSlideTracks[artId]) {
-                const slides = artSlidesRegistry[artId] || [];
-                const built = [];
-
-                if (slides.length === 0) {
-                    const empty = document.createElement('div');
-                    empty.className = 'w-full text-center py-8 text-white/70';
-                    empty.textContent = 'No slides added for this piece.';
-                    built.push(empty);
-                } else {
-                    slides.forEach((filename, idx) => {
-                        const img = document.createElement('img');
-                        img.src = filename.startsWith('http') || filename.startsWith('/') ? filename : SLIDES_BASE_PATH + filename;
-                        img.alt = `${artId} slide ${idx + 1}`;
-                        img.className = 'slide-item rounded-lg';
-                        if (idx === 0) {
-                            img.loading = 'eager';
-                            img.fetchPriority = 'high';
-                            img.decoding = 'sync';
-                        } else {
-                            img.loading = 'lazy';
-                            img.decoding = 'async';
-                        }
-                        built.push(img);
-                    });
-                }
-                builtSlideTracks[artId] = built;
-            }
-
-            builtSlideTracks[artId].forEach(node => track.appendChild(node));
-            openPopup('slider-popup', triggerEl);
-        }
+        function openArtSlider(artId, triggerEl) {}
 
         // Sequential Image Loading Handler
         function loadArtStackSequentially() {
-            const artImgs = Array.from(document.querySelectorAll('.art-piece img[data-src], #intro-text img[data-src]'));
+            // Selected both .art-piece and .positioned-asset so header assets load correctly
+            const artImgs = Array.from(document.querySelectorAll('.art-piece img[data-src], .positioned-asset img[data-src]'));
             let i = 0;
 
             function loadNext() {

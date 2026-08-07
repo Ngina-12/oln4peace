@@ -1,6 +1,25 @@
 /* =======================================================
-   GLOBAL HYBRID LAYOUT 
+   GLOBAL HYBRID LAYOUT & SHARED RESETS
    ======================================================= */
+:root {
+    --font-primary: 'Inter', system-ui, -apple-system, sans-serif;
+    --color-bg: #ffffff;
+    --color-text: #111827;
+    --color-accent: #5588ff;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: var(--font-primary);
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    margin: 0;
+    padding: 0;
+}
+
 .hybrid-view-desktop {
     display: block;
     width: 100%;

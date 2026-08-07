@@ -26,7 +26,7 @@
            smaller viewports (served their own template) never load it. */
         @media (min-width: 1024px) {
             body.gallery-page {
-                background-image: url("{% static 'desktop/images/photogalleybackground.svg' %}");
+                background-image: url("{% static 'desktop/images/photogallerybackground.svg' %}");
                 background-size: cover;
                 background-position: center;
                 background-repeat: no-repeat;
@@ -260,10 +260,6 @@
 </head>
 <body class="gallery-page">
 
-    <!-- Back Navigation Button -->
-    <nav class="back-nav">
-        <a href="/main/">&larr;</a>
-    </nav>
 
     <!-- Main Container Layout -->
     <main class="gallery-main">
