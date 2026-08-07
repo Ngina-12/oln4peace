@@ -4,27 +4,29 @@
 <link rel="preload" href="{% static 'desktop/images/mainbackground.svg' %}" as="image" type="image/svg+xml" fetchpriority="high">
 
 <style>
-    /* Fullscreen background setup - fixes black padding when zoomed out */
+    /* Fullscreen viewport lock - prevents any scrolling */
     html, body {
         margin: 0;
         padding: 0;
-        width: 100%;
-        min-height: 100vh;
-        background-color: #030112;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
         background-image: url("{% static 'desktop/images/mainbackground.svg' %}");
         background-size: cover;
         background-position: center top;
         background-repeat: no-repeat;
     }
 
-    /* Relative positioning wrapper constrained to 16:9 desktop canvas */
+    /* Viewport-locked 16:9 container that scales to fit any screen perfectly */
     .desktop-wrapper {
-        position: relative;
-        width: 100%;
-        max-width: 1600px;
-        min-height: 100vh;
-        aspect-ratio: 16 / 9;
-        margin: 0 auto;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 100vw;
+        height: 56.25vw; /* Maintains strict 16:9 aspect ratio (9 / 16 = 56.25%) */
+        max-height: 100vh;
+        max-width: 207.78vh; /* Maintains strict 16:9 aspect ratio (16 / 9 = 177.78%) */
         overflow: hidden;
     }
 
@@ -32,7 +34,7 @@
     .top-header-section {
         position: absolute;
         top: 1%;
-        left: 56.5%;
+        left: 56.3%;
         transform: translateX(-50%);
         z-index: 40;
         width: 100%;
@@ -44,16 +46,18 @@
         width: 83.5%;
         height: auto;
         display: block;
+        transform: scale(1.01);
     }
 
     /* Left-Aligned Congratulations Main Title */
     .main-title-section {
         position: absolute;
-        top: 19.7%;
-        left: 0.4%;
+        top: 22.5%;
+        left: 3.31%;
         z-index: 20;
-        width: 90%;
-        max-width: 825px;
+        width: 85%;
+        max-width: 705px;
+       transform: scale(1.05);
     }
 
     .main-title-img {
@@ -65,7 +69,7 @@
     /* Left Margin Portal Gems Navigation */
     .gems-section-left {
         position: relative;
-        top: 32.1%;
+        top: 35.1%;
         left: -4.5%;
         z-index: 20;
         width: 58%;
@@ -77,8 +81,8 @@
         width: 100%;
         max-width: 800px;
         height: auto;
-        margin-left: 23%;
-        margin-top: 15%
+        margin-left: 31%;
+        margin-top: -1%
         margin-bottom: -3%; /* Refactored from vw to % */
     }
 
@@ -86,9 +90,9 @@
         display: flex;
         flex-direction: column;
         align-items: flex-start;
-        gap: 0.15rem; /* Switched from vw to standard responsive rem */
+        gap: 0.10rem; /* Switched from vw to standard responsive rem */
         position: relative; /* anchor for absolutely-positioned gem hotspots */
-        width: 100%;
+        width: 70%;
     }
 
     /* Single stacked gem image (replaces individual gem images) */
@@ -96,19 +100,21 @@
         display: block;
         width: 100%;
         height: 1%;
-        transform: scale(0.42);
-        margin-top: -105%;
+        transform: scale(0.43);
+        margin-top: -288px;
+        margin-left: 60px;
     }
 
     /* Invisible pill-shaped hotspots overlaid on each gem in the stack */
     .gem-hotspot {
         position: absolute;
-        left: 34%;
+        left: 59%;
         width: 32%;
-        height: 5.4%;
+        height: 3.4%;
         border-radius: 999px;
         cursor: pointer;
         transition: box-shadow 0.2s ease;
+
 
     }
 
@@ -116,11 +122,11 @@
         box-shadow: 0 0 10px 4px rgba(255, 255, 255, 0.05);
     }
 
-    .gem-hotspot-1  { top: -1.11%; }
-    .gem-hotspot-2  { top: 4.3%; }
-    .gem-hotspot-3  { top: 11%; }
-    .gem-hotspot-4  { top: 17%; }
-    .gem-hotspot-5  { top: 22.3%; }
+    .gem-hotspot-1  { top: -3.11%; }
+    .gem-hotspot-2  { top: 2.3%; }
+    .gem-hotspot-3  { top: 9%; }
+    .gem-hotspot-4  { top: 15%; }
+    .gem-hotspot-5  { top: 21.3%; }
     .gem-hotspot-6  { top: 28.3%; }
     .gem-hotspot-7  { top: 34.3%; }
     .gem-hotspot-8  { top: 40.3%; }
@@ -130,12 +136,13 @@
     /* Deep Shift Trilogy Text (Center-Top) */
     .deep-shift-section {
         position: absolute;
-        top: 33.8%;
-        left: 45.3%;
+        top: 35.7%;
+        left: 36.3%;
         transform: translateX(-50%);
         z-index: 20;
         width: 60%;
-        max-width: 490px;
+        max-width: 400px;
+        transform: scale(1.13);
     }
 
     .deep-shift-img {
@@ -147,29 +154,31 @@
     /* Listen Now Text (Mid-Left area) */
     .listen-now-section {
         position: absolute;
-        top: 67%;
+        top: 66%;
         left: 12.1%;
         transform: translateY(-50%);
         z-index: 20;
-        width: 70%;
-        max-width: 324px;
+        width: 66%;
+        max-width: 320px;
     }
 
     .listen-now-img {
-        width: 100%;
+        width: 95.5%;
         height: auto;
         display: block;
+        margin-top: -21.5px;
     }
 
     /* Center Shop Gem */
     .shop-gem-section {
         position: absolute;
-        top: 70%;
-        left: 45.7%;
+        top: 64%;
+        left: 39.7%;
         transform: translate(-50%, -50%);
         z-index: 20;
         width: 37%; /* Added strict container width for scaling */
         max-width: 186px;
+        transform: scale(1.15);
     }
 
     .shop-gem-img {
@@ -188,40 +197,44 @@
     .youtube-section-right {
         position: absolute;
         top: 27%;
-        right: 0.1%;
+        right: -0.5%;
         width: 50%;
         max-width: 560px;
         z-index: 20;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
     }
 
     .youtube-frame-img {
-        width: 100%;
+        position: absolute;
+        margin-top: 1%;
+        left: 12%; /* centers a 90%-width image inside the section */
+        width: 68%;
         height: auto;
         display: block;
         transition: transform 0.2s ease, filter 0.2s ease;
+        transform: scale(1.07);
     }
 
     .youtube-frame-img:hover {
         transform: scale(1.03);
         filter: brightness(1.1);
     }
+
     .youtube-text-img {
-        width: 70%;
+        position: absolute;
+        margin-top: 36.3%;
+        left: 6%; 
+        width: 77%;
         height: auto;
         display: block;
-        transform: translateX(56%); 
-        margin-top: 1%; /* Changed from vw to % */
+        transform: scale(1.10);
     }
 
 
     .image-section-right {
         position: absolute;
-        top: 67.3%;
-        right: 8.5%;
-        width: 58%;
+        top: 69.0%;
+        right: 17%;
+        width: 54%;
         max-width: 340px;
         z-index: 20;
         display: flex;
@@ -230,23 +243,25 @@
     }
 
     .image-frame-img {
-        width: 95%;
+        width: 85%;
+        transform: scale(1.13);
         height: auto;
         display: block;
     }
 
     .image-text-img {
-        width: 37%;
+        width: 48%;
         height: auto;
         display: block;
         transform: translateX(85%); 
-        margin-top: 1%; /* Changed from vw to % */
+        margin-top: -59%; /* Changed from vw to % */
+        margin-left: 79%;
     }
 
     /* Bottom Free Companion Workbook Text Banner */
     .bottom-text-section {
         position: absolute;
-        bottom: 2.5%;
+        bottom: 1%;
         left: 39.5%;
         transform: translateX(-50%);
         z-index: 20;
@@ -256,19 +271,19 @@
     }
 
     .bottom-text-img {
-        width: 97%;
+        width: 53%;
         height: auto;
         display: block;
-        margin: 0 auto;
+        margin-left:19px;
     }
 
     /* Bottom-most Right Built By Button */
     .built-by-section {
         position: absolute;
-        bottom: -3%;
-        right: 2%;
+        bottom: -1%;
+        right: 5.2%;
         z-index: 20;
-        width: 4%; /* Added strict container width */
+        width: 3.6%; /* Added strict container width */
         max-width: 75px;
     }
 
