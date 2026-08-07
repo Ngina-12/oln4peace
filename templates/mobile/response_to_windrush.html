@@ -9,6 +9,19 @@
     <link rel="preload" href="{% static 'mobile/images/responsecover.avif' %}" as="image" fetchpriority="high">
     <link rel="prefetch" href="{% static 'mobile/images/responsebackground.avif' %}" as="image">
 
+    <!-- Eagerly prerender the YouTube Poems page -->
+    <script type="speculationrules">
+    {
+      "prerender": [
+        {
+          "source": "list",
+          "urls": ["/response-to-windrush-youtubepoems/"],
+          "eagerness": "eager"
+        }
+      ]
+    }
+    </script>
+
     <link rel="stylesheet" href="{% static 'css/output.css' %}">
 
     <style>

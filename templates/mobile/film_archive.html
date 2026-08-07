@@ -25,7 +25,6 @@
             min-height: 100dvh;
         }
 
-        /* The background must be applied to a wrapper to avoid scrollbar width calculation bugs */
         .page-wrapper {
             width: 100%;
             min-height: 100dvh;
@@ -58,15 +57,17 @@
             margin: 0 auto 2dvh;
             filter: drop-shadow(0 10px 30px rgba(255, 210, 60, 0.4));
             z-index: 20;
+            margin-top: -20px;
+            transform: scale(1.15);
         }
 
         .hero-title {
             width: 92%;
-            max-width: 480px;
+            max-width: 430px;
             height: auto;
-            margin-top: -120px;
-			margin-left: 28px;
-			z-index: 1
+            margin-top: -90px;
+            margin-left: 28px;
+            z-index: 1;
             filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.6));
         }
 
@@ -86,14 +87,13 @@
             color: white;
         }
 
-        /* New Flexbox Layout matching the Canva Design */
         .archive-stage {
             width: 100%;
             max-width: 480px;
             margin: 0dvh auto 8dvh;
             display: flex;
             flex-direction: column;
-            gap: 2rem; 
+            gap: 2.5rem; 
             z-index: 50;
         }
 
@@ -101,10 +101,10 @@
             display: flex;
             flex-direction: column;
             width: 100%;
-            gap: 1.5rem;
+            gap: 1rem;
+            margin-top: -30px;
         }
 
-        /* Groups the TV on the left, buttons on the right */
         .media-row {
             display: flex;
             flex-direction: row;
@@ -116,7 +116,7 @@
 
         .tv-wrapper {
             position: relative;
-            width: 65%; /* Takes up majority of the left side */
+            width: 65%;
         }
 
         .tv-screen {
@@ -127,7 +127,7 @@
             height: 68%;
             border-radius: 4%;
             overflow: hidden;
-            box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.9);
+            box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.09);
             z-index: 20;
         }
 
@@ -135,9 +135,9 @@
             width: 100%;
             height: 100%;
             display: block;
+            border: none;
         }
 
-        /* Controls wrapper for the right side */
         .controls-wrapper {
             width: 31%;
             display: flex;
@@ -156,7 +156,6 @@
             margin-bottom: 0.25rem;
         }
 
-        /* Arranges the buttons in a tight grid natively */
         .button-grid {
             display: flex;
             flex-wrap: wrap;
@@ -166,7 +165,7 @@
         }
 
         .archive-btn {
-            width: calc(33.333% - 0.4rem); /* 3 buttons per row exactly */
+            width: calc(33.333% - 0.4rem);
             height: auto;
             aspect-ratio: 1 / 1;
             z-index: 30;
@@ -185,19 +184,48 @@
             z-index: 40;
         }
 
-        /* Wrapper for the AVIF text images to size them correctly */
+        /* mobile-inspired responsive text styling and animations */
         .text-list-wrapper {
             width: 100%;
-            padding: 0 2%;
+            padding: 0 11%;
             box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            transform: scale(1.15);
+        }
+
+        .stack-down {
+            opacity: 0;
+            transform: translateY(-10px);
+            animation: stackDownAnim 0.5s ease-out forwards;
+        }
+
+        @keyframes stackDownAnim {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .active-text img {
+            filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.8));
+            transform: scale(1.03);
+            transition: all 0.3s ease;
+        }
+
+        .text-list-wrapper a {
+            display: block;
+            text-decoration: none;
         }
 
         .text-list-wrapper img {
             width: 100%;
-            height: auto;
-            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.0));
+            max-width: 100%;
+            height: 14px;
+            object-fit: contain;
+            object-position: left;
         }
-
     </style>
 </head>
 <body>
@@ -214,63 +242,77 @@
                 
                 <!-- TV 1 Section — YouTube -->
                 <div class="tv-section">
-                    <!-- Top Row: TV & Buttons side-by-side -->
                     <div class="media-row">
                         <div class="tv-wrapper">
                             <img src="{% static 'mobile/images/filmarchivegalactictv.svg' %}" alt="Galactic TV 1" class="w-full h-auto object-contain">
                             <div class="tv-screen">
+                                <iframe id="tv1-frame" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
                             </div>
                         </div>
 
                         <div class="controls-wrapper">
-                            <a class="social-link-btn" id="youtube-link" href="https://www.youtube.com/" target="_blank" rel="noopener">YOUTUBE</a>
+                        <img src="{% static 'mobile/images/fimarchiveyoutube.svg' %}" alt="YouTube Header" class="w-40 mb-4 drop-shadow-lg">
                             <div class="button-grid">
-                                <img src="{% static 'mobile/images/filmarchiveonebutton.avif' %}" class="archive-btn is-active" data-target="tv1-frame" data-video="dQw4w9WgXcQ" alt="1">
-                                <img src="{% static 'mobile/images/filmarchivetwobutton.avif' %}" class="archive-btn" data-target="tv1-frame" data-video="dQw4w9WgXcQ" alt="2">
-                                <img src="{% static 'mobile/images/filmarchivethreebutton.avif' %}" class="archive-btn" data-target="tv1-frame" data-video="dQw4w9WgXcQ" alt="3">
-                                <img src="{% static 'mobile/images/filmarchivefourbutton.avif' %}" class="archive-btn" data-target="tv1-frame" data-video="dQw4w9WgXcQ" alt="4">
-                                <img src="{% static 'mobile/images/filmarchivefivebutton.avif' %}" class="archive-btn" data-target="tv1-frame" data-video="dQw4w9WgXcQ" alt="5">
-                                <img src="{% static 'mobile/images/filmarchivesixbutton.avif' %}" class="archive-btn" data-target="tv1-frame" data-video="dQw4w9WgXcQ" alt="6">
-                                <img src="{% static 'mobile/images/filmarchivesevenbutton.avif' %}" class="archive-btn" data-target="tv1-frame" data-video="dQw4w9WgXcQ" alt="7">
-                                <img src="{% static 'mobile/images/filmarchiveeightbutton.avif' %}" class="archive-btn" data-target="tv1-frame" data-video="dQw4w9WgXcQ" alt="8">
-                                <img src="{% static 'mobile/images/filmarchiveninebutton.avif' %}" class="archive-btn" data-target="tv1-frame" data-video="dQw4w9WgXcQ" alt="9">
-                                <img src="{% static 'mobile/images/filmarchivetenbutton.avif' %}" class="archive-btn" data-target="tv1-frame" data-video="dQw4w9WgXcQ" alt="10">
+                                <img src="{% static 'mobile/images/filmarchiveonebutton.avif' %}" class="archive-btn is-active" data-target="tv1-frame" data-video="dQw4w9WgXcQ" data-platform="youtube" data-index="1" alt="1">
+                                <img src="{% static 'mobile/images/filmarchivetwobutton.avif' %}" class="archive-btn" data-target="tv1-frame" data-video="dQw4w9WgXcQ" data-platform="youtube" data-index="2" alt="2">
+                                <img src="{% static 'mobile/images/filmarchivethreebutton.avif' %}" class="archive-btn" data-target="tv1-frame" data-video="dQw4w9WgXcQ" data-platform="youtube" data-index="3" alt="3">
+                                <img src="{% static 'mobile/images/filmarchivefourbutton.avif' %}" class="archive-btn" data-target="tv1-frame" data-video="dQw4w9WgXcQ" data-platform="youtube" data-index="4" alt="4">
+                                <img src="{% static 'mobile/images/filmarchivefivebutton.avif' %}" class="archive-btn" data-target="tv1-frame" data-video="dQw4w9WgXcQ" data-platform="youtube" data-index="5" alt="5">
+                                <img src="{% static 'mobile/images/filmarchivesixbutton.avif' %}" class="archive-btn" data-target="tv1-frame" data-video="dQw4w9WgXcQ" data-platform="youtube" data-index="6" alt="6">
+                                <img src="{% static 'mobile/images/filmarchivesevenbutton.avif' %}" class="archive-btn" data-target="tv1-frame" data-video="dQw4w9WgXcQ" data-platform="youtube" data-index="7" alt="7">
+                                <img src="{% static 'mobile/images/filmarchiveeightbutton.avif' %}" class="archive-btn" data-target="tv1-frame" data-video="dQw4w9WgXcQ" data-platform="youtube" data-index="8" alt="8">
+                                <img src="{% static 'mobile/images/filmarchiveninebutton.avif' %}" class="archive-btn" data-target="tv1-frame" data-video="dQw4w9WgXcQ" data-platform="youtube" data-index="9" alt="9">
+                                <img src="{% static 'mobile/images/filmarchivetenbutton.avif' %}" class="archive-btn" data-target="tv1-frame" data-video="dQw4w9WgXcQ" data-platform="youtube" data-index="10" alt="10">
                             </div>
                         </div>
                     </div>
 
-                    <!-- Bottom Row: Text List -->
+                    <!-- Individual mobile Text Elements for YouTube -->
                     <div class="text-list-wrapper">
-                        <img src="{% static 'mobile/images/filmarchiveyoutubetext.svg' %}" alt="YouTube Playlist Text" class="w-full h-auto object-contain">
+                        <a href="#" target="_blank" id="youtube-text-1" class="stack-down hover:scale-105 transition-transform active-text" style="animation-delay: 0.1s" onclick="activateItem('youtube', 1); return false;"><img src="{% static 'mobile/images/youtube1.svg' %}" alt="YouTube 1"></a>
+                        <a href="#" target="_blank" id="youtube-text-2" class="stack-down hover:scale-105 transition-transform" style="animation-delay: 0.2s" onclick="activateItem('youtube', 2); return false;"><img src="{% static 'mobile/images/youtube2.svg' %}" alt="YouTube 2"></a>
+                        <a href="#" target="_blank" id="youtube-text-3" class="stack-down hover:scale-105 transition-transform" style="animation-delay: 0.3s" onclick="activateItem('youtube', 3); return false;"><img src="{% static 'mobile/images/youtube3.svg' %}" alt="YouTube 3"></a>
+                        <a href="#" target="_blank" id="youtube-text-4" class="stack-down hover:scale-105 transition-transform" style="animation-delay: 0.4s" onclick="activateItem('youtube', 4); return false;"><img src="{% static 'mobile/images/youtube4.svg' %}" alt="YouTube 4"></a>
+                        <a href="#" target="_blank" id="youtube-text-5" class="stack-down hover:scale-105 transition-transform" style="animation-delay: 0.5s" onclick="activateItem('youtube', 5); return false;"><img src="{% static 'mobile/images/youtube5.svg' %}" alt="YouTube 5"></a>
+                        <a href="#" target="_blank" id="youtube-text-6" class="stack-down hover:scale-105 transition-transform" style="animation-delay: 0.6s" onclick="activateItem('youtube', 6); return false;"><img src="{% static 'mobile/images/youtube6.svg' %}" alt="YouTube 6"></a>
+                        <a href="#" target="_blank" id="youtube-text-7" class="stack-down hover:scale-105 transition-transform" style="animation-delay: 0.7s" onclick="activateItem('youtube', 7); return false;"><img src="{% static 'mobile/images/youtube7.svg' %}" alt="YouTube 7"></a>
+                        <a href="#" target="_blank" id="youtube-text-8" class="stack-down hover:scale-105 transition-transform" style="animation-delay: 0.8s" onclick="activateItem('youtube', 8); return false;"><img src="{% static 'mobile/images/youtube8.svg' %}" alt="YouTube 8"></a>
+                        <a href="#" target="_blank" id="youtube-text-9" class="stack-down hover:scale-105 transition-transform" style="animation-delay: 0.9s" onclick="activateItem('youtube', 9); return false;"><img src="{% static 'mobile/images/youtube9.svg' %}" alt="YouTube 9"></a>
+                        <a href="#" target="_blank" id="youtube-text-10" class="stack-down hover:scale-105 transition-transform" style="animation-delay: 1.0s" onclick="activateItem('youtube', 10); return false;"><img src="{% static 'mobile/images/youtube10.svg' %}" alt="YouTube 10"></a>
                     </div>
                 </div>
 
                 <!-- TV 2 Section — Facebook -->
                 <div class="tv-section">
-                    <!-- Top Row: TV & Buttons side-by-side -->
                     <div class="media-row">
                         <div class="tv-wrapper">
                             <img src="{% static 'mobile/images/filmarchivegalactictv.svg' %}" alt="Galactic TV 2" class="w-full h-auto object-contain">
                             <div class="tv-screen">
+                                <iframe id="tv2-frame" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
                             </div>
                         </div>
 
                         <div class="controls-wrapper">
-                            <a class="social-link-btn" id="facebook-link" href="https://www.facebook.com/" target="_blank" rel="noopener">FACEBOOK</a>
+                        <img src="{% static 'mobile/images/fimarchivefacebook.svg' %}" alt="Facebook Header" class="w-40 mb-4 drop-shadow-lg">
                             <div class="button-grid">
-                                <img src="{% static 'mobile/images/filmarchiveonebutton.avif' %}" class="archive-btn is-active" data-target="tv2-frame" data-video="dQw4w9WgXcQ" alt="FB1">
-                                <img src="{% static 'mobile/images/filmarchivetwobutton.avif' %}" class="archive-btn" data-target="tv2-frame" data-video="dQw4w9WgXcQ" alt="FB2">
-                                <img src="{% static 'mobile/images/filmarchivethreebutton.avif' %}" class="archive-btn" data-target="tv2-frame" data-video="dQw4w9WgXcQ" alt="FB3">
-                                <img src="{% static 'mobile/images/filmarchivefourbutton.avif' %}" class="archive-btn" data-target="tv2-frame" data-video="dQw4w9WgXcQ" alt="FB4">
-                                <img src="{% static 'mobile/images/filmarchivefivebutton.avif' %}" class="archive-btn" data-target="tv2-frame" data-video="dQw4w9WgXcQ" alt="FB5">
-                                <img src="{% static 'mobile/images/filmarchivesixbutton.avif' %}" class="archive-btn" data-target="tv2-frame" data-video="dQw4w9WgXcQ" alt="FB6">
+                                <img src="{% static 'mobile/images/filmarchiveonebutton.avif' %}" class="archive-btn is-active" data-target="tv2-frame" data-video="dQw4w9WgXcQ" data-platform="facebook" data-index="1" alt="FB1">
+                                <img src="{% static 'mobile/images/filmarchivetwobutton.avif' %}" class="archive-btn" data-target="tv2-frame" data-video="dQw4w9WgXcQ" data-platform="facebook" data-index="2" alt="FB2">
+                                <img src="{% static 'mobile/images/filmarchivethreebutton.avif' %}" class="archive-btn" data-target="tv2-frame" data-video="dQw4w9WgXcQ" data-platform="facebook" data-index="3" alt="FB3">
+                                <img src="{% static 'mobile/images/filmarchivefourbutton.avif' %}" class="archive-btn" data-target="tv2-frame" data-video="dQw4w9WgXcQ" data-platform="facebook" data-index="4" alt="FB4">
+                                <img src="{% static 'mobile/images/filmarchivefivebutton.avif' %}" class="archive-btn" data-target="tv2-frame" data-video="dQw4w9WgXcQ" data-platform="facebook" data-index="5" alt="FB5">
+                                <img src="{% static 'mobile/images/filmarchivesixbutton.avif' %}" class="archive-btn" data-target="tv2-frame" data-video="dQw4w9WgXcQ" data-platform="facebook" data-index="6" alt="FB6">
                             </div>
                         </div>
                     </div>
 
-                    <!-- Bottom Row: Text List -->
+                    <!-- Individual mobile Text Elements for Facebook -->
                     <div class="text-list-wrapper">
-                        <img src="{% static 'mobile/images/filmarchivefacebooktext.avif' %}" alt="Facebook Playlist Text" class="w-full h-auto object-contain">
+                        <a href="https://www.facebook.com/share/v/1GyjHKarY2/" target="_blank" id="facebook-text-1" class="stack-down hover:scale-105 transition-transform active-text" style="animation-delay: 0.1s" onclick="activateItem('facebook', 1);"><img src="{% static 'mobile/images/facebook1.svg' %}" alt="Facebook 1"></a>
+                        <a href="#" target="_blank" id="facebook-text-2" class="stack-down hover:scale-105 transition-transform" style="animation-delay: 0.2s" onclick="activateItem('facebook', 2); return false;"><img src="{% static 'mobile/images/facebook2.svg' %}" alt="Facebook 2"></a>
+                        <a href="#" target="_blank" id="facebook-text-3" class="stack-down hover:scale-105 transition-transform" style="animation-delay: 0.3s" onclick="activateItem('facebook', 3); return false;"><img src="{% static 'mobile/images/facebook3.svg' %}" alt="Facebook 3"></a>
+                        <a href="#" target="_blank" id="facebook-text-4" class="stack-down hover:scale-105 transition-transform" style="animation-delay: 0.4s" onclick="activateItem('facebook', 4); return false;"><img src="{% static 'mobile/images/facebook4.svg' %}" alt="Facebook 4"></a>
+                        <a href="#" target="_blank" id="facebook-text-5" class="stack-down hover:scale-105 transition-transform" style="animation-delay: 0.5s" onclick="activateItem('facebook', 5); return false;"><img src="{% static 'mobile/images/facebook5.svg' %}" alt="Facebook 5"></a>
+                        <a href="#" target="_blank" id="facebook-text-6" class="stack-down hover:scale-105 transition-transform" style="animation-delay: 0.6s" onclick="activateItem('facebook', 6); return false;"><img src="{% static 'mobile/images/facebook6.svg' %}" alt="Facebook 6"></a>
                     </div>
                 </div>
 
@@ -279,6 +321,7 @@
     </div>
     
     <script>
+        // Combined handler for mobile buttons and mobile text activation/linking
         document.querySelectorAll('.archive-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 const frame = document.getElementById(btn.dataset.target);
@@ -292,8 +335,36 @@
                     .forEach(b => b.classList.remove('is-active'));
                 
                 btn.classList.add('is-active');
+
+                const platform = btn.dataset.platform;
+                const index = btn.dataset.index;
+                if (platform && index) {
+                    activateItem(platform, index, false);
+                }
             });
         });
+
+        function activateItem(platform, index, openLink = true) {
+            const totalItems = platform === 'youtube' ? 10 : 6;
+            for (let i = 1; i <= totalItems; i++) {
+                const item = document.getElementById(`${platform}-text-${i}`);
+                if (item) {
+                    item.classList.remove('active-text');
+                }
+            }
+            
+            const targetItem = document.getElementById(`${platform}-text-${index}`);
+            if (targetItem) {
+                targetItem.classList.add('active-text');
+
+                if (openLink) {
+                    const link = targetItem.getAttribute('href');
+                    if (link && link.trim() !== '' && link !== '#') {
+                        window.open(link, '_blank');
+                    }
+                }
+            }
+        }
     </script>
 </body>
 </html>

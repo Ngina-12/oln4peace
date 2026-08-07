@@ -207,7 +207,6 @@ def companion_workbooks_page(request):
         'form': form
     })
 
-@maintenance_mode('shop')
 @ratelimit(key=get_client_ip, rate='70/m', block=True)
 def shop_page(request):
     return render_hybrid(request, 'shop.html', {'products': Product.objects.all()})

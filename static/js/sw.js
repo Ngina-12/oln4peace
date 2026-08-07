@@ -1,25 +1,26 @@
-const CACHE_NAME = 'oln-unified-v2';
+const CACHE_NAME = 'oln-unified-v2'; 
 
 // 1. Critical assets needed to make the Portal screen load instantly on repeat visits
 const PORTAL_STATIC_ASSETS = [
     '/',
-    '/static/mobile/images/portalbackground.avif',
-    'https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js'
+    '/static/mobile/images/portalbackground.avif', 
+    '/static/desktop/images/desktopportal.webp',         // Desktop portal static inclusion
+    'https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js' 
 ];
 
 // Install Event: Resilient individual asset pre-caching
 self.addEventListener('install', (event) => {
-    self.skipWaiting(); // Force active activation immediately
+    self.skipWaiting(); // Force active activation immediately 
     event.waitUntil(
         caches.open(CACHE_NAME).then((cache) => {
             // Promise.allSettled ensures ONE failing path won't break the entire SW installation
             return Promise.allSettled(
                 PORTAL_STATIC_ASSETS.map((url) =>
                     cache.add(url).catch((err) =>
-                        console.warn(`[SW Install] Skipped unresolvable asset: ${url}`, err)
+                        console.warn(`[SW Install] Skipped unresolvable asset: ${url}`, err) 
                     )
                 )
-            );
+            ); 
         })
     );
 });
@@ -32,19 +33,19 @@ self.addEventListener('activate', (event) => {
                 keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
             )
         )
-    );
-    self.clients.claim(); // Take immediate control over open tabs
+    ); 
+    self.clients.claim(); // Take immediate control over open tabs 
 });
 
 // Fetch Event: Handles network intercepts with intelligent routing strategies
 self.addEventListener('fetch', (event) => {
-    const url = new URL(event.request.url);
+    const url = new URL(event.request.url); 
 
     // Only handle GET requests
-    if (event.request.method !== 'GET') return;
+    if (event.request.method !== 'GET') return; 
 
     // Strategy A: Backstory Page WebP Images -> Cache First Pattern Matching
-    const isBackstoryImage = /\/backstory\d.*\.webp$/.test(url.pathname);
+    const isBackstoryImage = /\/backstory\d.*\.webp$/.test(url.pathname); 
     if (isBackstoryImage) {
         event.respondWith(
             caches.match(event.request).then((cachedResponse) => {
@@ -57,7 +58,7 @@ self.addEventListener('fetch', (event) => {
                         }
                         return networkResponse;
                     })
-                );
+                ); 
             })
         );
         return;
@@ -67,7 +68,7 @@ self.addEventListener('fetch', (event) => {
     const isDocument =
         event.request.destination === 'document' ||
         url.pathname === '/music/' ||
-        url.pathname === '/main/';
+        url.pathname === '/main/'; 
 
     if (isDocument) {
         event.respondWith(
@@ -80,9 +81,9 @@ self.addEventListener('fetch', (event) => {
                         }
                         return networkResponse;
                     })
-                    .catch(() => cachedResponse); // Safe offline fallback
+                    .catch(() => cachedResponse); // Safe offline fallback 
 
-                return cachedResponse || networkFetch;
+                return cachedResponse || networkFetch; 
             })
         );
         return;
@@ -93,7 +94,7 @@ self.addEventListener('fetch', (event) => {
         caches.match(event.request).then((cachedResponse) => {
             return cachedResponse || fetch(event.request);
         })
-    );
+    ); 
 });
 
 // ═══════════════════════════════════════════════════════════════
@@ -101,11 +102,11 @@ self.addEventListener('fetch', (event) => {
 // ═══════════════════════════════════════════════════════════════
 self.addEventListener('message', (event) => {
     if (event.data && event.data.type === 'PREFETCH_ORDERED') {
-        const urls = event.data.urls;
+        const urls = event.data.urls; 
 
         event.waitUntil(
             (async () => {
-                const cache = await caches.open(CACHE_NAME);
+                const cache = await caches.open(CACHE_NAME); 
 
                 for (const url of urls) {
                     try {
@@ -117,8 +118,8 @@ self.addEventListener('message', (event) => {
                     } catch (err) {
                         console.error(`[SW Engine] Skipping path download failure: ${url}`, err);
                     }
-                }
-                console.log('[SW Engine] Complete sequence caching successfully executed.');
+                } 
+                console.log('[SW Engine] Complete sequence caching successfully executed.'); 
             })()
         );
     }

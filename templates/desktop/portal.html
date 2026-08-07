@@ -37,7 +37,7 @@
 
         /* Subtle pulsing glow for the portal hotspot button area */
         .portal-btn-glow {
-            border-radius: 30px; /* Gives the glow soft, rounded edges matching a button shape */
+            border-radius: 30px; 
             animation: pulseGlow 3s ease-in-out infinite;
         }
 
@@ -46,14 +46,14 @@
                 box-shadow: 0 0 15px rgba(255, 255, 255, 0.2), inset 0 0 10px rgba(255, 255, 255, 0.1);
             }
             50% {
-                box-shadow: 0 0 30px rgba(247, 217, 74, 0.6), inset 0 0 15px rgba(247, 217, 74, 0.3); /* Subtle golden/white aura */
+                box-shadow: 0 0 30px rgba(247, 217, 74, 0.6), inset 0 0 15px rgba(247, 217, 74, 0.3); 
             }
         }
     </style>
 </head>
 <body class="relative h-screen w-screen">
 
-    <img src="{% static 'desktop/images/portalbg.svg' %}" 
+    <img src="{% static 'desktop/images/desktopportal.webp' %}" 
          class="absolute inset-0 w-full h-full object-cover z-[-1]">
 
     <div onclick="enterPortal()" 
@@ -70,6 +70,55 @@
                 window.location.href = "/main"; 
             }, 1600);
         }
+
+        /* ---------- Service Worker Pre-Fetch Sequence ---------- */
+        function registerServiceWorker() {
+            if (!('serviceWorker' in navigator)) return;
+
+            navigator.serviceWorker.register('/sw.js')
+                .then(registration => {
+                    console.log('✅ SW successfully registered from Portal');
+                    if (registration.active) {
+                        triggerSequentialPrefetch(registration.active);
+                    } else if (registration.installing) {
+                        registration.installing.addEventListener('statechange', (e) => {
+                            if (e.target.state === 'activated') {
+                                triggerSequentialPrefetch(e.target);
+                            }
+                        });
+                    }
+                })
+                .catch(err => console.log('SW failed to boot:', err)); 
+        }
+
+        function triggerSequentialPrefetch(activeWorker) {
+            const orderedUrls = [
+                "/main/",
+                "{% url 'backstory' %}",
+                "{% url 'books' %}",
+                "{% url 'music' %}",
+                "{% url 'response-to-windrush' %}",
+                "{% url 'merangel_art' %}",
+                "{% url 'shop' %}",
+                "{% url 'rainbows_end' %}",
+                "{% url 'radio-shows' %}", // <-- FIXED: Removed stray slash here
+
+                // Desktop-specific resources mapping
+                "{% static 'desktop/images/desktopportal.webp' %}", 
+                "{% static 'desktop/images/gemstack.svg' %}",
+                "{% static 'desktop/images/mainbackground.svg' %}",
+                "{% static 'desktop/images/maintitle.svg' %}",
+            ];
+
+            activeWorker.postMessage({
+                type: 'PREFETCH_ORDERED',
+                urls: orderedUrls
+            });
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            setTimeout(registerServiceWorker, 1000); 
+        });
     </script>
 </body>
 </html>

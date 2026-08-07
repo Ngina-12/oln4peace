@@ -5,6 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Response to Windrush • YouTube Poems</title>
+    
+    <!-- Prefetch the background image -->
+    <link rel="prefetch" href="{% static 'mobile/images/responseyoutubebackground.avif' %}" as="image">
+
     <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/output.css' %}">
     <style>
@@ -47,6 +51,9 @@
             max-width: 340px;
             height: auto;
             display: block;
+            transform: scale(1.15);
+            margin-top: -19px;
+            margin-left: -45px;
         }
 
         .hero__title {
@@ -58,34 +65,31 @@
         }
 
         .hero__collection {
-            margin: 0.8dvh 0 0;
-            font-family: Georgia, 'Times New Roman', serif;
-            font-weight: 700;
-            letter-spacing: 0.28em;
-            text-transform: uppercase;
-            font-size: clamp(0.85rem, 3.4vw, 1.15rem);
-            color: var(--gold);
-            text-shadow: 1px 1px 0 #000, 0 0 10px rgba(240, 193, 75, 0.35);
+            width: 65vw;
+            max-width: 300px;
+            height: auto;
+            display: block;
+            margin-top: 2dvh;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
         }
 
-        /* ---------- Telly Flex Container ---------- */
+        /* ---------- 2x2 Telly Flex Container ---------- */
         .telly-flex {
             display: flex;
             flex-wrap: wrap;
-            justify-content: center;
-            gap: 6vw 5vw; /* Increased horizontal gap for more left/right breathing room */
-            width: 92vw; /* Slightly wider container */
-            max-width: 520px;
+            justify-content: space-between; /* Distribute items evenly to the edges */
+            align-content: flex-start;
+            row-gap: 5dvh; /* Vertical gap between the two rows */
+            width: 88vw; /* Width of the grid container */
+            max-width: 500px;
             margin: 4dvh auto 0;
-            padding: 0 4vw; /* Extra left/right padding relative to screen edges */
         }
 
         .telly-group {
+            width: 46%; /* Forces exactly two items per row with space in between */
             display: flex;
             flex-direction: column;
             align-items: center;
-            flex: 1 1 calc(50% - 6vw); /* Responsive flex children */
-            min-width: 140px;
             text-decoration: none;
             -webkit-tap-highlight-color: transparent;
         }
@@ -110,23 +114,20 @@
             width: 88%;
             height: auto;
             display: block;
-            margin-top: 1dvh;
+            margin-top: 1.5dvh;
             filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
         }
 
-        /* Animations */
+        .telly-group:hover .telly-card__frame,
+        .telly-group:focus .telly-card__frame {
+            transform: scale(1.08) !important;
+        }
+
+        /* ---------- Global Telly Animations ---------- */
         @keyframes popOut {
-            0% {
-                transform: scale(0.6) translateY(30px);
-                opacity: 0;
-            }
-            50% {
-                transform: scale(1.15) translateY(-10px);
-            }
-            100% {
-                transform: scale(1) translateY(0);
-                opacity: 1;
-            }
+            0% { transform: scale(0.6) translateY(30px); opacity: 0; }
+            50% { transform: scale(1.15) translateY(-10px); }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
         }
 
         @keyframes wiggle {
@@ -135,17 +136,9 @@
         }
 
         @keyframes bounceIn {
-            0% {
-                transform: scale(0.3) rotate(-15deg);
-                opacity: 0;
-            }
-            60% {
-                transform: scale(1.1) rotate(8deg);
-            }
-            100% {
-                transform: scale(1) rotate(0);
-                opacity: 1;
-            }
+            0% { transform: scale(0.3) rotate(-15deg); opacity: 0; }
+            60% { transform: scale(1.1) rotate(8deg); }
+            100% { transform: scale(1) rotate(0); opacity: 1; }
         }
 
         @keyframes glowPulse {
@@ -153,31 +146,49 @@
             50% { filter: drop-shadow(0 8px 24px rgba(240, 193, 75, 0.8)); }
         }
 
-        /* Specific animations per telly */
-        .telly-group:nth-child(1) .telly-card__frame {
+        /* =========================================
+           TELLY 1: RESPONSE TO WINDRUSH
+           ========================================= */
+        .telly-1 .telly-card__frame {
             animation: popOut 0.9s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
             animation-delay: 300ms;
         }
+        
+        /* Add specific overrides or additional styling for Telly 1 here */
 
-        .telly-group:nth-child(2) .telly-card__frame {
+
+        /* =========================================
+           TELLY 2: ONE LOVE NATION
+           ========================================= */
+        .telly-2 .telly-card__frame {
             animation: wiggle 0.8s ease-in-out 3 alternate, glowPulse 2.5s ease-in-out infinite;
             animation-delay: 600ms, 1200ms;
         }
 
-        .telly-group:nth-child(3) .telly-card__frame {
+        /* Add specific overrides or additional styling for Telly 2 here */
+
+
+        /* =========================================
+           TELLY 3: THE NEW EARTH SEASON
+           ========================================= */
+        .telly-3 .telly-card__frame {
             animation: bounceIn 1.1s cubic-bezier(0.68, -0.55, 0.265, 1.55) both;
             animation-delay: 900ms;
         }
 
-        .telly-group:nth-child(4) .telly-card__frame {
+        /* Add specific overrides or additional styling for Telly 3 here */
+
+
+        /* =========================================
+           TELLY 4: BRIDIE'S LOVE BOMB
+           ========================================= */
+        .telly-4 .telly-card__frame {
             animation: popOut 1s ease-out both, glowPulse 3s ease-in-out infinite;
             animation-delay: 400ms, 1400ms;
         }
 
-        .telly-group:hover .telly-card__frame,
-        .telly-group:focus .telly-card__frame {
-            transform: scale(1.08) !important;
-        }
+        /* Add specific overrides or additional styling for Telly 4 here */
+
 
         /* ---------- Footer ---------- */
         footer.next-page {
@@ -207,38 +218,45 @@
     <!-- Top Hero: header pinned near the top, title below it -->
     <section class="hero">
         <img class="hero__header" src="{% static 'mobile/images/responseyoutubeheader.svg' %}" alt="">
-        <img class="hero__title" src="{% static 'mobile/images/responseyoutubetitle.svg' %}" alt="Response to Windrush">
+        <img class="hero__title" src="{% static 'mobile/images/spokenword.svg' %}" alt="Response to Windrush">
+        
     </section>
 
-    <!-- Flex-based Telly Groups -->
+    <!-- 2x2 Flex-based Telly Groups -->
     <div class="telly-flex">
-        <a class="telly-group" href="#" aria-label="Response to Windrush">
+        
+        <!-- TELLY 1 -->
+        <a class="telly-group telly-1" href="#" aria-label="Response to Windrush">
             <div class="telly-group__inner">
-                <img class="telly-card__frame" src="{% static 'mobile/images/responsetowindrushyoutubetelly.svg' %}" alt="Response to Windrush">
-                <img class="telly-card__label" src="{% static 'mobile/images/responsetowindrushyoutubetellytitle.svg' %}" alt="Response to Windrush">
+                <img class="telly-card__frame" src="{% static 'mobile/images/responsetowindrushyoutubetelly.svg' %}" alt="Response to Windrush" loading="lazy">
+                <img class="telly-card__label" src="{% static 'mobile/images/responsetowindrushyoutubetellytitle.svg' %}" alt="Response to Windrush" loading="lazy">
             </div>
         </a>
 
-        <a class="telly-group" href="#" aria-label="One Love Nation">
+        <!-- TELLY 2 -->
+        <a class="telly-group telly-2" href="#" aria-label="One Love Nation">
             <div class="telly-group__inner">
-                <img class="telly-card__frame" src="{% static 'mobile/images/onelovenationyoutubetelly.svg' %}" alt="One Love Nation">
-                <img class="telly-card__label" src="{% static 'mobile/images/onelovenationyoutubetellytitle.svg' %}" alt="One Love Nation">
+                <img class="telly-card__frame" src="{% static 'mobile/images/onelovenationyoutubetelly.svg' %}" alt="One Love Nation" loading="lazy">
+                <img class="telly-card__label" src="{% static 'mobile/images/onelovenationyoutubetellytitle.svg' %}" alt="One Love Nation" loading="lazy">
             </div>
         </a>
 
-        <a class="telly-group" href="#" aria-label="The New Earth Season">
+        <!-- TELLY 3 -->
+        <a class="telly-group telly-3" href="#" aria-label="The New Earth Season">
             <div class="telly-group__inner">
-                <img class="telly-card__frame" src="{% static 'mobile/images/thenewearthsseasonyoutubetelly.svg' %}" alt="The New Earth Season">
-                <img class="telly-card__label" src="{% static 'mobile/images/thenewearthsseasonyoutubetellytitle.svg' %}" alt="The New Earth Season">
+                <img class="telly-card__frame" src="{% static 'mobile/images/thenewearthsseasonyoutubetelly.svg' %}" alt="The New Earth Season" loading="lazy">
+                <img class="telly-card__label" src="{% static 'mobile/images/thenewearthsseasonyoutubetellytitle.svg' %}" alt="The New Earth Season" loading="lazy">
             </div>
         </a>
 
-        <a class="telly-group" href="#" aria-label="Bridie's Love Bomb">
+        <!-- TELLY 4 -->
+        <a class="telly-group telly-4" href="#" aria-label="Bridie's Love Bomb">
             <div class="telly-group__inner">
-                <img class="telly-card__frame" src="{% static 'mobile/images/bridieslovebombyoutubetelly.svg' %}" alt="Bridie's Love Bomb">
-                <img class="telly-card__label" src="{% static 'mobile/images/bridieslovebombyoutubetellytitle.svg' %}" alt="Bridie's Love Bomb">
+                <img class="telly-card__frame" src="{% static 'mobile/images/bridieslovebombyoutubetelly.svg' %}" alt="Bridie's Love Bomb" loading="lazy">
+                <img class="telly-card__label" src="{% static 'mobile/images/bridieslovebombyoutubetellytitle.svg' %}" alt="Bridie's Love Bomb" loading="lazy">
             </div>
         </a>
+
     </div>
 
     <!-- Subtle Next Page Button -->

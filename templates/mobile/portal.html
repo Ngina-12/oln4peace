@@ -52,11 +52,12 @@
         /* Heart-lion emblem row, sits above the globe banner */
         #heartlion-img {
             position: absolute;
-            top: 11%;
-            left: 50%;
+            top: 14.2%;
+            left: 21.6%;
             transform: translateX(-50%);
-            width: 57vw;
+            width: 56vw;
             max-width: 280px;
+            transform: scale(1.18);
             height: auto;
             z-index: 2;
             pointer-events: none;
@@ -66,7 +67,7 @@
         /* Globe banner overlay */
         #globe-wrap {
             position: absolute;
-            top: 15%;
+            top: 17%;
             left: 50%;
             transform: scale(1.59);
             transform: translateX(-50%);
@@ -352,7 +353,7 @@
                 const ormOut = octx.createImageData(w, h);
 
                 const GOLD = [1.0, 0.76, 0.12];
-                const OCEAN = [1.91, 1.55, 1.54];
+                const OCEAN = [0.51, 0.55, 0.54];
 
                 for (let i = 0; i < src.length; i += 4) {
                     const r = src[i] / 255, g = src[i + 1] / 255, b = src[i + 2] / 255;
@@ -425,7 +426,7 @@
                 });
 
                 earth = new THREE.Mesh(new THREE.SphereGeometry(EARTH_RADIUS, 96, 96), earthMat);
-                earth.rotation.y = THREE.MathUtils.degToRad(-20); // Africa-facing start, matches the Blender rig
+                earth.rotation.y = THREE.MathUtils.degToRad(975); // Africa-facing start, matches the Blender rig
                 scene.add(earth);
             };
             img.onerror = (err) => console.error('Earth texture failed to load:', err);
