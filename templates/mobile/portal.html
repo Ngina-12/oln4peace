@@ -11,7 +11,7 @@
     
     <!-- 2. Secondary Asset Preloads -->
     <link rel="preload" href="{% static 'mobile/images/globebanner.svg' %}" as="image">
-    <link rel="preload" href="{% static 'mobile/images/allthings.png' %}" as="image">
+    <link rel="preload" href="{% static 'mobile/images/portalin2.png' %}" as="image">
 
     <link rel="stylesheet" href="{% static 'css/output.css' %}">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js" ></script>
@@ -24,20 +24,20 @@
         }
         #background-image {
             position: absolute; inset: 0; width: 100%; height: 100%;
-            object-fit: cover; z-index: -2;
+            object-fit: cover; z-index: -5;
         }
 
         /* Globe stage */
         #globe-stage {
             position: absolute;
-            top: 6%;
+            top: 8%;
             left: 50%;
             transform: translateX(-50%);
             width: 69vw;
             height: 69vw;
             max-width: 330px;
             max-height: 330px;
-            z-index: -1;
+            z-index: -3;
             pointer-events: none;
         }
         canvas#globe-canvas {
@@ -46,6 +46,7 @@
             width: 100%;
             height: 100%;
             display: block;
+		    z-index: -10;
         }
 
         /* Heart-lion emblem row, sits above the globe banner */
@@ -67,6 +68,7 @@
             position: absolute;
             top: 15%;
             left: 50%;
+            transform: scale(1.59);
             transform: translateX(-50%);
             width: 85vw;
             max-width: 630px;
@@ -79,10 +81,11 @@
         /* Portal Button with removed shadow box & new hover animation */
         #portal-in-2-btn {
             position: absolute;
-            top: 55%;
-            left: 50%;
+            top: 57.5%;
+            left: 32%;
             transform: translateX(-50%);
-            width: 38vw;
+            transform: scale(1.59);
+            width: 40vw;
             max-width: 200px;
             height: auto;
             aspect-ratio: 234 / 156;
@@ -103,11 +106,47 @@
         /* Replaced "all things" image styling */
         #all-things-img {
             position: absolute;
-            top: 60%;
+            top: 77%;
             left: 52%;
             transform: translateX(-50%);
             z-index: 5;
-            width: 55vw;
+            width: 54vw;
+            max-width: 180px;
+            height: auto;
+            pointer-events: none;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+        }
+        #portal-bendy-img {
+            position: absolute;
+            top: 68%;
+            left: 8%;
+            transform: translateX(-50%);
+            z-index: 5;
+            width: 14vw;
+            max-width: 180px;
+            height: auto;
+            pointer-events: none;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+        }
+        #portal-merangel-img {
+            position: absolute;
+            top: 71%;
+            left: 24%;
+            transform: translateX(-50%);
+            z-index: 5;
+            width: 14vw;
+            max-width: 180px;
+            height: auto;
+            pointer-events: none;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+        }
+        #portal-fairylee-img {
+            position: absolute;
+            top: 58%;
+            right: 1%;
+            transform: translateX(-50%);
+            z-index: 5;
+            width: 14vw;
             max-width: 180px;
             height: auto;
             pointer-events: none;
@@ -117,13 +156,14 @@
        /* Unified portal footer */
          #portal-footer {
             position: absolute;
-            bottom: 4%; 
-            left: 53%;
+            bottom: 3%; 
+            left: 10%;
             transform: translateX(-50%);
             z-index: 5;
-            width: 90vw; /* Scales with the screen width */
+            width: 80vw; /* Scales with the screen width */
             max-width: 420px; /* Prevents it from getting too large on tablets/desktop */
             height: auto;
+            transform: scale(1.18);
             pointer-events: none;
             filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
         }    
@@ -167,7 +207,25 @@
     </button>
 
     <img id="all-things-img" 
-         src="{% static 'mobile/images/allthings.png' %}" 
+         src="{% static 'mobile/images/allthings.svg' %}" 
+         alt="all things"
+         width="180" 
+         draggable="false">
+
+    <img id="portal-bendy-img" 
+         src="{% static 'mobile/images/portalbendy.svg' %}" 
+         alt="all things"
+         width="180" 
+         draggable="false">
+
+    <img id="portal-merangel-img" 
+         src="{% static 'mobile/images/portalmerangel.svg' %}" 
+         alt="all things"
+         width="180" 
+         draggable="false">
+
+    <img id="portal-fairylee-img" 
+         src="{% static 'mobile/images/fairylee.svg' %}" 
          alt="all things"
          width="180" 
          draggable="false">
@@ -231,7 +289,12 @@
             });
         }
 
-        /* ---------- Three.js spinning globe (Updated to Blue Shade) ---------- */
+        /* ---------- Three.js spinning globe ----------
+           Reconstructs the Blender "Earth_Gold_Ocean" node graph in JS,
+           since glTF export can't carry a Mix Shader between two BSDFs —
+           the .glb only ever contained a flattened, broken fallback.
+           Source texture is the same equirectangular map the Blender
+           script points EARTH_TEXTURE at. */
         function initGlobe() {
             const stage = document.getElementById('globe-stage');
             const canvas = document.getElementById('globe-canvas');
@@ -260,36 +323,174 @@
             resize();
             window.addEventListener('resize', resize);
 
-            /* Earth sphere, textured and tinted blue */
-            const earthGeo = new THREE.SphereGeometry(EARTH_RADIUS, 96, 96);
-            const earthMat = new THREE.MeshPhongMaterial({
-                color: 0xffffff, // neutral base so the texture's own colour shows through
-                shininess: 12,
-                specular: new THREE.Color(0x333333), // neutral specular highlight
-                emissive: new THREE.Color(0x000000), // no tint override
-                emissiveIntensity: 0
-            });
-            const earth = new THREE.Mesh(earthGeo, earthMat);
-            scene.add(earth);
+            /* --- Rebuild the land/ocean split from the raw texture ---
+               Mirrors the Blender node chain: mask = smoothstep(blue - red),
+               gold multiply-tint on land, blue multiply-tint on ocean. */
+            function smoothstep(edge0, edge1, x) {
+                const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
+                return t * t * (3 - 2 * t);
+            }
 
-            new THREE.TextureLoader().load(
-                "{% static 'mobile/images/globecover.jpg' %}",
-                (tex) => {
-                    tex.encoding = THREE.sRGBEncoding;
-                    tex.anisotropy = 18;
-                    earthMat.map = tex;
-                    earthMat.needsUpdate = true;
+            function buildEarthMaps(img) {
+                const w = img.naturalWidth, h = img.naturalHeight;
+
+                const srcCanvas = document.createElement('canvas');
+                srcCanvas.width = w; srcCanvas.height = h;
+                const sctx = srcCanvas.getContext('2d');
+                sctx.drawImage(img, 0, 0, w, h);
+                const src = sctx.getImageData(0, 0, w, h).data;
+
+                const colorCanvas = document.createElement('canvas');
+                colorCanvas.width = w; colorCanvas.height = h;
+                const cctx = colorCanvas.getContext('2d');
+                const colorOut = cctx.createImageData(w, h);
+
+                // Packed data map: R = clearcoat, G = roughness, B = metalness
+                const ormCanvas = document.createElement('canvas');
+                ormCanvas.width = w; ormCanvas.height = h;
+                const octx = ormCanvas.getContext('2d');
+                const ormOut = octx.createImageData(w, h);
+
+                const GOLD = [1.0, 0.76, 0.12];
+                const OCEAN = [1.91, 1.55, 1.54];
+
+                for (let i = 0; i < src.length; i += 4) {
+                    const r = src[i] / 255, g = src[i + 1] / 255, b = src[i + 2] / 255;
+
+                    // 0 = land (gold), 1 = ocean (blue) — same as the Blender mask_ramp
+                    const mask = smoothstep(0.08, 0.22, b - r);
+
+                    // Gold branch: multiply-blend @ 0.97 fac, then sat 1.35 / value 1.15 boost
+                    let gr = r * 0.03 + (r * GOLD[0]) * 0.97;
+                    let gg = g * 0.03 + (g * GOLD[1]) * 0.97;
+                    let gb = b * 0.03 + (b * GOLD[2]) * 0.97;
+                    const gLum = (Math.max(gr, gg, gb) + Math.min(gr, gg, gb)) / 2;
+                    gr = (gLum + (gr - gLum) * 1.35) * 1.15;
+                    gg = (gLum + (gg - gLum) * 1.35) * 1.15;
+                    gb = (gLum + (gb - gLum) * 1.35) * 1.15;
+
+                    // Ocean branch: multiply-blend @ 0.6 fac
+                    const or_ = r * 0.4 + (r * OCEAN[0]) * 0.6;
+                    const og_ = g * 0.4 + (g * OCEAN[1]) * 0.6;
+                    const ob_ = b * 0.4 + (b * OCEAN[2]) * 0.6;
+
+                    const fr = gr * (1 - mask) + or_ * mask;
+                    const fg = gg * (1 - mask) + og_ * mask;
+                    const fb = gb * (1 - mask) + ob_ * mask;
+
+                    colorOut.data[i]     = Math.round(Math.min(1, Math.max(0, fr)) * 255);
+                    colorOut.data[i + 1] = Math.round(Math.min(1, Math.max(0, fg)) * 255);
+                    colorOut.data[i + 2] = Math.round(Math.min(1, Math.max(0, fb)) * 255);
+                    colorOut.data[i + 3] = 255;
+
+                    // Land: clearcoat 1.0, roughness .15, metalness scaled to .6 (no env map
+                    // to reflect, so full 1.0 metallic would read as near-black — see notes below)
+                    const clearcoat = 1.0 * (1 - mask) + 0.3 * mask;
+                    const roughness = 0.15 * (1 - mask) + 0.12 * mask;
+                    const metalness = 0.6 * (1 - mask) + 0.0 * mask;
+
+                    ormOut.data[i]     = Math.round(clearcoat * 255);
+                    ormOut.data[i + 1] = Math.round(roughness * 255);
+                    ormOut.data[i + 2] = Math.round(metalness * 255);
+                    ormOut.data[i + 3] = 255;
                 }
-            );
 
-            /* Lights */
-            scene.add(new THREE.AmbientLight(0xffffff, 1.4));
-            const sun = new THREE.DirectionalLight(0xffd9a0, 0.08);
-            sun.position.set(7.5, -26.5, -10.5);
+                cctx.putImageData(colorOut, 0, 0);
+                octx.putImageData(ormOut, 0, 0);
+                return { colorCanvas, ormCanvas };
+            }
+
+            let earth = null;
+
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => {
+                const { colorCanvas, ormCanvas } = buildEarthMaps(img);
+
+                const colorTex = new THREE.CanvasTexture(colorCanvas);
+                colorTex.encoding = THREE.sRGBEncoding;
+                colorTex.anisotropy = 8;
+
+                const ormTex = new THREE.CanvasTexture(ormCanvas);
+
+                const earthMat = new THREE.MeshPhysicalMaterial({
+                    map: colorTex,
+                    roughnessMap: ormTex,
+                    metalnessMap: ormTex,
+                    clearcoatMap: ormTex,
+                    roughness: 1.0,
+                    metalness: 1.0,
+                    clearcoat: 1.0,
+                    clearcoatRoughness: 0.1
+                });
+
+                earth = new THREE.Mesh(new THREE.SphereGeometry(EARTH_RADIUS, 96, 96), earthMat);
+                earth.rotation.y = THREE.MathUtils.degToRad(-20); // Africa-facing start, matches the Blender rig
+                scene.add(earth);
+            };
+            img.onerror = (err) => console.error('Earth texture failed to load:', err);
+            img.src = "{% static 'mobile/images/globecover.jpg' %}";
+
+            /* --- Atmosphere glow shell: Fresnel rim-light, matches the Blender node setup --- */
+            const atmosphereMat = new THREE.ShaderMaterial({
+                uniforms: {
+                    glowColor: { value: new THREE.Color(0.95, 0.55, 1.0) },
+                    warmGlowColor: { value: new THREE.Color(1.0, 0.72, 0.25) },
+                    glowStrength: { value: 8.5 },
+                    warmGlowStrength: { value: 4.0 }
+                },
+                vertexShader: `
+                    varying vec3 vNormal;
+                    varying vec3 vViewDir;
+                    void main() {
+                        vNormal = normalize(normalMatrix * normal);
+                        vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+                        vViewDir = normalize(-mvPosition.xyz);
+                        gl_Position = projectionMatrix * mvPosition;
+                    }
+                `,
+                fragmentShader: `
+                    uniform vec3 glowColor;
+                    uniform vec3 warmGlowColor;
+                    uniform float glowStrength;
+                    uniform float warmGlowStrength;
+                    varying vec3 vNormal;
+                    varying vec3 vViewDir;
+                    void main() {
+                        float cosTheta = clamp(dot(normalize(vNormal), normalize(vViewDir)), 0.0, 1.0);
+                        float f0 = 0.02; // Schlick approximation of Blender's Fresnel node, IOR 1.33
+                        float fresnel = f0 + (1.0 - f0) * pow(1.0 - cosTheta, 5.0);
+                        float alpha = smoothstep(0.35, 1.0, fresnel);
+
+                        // Bias the glow color/strength toward warm gold on the lower hemisphere
+                        float bottomFactor = 1.0 - smoothstep(-1.0, 0.3, vNormal.y);
+                        vec3 color = mix(glowColor, warmGlowColor, bottomFactor);
+                        float strength = mix(glowStrength, warmGlowStrength, bottomFactor);
+
+                        gl_FragColor = vec4(color * strength, alpha);
+                    }
+                `,
+                transparent: true,
+                depthWrite: false
+            });
+            const atmosphere = new THREE.Mesh(new THREE.SphereGeometry(EARTH_RADIUS * 1.03, 96, 96), atmosphereMat);
+            scene.add(atmosphere);
+
+            /* Lights, boosted from the old 0.08 values — a PBR metal/clearcoat
+               material needs real intensity to read as anything but black */
+            scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+            const sun = new THREE.DirectionalLight(0xffd399, 2.6);
+            sun.position.set(-4, -3, 3);
             scene.add(sun);
-            const fillLight = new THREE.DirectionalLight(0xffffff, 0.08);
-            fillLight.position.set(-4, 3, -3);
-            scene.add(fillLight);
+            const fill = new THREE.DirectionalLight(0xc7d9f2, 1.0);
+            fill.position.set(0.5, -9, 0.5);
+            scene.add(fill);
+            const rim = new THREE.DirectionalLight(0xbfd9ff, 1.4);
+            rim.position.set(2, 6, 1.5);
+            scene.add(rim);
+            const underGlow = new THREE.PointLight(0xffb84d, 10.0, 12, 14);
+            underGlow.position.set(0, -6.2, 1.2);
+            scene.add(underGlow);
 
             /* Spin forever */
             let last = performance.now();
@@ -297,7 +498,7 @@
                 requestAnimationFrame(animate);
                 const dt = (now - last) / 1000;
                 last = now;
-                earth.rotation.y += ROTATION_SPEED * dt;
+                if (earth) earth.rotation.y += ROTATION_SPEED * dt;
                 renderer.render(scene, camera);
             }
             requestAnimationFrame(animate);
