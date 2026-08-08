@@ -3,9 +3,7 @@ const path = require('path');
 
 // Add your filenames to this array
 const images = [
-  'songforDavid.jpeg',
-
-
+  'shopgem.svg',
 ];
 
 /**

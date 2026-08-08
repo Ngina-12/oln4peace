@@ -90,7 +90,7 @@ def send_welcome_email(email: str, request=None):
         for wb in workbooks:
             if wb.pdf_file:
                 file_url = wb.pdf_file.url
-                if request and not (file_url.startswith('http://') or file_url.startswith('https://')):
+                if request and not file_url.startswith(('http://', 'https://')):
                     file_url = request.build_absolute_uri(file_url)
                 links_html += f'<li><a href="{file_url}" style="color:#5588ff; font-weight:bold;">Download {wb.title}</a></li>'
 
@@ -126,7 +126,7 @@ def send_welcome_email(email: str, request=None):
 
         resend.Emails.send(params)
         return True
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 -- external Resend API boundary; must not crash the signup flow
         print(f"❌ Failed to send email to {email}: {e}")
         return False
 
@@ -338,9 +338,6 @@ def custom_500(request):
     if request.accepts('application/json'):
         return JsonResponse({'error': 'Internal server error. Our team has been notified.'}, status=500)
     
-    # CRITICAL: We DO NOT use render_hybrid here. If the error was caused by 
-    # the user_agent parser or DB, render_hybrid will crash again. 
-    # Keep it simple and bulletproof.
     return render(request, '500.html', status=500)
 
 def custom_403(request, exception):

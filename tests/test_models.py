@@ -1,3 +1,4 @@
+from django.db.utils import IntegrityError
 from django.test import TestCase
 from django.utils.text import slugify
 from main.models import (
@@ -50,7 +51,7 @@ class ModelSanityTests(TestCase):
 
     def test_emailsignup_unique_email(self):
         EmailSignup.objects.create(email="test@example.com")
-        with self.assertRaises(Exception):  # IntegrityError or ValidationError
+        with self.assertRaises(IntegrityError):
             EmailSignup.objects.create(email="test@example.com")
 
     def test_audio_creation(self):

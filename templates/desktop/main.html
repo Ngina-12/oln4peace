@@ -1,7 +1,15 @@
 {% load static %}
 
+<!-- Browser Tab Favicon -->
+<link rel="icon" type="image/svg+xml" href="{% static 'desktop/images/favicon.svg' %}">
+
 <!-- Background Preload Link -->
 <link rel="preload" href="{% static 'desktop/images/mainbackground.svg' %}" as="image" type="image/svg+xml" fetchpriority="high">
+
+<!-- Prefetch/Preload Hints for Below-the-fold / Late-loading Assets -->
+<link rel="prefetch" href="{% static 'desktop/images/mainyoutube.svg' %}" as="image" type="image/svg+xml">
+<link rel="prefetch" href="{% static 'desktop/images/gemstack.svg' %}" as="image" type="image/svg+xml">
+<link rel="preload" href="{% static 'desktop/images/shopgem.svg' %}" as="image" type="image/svg+xml" fetchpriority="high">
 
 <style>
     /* Fullscreen viewport lock - prevents any scrolling */
@@ -24,10 +32,41 @@
         left: 50%;
         transform: translate(-50%, -50%);
         width: 100vw;
-        height: 56.25vw; /* Maintains strict 16:9 aspect ratio (9 / 16 = 56.25%) */
+        height: 57.85vw; /* Maintains strict 16:9 aspect ratio (9 / 16 = 56.25%) */
         max-height: 100vh;
-        max-width: 207.78vh; /* Maintains strict 16:9 aspect ratio (16 / 9 = 177.78%) */
+        max-width: 207.78vh; 
         overflow: hidden;
+        /* Stay hidden until every asset inside has finished loading, then fade in as one piece */
+        opacity: 0;
+        transition: opacity 0.35s ease;
+    }
+
+    .desktop-wrapper.assets-loaded {
+        opacity: 1;
+    }
+
+    /* Top-Left Favicon Back Button */
+    .favicon-back-section {
+        position: absolute;
+        top: 2%;
+        left: 4%;
+        z-index: 50;
+        width: 4%;
+        max-width: 60px;
+    }
+
+    .favicon-back-img {
+        width: 100%;
+        transform: scale(1.10);
+        height: auto;
+        display: block;
+        transition: transform 0.2s ease, filter 0.2s ease;
+        cursor: pointer;
+    }
+
+    .favicon-back-img:hover {
+        transform: scale(1.1);
+        filter: brightness(1.2);
     }
 
     /* Top Centered Page Header (oln4PEACE logo) */
@@ -82,16 +121,16 @@
         max-width: 800px;
         height: auto;
         margin-left: 31%;
-        margin-top: -1%
-        margin-bottom: -3%; /* Refactored from vw to % */
+        margin-top: -1%;
+        margin-bottom: 5%; 
     }
 
     .gems-flex-column {
         display: flex;
         flex-direction: column;
         align-items: flex-start;
-        gap: 0.10rem; /* Switched from vw to standard responsive rem */
-        position: relative; /* anchor for absolutely-positioned gem hotspots */
+        gap: 0.10rem; 
+        position: relative; 
         width: 70%;
     }
 
@@ -101,8 +140,9 @@
         width: 100%;
         height: 1%;
         transform: scale(0.43);
-        margin-top: -288px;
-        margin-left: 60px;
+        /* Converted pixels to vw for responsive scaling */
+        margin-top: -21.5vw; 
+        margin-left: 3.6vw; 
     }
 
     /* Invisible pill-shaped hotspots overlaid on each gem in the stack */
@@ -114,8 +154,6 @@
         border-radius: 999px;
         cursor: pointer;
         transition: box-shadow 0.2s ease;
-
-
     }
 
     .gem-hotspot:hover {
@@ -154,19 +192,21 @@
     /* Listen Now Text (Mid-Left area) */
     .listen-now-section {
         position: absolute;
-        top: 66%;
+        top: 63.5%;
         left: 12.1%;
         transform: translateY(-50%);
         z-index: 20;
-        width: 66%;
+        width: 64%;
         max-width: 320px;
     }
 
     .listen-now-img {
-        width: 95.5%;
+        width: 75.5%;
+        transform: scale(1.10); /* Fixed 'transfomr' typo */
         height: auto;
         display: block;
-        margin-top: -21.5px;
+        /* Converted pixels to vw for responsive scaling */
+        margin-top: -0.85vw; 
     }
 
     /* Center Shop Gem */
@@ -176,13 +216,13 @@
         left: 39.7%;
         transform: translate(-50%, -50%);
         z-index: 20;
-        width: 37%; /* Added strict container width for scaling */
+        width: 37%; 
         max-width: 186px;
         transform: scale(1.15);
     }
 
     .shop-gem-img {
-        width: 100%; /* Changed from vw to % */
+        width: 100%; 
         height: auto;
         cursor: pointer;
         transition: transform 0.2s ease, filter 0.2s ease;
@@ -206,7 +246,7 @@
     .youtube-frame-img {
         position: absolute;
         margin-top: 1%;
-        left: 12%; /* centers a 90%-width image inside the section */
+        left: 12%; 
         width: 68%;
         height: auto;
         display: block;
@@ -222,17 +262,16 @@
     .youtube-text-img {
         position: absolute;
         margin-top: 36.3%;
-        left: 6%; 
+        left: 10%; 
         width: 77%;
         height: auto;
         display: block;
         transform: scale(1.10);
     }
 
-
     .image-section-right {
         position: absolute;
-        top: 69.0%;
+        top: 73.0%;
         right: 17%;
         width: 54%;
         max-width: 340px;
@@ -243,7 +282,7 @@
     }
 
     .image-frame-img {
-        width: 85%;
+        width: 83%;
         transform: scale(1.13);
         height: auto;
         display: block;
@@ -254,19 +293,20 @@
         height: auto;
         display: block;
         transform: translateX(85%); 
-        margin-top: -59%; /* Changed from vw to % */
-        margin-left: 79%;
+        margin-top: -60%; 
+        margin-left: 94%;
     }
 
     /* Bottom Free Companion Workbook Text Banner */
     .bottom-text-section {
         position: absolute;
-        bottom: 1%;
-        left: 39.5%;
+        bottom: 3%;
+        left: 21.5%;
         transform: translateX(-50%);
         z-index: 20;
         text-align: center;
-        width: 74.5%;
+        width: 30.5%;
+        transform: scale(1.99);
         max-width: 710px;
     }
 
@@ -283,12 +323,12 @@
         bottom: -1%;
         right: 5.2%;
         z-index: 20;
-        width: 3.6%; /* Added strict container width */
+        width: 3.6%; 
         max-width: 75px;
     }
 
     .built-by-img {
-        width: 100%; /* Changed from vw to % */
+        width: 100%; 
         height: auto;
         display: block;
         transition: transform 0.2s ease;
@@ -299,8 +339,14 @@
     }
 </style>
 
-
 <div class="desktop-wrapper">
+    <!-- Top-Left Favicon Back Link -->
+    <div class="favicon-back-section">
+        <a href="javascript:history.back()" aria-label="Go Back">
+            <img src="{% static 'desktop/images/favicon.svg' %}" class="favicon-back-img" alt="Back" loading="eager">
+        </a>
+    </div>
+
     <!-- Top Centered Header -->
     <div class="top-header-section">
         <img src="{% static 'desktop/images/header.svg' %}" class="main-header-img" alt="oln4PEACE.org Header" loading="eager">
@@ -351,7 +397,6 @@
         <a href="https://youtu.be/cOVhV82Mg8w?si=I4je-T8y9qqscOqa" target="_blank" rel="noopener noreferrer">
             <img src="{% static 'desktop/images/mainyoutube.svg' %}" class="youtube-frame-img" alt="OLN YouTube" loading="eager">
             <img src="{% static 'desktop/images/youtubetext.svg' %}" class="youtube-text-img" alt="Youtube Text" loading="eager">
-
         </a>
     </div>
 
@@ -363,7 +408,6 @@
 
     <!-- Bottom Free Companion Workbook Banner -->
     <div class="bottom-text-section">
-        <a href="{% url 'companion_workbooks' %}">
             <img src="{% static 'desktop/images/freecompanionworkbookstext.svg' %}" class="bottom-text-img" alt="Free Companion Workbooks" loading="eager">
         </a>
     </div>
@@ -373,6 +417,30 @@
         <img src="{% static 'desktop/images/builtby.svg' %}" class="built-by-img" alt="Built By" loading="eager">
     </div>
 </div>
+
+<script>
+    // Reveal the page only once every image inside it has fully rendered,
+    // so elements stop popping in one-by-one in load order.
+    (function () {
+        var wrapper = document.querySelector('.desktop-wrapper');
+        var images = Array.prototype.slice.call(wrapper.querySelectorAll('img'));
+
+        function whenReady(img) {
+            return new Promise(function (resolve) {
+                if (img.complete && img.naturalWidth !== 0) {
+                    resolve();
+                } else {
+                    img.addEventListener('load', resolve, { once: true });
+                    img.addEventListener('error', resolve, { once: true });
+                }
+            });
+        }
+
+        Promise.all(images.map(whenReady)).then(function () {
+            wrapper.classList.add('assets-loaded');
+        });
+    })();
+</script>
 
 <script>
     // Anticipate navigation on hover

@@ -55,7 +55,7 @@ class Workbook(models.Model):
             )
             print(f"DEBUG: Signed URL generated: {url[:100]}...")  # Truncated for safety
             return url
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 -- external Cloudinary API boundary; must degrade to a fallback URL, not crash the page
             print(f"ERROR generating signed URL: {e}")
             return self.pdf_file.url  # fallback
             
@@ -75,7 +75,7 @@ class Workbook(models.Model):
             try:
                 if self.pdf_file.storage.exists(self.pdf_file.name):
                     return self.pdf_file.url
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 -- local storage boundary in dev-only fallback path; must not crash the page
                 print(f"DEBUG: Could not resolve local pdf_file, falling back to Cloudinary: {e}")
             return self.get_signed_url()
         else:
