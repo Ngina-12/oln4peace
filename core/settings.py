@@ -16,7 +16,7 @@ SECRET_KEY = os.environ.get(
     'SECRET_KEY', 'django-insecure-fallback-key-for-dev-only'
 )
 
-DEBUG = os.environ.get('DEBUG', 'False') == 'True'
+DEBUG = os.environ.get('DEBUG', 'False') == 'False'
 
 ALLOWED_HOSTS = ['oln4peace.org','www.oln4peace.org','oln4peace.onrender.com','localhost', '127.0.0.1']
 

@@ -663,6 +663,7 @@
     </div>
 
     <script>
+    (function() {
         pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
         let currentPdf = null;
@@ -923,6 +924,21 @@
             document.getElementById('continue-btn').style.display = 'none';
             document.body.style.overflow = 'auto';
         }
+
+        // Inline onclick="..." attributes in this template resolve against
+        // `window`, but functions declared inside this IIFE are private to
+        // it — so expose only the handful this page's markup actually calls.
+        // Reassigning these on every execution is safe (function properties
+        // on window just get overwritten), unlike the old top-level
+        // let/const declarations that collided across re-executions.
+        window.openReader = openReader;
+        window.closeReader = closeReader;
+        window.toggleSignupModal = toggleSignupModal;
+        window.handleOutsideClick = handleOutsideClick;
+        window.toggleTheme = toggleTheme;
+        window.continueFromLastPage = continueFromLastPage;
+        window.toggleSidebar = toggleSidebar;
+    })();
     </script>
 </body>
 </html>
