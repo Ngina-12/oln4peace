@@ -33,7 +33,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'main',  # your app
+    'main',
     'cloudinary',
     'cloudinary_storage',
     'django_user_agents',
@@ -106,7 +106,6 @@ USE_TZ = True
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = [BASE_DIR / 'static']
-#STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
@@ -130,12 +129,6 @@ cloudinary.config(
     api_secret=os.environ.get('CLOUDINARY_API_SECRET'),
 )
 
-# ------------------------------------------------------------------
-# RENDER PROXY CONFIGURATION
-# ------------------------------------------------------------------
-SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
-USE_X_FORWARDED_HOST = True
-USE_X_FORWARDED_PORT = True
 
 # ====================== CACHE CONFIGURATION ======================
 REDIS_URL = os.getenv('REDIS_URL')
@@ -164,8 +157,7 @@ RATELIMIT_CACHE = 'default'
 
 # ------------------------------------------------------------------
 # STORAGE CONFIGURATION
-# ------------------------------------------------------------------
-if not DEBUG:
+if DATABASE_URL:
     STORAGES = {
         'default': {
             'BACKEND': 'cloudinary_storage.storage.RawMediaCloudinaryStorage',
@@ -184,8 +176,8 @@ else:
             'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage',
         },
     }
-    MEDIA_URL = '/media/'
-    MEDIA_ROOT = BASE_DIR / 'media'
+    # Removed the redundant MEDIA_URL and MEDIA_ROOT lines .
+
 # SECURITY HARDENING & CSP CONFIGURATION
 # ==================================================================
 CSP_DEFAULT_SRC = ("'self'",)
@@ -197,21 +189,23 @@ CSP_IMG_SRC = ("'self'", 'data:', 'https://res.cloudinary.com')
 CSP_REPORT_ONLY = True
 
 if not DEBUG:
-    SECURE_SSL_REDIRECT = True
+    # Only enforce HTTPS redirects when deployed on Render or production hosts
+    if RENDER_EXTERNAL_HOSTNAME:
+        SECURE_SSL_REDIRECT = True
+
     SECURE_CONTENT_TYPE_NOSNIFF = True
     SECURE_HSTS_SECONDS = 31536000
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True
 
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    USE_X_FORWARDED_HOST = True
+    USE_X_FORWARDED_PORT = True
 # ====================== EMAIL CONFIGURATION ======================
 RESEND_API_KEY = os.environ.get('RESEND_API_KEY')
 
 # We're using Resend directly, so Django's email backend is just for fallback/logging
-if DEBUG:
-    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
-else:
-    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
-    
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
     
 # ====================== LOGGING CONFIGURATION ======================
 LOGGING = {

@@ -4,7 +4,6 @@ const CACHE_NAME = 'oln-unified-v2';
 const PORTAL_STATIC_ASSETS = [
     '/',
     '/static/mobile/images/portalbackground.avif', 
-    '/static/desktop/images/desktopportal.webp',         // Desktop portal static inclusion
     'https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js' 
 ];
 

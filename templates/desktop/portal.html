@@ -181,7 +181,7 @@
             filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
         }
 
-        /* Footer wordmark — now portalonelovenation.svg */
+        /* Footer wordmark — portalonelovenation.svg */
         #portal-footer {
             position: absolute;
             bottom: 9.5%;
@@ -243,19 +243,19 @@
 
     <img id="portal-bendy-img"
          src="{% static 'desktop/images/Bendy.svg' %}"
-         alt="all things"
+         alt="Bendy Character"
          width="180"
          draggable="false">
 
     <img id="portal-merangel-img"
          src="{% static 'desktop/images/rainbowsendmerangle.svg' %}"
-         alt="all things"
+         alt="Merangel Character"
          width="180"
          draggable="false">
 
     <img id="portal-fairylee-img"
          src="{% static 'mobile/images/fairylee.svg' %}"
-         alt="all things"
+         alt="Fairylee Character"
          width="180"
          draggable="false">
 
@@ -273,7 +273,8 @@
             document.body.style.opacity = "0";
             document.body.style.transform = "scale(0.92)";
             setTimeout(() => {
-                window.location.href = "/main";
+                /* FIXED: Evaluates URL dynamically via Django reverse routing */
+                window.location.href = "{% url 'main' %}";
             }, 1600);
         }
 
@@ -299,7 +300,8 @@
 
         function triggerSequentialPrefetch(activeWorker) {
             const orderedUrls = [
-                "/main/",
+                /* FIXED: Dynamic Django URL reverse matching */
+                "{% url 'main' %}",
                 "{% url 'backstory' %}",
                 "{% url 'books' %}",
                 "{% url 'music' %}",
@@ -316,7 +318,7 @@
                 "{% static 'desktop/images/mainbackground.svg' %}",
                 "{% static 'desktop/images/maintitle.svg' %}",
 
-                // Shared globe / banner / decorative assets (from the mobile template)
+                // Shared assets
                 "{% static 'mobile/images/globecover.jpg' %}",
                 "{% static 'mobile/images/globebanner.svg' %}",
                 "{% static 'mobile/images/portalin2.png' %}",
@@ -333,11 +335,7 @@
             });
         }
 
-        /* ---------- Three.js spinning globe ----------
-           Ported from the mobile portal template — reconstructs the
-           Blender "Earth_Gold_Ocean" node graph in JS. Reuses the
-           mobile globecover.jpg texture since no desktop-specific
-           version exists yet. */
+        /* ---------- Three.js spinning globe ---------- */
         function initGlobe() {
             const stage = document.getElementById('globe-stage');
             const canvas = document.getElementById('globe-canvas');

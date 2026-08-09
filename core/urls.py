@@ -5,7 +5,6 @@ from django.urls import include
 from django.conf import settings
 from django.conf.urls.static import static
 
-# 🛠️ FIXED: Added 'unsubscribe_page' to the imports below
 from main.views import (
     portal, main_page,
     radio_page, companion_workbooks_page, shop_page, community_page,
@@ -50,7 +49,6 @@ urlpatterns = [
     path('api/gallery-photos/<str:category>/', gallery_photos_by_category_json, name='gallery_photos_by_category_json'),
     path('sw.js', service_worker, name='service_worker'),
     
-    # 🛠️ FIXED: Added the secure routing path for the base64 encoded token strings
     path('unsubscribe/<str:uidb64>/', unsubscribe_page, name='unsubscribe'),
     
     # Test route for device detection
@@ -58,7 +56,6 @@ urlpatterns = [
 ]
 
 if settings.DEBUG:
-    urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
     
 # ====================== ERROR ROUTING ======================
