@@ -67,10 +67,11 @@
 
         /* Header & Footer SVG Styling */
         .page-header-svg {
-            width: 350%;
-            max-width: 9600px;
+            width: 100%;
+            transform: scale(1.70);
+            max-width: 700px;
             height: 35vh;
-            margin-top: -75px;
+            margin-top: -76px;
             margin-left: 30px;
             object-fit: fill;
             pointer-events: auto;
@@ -86,7 +87,8 @@
             pointer-events: auto;
             z-index: 10;
             margin-bottom: 10px;
-            transform: scale(1.15);
+            margin-left: -150px;
+            transform: scale(1.13);
             transition: transform 0.2s ease, filter 0.2s ease;
         }
 
@@ -98,8 +100,8 @@
         /* Bottom-Right Favicon Display */
         .footer-favicon {
             position: absolute;
-            bottom: 55px;
-            right: 35px;
+            bottom: 60px;
+            right: 145px;
             width: 65px;
             height: 65px;
             z-index: 20;
@@ -145,6 +147,35 @@
             filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.6));
         }
 
+        /* INDIVIDUAL BOOK COVER POSITION & SIZE HANDLERS */
+        .book-cover-wrap.book-1 {
+            top: 0%;
+            left: -3.5%;
+        }
+        .book-cover-wrap.book-1 .book-cover-btn {
+            width: 100%;
+            transform: scale(1.09);
+        }
+
+        .book-cover-wrap.book-2 {
+            top: 0;
+            left: 0;
+        }
+        .book-cover-wrap.book-2 .book-cover-btn {
+            width: 100%;
+            transform: scale(1.09);
+
+        }
+
+        .book-cover-wrap.book-3 {
+            top: 0;
+            left: 3.5%;
+        }
+        .book-cover-wrap.book-3 .book-cover-btn {
+            width: 100%;
+            transform: scale(1.09);
+        }
+
         .book-cover-btn:hover {
             transform: translateY(-10px) scale(1.04);
             filter: drop-shadow(0 15px 30px rgba(85, 136, 255, 0.5));
@@ -170,24 +201,24 @@
 
         /* CUSTOM POPUP POSITIONS */
         .popup-1 {
-            transform: translate(-50%, 40px);
+            transform: translate(-50%, 50px);
         }
         .book-cover-wrap:hover .popup-1 {
-            transform: translate(25%, 60px);
+            transform: translate(50%, 30px) scale(1.42);;
         }
 
         .popup-2 {
             transform: translate(-50%, 40px);
         }
         .book-cover-wrap:hover .popup-2 {
-            transform: translate(-120%, 70px);
+            transform: translate(-150%, 65px) scale(1.42);;
         }
 
         .popup-3 {
             transform: translate(-50%, 40px);
         }
         .book-cover-wrap:hover .popup-3 {
-            transform: translate(-120%, 60px);
+            transform: translate(-150%, 55px) scale(1.42);;
         }
 
         /* Sign Up Modal Layout */
@@ -569,7 +600,7 @@
         <div class="books-flex-container">
             {% with companion_workbooks|slice:":3" as books %}
                 <!-- Book 1: The Grand Remonstrance -->
-                <div class="book-cover-wrap">
+                <div class="book-cover-wrap book-1">
                     <img
                         src="{% static 'desktop/images/TheGrandRemonstrancepopup.svg' %}"
                         alt=""
@@ -594,7 +625,7 @@
                 </div>
 
                 <!-- Book 2: Were Out Out -->
-                <div class="book-cover-wrap">
+                <div class="book-cover-wrap book-2">
                     <img
                         src="{% static 'desktop/images/TheAbsoluteEndofEvilpopup.svg' %}"
                         alt=""
@@ -619,7 +650,7 @@
                 </div>
 
                 <!-- Book 3: The Absolute End of Evil -->
-                <div class="book-cover-wrap">
+                <div class="book-cover-wrap book-3">
                     <img
                         src="{% static 'desktop/images/WereOutOutpopup.svg' %}"
                         alt=""
@@ -655,7 +686,7 @@
 
         <!-- Favicon Icon positioned at Bottom Right next to Footer -->
         <img 
-            src="{% static 'mobile/images/favicon.svg' %}" 
+            src="{% static 'desktop/images/favicon.svg' %}" 
             alt="OLN Favicon" 
             class="footer-favicon"
             onclick="toggleSignupModal(true)"
