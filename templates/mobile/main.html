@@ -21,7 +21,10 @@
             width: 100%;
             background-color: #04010f;
             color: white;
-            overflow-x: hidden;
+        }
+
+        body {
+            overflow-x: clip;
         }
 
         /* Utility helper for screen-reader-only accessible labels */
@@ -49,8 +52,19 @@
         .canvas-bg-img {
             width: 100%;
             height: auto;
+            aspect-ratio: 800 / 1482;
             display: block;
             pointer-events: none;
+        }
+
+        /* Gem section background — locks section height to its real 1080x2800
+           ratio before the .avif downloads, so the touch-scrollable area is
+           correct from first paint instead of jumping after load. */
+        .gem-bg-img {
+            width: 100%;
+            height: auto;
+            aspect-ratio: 1080 / 2800;
+            display: block;
         }
 
         .canvas-overlay {
@@ -284,7 +298,7 @@
 
     <section class="canvas-section gem-section relative">
         <div class="flex flex-col w-full relative">
-            <img src="{% static 'mobile/images/Gembackground.avif' %}" class="w-full h-auto block" alt="Portals Section">
+            <img src="{% static 'mobile/images/Gembackground.avif' %}" class="gem-bg-img" alt="Portals Section">
             
             <div class="absolute top-[1%] w-full flex justify-center items-center z-30 pointer-events-none">
                 <img src="{% static 'mobile/images/Portalheader.svg' %}" class="w-[95%] max-w-sm h-auto" alt="Explore Portals Header">
@@ -518,10 +532,11 @@
                     musicControl.style.left   = `${initialLeft}px`;
                     musicControl.style.top    = `${initialTop}px`;
 
-                    document.addEventListener('mousemove', dragMove);
-                    document.addEventListener('mouseup',   dragEnd);
-                    document.addEventListener('touchmove', dragMove, { passive: false });
-                    document.addEventListener('touchend',  dragEnd);
+                    document.addEventListener('mousemove',   dragMove);
+                    document.addEventListener('mouseup',     dragEnd);
+                    document.addEventListener('touchmove',   dragMove, { passive: false });
+                    document.addEventListener('touchend',    dragEnd);
+                    document.addEventListener('touchcancel', dragEnd);
                 };
 
                 const dragMove = (e) => {
@@ -542,10 +557,11 @@
                 };
 
                 const dragEnd = () => {
-                    document.removeEventListener('mousemove', dragMove);
-                    document.removeEventListener('mouseup',   dragEnd);
-                    document.removeEventListener('touchmove', dragMove);
-                    document.removeEventListener('touchend',  dragEnd);
+                    document.removeEventListener('mousemove',   dragMove);
+                    document.removeEventListener('mouseup',     dragEnd);
+                    document.removeEventListener('touchmove',   dragMove);
+                    document.removeEventListener('touchend',    dragEnd);
+                    document.removeEventListener('touchcancel', dragEnd);
 
                     if (isDragging) {
                         const swallow = (evt) => {
@@ -573,18 +589,24 @@
             });
 
             registerServiceWorker();
+
+            // Restore scroll position. With aspect-ratio locking section height up
+            // front, layout is stable by DOMContentLoaded, so we no longer need to
+            // wait for window.onload (all images) to fire. The scrollY === 0 guard
+            // avoids clobbering a position the browser's own scroll restoration (or
+            // the user) has already set by the time this runs.
+            if (window.scrollY === 0) {
+                const savedScrollPos = sessionStorage.getItem('olnScrollPos');
+                if (savedScrollPos) {
+                    window.scrollTo(0, parseInt(savedScrollPos, 10));
+                    sessionStorage.removeItem('olnScrollPos');
+                }
+            }
         });
 
         window.addEventListener('pageshow', runAudioEngine);
 
         window.addEventListener('load', () => {
-            // Restore scroll position after background assets dictate page height
-            const savedScrollPos = sessionStorage.getItem('olnScrollPos');
-            if (savedScrollPos) {
-                window.scrollTo(0, parseInt(savedScrollPos, 10));
-                sessionStorage.removeItem('olnScrollPos');
-            }
-            
             setTimeout(startPreloading, 1000);
         });
     </script>
