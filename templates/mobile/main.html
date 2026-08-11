@@ -9,7 +9,6 @@
     <link rel="preload" href="{% static 'mobile/images/OLN HOMEPAGE.webp' %}" as="image">
     <link rel="prefetch" href="{% static 'mobile/images/Portalheader.svg' %}" as="image">
 
-
     <style>
         * {
             box-sizing: border-box;
@@ -58,6 +57,50 @@
             position: absolute;
             inset: 0;
             z-index: 1;
+            transition: opacity 700ms ease;
+        }
+        
+        .opacity-0 {
+            opacity: 0;
+        }
+
+        /* ====================== HERO OVERLAY ELEMENTS ====================== */
+        .hero-elements-wrapper {
+            position: absolute;
+            width: 100%;
+            top: 6%;
+            bottom: 49%;
+        }
+
+        .hero-top-image {
+            position: absolute;
+            top: -3%;
+            left: 50%;
+            transform: translateX(-50%);
+            height: 52%;
+            aspect-ratio: 1 / 1;
+            filter: drop-shadow(0 25px 25px rgba(0, 0, 0, 0.4));
+        }
+
+        .hero-bottom-youtube {
+            position: absolute;
+            bottom: 13%;
+            left: 50%;
+            transform: translateX(-50%) scale(0.75);
+            height: 52%;
+            aspect-ratio: 16 / 9;
+            z-index: 20;
+        }
+
+        .hero-img-content {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
         }
 
         /* ====================== FLEXBOX GEMS LAYOUT ====================== */
@@ -90,7 +133,7 @@
         }
 
         .gem-child.diamond-child {
-            width: 50%;
+            width: 110%;
             flex: 1.5 1 0; /* Gives extra room for the last diamond shaped gem */
         }
         
@@ -143,7 +186,6 @@
             aspect-ratio: auto; /* Diamond keeps its own shape, independent of the standard gem ratio */
             height: 100%;
             border-radius: 0;
-            clip-path: polygon(50% 0%, 100% 38%, 50% 100%, 0% 38%);
         }
 
         .gem-btn.diamond-shop:hover img {
@@ -177,8 +219,30 @@
             background: rgba(10, 5, 20, 0.85);
         }
 
+        .hidden { display: none !important; }
+        
         #music-mute:checked ~ .unmute-icon { display: none; }
         #music-mute:not(:checked) ~ .mute-icon { display: none; }
+        
+        /* Flex and spacing utilities for elements missing external CSS */
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .w-full { width: 100%; }
+        .h-full { height: 100%; }
+        .items-center { align-items: center; }
+        .justify-center { justify-content: center; }
+        .cursor-pointer { cursor: pointer; }
+        .absolute { position: absolute; }
+        .relative { position: relative; }
+        .block { display: block; }
+        .top-\[1\%\] { top: 1%; }
+        .z-30 { z-index: 30; }
+        .pointer-events-none { pointer-events: none; }
+        .w-\[95\%\] { width: 95%; }
+        .max-w-sm { max-width: 24rem; }
+        .h-auto { height: auto; }
+        .w-5 { width: 1.25rem; }
+        .h-5 { height: 1.25rem; }
     </style>
 </head>
 <body>
@@ -192,10 +256,10 @@
     <div id="music-control" class="hidden">
         <label for="music-mute" class="w-full h-full flex items-center justify-center cursor-pointer">
             <input type="checkbox" id="music-mute" class="sr-only" aria-label="Mute or unmute global background audio soundtracks">
-            <svg class="unmute-icon w-5 h-5 text-white/80 hover:text-white transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <svg class="unmute-icon w-5 h-5 transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="color: rgba(255,255,255,0.8);">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
             </svg>
-            <svg class="mute-icon w-5 h-5 text-yellow-400/90 transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <svg class="mute-icon w-5 h-5 transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="color: rgba(250,204,21,0.9);">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" opacity="0.35"></path>
                 <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l2 2m-2-2l-2-2"></path>
             </svg>
@@ -203,50 +267,21 @@
     </div>
 
    <section class="canvas-section">
-        <!-- 1. Added an onload event to reveal the overlay once height is established -->
         <img src="{% static 'mobile/images/OLN HOMEPAGE.webp' %}" class="canvas-bg-img" alt="Homepage Hero" onload="document.getElementById('hero-overlay').classList.remove('opacity-0')">
         
-        <!-- 2. Added an ID and set initial opacity to 0 with a transition -->
-        <div id="hero-overlay" class="canvas-overlay opacity-0 transition-opacity duration-700">
-            <div class="absolute w-full top-[6%] bottom-[49%]">
-                <div class="absolute top-[-3%] left-1/2 transform -translate-x-1/2 h-[52%] aspect-square drop-shadow-2xl">
-                    <img src="{% static 'images/image.webp' %}" class="absolute inset-0 w-full h-full object-contain" alt="Top Golden Frame Structure" loading="lazy">
-
-                    <div class="absolute inset-[18%] top[-3%] z-10 overflow-hidden rounded-[4px]">
-                        <!-- 3. Added loading="lazy" to ALL carousel images -->
-                        <img src="{% static 'mobile/images/1.webp' %}" loading="lazy" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-100 transition-opacity duration-1000 ease-in-out" alt="Slide 1">
-                        <img src="{% static 'mobile/images/2.webp' %}" loading="lazy" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 2">
-                        <img src="{% static 'mobile/images/5.webp' %}" loading="lazy" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 3">
-                        <img src="{% static 'mobile/images/6.webp' %}" loading="lazy" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 4">
-                        <img src="{% static 'mobile/images/7.webp' %}" loading="lazy" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 5">
-                        <img src="{% static 'mobile/images/8.webp' %}" loading="lazy" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 6">
-                        <img src="{% static 'mobile/images/9.webp' %}" loading="lazy" class="carousel-item absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000 ease-in-out" alt="Slide 7">
-                    </div>
+        <div id="hero-overlay" class="canvas-overlay opacity-0">
+            <div class="hero-elements-wrapper">
+                <div class="hero-top-image">
+                    <img src="{% static 'mobile/images/image.avif' %}" class="hero-img-content" alt="Top Golden Frame Structure" loading="lazy">
                 </div>
 
-                <div class="absolute bottom-[13%] left-1/2 transform -translate-x-1/2 h-[52%] aspect-video drop-shadow-2xl">
-                    <img src="{% static 'images/youtube.webp' %}" class="absolute inset-0 w-full h-full object-contain z-10" alt="Bottom Golden Frame" loading= "lazy">
-                    
-                    <div class="absolute inset-[12.5%] z-20 overflow-hidden bg-black rounded-md pointer-events-none">
-                        <!-- 4. Added loading="lazy" to the iframe -->
-                        <iframe 
-                            src="https://www.youtube.com/embed/DKffexpK348?autoplay=1&mute=1&end=15&controls=0&modestbranding=1&playsinline=1" 
-                            class="w-full h-full object-cover" 
-                            frameborder="0" 
-                            allow="autoplay; encrypted-media"
-                            loading="lazy">
-                        </iframe>
-                    </div>
-
-                    <a href="https://youtu.be/DKffexpK348" 
-                       target="_blank" 
-                       class="absolute inset-0 z-30 cursor-pointer"
-                       title="Watch on YouTube">
-                    </a>
+                <div class="hero-bottom-youtube">
+                    <img src="{% static 'mobile/images/youtube.avif' %}" class="hero-img-content" alt="Bottom Golden Frame" loading="lazy">
                 </div>
             </div>
         </div>
     </section>
+
     <section class="canvas-section gem-section relative">
         <div class="flex flex-col w-full relative">
             <img src="{% static 'mobile/images/Gembackground.avif' %}" class="w-full h-auto block" alt="Portals Section">
@@ -256,7 +291,6 @@
             </div>
 
             <div class="gems-parent-container">
-                <!-- Example Tweaks: Adjust --gem-top, --gem-left, etc. to physically move the gem around. Keep at 0px to leave standard. -->
                 <div class="gem-child" style="--gem-top: 0px; --gem-left: 0px;">
                     <a href="{% url 'backstory' %}" id="gem-backstory" class="gem-btn" title="OLN Backstory" aria-label="Navigate to OLN Backstory archives">
                         <img src="{% static 'mobile/images/backstorygem.svg' %}" loading="lazy" alt="Backstory Gem" style="--gem-scale: 1.10;">
@@ -538,27 +572,19 @@
                 });
             });
 
-// Carousel
-            const slides = document.querySelectorAll('.carousel-item');
-            let currentSlide = 0;
-            const displayTime = 3000; 
-
-            if (slides.length > 0) {
-                setInterval(() => {
-                    slides[currentSlide].classList.remove('opacity-100');
-                    slides[currentSlide].classList.add('opacity-0');
-                    
-                    currentSlide = (currentSlide + 1) % slides.length;
-                    slides[currentSlide].classList.remove('opacity-0');
-                    slides[currentSlide].classList.add('opacity-100');
-                }, displayTime);
-            }
             registerServiceWorker();
         });
 
         window.addEventListener('pageshow', runAudioEngine);
 
         window.addEventListener('load', () => {
+            // Restore scroll position after background assets dictate page height
+            const savedScrollPos = sessionStorage.getItem('olnScrollPos');
+            if (savedScrollPos) {
+                window.scrollTo(0, parseInt(savedScrollPos, 10));
+                sessionStorage.removeItem('olnScrollPos');
+            }
+            
             setTimeout(startPreloading, 1000);
         });
     </script>

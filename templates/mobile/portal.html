@@ -30,13 +30,13 @@
         /* Globe stage */
         #globe-stage {
             position: absolute;
-            top: 8%;
+            top: 10%;
             left: 50%;
-            transform: translateX(-50%);
+            transform: translateX(-50%) scale(1.25);
             width: 69vw;
             height: 69vw;
-            max-width: 330px;
-            max-height: 330px;
+            max-width: 360px;
+            max-height: 360px;
             z-index: -3;
             pointer-events: none;
         }
@@ -67,7 +67,7 @@
         /* Globe banner overlay */
         #globe-wrap {
             position: absolute;
-            top: 17%;
+            top: 25%;
             left: 50%;
             transform: scale(1.59);
             transform: translateX(-50%);
@@ -98,10 +98,6 @@
         #portal-in-2-btn:hover {
             transform: translateX(-50%) scale(1.08);
             filter: drop-shadow(0 0 15px rgba(74, 222, 128, 0.6));
-        }
-        #portal-in-2-btn:active {
-            transform: translateX(-50%) scale(0.94);
-            filter: drop-shadow(0 0 5px rgba(74, 222, 128, 0.4));
         }
 
         /* Replaced "all things" image styling */
@@ -173,7 +169,7 @@
 <body class="relative h-screen w-screen">
 
     <img id="background-image"
-         src="{% static 'mobile/images/portalbackground.avif' %}"
+         src="{% static 'mobile/images/portalbg.svg' %}"
          alt="Background Space Vista Matrix Image"
          width="1080" height="1920"
          fetchpriority="high"
@@ -190,7 +186,7 @@
          draggable="false">
 
     <img id="globe-wrap"
-         src="{% static 'mobile/images/globebanner.svg' %}"
+         src="{% static 'mobile/images/globebanner2.svg' %}"
          alt="OLN4PEACE emblem"
          width="630"
          draggable="false">
