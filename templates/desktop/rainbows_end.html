@@ -24,14 +24,14 @@
             position: relative;
         }
 
-
         /* Stage Canvas Wrapper */
         .stage {
             position: relative;
             width: 100%;
-            height:100dvh;
+            height: 100dvh;
             max-width: 1920px;
             margin-top: 0px;
+            transform-origin: top center;
         }
 
         /* ============================================================
@@ -52,28 +52,39 @@
            SPLIT CSS: INDIVIDUAL STAGE ELEMENTS
            ------------------------------------------------------------ */
         #rb-header {
-            --top: -1%;
-            --left: -6%;
-            --w: 70%;
+            --top: -6%;
+            --left: 6%;
+            --w: 55%;
             --x: 0px;
             --y: 0px;
             --z: 20;
-           --transform: scale(1.10);
+            --transform: scale(1.31);
         }
 
         #rb-bendy {
-            --top: 64%;
-            --left: 9%;
-            --w: 6.5%;
+            --top: 49.3%;
+            --left: 9.9%;
+            --w: 7%;
             --x: 0px;
             --y: 0px;
             --z: 20;
+            --transform: scale(1.11);
+        }
+
+        #rb-consciousness-text {
+            --top: 24.5%;
+            --left: 27.5%;
+            --w: 19%;
+            --x: 0px;
+            --y: 0px;
+            --z: 20;
+            --transform: scale(1.29);
         }
 
         #rb-middle-text {
-            --top: 60%;
-            --left: 25%;
-            --w: 30%;
+            --top: 43%;
+            --left: 15%;
+            --w: 51%;
             --x: 0px;
             --y: 0px;
             --z: 20;
@@ -81,56 +92,105 @@
 
         #rb-fairylee {
             --top: 16%;
-            --right: 21%;
-            --w: 13%;
+            --right: 25%;
+            --w: 8%;
             --x: 0px;
             --y: 0px;
             --z: 20;
+            --transform: scale(1.35);
         }
 
         #rb-telly-container {
-            --top: 57%;
-            --right: 19%;
-            --w: 21%;
+            --top: 48%;
+            --right: 17%;
+            --w: 10%;
             --x: 0px;
             --y: 0px;
             --z: 20;
+            --transform: scale(2.39);
         }
 
         #rb-telly-text {
-            --top: 82%;
-            --right: 20%;
-            --w: 19%;
+            --top: 69%;
+            --right: 9%;
+            --w: 24%;
             --x: 0px;
             --y: 0px;
             --z: 20;
+            --transform: scale(1.10);
         }
 
         #rb-turtle {
-            --bottom: -15%;
-            --left: 4%;
-            --w: 19%;
+            --top: 96%;
+            --left: 2%;
+            --w: 4.5%;
             --x: 0px;
             --y: 0px;
             --z: 10;
         }
 
         #rb-merangel {
-            --bottom: -11%;
-            --left: 4.5%;
-            --w: 10%;
+            --top: 71%;
+            --left: 3%;
+            --w: 9%;
             --x: 0px;
             --y: 0px;
             --z: 30;
+            --transform: scale(1.25);
         }
 
-        #rb-footer {
-            --bottom: -15%;
-            --left: 33%;
-            --w: 63%;
+        #rb-celtic-merangel {
+            --top: 87%;
+            --left: 13.5%;
+            --w: 8%;
+            --x: 0px;
+            --y: 0px;
+            --z: 25;
+            --transform: scale(1.11);
+        }
+
+        /* INDIVIDUAL FOOTER ELEMENT SETTINGS */
+        #rb-footer-text {
+            --top: 85%;
+            --left: 26.5%;
+            --w: 20%;
             --x: 0px;
             --y: 0px;
             --z: 20;
+            --transform: scale(1.31);
+        }
+
+        #rb-footer-dream {
+            --top: 86%;
+            --left: 50%;
+            --w: 10%;
+            --x: 0px;
+            --y: 0px;
+            --z: 20;
+            --transform: scale(1.48);
+
+        }
+
+        #rb-footer-bongo {
+            --top: 86%;
+            --left: 68%;
+            --w: 4%;
+            --x: 0px;
+            --y: 0px;
+            --z: 20;
+            --transform: scale(1.81);
+
+        }
+
+        #rb-footer-collage {
+            --top: 84%;
+            --left: 79%;
+            --w: 10%;
+            --x: 0px;
+            --y: 0px;
+            --z: 20;
+            --transform: scale(1.45);
+
         }
 
         /* Hover Animations */
@@ -144,13 +204,44 @@
             filter: drop-shadow(0 0 14px rgba(255, 224, 102, 0.65));
         }
 
-        .rb-hover-float:hover img {
+        .rb-hover-float:hover > img {
             animation: rb-wiggle 0.6s ease-in-out infinite;
         }
 
         @keyframes rb-wiggle {
             0%, 100% { transform: rotate(0deg); }
             50%      { transform: rotate(2deg); }
+        }
+
+        /* ============================================================
+           POPUP ELEMENTS CSS & TRANSITIONS
+           ============================================================ */
+        .rb-popup {
+            position: absolute;
+            bottom: 105%;
+            left: 50%;
+            transform: translateX(-50%) translateY(10px) scale(0.7);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275), visibility 0.35s ease;
+            z-index: 100;
+            width: 150%;
+            min-width: 120px;
+        }
+
+        .rb-popup img {
+            width: 100%;
+            height: auto;
+            display: block;
+            filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.3));
+        }
+
+        /* Trigger Popup on Hover */
+        .rb-hover-float:hover .rb-popup {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(0px) scale(1);
         }
 
         .rb-tv-link {
@@ -169,20 +260,32 @@
 
         /* Responsive Position Overrides */
         @media (max-width: 1024px) {
-            #rb-header      { --top: 3%;  --left: 5%;   --w: 62%; }
-            #rb-middle-text { --top: 30%; --left: 30%;  --w: 38%; }
-            #rb-bendy       { --top: 80%; --left: 6%;   --w: 12%; }
-            #rb-fairylee    { --top: 8%;  --right: 14%; --w: 18%; }
-            #rb-footer      { --left: 22%; --w: 76%; --bottom: 2%; }
+            #rb-header          { --top: 3%;  --left: 5%;   --w: 62%; }
+            #rb-middle-text     { --top: 30%; --left: 30%;  --w: 38%; }
+            #rb-bendy           { --top: 80%; --left: 6%;   --w: 12%; }
+            #rb-fairylee        { --top: 8%;  --right: 14%; --w: 18%; }
+            #rb-celtic-merangel { --top: 78%; --left: 15%;  --w: 10%; }
+
+            /* Responsive Footer Elements */
+            #rb-footer-text    { --top: auto; --bottom: 2%; --left: 22%; --w: 26%; }
+            #rb-footer-dream   { --top: auto; --bottom: 2%; --left: 49%; --w: 18%; }
+            #rb-footer-bongo   { --top: auto; --bottom: 2%; --left: 68%; --w: 8%;  }
+            #rb-footer-collage { --top: auto; --bottom: 2%; --left: 77%; --w: 15%; }
         }
 
         @media (max-width: 640px) {
-            .stage          { margin-top: -40px; margin-bottom: -80px; }
-            #rb-header      { --top: 3%;  --left: 3%;  --w: 90%; }
-            #rb-middle-text { --top: 24%; --left: 5%;  --w: 90%; }
-            #rb-bendy       { --top: 46%; --left: 2%;  --w: 16%; }
-            #rb-fairylee    { --top: 4%;  --right: 6%; --w: 24%; }
-            #rb-footer      { --left: 4%; --w: 92%; --bottom: 1%; flex-wrap: wrap; row-gap: 0.5rem; }
+            .stage              { margin-top: -40px; margin-bottom: -80px; }
+            #rb-header          { --top: 3%;  --left: 3%;  --w: 90%; }
+            #rb-middle-text     { --top: 24%; --left: 5%;  --w: 90%; }
+            #rb-bendy           { --top: 46%; --left: 2%;  --w: 16%; }
+            #rb-fairylee        { --top: 4%;  --right: 6%; --w: 24%; }
+            #rb-celtic-merangel { --top: 82%; --left: 18%; --w: 14%; }
+
+            /* Responsive Footer Elements Mobile */
+            #rb-footer-text    { --top: auto; --bottom: 1%; --left: 4%;  --w: 30%; }
+            #rb-footer-dream   { --top: auto; --bottom: 1%; --left: 36%; --w: 22%; }
+            #rb-footer-bongo   { --top: auto; --bottom: 1%; --left: 60%; --w: 10%; }
+            #rb-footer-collage { --top: auto; --bottom: 1%; --left: 72%; --w: 24%; }
         }
     </style>
 </head>
@@ -191,31 +294,50 @@
     <main class="stage">
         <!-- 1. Header: Rainbow's End Consciousness 4Kids -->
         <header id="rb-header" class="stage-element flex justify-center">
-            <img src="{% static 'desktop/images/rainbowsendheader.svg' %}" 
+            <img src="{% static 'desktop/images/RAINBOWSEND.svg' %}" 
                  alt="Rainbow's End Consciousness 4Kids" 
                  class="w-full h-auto drop-shadow-lg">
         </header>
 
-        <!-- 2. Character: Bendy -->
+        <!-- Consciousness Text Content -->
+        <div id="rb-consciousness-text" class="stage-element">
+            <img src="{% static 'desktop/images/rainbowsendconsciousness4kidstext.svg' %}" 
+                 alt="Welcome Text Content" 
+                 class="w-full h-auto">
+        </div>
+
+        <!-- 2. Character: Bendy (With Popup) -->
         <div id="rb-bendy" class="stage-element rb-hover-float">
             <img src="{% static 'desktop/images/Bendy.svg' %}" 
                  alt="Bendy" 
                  class="w-full h-auto">
+            <!-- Bendy Popup Element -->
+            <div class="rb-popup">
+                <img src="{% static 'desktop/images/bendypopup.svg' %}" 
+                     alt="Bendy Info Popup" 
+                     class="w-full h-auto">
+            </div>
         </div>
 
         <!-- 3. Welcome Middle Text Content -->
         <div id="rb-middle-text" class="stage-element">
-            <img src="{% static 'desktop/images/rainbowsendmiddletext.svg' %}" 
+            <img src="{% static 'desktop/images/rainbowsendwelcometext.svg' %}" 
                  alt="Welcome Text Content" 
                  class="w-full h-auto">
         </div>
 
         <!-- 4. TV Section -->
-        <!-- Fairy Lee -->
+        <!-- Fairy Lee (With Popup) -->
         <div id="rb-fairylee" class="stage-element rb-hover-float">
             <img src="{% static 'desktop/images/fairylee.svg' %}" 
                  alt="Fairy Lee" 
                  class="w-full h-auto">
+            <!-- Fairy Lee Popup Element -->
+            <div class="rb-popup">
+                <img src="{% static 'desktop/images/fairyleepopup.svg' %}" 
+                     alt="Fairy Lee Info Popup" 
+                     class="w-full h-auto">
+            </div>
         </div>
 
         <!-- Rainbow's Telly PNG -->
@@ -234,7 +356,6 @@
                  class="w-full h-auto">
         </div>
 
-        <!-- 5. Footer Area Elements -->
         <!-- Turtle & Dolphins SVG -->
         <div id="rb-turtle" class="stage-element">
             <img src="{% static 'desktop/images/rainbowsendturtle.svg' %}" 
@@ -242,40 +363,50 @@
                  class="w-full h-auto">
         </div>
 
-        <!-- Merangel SVG -->
+        <!-- Merangel SVG (With Popup) -->
         <div id="rb-merangel" class="stage-element rb-hover-float">
             <img src="{% static 'desktop/images/rainbowsendmerangle.svg' %}" 
                  alt="Merangel 108" 
                  class="w-full h-auto drop-shadow-md">
+            <!-- Merangel Popup Element -->
+            <div class="rb-popup">
+                <img src="{% static 'desktop/images/merangelpopup.svg' %}" 
+                     alt="Merangel Info Popup" 
+                     class="w-full h-auto">
+            </div>
         </div>
 
-        <!-- Footer Items Container -->
-        <footer id="rb-footer" class="stage-element flex items-end justify-between gap-3">
-            <div class="w-[20%]">
-                <img src="{% static 'desktop/images/rainbowsendfooterimage1.svg' %}" 
-                     alt="Dare to Dream" 
-                     class="w-full h-auto">
-            </div>
+        <!-- Celtic Merangel Cover Art -->
+        <div id="rb-celtic-merangel" class="stage-element rb-hover-float">
+            <img src="{% static 'desktop/images/rainbowsendcelticmerangel.svg' %}" 
+                 alt="Celtic Merangel - Rainbow's End" 
+                 class="w-full h-auto drop-shadow-md">
+        </div>
 
-            <div class="w-[26%]">
-                <img src="{% static 'desktop/images/rainbowsendfootertext.svg' %}" 
-                     alt="Mini Oceanic Adventure Text" 
-                     class="w-full h-auto">
-            </div>
+        <!-- 5. Footer Area Elements (Split into individual stage elements) -->
+        <div id="rb-footer-text" class="stage-element">
+            <img src="{% static 'desktop/images/rainbowsendfootertext.svg' %}" 
+                 alt="Mini Oceanic Adventure Text" 
+                 class="w-full h-auto">
+        </div>
 
-            <div class="w-[26%]">
-                <img src="{% static 'desktop/images/rainbowsendfooterimage2.svg' %}" 
-                     alt="Community Collage" 
-                     class="w-full h-auto">
-            </div>
+        <div id="rb-footer-dream" class="stage-element">
+            <img src="{% static 'desktop/images/rainbowsendfooterimage1.svg' %}" 
+                 alt="Dare to Dream" 
+                 class="w-full h-auto">
+        </div>
 
-            <div class="w-[14%]">
-                <img src="{% static 'desktop/images/rainbowsendfooterimage3.svg' %}" 
-                     alt="Bongo Manu Tribe Poster" 
-                     class="w-full h-auto">
-            </div>
-        </footer>
+        <div id="rb-footer-bongo" class="stage-element">
+            <img src="{% static 'desktop/images/rainbowsendfooterimage3.svg' %}" 
+                 alt="Bongo Manu Tribe Poster" 
+                 class="w-full h-auto">
+        </div>
+
+        <div id="rb-footer-collage" class="stage-element">
+            <img src="{% static 'desktop/images/rainbowsendfooterimage2.svg' %}" 
+                 alt="Community Collage" 
+                 class="w-full h-auto">
+        </div>
     </main>
-
 </body>
 </html>

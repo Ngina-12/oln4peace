@@ -6,10 +6,9 @@ import cloudinary.uploader
 import dj_database_url
 from dotenv import load_dotenv
 
-load_dotenv()  
-
-# Build paths inside the project like this: BASE_DIR / 'subdir'.
+# 1. Define BASE_DIR first, then load .env
 BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / '.env')
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.environ.get(
@@ -84,7 +83,6 @@ if DATABASE_URL:
         'default': dj_database_url.parse(DATABASE_URL)
     }
 else:
-    # Safe local fallback so your app always boots up on your machine
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
@@ -129,7 +127,6 @@ cloudinary.config(
     api_secret=os.environ.get('CLOUDINARY_API_SECRET'),
 )
 
-
 # ====================== CACHE CONFIGURATION ======================
 REDIS_URL = os.getenv('REDIS_URL')
 
@@ -156,8 +153,10 @@ else:
 RATELIMIT_CACHE = 'default'
 
 # ------------------------------------------------------------------
-# STORAGE CONFIGURATION
+# STORAGE CONFIGURATION (Single Consolidated Block)
+# ------------------------------------------------------------------
 if DATABASE_URL:
+    # Production storage (Cloudinary + WhiteNoise compression)
     STORAGES = {
         'default': {
             'BACKEND': 'cloudinary_storage.storage.RawMediaCloudinaryStorage',
@@ -167,16 +166,15 @@ if DATABASE_URL:
         },
     }
 else:
-    # Development: Use local storage
+    # Local Development storage (Local files, no WhiteNoise compression lag)
     STORAGES = {
         'default': {
             'BACKEND': 'django.core.files.storage.FileSystemStorage',
         },
         'staticfiles': {
-            'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage',
+            'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage',
         },
     }
-    # Removed the redundant MEDIA_URL and MEDIA_ROOT lines .
 
 # SECURITY HARDENING & CSP CONFIGURATION
 # ==================================================================
@@ -189,7 +187,6 @@ CSP_IMG_SRC = ("'self'", 'data:', 'https://res.cloudinary.com')
 CSP_REPORT_ONLY = True
 
 if not DEBUG:
-    # Only enforce HTTPS redirects when deployed on Render or production hosts
     if RENDER_EXTERNAL_HOSTNAME:
         SECURE_SSL_REDIRECT = True
 
@@ -201,10 +198,9 @@ if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
     USE_X_FORWARDED_HOST = True
     USE_X_FORWARDED_PORT = True
+
 # ====================== EMAIL CONFIGURATION ======================
 RESEND_API_KEY = os.environ.get('RESEND_API_KEY')
-
-# We're using Resend directly, so Django's email backend is just for fallback/logging
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
     
 # ====================== LOGGING CONFIGURATION ======================
@@ -235,7 +231,7 @@ LOGGING = {
         },
         'django.request': {
             'handlers': ['console'],
-            'level': 'ERROR',  # Captures 500 errors
+            'level': 'ERROR',
             'propagate': False,
         },
     },

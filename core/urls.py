@@ -1,19 +1,38 @@
-from django.contrib import admin
-from django.urls import path
-from django.views.generic.base import RedirectView
-from django.urls import include
 from django.conf import settings
 from django.conf.urls.static import static
+from django.contrib import admin
+from django.urls import include, path
+from django.views.generic.base import RedirectView
 
 from main.views import (
-    portal, main_page,
-    radio_page, companion_workbooks_page, shop_page, community_page,
-    backstory_page, response_to_windrush_page, books_page, music_page,
-    film_archives_page, photo_gallery_page, merangel_art_page, rainbows_end_page,
+    backstory_page,
+    books_page,
+    community_page,
+    companion_workbooks_page,
+    device_test,
+    egypt_photos_page,
+    film_archives_page,
+    gallery_photos_by_category_json,
+    health_check,
+    kenya_photos_page,
+    main_page,
+    maintenance_page,
+    merangel_art_page,
+    music_page,
+    photo_gallery_page,
+    portal,
+    radio_page,
+    rainbows_end_page,
+    response_to_windrush_page,
+    response_to_windrush_poem_detail,
     response_to_windrush_youtubepoems_page,
-    device_test,uk_photos_page, egypt_photos_page, kenya_photos_page,
-    unsubscribe_page, windrush_index_view, windrush_viewer_view, health_check,
-    signed_pdf_url,gallery_photos_by_category_json, maintenance_page, service_worker,
+    service_worker,
+    shop_page,
+    signed_pdf_url,
+    uk_photos_page,
+    unsubscribe_page,
+    windrush_index_view,
+    windrush_viewer_view,
 )
 
 urlpatterns = [
@@ -29,6 +48,8 @@ urlpatterns = [
 
     path('backstory/', backstory_page, name='backstory'),
     path('response-to-windrush/', response_to_windrush_page, name='response-to-windrush'),
+    path('response-to-windrush-poems/', response_to_windrush_poem_detail, name='response-to-windrush-poems'),
+    path('response-to-windrush-poems/<slug:poem_slug>/', response_to_windrush_poem_detail, name='response-to-windrush-poem-detail'),
     path('response-to-windrush-index/', windrush_index_view, name='response-to-windrush-index'),
     path('windrush-poems/<slug:slug>/', windrush_viewer_view, name='windrush_viewer'),
     
@@ -59,7 +80,6 @@ if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
     
 # ====================== ERROR ROUTING ======================
-# Django looks for these specific variable names
 handler404 = 'main.views.custom_404'
 handler500 = 'main.views.custom_500'
 handler403 = 'main.views.custom_403'

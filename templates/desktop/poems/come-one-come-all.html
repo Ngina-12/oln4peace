@@ -1,0 +1,128 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Come One, Come All • Response to Windrush</title>
+
+    <style>
+        @font-face {
+            font-family: 'Great Vibes';
+            src: url('{% static "fonts/GreatVibes-Regular.ttf" %}') format('truetype');
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            background: url('{% static "desktop/images/bookbackground.png" %}') center/cover no-repeat fixed;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Great Vibes', cursive;
+        }
+
+        .back-link {
+            position: absolute;
+            top: 25px;
+            left: 35px;
+            color: #f5e8c7;
+            font-size: 1.2rem;
+            text-decoration: none;
+            z-index: 20;
+        }
+
+        .book-container {
+            position: relative;
+            width: 85vw;
+            max-width: 1100px;
+            height: 75vh;
+            max-height: 680px;
+            background: url('{% static "desktop/images/openbookbg.png" %}') center/contain no-repeat;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 50px 70px;
+            box-sizing: border-box;
+        }
+
+        .book-page {
+            width: 44%;
+            height: 85%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            overflow-y: auto;
+            padding: 10px 20px;
+            box-sizing: border-box;
+        }
+
+        .poem-title {
+            font-size: 2.2rem;
+            color: #8B0000;
+            margin-bottom: 15px;
+            font-weight: normal;
+        }
+
+        .poem-body {
+            font-family: 'Great Vibes', cursive;
+            font-size: 1.25rem;
+            line-height: 1.6;
+            color: #2b1200;
+        }
+
+        .poem-body p {
+            margin: 0 0 15px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <a href="{% url 'response-to-windrush' %}" class="back-link">← Back to Index</a>
+
+    <div class="book-container">
+        <!-- Left Page -->
+        <div class="book-page">
+            <h1 class="poem-title">Come one, Come all</h1>
+            <div class="poem-body">
+                <p>Come One, Come All<br>
+                If you're feeling the call<br>
+                we're gonna have a ball<br>
+                at the One Love Planet Nation</p>
+                
+                <p>You feel our happy vibration<br>
+                You at the One Love Nation<br>
+                You hear the happy vibration<br>
+                at the One Love Nation</p>
+
+                <p>You see the love we're making<br>
+                There will be no mistake making<br>
+                & we ain't, Jah faking</p>
+            </div>
+        </div>
+
+        <!-- Right Page -->
+        <div class="book-page">
+            <h1 class="poem-title">Win, Lose or Draw</h1>
+            <div class="poem-body">
+                <p>Win, Lose as Draw<br>
+                We all know the score<br>
+                When you know what it's for<br>
+                Then when you're hearing a draw<br>
+                You're neither winner nor loser</p>
+
+                <p>See me Mr Accuser<br>
+                Just 'cos ya think me user<br>
+                Trust me I am no abuser<br>
+                of the gifts we're given<br>
+                And I am never forgetting</p>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

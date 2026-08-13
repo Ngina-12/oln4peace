@@ -5,7 +5,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Response to Windrush • One Love Nation</title>
-    
 
     <style>
         @font-face {
@@ -18,10 +17,8 @@
             padding: 0;
             width: 100vw;
             height: 100vh;
-            /* Responsive background adjusting to desktop viewport */
             background: url('{% static "desktop/images/responsebackground.svg" %}') no-repeat center center fixed;
             background-size: cover;
-            /* Pinned content to prevent overspill */
             overflow: hidden; 
             font-family: 'Great Vibes', cursive;
             color: #f5e8c7;
@@ -37,7 +34,6 @@
             z-index: 20;
         }
 
-        /* Responsive flex box to hold the cover and index */
         .main-content {
             display: flex;
             flex-direction: row;
@@ -50,7 +46,6 @@
             z-index: 10;
         }
 
-        /* Left column for Header and Cover */
         .left-column {
             display: flex;
             flex-direction: column;
@@ -65,7 +60,7 @@
             width: 80%;
             height: auto;
             max-width: 420px;
-           margin-bottom: -50px;
+            margin-bottom: -50px;
         }
 
         .cover-img {
@@ -76,7 +71,6 @@
             border-radius: 5px;
         }
 
-        /* Right column for the list of poems */
         .right-column {
             display: flex;
             flex-direction: column;
@@ -92,7 +86,7 @@
             margin: 0;
             display: flex;
             flex-direction: column;
-            gap: 1.8vh; /* Viewport-based gap to dynamically prevent overspill */
+            gap: 1.8vh;
         }
 
         .poem-list li {
@@ -112,83 +106,74 @@
         }
         
         .poem-index-img {
-            height: 7vh; /* Responsive height keeping items contained in desktop view */
+            height: 7vh;
             width: auto;
             max-height: 60px; 
-        }
-
         }
     </style>
 </head>
 <body>
 
-    <a href="/main/" class="back-link">← Back to Homepage</a>
+    <a href="{% url 'main' %}" class="back-link">← Back to Homepage</a>
 
-    <!-- Responsive Flex Container -->
     <div class="main-content">
         
-        <!-- Left Column -->
         <div class="left-column">
-            <!-- Header -->
             <img src="{% static 'desktop/images/responsetowindrushheader.svg' %}" alt="Response to Windrush" class="header-img">
-            <!-- Cover -->
             <img src="{% static 'desktop/images/responsecover.svg' %}" alt="Book Cover" class="cover-img">
         </div>
 
-        <!-- Right Column -->
         <div class="right-column">
             <ul class="poem-list">
                 <li>
-                    <a href="/response-to-windrush-poems/" class="poem-link">
+                    <a href="{% url 'response-to-windrush-poem-detail' 'response-to-windrush' %}" class="poem-link">
                         <img src="{% static 'desktop/images/responsetowindrushindex.svg' %}" alt="i. Response to Windrush" class="poem-index-img">
                     </a>
                 </li>
                 <li>
-                    <a href="/response-to-windrush-poems/" class="poem-link">
+                    <a href="{% url 'response-to-windrush-poem-detail' 'come-one-come-all' %}" class="poem-link">
                         <img src="{% static 'desktop/images/comeonecomeallindex.svg' %}" alt="ii. Come One, Come All" class="poem-index-img">
                     </a>
                 </li>
                 <li>
-                    <a href="/response-to-windrush-poems/" class="poem-link">
+                    <a href="{% url 'response-to-windrush-poem-detail' 'win-lose-or-draw' %}" class="poem-link">
                         <img src="{% static 'desktop/images/winloseordrawindex.svg' %}" alt="iii. Win, Lose or Draw" class="poem-index-img">
                     </a>
                 </li>
                 <li>
-                    <a href="/response-to-windrush-poems/" class="poem-link">
+                    <a href="{% url 'response-to-windrush-poem-detail' 'one-love-nation' %}" class="poem-link">
                         <img src="{% static 'desktop/images/onelovenationindex.svg' %}" alt="iv. One Love Nation" class="poem-index-img">
                     </a>
                 </li>
                 <li>
-                    <a href="/response-to-windrush-poems/" class="poem-link">
+                    <a href="{% url 'response-to-windrush-poem-detail' 'evolution-loves-solution' %}" class="poem-link">
                         <img src="{% static 'desktop/images/evolutionlovessolutionindex.svg' %}" alt="v. Evolution: Love's Solution" class="poem-index-img">
                     </a>
                 </li>
                 <li>
-                    <a href="/response-to-windrush-poems/" class="poem-link">
-                        <img src="{% static 'desktop/images/messengersfromjahindex.svg' %}" alt="vii. The New Earth Season" class="poem-index-img">
+                    <a href="{% url 'response-to-windrush-poem-detail' 'messengers-from-jah' %}" class="poem-link">
+                        <img src="{% static 'desktop/images/messengersfromjahindex.svg' %}" alt="vi. Messengers from Jah" class="poem-index-img">
                     </a>
                 </li>
                 <li>
-                    <a href="/response-to-windrush-poems/" class="poem-link">
-                        <img src="{% static 'desktop/images/thenewearthseasonindex.svg' %}" alt="viii. Overseeing the Return of the Windrush Children" class="poem-index-img">
+                    <a href="{% url 'response-to-windrush-poem-detail' 'the-new-earth-season' %}" class="poem-link">
+                        <img src="{% static 'desktop/images/thenewearthseasonindex.svg' %}" alt="vii. The New Earth Season" class="poem-index-img">
                     </a>
                 </li>
                 <li>
-                    <a href="/response-to-windrush-poems/" class="poem-link">
-                        <img src="{% static 'desktop/images/overseeingthereturnofindex.svg' %}" alt="ix. Entroducing: HRH Lady Hindsight" class="poem-index-img">
+                    <a href="{% url 'response-to-windrush-poem-detail' 'overseeing-the-return' %}" class="poem-link">
+                        <img src="{% static 'desktop/images/overseeingthereturnofindex.svg' %}" alt="viii. Overseeing the Return of the Windrush Children" class="poem-index-img">
                     </a>
                 </li>
                 <li>
-                    <a href="/response-to-windrush-poems/" class="poem-link">
+                    <a href="{% url 'response-to-windrush-poem-detail' 'entroducing-hrh-lady-hindsight' %}" class="poem-link">
                         <img src="{% static 'desktop/images/entroducinghrhindex.svg' %}" alt="ix. Entroducing: HRH Lady Hindsight" class="poem-index-img">
                     </a>
                 </li>
-
             </ul>
         </div>
 
     </div>
-
 
 </body>
 </html>

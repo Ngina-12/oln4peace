@@ -1,7 +1,7 @@
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.staticfiles import finders
-from django.http import HttpResponse, JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
@@ -223,6 +223,14 @@ def backstory_page(request):
 def response_to_windrush_page(request):
     return render_hybrid(request, 'response_to_windrush.html')
 
+@ratelimit(key=get_client_ip, rate='50/m', block=True)
+def response_to_windrush_poem_detail(request, poem_slug='response-to-windrush'):
+    template_name = f'poems/{poem_slug}.html'
+    try:
+        return render_hybrid(request, template_name)
+    except Exception:
+        raise Http404("Poem page not found")
+
 @ratelimit(key=get_client_ip, rate='70/m', block=True)
 def books_page(request):
     return render_hybrid(request, 'books.html', {'books': Book.objects.all()})
@@ -323,7 +331,7 @@ def signed_pdf_url(request, workbook_id):
 
 def health_check(request):
     return HttpResponse("OK", status=200)
-    
+
 # ====================== ERROR HANDLERS ======================
 
 def custom_404(request, exception):
@@ -331,17 +339,24 @@ def custom_404(request, exception):
     if request.path.startswith('/api/') or request.headers.get('x-requested-with') == 'XMLHttpRequest':
         return JsonResponse({'error': 'Resource not found'}, status=404)
     
-    return render_hybrid(request, '404.html')
+    response = render_hybrid(request, '404.html')
+    response.status_code = 404
+    return response
 
 def custom_500(request):
     """Handles Internal Server Errors (Crashes)"""
     if request.accepts('application/json'):
         return JsonResponse({'error': 'Internal server error. Our team has been notified.'}, status=500)
     
-    return render(request, '500.html', status=500)
+    response = render(request, '500.html')
+    response.status_code = 500
+    return response
 
 def custom_403(request, exception):
     """Handles Permission Denied / CSRF failures"""
     if request.path.startswith('/api/') or request.headers.get('x-requested-with') == 'XMLHttpRequest':
         return JsonResponse({'error': 'Permission denied or session expired'}, status=403)
-    return render_hybrid(request, '403.html')
+        
+    response = render_hybrid(request, '403.html')
+    response.status_code = 403
+    return response

@@ -2,31 +2,232 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mystical Shop • OLN4PEACE</title>
-    <link rel="stylesheet" href="{% static 'css/output.css' %}">
-    <style>
-        body { background: url('{% static "mobile/images/Newbackground.jpeg" %}') center/cover fixed; }
-        .cosmic-card { background: rgba(255,255,255,0.08); backdrop-filter: blur(12px); }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OLN Shop • OLN4PEACE</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    background-color: #05030c;
+    width: 100%;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Vertical container tailored for mobile aspect ratio */
+  .viewport-section {
+    position: relative;
+    width: 100%;
+    min-height: 1450px;
+    box-sizing: border-box;
+    background-image: url("{% static 'desktop/images/filmbackground.svg' %}");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    overflow: hidden;
+  }
+
+  /* Shared base for absolutely-placed elements */
+  .stage-el {
+    position: absolute;
+    display: block;
+  }
+  .stage-el img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  /* ---- Header Navigation ---- */
+  .el-back {
+    left: 4%;
+    top: 1.5%;
+    width: 16%;
+    height: 4.5%;
+    z-index: 30;
+    cursor: pointer;
+    filter: drop-shadow(0 0 10px rgba(255,200,60,0.55));
+    transition: transform .25s ease, filter .25s ease;
+  }
+  .el-back:hover {
+    transform: scale(1.08) rotate(-3deg);
+    filter: drop-shadow(0 0 18px rgba(255,200,60,0.85));
+  }
+
+  .el-header {
+    left: 24%;
+    top: 1.2%;
+    width: 68%;
+    height: 5%;
+    z-index: 20;
+    filter: drop-shadow(0 0 14px rgba(255,196,0,0.45));
+    animation: headerGlow 3.2s ease-in-out infinite;
+  }
+  @keyframes headerGlow {
+    0%, 100% { filter: drop-shadow(0 0 10px rgba(255,196,0,0.35)); }
+    50% { filter: drop-shadow(0 0 22px rgba(255,196,0,0.75)); }
+  }
+
+  /* ---- Featured Book Section ---- */
+  .el-bigbook {
+    left: 15%;
+    top: 7.5%;
+    width: 70%;
+    height: 23%;
+    z-index: 15;
+    filter: drop-shadow(0 10px 30px rgba(0,0,0,0.6)) drop-shadow(0 0 20px rgba(120,80,255,0.25));
+    transition: transform .35s ease;
+  }
+  .el-bigbook:hover { transform: translateY(-4px) scale(1.02); }
+
+  .el-bigprice {
+    left: 33%;
+    top: 31%;
+    width: 34%;
+    height: 4%;
+    z-index: 25;
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    padding: 0;
+    filter: drop-shadow(0 0 10px rgba(255,196,0,0.5));
+    transition: transform .2s ease, filter .2s ease;
+  }
+  .el-bigprice:hover {
+    transform: scale(1.08);
+    filter: drop-shadow(0 0 16px rgba(255,196,0,0.85));
+  }
+
+  /* ---- Mini Books Row ---- */
+  .el-mini {
+    top: 37.5%;
+    width: 28%;
+    height: 12.5%;
+    z-index: 15;
+    transition: transform .3s ease;
+  }
+  .el-mini:hover { transform: translateY(-4px); }
+  .el-mini1 { left: 4%; filter: drop-shadow(0 8px 20px rgba(0,0,0,0.55)) drop-shadow(0 0 14px rgba(255,45,220,0.35)); }
+  .el-mini2 { left: 36%; filter: drop-shadow(0 8px 20px rgba(0,0,0,0.55)) drop-shadow(0 0 14px rgba(60,140,255,0.35)); }
+  .el-mini3 { left: 68%; filter: drop-shadow(0 8px 20px rgba(0,0,0,0.55)) drop-shadow(0 0 14px rgba(60,220,120,0.35)); }
+
+  /* ---- Mini Prices Row ---- */
+  .el-miniprice {
+    top: 50.5%;
+    width: 24%;
+    height: 3.5%;
+    z-index: 25;
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    padding: 0;
+    transition: transform .2s ease, filter .2s ease;
+  }
+  .el-miniprice:hover { transform: scale(1.08); }
+  .el-price1 { left: 6%; filter: drop-shadow(0 0 10px rgba(255,45,220,0.55)); }
+  .el-price2 { left: 38%; filter: drop-shadow(0 0 10px rgba(70,200,110,0.55)); }
+  .el-price3 { left: 70%; filter: drop-shadow(0 0 10px rgba(255,210,0,0.55)); }
+  .el-price1:hover { filter: drop-shadow(0 0 18px rgba(255,45,220,0.9)); }
+  .el-price2:hover { filter: drop-shadow(0 0 18px rgba(70,200,110,0.9)); }
+  .el-price3:hover { filter: drop-shadow(0 0 18px rgba(255,210,0,0.9)); }
+
+  /* ---- Custom Merchandise Section ---- */
+  .el-customtext {
+    left: 10%;
+    top: 56%;
+    width: 80%;
+    height: 7.5%;
+    z-index: 20;
+    filter: drop-shadow(0 0 12px rgba(255,196,0,0.4));
+    animation: headerGlow 3.6s ease-in-out infinite;
+  }
+
+  .el-shirt {
+    left: 20%;
+    top: 64.5%;
+    width: 60%;
+    height: 18%;
+    z-index: 18;
+    filter: drop-shadow(0 10px 24px rgba(0,0,0,0.55)) drop-shadow(0 0 22px rgba(120,90,255,0.35));
+    transition: transform .35s ease;
+  }
+  .el-shirt:hover { transform: rotate(2deg) scale(1.03); }
+
+  /* ---- Footer Crest ---- */
+  .el-lionhearts {
+    left: 12.5%;
+    top: 84.5%;
+    width: 75%;
+    height: 11%;
+    z-index: 20;
+    filter: drop-shadow(0 0 10px rgba(255,255,255,0.25));
+    transition: transform .3s ease;
+  }
+  .el-lionhearts:hover { transform: scale(1.05); }
+</style>
 </head>
-<body class="min-h-screen text-white">
-    <div class="max-w-5xl mx-auto px-6 py-16">
-        <a href="/main/" class="text-emerald-400 hover:text-emerald-300 text-lg">← Back to Sanctuary</a>
-        <h1 class="text-5xl font-black text-rose-400 text-center my-12">Mystical Shop</h1>
-        <div class="grid md:grid-cols-3 gap-8">
-            {% for p in products %}
-            <div class="cosmic-card rounded-3xl p-10 text-center">
-                {% if p.image %}<img src="{{ p.image.url }}" class="mx-auto rounded-2xl mb-6">{% endif %}
-                <h3 class="text-3xl font-medium">{{ p.name }}</h3>
-                <p class="text-4xl font-bold text-emerald-400 mt-6">KSh {{ p.price }}</p>
-                <button onclick="alert('Added to cart ✨ — Stripe ready when you activate it')" class="mt-10 w-full py-5 bg-gradient-to-r from-rose-500 to-orange-400 text-black font-bold rounded-2xl">Add to Cart 💎</button>
-            </div>
-            {% empty %}
-            <p class="col-span-3 text-yellow-300 text-center text-2xl py-12">Shop empty — add products in Admin</p>
-            {% endfor %}
-        </div>
+<body>
+  <section class="viewport-section">
+
+    <!-- Back button -->
+    <a href="/main/" class="stage-el el-back" aria-label="Back to Sanctuary">
+      <img src="{% static 'desktop/images/favicon.svg' %}" alt="OLN4PEACE — Back">
+    </a>
+
+    <!-- OLN SHOP header -->
+    <div class="stage-el el-header">
+      <img src="{% static 'desktop/images/shopsheader.svg' %}" alt="OLN Shop">
     </div>
+
+    <!-- Featured book: The Deep Shift Trilogy -->
+    <div class="stage-el el-bigbook">
+      <img src="{% static 'desktop/images/booksdeepshifttrilogy.svg' %}" alt="The Adventures of One Love Nation — The Deep Shift Trilogy">
+    </div>
+    <button class="stage-el el-bigprice" onclick="alert('Added to cart ✨ — Stripe ready when you activate it')" aria-label="Buy The Deep Shift Trilogy for $7.77">
+      <img src="{% static 'desktop/images/shopdeepshiftprice.svg' %}" alt="Buy now $7.77">
+    </button>
+
+    <!-- Mini book 1: The Grand Remonstrance -->
+    <div class="stage-el el-mini el-mini1">
+      <img src="{% static 'desktop/images/grandremonstrancebooks.svg' %}" alt="Book One — The Grand Remonstrance">
+    </div>
+    <button class="stage-el el-miniprice el-price1" onclick="alert('Added to cart ✨ — Stripe ready when you activate it')" aria-label="Buy The Grand Remonstrance for $3.33">
+      <img src="{% static 'desktop/images/shopgrandremonstranceprice.svg' %}" alt="Buy now $3.33">
+    </button>
+
+    <!-- Mini book 2: We're Out Out -->
+    <div class="stage-el el-mini el-mini2">
+      <img src="{% static 'desktop/images/wereouutoutbooks.svg' %}" alt="Book Two — We're Out Out">
+    </div>
+    <button class="stage-el el-miniprice el-price2" onclick="alert('Added to cart ✨ — Stripe ready when you activate it')" aria-label="Buy We're Out Out for $3.33">
+      <img src="{% static 'desktop/images/shopswereoutoutprice.svg' %}" alt="Buy now $3.33">
+    </button>
+
+    <!-- Mini book 3: The Absolute End of Evil -->
+    <div class="stage-el el-mini el-mini3">
+      <img src="{% static 'desktop/images/absoluteendofevilbooks.svg' %}" alt="The Absolute End of Evil">
+    </div>
+    <button class="stage-el el-miniprice el-price3" onclick="alert('Added to cart ✨ — Stripe ready when you activate it')" aria-label="Buy The Absolute End of Evil for $3.33">
+      <img src="{% static 'desktop/images/shopsendofevilprice.svg' %}" alt="Buy now $3.33">
+    </button>
+
+    <!-- Custom merchandise coming soon -->
+    <div class="stage-el el-customtext">
+      <img src="{% static 'desktop/images/shopcustommerch.svg' %}" alt="Custom Merchandise — Coming Soon">
+    </div>
+
+    <!-- Shirt mockup -->
+    <div class="stage-el el-shirt">
+      <img src="{% static 'desktop/images/shopshirt.svg' %}" alt="OLN merchandise T-shirt">
+    </div>
+
+    <!-- Lion hearts crest footer -->
+    <div class="stage-el el-lionhearts">
+      <img src="{% static 'desktop/images/lion&hearts.svg' %}" alt="One Love Nation crest">
+    </div>
+
+  </section>
 </body>
 </html>

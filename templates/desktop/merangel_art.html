@@ -12,9 +12,8 @@
     
     <style>
         body { 
-            background:url('{% static "desktop/images/merangelbackground.svg" %}') top center no-repeat;
-            background-size: 100% auto;
-            height: 100dvh;
+            background: url('{% static "desktop/images/merangelbackground.svg" %}') center / cover no-repeat fixed;
+            min-height: 100dvh;
             width: 100%;
             margin: 0;
         }
@@ -22,7 +21,7 @@
         #art-assets-canvas {
             position: relative;
             width: 100%;
-            min-height: 2800px;
+            min-height: 1530px;
             overflow: hidden;
         }
 
@@ -69,28 +68,28 @@
            SPLIT CSS: HEADER SECTION COMPONENTS
            ------------------------------------------------------------ */
         #Merangel108-btn { 
-            --top: 45px; 
+            --top: 30px; 
             --left: 43%; 
             --w: 520px; 
             --x: 0px; 
             --y: 0px; 
             --z: 5; 
-            --transform: scale(1.35);
+            --transform: scale(1.50);
 
         }
 
         #kalyani-overlay { 
-            --top: 70px; 
-            --left:82.6%; 
+            --top: 37px; 
+            --left:84.1%; 
             --w: 145px; 
             --x: 0px; 
             --y: 0px; 
             --z: 10; 
-            --transform: scale(1.20);
+            --transform: scale(1.29);
         }
 
         #merangel-header-text { 
-            --top: 205px; 
+            --top: 190px; 
             --left: 33%; 
             --w: 100%; 
             --x: 0px; 
@@ -103,8 +102,8 @@
            SPLIT CSS: INTRO TEXT COMPONENT
            ------------------------------------------------------------ */
         #intro-text { 
-            --top: 450px; 
-            --left: -4.2%; 
+            --top: 385px; 
+            --left: -2.2%; 
             --w: 41%; 
             --x: 0px; 
             --y: 0px; 
@@ -114,36 +113,36 @@
         /* ------------------------------------------------------------
            SPLIT CSS: INDIVIDUAL ART PIECES (CANVAS POSITIONED)
            ------------------------------------------------------------ */
-        #art-0        { --top: 65px;   --left: 7%;   --w: 29%;  --x: -68px; --y: -43px; --z: 1; --transform: scale(1.05); }  /* perfect harmony */
-        #art-1        { --top: 585px;  --left: 78.4%;  --w: 19%;  --x: 0px;   --y: 0px;   --z: 1;--transform: scale(1.15);  }  /* divinemagic2set */
-        #art-2        { --top: 255px;  --left: 72%;  --w: 31.7%;  --x: 0px;   --y: 0px;   --z: 1; }  /* flehing4dreams */
-        #art-3        { --top: 300px;  --left: 29%;  --w: 20%;  --x: 0px;   --y: 0px;   --z: 1; }  /* klee of life */
-        #art-4        { --top: 491px;  --left: 28.5%;  --w: 20%;  --x: 0px;   --y: 0px;   --z: 1; }  /* g'day mate */
-        #art-5        { --top: 503px;  --left: 44.4%;  --w: 19%;  --x: 0px;   --y: 0px;   --z: 1; }  /* granddad */
-        #art-6        { --top: 310px;  --left: 44%;  --w: 21%;  --x: 0px;   --y: 0px;   --z: 1; }  /* eve */
-        #art-7        { --top: 305px;  --left: 59%;  --w: 19%;  --x: 0px;   --y: 0px;   --z: 1; }  /* the swimmer */
-        #art-8        { --top: 515px;  --left: 59.5%;  --w: 19%;  --x: 0px;   --y: 0px;   --z: 1; }  /* perennial coefficient */
-        #art-9        { --top: 890px; --left: 5%;   --w: 18%;  --x: 0px;   --y: 0px;   --z: 1; }  /* kggsss */
-        #art-10       { --top: 615px;  --left: 2.1%;   --w: 23%;  --x: 0px;   --y: -200px;--z: 1; transform: scale(1.64); }  /* divine grace */
+        #art-0        { --top: 55px;   --left: 8%;   --w: 29%;  --x: -68px; --y: -43px; --z: 1; --transform: scale(1.09); }  /* perfect harmony */
+        #art-1        { --top: 575px;  --left: 78.4%;  --w: 19%;  --x: 0px;   --y: 0px;   --z: 1;--transform: scale(1.15);  }  /* divinemagic2set */
+        #art-2        { --top: 249px;  --left: 73%;  --w: 30.7%;  --x: 0px;   --y: 0px;   --z: 1; }  /* flehing4dreams */
+        #art-3        { --top: 267px;  --left: 30.5%;  --w: 20%;  --x: 0px;   --y: 0px;   --z: 1; }  /* klee of life */
+        #art-4        { --top: 461px;  --left: 30.5%;  --w: 20%;  --x: 0px;   --y: 0px;   --z: 1; }  /* g'day mate */
+        #art-5        { --top: 460px;  --left: 45.8%;  --w: 19%;  --x: 0px;   --y: 0px;   --z: 1; }  /* granddad */
+        #art-6        { --top: 275px;  --left: 45%;  --w: 21%;  --x: 0px;   --y: 0px;   --z: 1; }  /* eve */
+        #art-7        { --top: 278px;  --left: 60%;  --w: 19%;  --x: 0px;   --y: 0px;   --z: 1; }  /* the swimmer */
+        #art-8        { --top: 470px;  --left: 60%;  --w: 20%;  --x: 0px;   --y: 0px;   --z: 1; }  /* perennial coefficient */
+        #art-9        { --top: 855px; --left: 9%;   --w: 16%;  --x: 0px;   --y: 0px;   --z: 1; }  /* kggsss */
+        #art-10       { --top: 570px;  --left: 5.4%;   --w: 23%;  --x: 0px;   --y: -200px;--z: 1; transform: scale(1.75); }  /* divine grace */
         #art-11       { --top: 0px;    --left: 0px;  --w: 100%; --x: 0px;   --y: 0px;   --z: 1; }  /* unused / reserved */
         #art-12       { --top: 0px;    --left: 0px;  --w: 100%; --x: 0px;   --y: 0px;   --z: 1; }  /* unused / reserved */
         #art-13       { --top: 0px;    --left: 0px;  --w: 100%; --x: 0px;   --y: 0px;   --z: 1; }  /* unused / reserved */
         #art-14       { --top: 0px;    --left: 0px;  --w: 100%; --x: 0px;   --y: 0px;   --z: 1; }  /* unused / reserved */
-        #art-15       { --top: 920px; --left: 39.3%;  --w: 13%;  --x: 0px;   --y: 0px;   --z: 1; }  /* mdmaa */
-        #art-16       { --top: 960px;  --left: 30%;  --w: 32%;  --x: 0px;   --y: -250px;--z: 1; }  /* the mother painting */
-        #art-17       { --top: 940px; --left: 67%;  --w: 9%;  --x: 0px;   --y: 0px;   --z: 1; }  /* zoom ins */
-        #art-18       { --top: 700px;  --left: 63%;  --w: 15%;  --x: 0px;   --y: 0px;   --z: 1; }  /* street corner general */
-        #art-19       { --top: 962px; --left: 83.7%;  --w: 12%;  --x: 0px;   --y: 0px;   --z: 1; }  /* oln music release */
-        #art-20       { --top: 700px;  --left: 78.3%;  --w: 22%;  --x: 0px;   --y: -100px;--z: 1; transform: scale(1.10); }  /* new earth season mix */
-        #art-21       { --top: 1330px; --left: 37%;  --w: 14%;  --x: 0px;   --y: 0px;   --z: 1; }  /* kaleidoscopic fractals */
-        #art-22       { --top: 1020px; --left: 30.4%;  --w: 26%;  --x: 0px;   --y: 0px;   --z: 1;  transfrom: scale(1.10); }  /* mother of the most high */
-        #art-23       { --top: 1350px; --left: 5%;   --w: 18%;  --x: 0px;   --y: 0px;   --z: 1; }  /* prayer 4 peace wall */
-        #art-24       { --top: 1055px; --left: 3.9%;   --w: 20%;  --x: 0px;   --y: 0px;   --z: 1;  transform: scale(1.50); }  /* loka samasta */
-        #art-25       { --top: 1379px; --left: 62%;  --w: 13%;  --x: 0px;   --y: 0px;   --z: 1; }  /* androglyph codex */
-        #art-26       { --top: 1018px; --left: 56.8%;  --w: 25.5%;  --x: 0px;   --y: 0px;   --z: 1;  transfrom: scale(1.60) }  /* cosmic totem */
-        #art-27       { --top: 1285px; --left: 83%;  --w: 12%;  --x: 0px;   --y: 0px;   --z: 1; }  /* miscellaneous */
-        #art-28       { --top: 1100px; --left: 80%;  --w: 18%;  --x: 0px;   --y: 0px;   --z: 1; }  /* unnamed */
-        #art-29       { --top: 1360px; --left: 80%;  --w: 18%;  --x: 0px;   --y: 0px;   --z: 1;  transform: scale(1.10); }  /* zealous */
+        #art-15       { --top: 970px; --left: 41.9%;  --w: 11%;  --x: 0px;   --y: 0px;   --z: 1; }  /* mdmaa */
+        #art-16       { --top: 1000px;  --left: 33%;  --w: 30%;  --x: 0px;   --y: -250px;--z: 1; --transform: scale(1.15);}  /* the mother painting */
+        #art-17       { --top: 1000px; --left: 67%;  --w: 9%;  --x: 0px;   --y: 0px;   --z: 1; }  /* zoom ins */
+        #art-18       { --top: 750px;  --left: 63%;  --w: 15%;  --x: 0px;   --y: 0px;   --z: 1; }  /* street corner general */
+        #art-19       { --top: 1002px; --left: 81.7%;  --w: 12%;  --x: 0px;   --y: 0px;   --z: 1; }  /* oln music release */
+        #art-20       { --top: 740px;  --left: 76.3%;  --w: 22%;  --x: 0px;   --y: -100px;--z: 1; transform: scale(1.10); }  /* new earth season mix */
+        #art-21       { --top: 1420px; --left: 37.5%;  --w: 15%;  --x: 0px;   --y: 0px;   --z: 1; }  /* kaleidoscopic fractals */
+        #art-22       { --top: 1065px; --left: 31.9%;  --w: 26%;  --x: 0px;   --y: 0px;   --z: 1; --transform: scale(1.19); }  /* mother of the most high */
+        #art-23       { --top: 1400px; --left: 7.8%;   --w: 18%;  --x: 0px;   --y: 0px;   --z: 1; }  /* prayer 4 peace wall */
+        #art-24       { --top: 1050px; --left: 7.2%;   --w: 20%;  --x: 0px;   --y: 0px;   --z: 1;  transform: scale(1.69); }  /* loka samasta */
+        #art-25       { --top: 1460px; --left: 62%;  --w: 13%;  --x: 0px;   --y: 0px;   --z: 1; }  /* androglyph codex */
+        #art-26       { --top: 1068px; --left: 56.8%;  --w: 25.5%;  --x: 0px;   --y: 0px;   --z: 1; --transform: scale(1.19); }  /* cosmic totem */
+        #art-27       { --top: 1355px; --left: 83%;  --w: 12%;  --x: 0px;   --y: 0px;   --z: 1; }  /* miscellaneous */
+        #art-28       { --top: 1120px; --left: 79.1%;  --w: 18%;  --x: 0px;   --y: 0px;   --z: 1; --transform: scale(1.25);}  /* unnamed */
+        #art-29       { --top: 1430px; --left: 80%;  --w: 18%;  --x: 0px;   --y: 0px;   --z: 1; --transform: scale(0.70);  }  /* zealous */
 
         /* Popup Modal Setup */
         .merangel-popup {
@@ -509,6 +508,34 @@
         }
 
         loadArtStackSequentially();
+
+        // Size #art-assets-canvas to the actual bottom-most positioned element
+        // instead of a fixed pixel value, so there's no leftover
+        // scrollable space below where the content (and background) ends.
+        function fitCanvasToContent() {
+            const canvas = document.getElementById('art-assets-canvas');
+            if (!canvas) return;
+            let maxBottom = 0;
+            canvas.querySelectorAll('.art-piece, .positioned-asset, #Merangel108-btn, #kalyani-overlay').forEach(function (el) {
+                const bottom = el.offsetTop + el.offsetHeight;
+                if (bottom > maxBottom) maxBottom = bottom;
+            });
+            if (maxBottom > 0) {
+                canvas.style.minHeight = (maxBottom + 40) + 'px';
+            }
+        }
+
+        // Run once images have had a chance to load (so offsetHeight is real),
+        // and again on resize since the layout uses fixed-px top offsets.
+        window.addEventListener('load', fitCanvasToContent);
+        let fitResizeTimer = null;
+        window.addEventListener('resize', function () {
+            clearTimeout(fitResizeTimer);
+            fitResizeTimer = setTimeout(fitCanvasToContent, 150);
+        });
+        // Also run shortly after the sequential loader starts, in case
+        // 'load' already fired before this script executed.
+        setTimeout(fitCanvasToContent, 500);
 
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape') {
