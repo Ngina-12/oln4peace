@@ -1,11 +1,13 @@
 import time
 from django.core.exceptions import ValidationError
+from django.core.cache import cache
 from django.db import models
 from django.conf import settings
 from django.utils.timezone import now
 from django.utils.text import slugify 
 from cloudinary_storage.storage import VideoMediaCloudinaryStorage, MediaCloudinaryStorage
 from cloudinary.utils import cloudinary_url  # Import added for signed URLs
+import cloudinary.api
 import re
 
 class Audio(models.Model):
@@ -39,25 +41,47 @@ class Workbook(models.Model):
     def get_signed_url(self):
         """
         Generates a temporary, signed URL for the PDF file.
+
+        Cloudinary blocks unsigned delivery of raw PDF/ZIP files by default,
+        so this must always produce a *signed* URL. Signing requires the
+        asset's real version (a Unix timestamp assigned at upload) — if we
+        don't pass one, the SDK silently inserts a fake "v1" placeholder,
+        which 404s because no asset actually exists at that version.
         """
         if not self.pdf_file:
             return None
-        
+
         try:
             public_id = self.pdf_file.name
-            print(f"DEBUG: Generating signed URL for: {public_id}")  
-            
+
+            # The real version rarely changes (only on re-upload), so cache
+            # it briefly instead of hitting Cloudinary's Admin API on every
+            # page load / reader open.
+            cache_key = f"cloudinary_version:{public_id}"
+            real_version = cache.get(cache_key)
+            if real_version is None:
+                resource_info = cloudinary.api.resource(public_id, resource_type="raw")
+                real_version = resource_info["version"]
+                cache.set(cache_key, real_version, timeout=3600)  # 1 hour
+
+            print(f"DEBUG: Generating signed URL for: {public_id} (version {real_version})")
+
             url, _options = cloudinary_url(
                 public_id,
                 resource_type="raw",
                 sign_url=True,
+                version=real_version,
                 expires_at=int(time.time()) + 7200,
             )
             print(f"DEBUG: Signed URL generated: {url[:100]}...")  # Truncated for safety
             return url
-        except Exception as e:  # noqa: BLE001 -- external Cloudinary API boundary; must degrade to a fallback URL, not crash the page
+        except Exception as e:  # noqa: BLE001 -- external Cloudinary API boundary; must degrade gracefully, not crash the page
             print(f"ERROR generating signed URL: {e}")
-            return self.pdf_file.url  # fallback
+            # Do NOT fall back to self.pdf_file.url here — that's the same
+            # unsigned URL Cloudinary already blocks, so it would just fail
+            # again silently. Returning None lets the reader show an honest
+            # "PDF unavailable" message instead of a broken link.
+            return None
             
     def clean_filename(instance, filename):
     # Remove problematic chars
@@ -79,8 +103,11 @@ class Workbook(models.Model):
                 print(f"DEBUG: Could not resolve local pdf_file, falling back to Cloudinary: {e}")
             return self.get_signed_url()
         else:
-            # Production: use Cloudinary
-            return self.pdf_file.url
+            # Production: Cloudinary blocks unsigned/direct delivery of raw
+            # PDF and ZIP files by default (anti-abuse policy on their end),
+            # so an unsigned self.pdf_file.url 404s even when the file is
+            # genuinely present. Always use a signed URL here.
+            return self.get_signed_url()
         
     def save(self, *args, **kwargs):
         if not self.slug:
