@@ -228,7 +228,7 @@ def response_to_windrush_poem_detail(request, poem_slug='response-to-windrush'):
     template_name = f'poems/{poem_slug}.html'
     try:
         return render_hybrid(request, template_name)
-    except Exception:
+    except TemplateDoesNotExist:
         raise Http404("Poem page not found")
 
 @ratelimit(key=get_client_ip, rate='70/m', block=True)
