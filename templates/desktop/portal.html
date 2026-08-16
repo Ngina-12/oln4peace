@@ -7,7 +7,7 @@
     <title>OLN4PEACE • Portal</title>
 
     <!-- 1. Background Image Preload (Highest Priority) -->
-    <link rel="preload" href="{% static 'desktop/images/portalbg.svg' %}" as="image" fetchpriority="high">
+    <link rel="preload" href="{% static 'desktop/images/portalbg.webp' %}" as="image" fetchpriority="high">
 
     <!-- 2. Secondary Asset Preloads -->
     <link rel="preload" href="{% static 'desktop/images/globebanner.svg' %}" as="image">
@@ -199,7 +199,7 @@
 <body class="relative h-screen w-screen">
 
     <img id="background-image"
-         src="{% static 'desktop/images/portalbg.svg' %}"
+         src="{% static 'desktop/images/portalbg.webp' %}"
          alt="Background Space Vista Matrix Image"
          width="1920" height="1080"
          fetchpriority="high"

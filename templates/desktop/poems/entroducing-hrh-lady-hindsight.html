@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Come One, Come All • Response to Windrush</title>
+    <title>Overseeing the Return</title>
 
     <style>
         @font-face {
@@ -18,15 +18,16 @@
             width: 100vw;
             height: 100vh;
             background: url('{% static "desktop/images/bookbackground.png" %}') center/cover no-repeat fixed;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
             font-family: 'Great Vibes', cursive;
+            overflow-x: hidden;
+            overflow-y: scroll;
+            /* Enable vertical scroll snapping */
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
         }
 
         .back-link {
-            position: absolute;
+            position: fixed;
             top: 25px;
             left: 35px;
             color: #f5e8c7;
@@ -35,94 +36,132 @@
             z-index: 20;
         }
 
+        /* Each canvas section acts as a distinct snap target with padding and a border frame */
+        .canvas-section {
+            width: 100vw;
+            height: 100vh;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            /* Snap alignment */
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+            /* Padding and distinct border frame */
+            padding: 60px 40px;
+            box-sizing: border-box;
+            border: 4px solid rgba(139, 69, 19, 0.25);
+            background: rgba(0, 0, 0, 0.15); /* Subtle dark overlay to distinguish separate canvases */
+        }
+
         .book-container {
             position: relative;
             width: 85vw;
             max-width: 1100px;
             height: 75vh;
-            max-height: 680px;
-           margin-top: 80px;
-           margin-left: 100px;
+            max-height: 550px;
             background: url('{% static "desktop/images/poembook.svg" %}') center/contain no-repeat;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            transform: scale(1.25);
+            transform: scale(1.30);
             padding: 50px 290px;
             box-sizing: border-box;
         }
 
+        /* Shared canvas for absolute placement */
         .book-page {
+            position: relative;
             width: 44%;
             height: 85%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            overflow-y: auto;
-            padding: 10px 20px;
+            overflow: visible;
             box-sizing: border-box;
         }
 
-        .poem-title {
-            font-size: 2.2rem;
-            color: #8B0000;
-            margin-bottom: 15px;
-            font-weight: normal;
+        .poem-header,
+        .poem-text {
+            position: absolute;
         }
 
-        .poem-body {
-            font-family: 'Great Vibes', cursive;
-            font-size: 1.25rem;
-            line-height: 1.6;
-            color: #2b1200;
+        .poem-header img,
+        .poem-text {
+            display: block;
+            width: auto;
+            height: auto;
+            max-width: none;
         }
 
-        .poem-body p {
-            margin: 0 0 15px 0;
+        /* =========================================
+           CANVAS 1 STYLES
+           ========================================= */
+        .c1-left-header {
+            top: -11%;
+            left: 85%;
+            transform: translate(-50%, 0) scale(1.20);
         }
+        .c1-left-header img {
+            max-height: 50px;
+        }
+        .c1-left-text-1 {
+            top: 15%;
+            left: 80%;
+            transform: translate(-50%, 0) scale(1.30);
+            max-height: 250px;
+        }
+        .c1-right-text-1 {
+            top: 3%;
+            left: 70%;
+            transform: translate(-50%, 0) scale(1.30);
+            max-height: 290px;
+        }
+
+        /* =========================================
+           CANVAS 2 STYLES 
+           ========================================= */
+        .c2-left-text-1 {
+            top: 8%;
+            left: 80%;
+            transform: translate(-50%, 0) scale(1.55);
+            max-height: 250px;
+        }
+        .c2-right-text-1 {
+            top: 8%;
+            left: 70%;
+            transform: translate(-50%, 0) scale(1.58);
+            max-height: 250px;
+        }
+
+        /* =========================================
     </style>
 </head>
 <body>
 
     <a href="{% url 'response-to-windrush' %}" class="back-link">← Back to Index</a>
 
-    <div class="book-container">
-        <!-- Left Page -->
-        <div class="book-page">
-            <h1 class="poem-title">Come one, Come all</h1>
-            <div class="poem-body">
-                <p>Come One, Come All<br>
-                If you're feeling the call<br>
-                we're gonna have a ball<br>
-                at the One Love Planet Nation</p>
-                
-                <p>You feel our happy vibration<br>
-                You at the One Love Nation<br>
-                You hear the happy vibration<br>
-                at the One Love Nation</p>
-
-                <p>You see the love we're making<br>
-                There will be no mistake making<br>
-                & we ain't, Jah faking</p>
+    <!-- CANVAS 1: Includes Header on Left Page -->
+    <div class="canvas-section" id="canvas-1">
+        <div class="book-container">
+            <div class="book-page">
+                <div class="poem-header c1-left-header">
+                    <img src="{% static 'desktop/images/entroducingtitle.svg' %}" alt="Overseeing the Return">
+                </div>
+                <img class="poem-text c1-left-text-1" src="{% static 'desktop/images/entroducingtitlec1left.svg' %}" alt="Poem text">
+            </div>
+            <div class="book-page">
+                <img class="poem-text c1-right-text-1" src="{% static 'desktop/images/entroducingtitlec1right.svg' %}" alt="Poem text">
             </div>
         </div>
+    </div>
 
-        <!-- Right Page -->
-        <div class="book-page">
-            <h1 class="poem-title">Win, Lose or Draw</h1>
-            <div class="poem-body">
-                <p>Win, Lose as Draw<br>
-                We all know the score<br>
-                When you know what it's for<br>
-                Then when you're hearing a draw<br>
-                You're neither winner nor loser</p>
-
-                <p>See me Mr Accuser<br>
-                Just 'cos ya think me user<br>
-                Trust me I am no abuser<br>
-                of the gifts we're given<br>
-                And I am never forgetting</p>
+    <!-- CANVAS 2: Text Elements Only -->
+    <div class="canvas-section" id="canvas-2">
+        <div class="book-container">
+            <div class="book-page">
+                <img class="poem-text c2-left-text-1" src="{% static 'desktop/images/entroducingtitlec2left.svg' %}" alt="Poem text">
+            </div>
+            <div class="book-page">
+                <img class="poem-text c2-right-text-1" src="{% static 'desktop/images/entroducingtitlec2right.svg' %}" alt="Poem text">
             </div>
         </div>
     </div>
