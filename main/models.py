@@ -1,4 +1,5 @@
 import time
+import math
 from django.core.exceptions import ValidationError
 from django.core.cache import cache
 from django.db import models
@@ -9,6 +10,29 @@ from cloudinary_storage.storage import VideoMediaCloudinaryStorage, MediaCloudin
 from cloudinary.utils import cloudinary_url  # Import added for signed URLs
 import cloudinary.api
 import re
+
+# ==========================================
+# WAVEFORM PRE-COMPUTATION
+# ==========================================
+def generate_waveform_data(bars=150):
+    """
+    Generates a procedural float array for waveform rendering. 
+    Offloading this math to Python prevents main-thread blocking in the browser.
+    """
+    data = []
+    for i in range(bars):
+        t = i / bars
+        rise = 1 - math.exp(-t * 10)
+        fall = math.pow(1 - t, 0.6)
+        envelope = rise * fall
+        variation = 0.55 + 0.25 * math.sin(i * 0.7123 + 0.4) \
+                         + 0.12 * math.sin(i * 1.3571 + 1.1) \
+                         + 0.08 * math.sin(i * 2.1 + 0.7)
+        
+        # Rounding reduces the JSON payload size sent to the frontend
+        data.append(round(0.10 + envelope * variation * 0.88, 3)) 
+    return data
+
 
 class Audio(models.Model):
     title = models.CharField(max_length=500, db_index=True)
@@ -29,7 +53,20 @@ class Audio(models.Model):
         help_text="Upload the custom graphic for this show pod (e.g., show13.png)"
     )
     
+    waveform_data = models.JSONField(
+        blank=True, 
+        null=True,
+        help_text="Pre-computed array of floats for frontend waveform rendering."
+    )
+    
     date = models.DateField(default=now)
+
+    def save(self, *args, **kwargs):
+        # Automatically generate waveform float array if it doesn't exist yet
+        if not self.waveform_data:
+            self.waveform_data = generate_waveform_data(bars=150)
+        super().save(*args, **kwargs)
+
 
 class Workbook(models.Model):
     title = models.CharField(max_length=200, db_index=True)
@@ -41,24 +78,30 @@ class Workbook(models.Model):
     def get_signed_url(self):
         """
         Generates a temporary, signed URL for the PDF file.
-
-        Cloudinary blocks unsigned delivery of raw PDF/ZIP files by default,
-        so this must always produce a *signed* URL. Signing requires the
-        asset's real version (a Unix timestamp assigned at upload) — if we
-        don't pass one, the SDK silently inserts a fake "v1" placeholder,
-        which 404s because no asset actually exists at that version.
+        In development (DEBUG=True), falls back to the local file URL.
         """
         if not self.pdf_file:
             return None
 
+        # ==========================================
+        # 1. DEVELOPMENT FALLBACK
+        # ==========================================
+        if settings.DEBUG:
+            try:
+                # If we are in dev and the file exists locally, return its URL
+                if self.pdf_file.storage.exists(self.pdf_file.name):
+                    return self.pdf_file.url
+            except Exception as e: # noqa: BLE001
+                print(f"DEBUG: Could not resolve local pdf_file: {e}")
+
+        # ==========================================
+        # 2. PRODUCTION CLOUDINARY LOGIC
+        # ==========================================
         try:
             public_id = self.pdf_file.name
-
-            # The real version rarely changes (only on re-upload), so cache
-            # it briefly instead of hitting Cloudinary's Admin API on every
-            # page load / reader open.
             cache_key = f"cloudinary_version:{public_id}"
             real_version = cache.get(cache_key)
+            
             if real_version is None:
                 resource_info = cloudinary.api.resource(public_id, resource_type="raw")
                 real_version = resource_info["version"]
@@ -73,14 +116,10 @@ class Workbook(models.Model):
                 version=real_version,
                 expires_at=int(time.time()) + 7200,
             )
-            print(f"DEBUG: Signed URL generated: {url[:100]}...")  # Truncated for safety
             return url
-        except Exception as e:  # noqa: BLE001 -- external Cloudinary API boundary; must degrade gracefully, not crash the page
+            
+        except Exception as e:  # noqa: BLE001
             print(f"ERROR generating signed URL: {e}")
-            # Do NOT fall back to self.pdf_file.url here — that's the same
-            # unsigned URL Cloudinary already blocks, so it would just fail
-            # again silently. Returning None lets the reader show an honest
-            # "PDF unavailable" message instead of a broken link.
             return None
             
     def clean_filename(instance, filename):
@@ -94,21 +133,19 @@ class Workbook(models.Model):
             return None
 
         if settings.DEBUG:
-            # In dev, try the local file first; only fall back to the
-            # Cloudinary signed URL if the local file isn't available.
             try:
-                if self.pdf_file.storage.exists(self.pdf_file.name):
+                exists = self.pdf_file.storage.exists(self.pdf_file.name)
+                resolved_path = getattr(self.pdf_file.storage, 'location', 'n/a')
+                print(f"DEBUG pdf check: DEBUG={settings.DEBUG}, storage={type(self.pdf_file.storage).__name__}, "
+                      f"name={self.pdf_file.name!r}, storage_location={resolved_path!r}, exists={exists}")
+                if exists:
                     return self.pdf_file.url
-            except Exception as e:  # noqa: BLE001 -- local storage boundary in dev-only fallback path; must not crash the page
+            except Exception as e:
                 print(f"DEBUG: Could not resolve local pdf_file, falling back to Cloudinary: {e}")
             return self.get_signed_url()
         else:
-            # Production: Cloudinary blocks unsigned/direct delivery of raw
-            # PDF and ZIP files by default (anti-abuse policy on their end),
-            # so an unsigned self.pdf_file.url 404s even when the file is
-            # genuinely present. Always use a signed URL here.
             return self.get_signed_url()
-        
+
     def save(self, *args, **kwargs):
         if not self.slug:
             self.slug = slugify(self.title)

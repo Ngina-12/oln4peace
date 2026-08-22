@@ -4,101 +4,198 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Radio Shows • OLN4PEACE</title>
+    <title>One Love Nation • Radio Shows</title>
 
-    <!-- Preload only the first visible slice — the hero image above the fold -->
-    <link rel="preload" href="{% static 'mobile/images/radiomobile_part1.webp' %}" as="image">
-    <link rel="stylesheet" href="{% static 'css/output.css' %}">
+    <!-- Preload: critical above-the-fold assets needed immediately -->
+    <link rel="preload" href="{% static 'mobile/images/radioshowsbackground.avif' %}" as="image">
+    <link rel="preload" href="{% static 'mobile/images/radioshowsheader.svg' %}" as="image">
+    <link rel="preload" href="{% static 'mobile/images/radioshow1.svg' %}" as="image">
+
+    <!-- Prefetch: header assets needed slightly after the initial paint -->
+    <link rel="prefetch" href="{% static 'mobile/images/seasononetitle.svg' %}" as="image">
+    <link rel="prefetch" href="{% static 'mobile/images/olnarchivetext.svg' %}" as="image">
+    <link rel="prefetch" href="{% static 'mobile/images/wordsthatneededtext.svg' %}" as="image">
+
     <style>
-        body {
-            background-color: #000;
+        * {
+            box-sizing: border-box;
             margin: 0;
             padding: 0;
+            font-family: 'Bauhaus', sans-serif;
         }
 
-        /* ── Page container ───────────────────────────────────────────── */
-        .page-container {
+        html, body {
+            width: 100%;
+            background-color: #04010f;
+            color: white;
+        }
+
+        body {
+            overflow-x: clip;
+        }
+
+        /* Utility helper for screen-reader-only accessible labels */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .radio-page {
             position: relative;
             width: 100%;
-            max-width: 500px;
-            margin: 0 auto;
-            line-height: 0;
-            opacity: 0;
-            transition: opacity 0.5s ease-in-out;
-        }
-        .page-container.loaded { opacity: 1; }
+            min-height: 90vh;
+            box-sizing: border-box;
+            overflow-x: hidden;
 
-        /* ── Stacked background slices ────────────────────────────────── */
-        /*
-         * The three parts of radiomobile are stacked inside .bg-stack,
-         * which is a normal block flow — no absolute positioning — so the
-         * hotspot percentages remain relative to the FULL height as before.
-         * We use a CSS custom property to hold each slice's proportional
-         * share of the total height (2666/8000 = 33.325%).
-         */
-        .bg-stack {
+            /* Responsive tiled background */
+            background-image: url("{% static 'mobile/images/radioshowsbackground.avif' %}");
+            background-attachment: scroll;
+            background-size: 100% auto;
+            background-repeat: repeat-y;
+            background-position: top center;
+            background-color: #0e3d0e;
+
+            padding-top: clamp(24px, 7vw, 64px);
+            padding-bottom: 0;
+        }
+
+        /* ---------- HEADER ZONE ---------- */
+        .radio-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            row-gap: clamp(10px, 2.5vw, 22px);
+            padding-inline: clamp(16px, 5vw, 40px);
+            margin-bottom: clamp(28px, 6vw, 56px);
+        }
+
+        .header-title-img {
+            width: min(94%, 640px);
+            transform: scale(1.10);
+            height: auto;
+            aspect-ratio: 791.25 / 235.5;
+            display: block;
+            margin-top: -32px;
+            margin-left: -5px;
+        }
+
+        .header-season-img {
+            width: min(74%, 460px);
+            transform: scale(0.75);
+            height: auto;
+            margin-left: 0px;
+            aspect-ratio: 434.88 / 152.25;
+            display: block;
+            margin-top: clamp(-90px, -15.5vw, -2px);
+        }
+
+        .header-archive-img {
+            width: min(38%, 300px);
+            transform: scale(0.50);
+            height: auto;
+            aspect-ratio: 246 / 149.25;
+            display: block;
+            margin-top: clamp(-68px, -100vw, 14px);
+        }
+
+        .header-words-img {
+            width: min(90%, 560px);
+            height: auto;
+            transform: scale(0.83);
+            aspect-ratio: 570 / 162.75;
+            display: block;
+            margin-top: clamp(-62px, -12.5vw, 20px);
+        }
+
+        /* ---------- RADIO SHOWS ---------- */
+        .radio-shows-flex {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            row-gap: clamp(5px, 24vw, 10px);
+            padding-inline: clamp(14px, 4vw, 36px);
+            margin-top: -50px;
+        }
+
+        .radio-show-card {
+            width: 100%;
+            display: flex;
+            justify-content: center;
             position: relative;
-            width: 100%;
+
+            --tx: 0px;
+            --ty: 0px;
+            --sc: 0.80;
+            transform: translate(var(--tx), var(--ty)) scale(var(--sc));
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        background 0.3s ease,
+                        border-color 0.3s ease,
+                        box-shadow 0.3s ease;
+            cursor: pointer;
         }
-        .bg-slice {
-            width: 100%;
-            display: block;
-            line-height: 0;
+
+        /* Hover Interaction State */
+        .radio-show-card:hover {
+            background: radial-gradient(ellipse at center, rgba(193, 255, 114, 0.22) 0%, rgba(10, 48, 12, 0.85) 100%);
+            border-color: rgba(193, 255, 114, 0.65);
+            box-shadow: 0 0 36px rgba(193, 255, 114, 0.35), inset 0 0 18px rgba(193, 255, 114, 0.15), 0 12px 40px rgba(0, 0, 0, 0.6);
+            transform: translate(var(--tx), var(--ty)) scale(calc(var(--sc) * 1.035));
         }
-        .bg-slice img {
+
+        /* Active Click Animation State */
+        .radio-show-card:active {
+            transform: translate(var(--tx), var(--ty)) scale(calc(var(--sc) * 0.95));
+            box-shadow: 0 0 16px rgba(193, 255, 114, 0.2), 0 4px 16px 0 rgba(0, 0, 0, 0.6);
+        }
+
+        /* ---------- INDIVIDUAL POD POSITION & SIZE HANDLERS ---------- */
+        .radioshow-1  { --ty: 22px; --sc: 0.85; }
+        .radioshow-2  { --ty: 2px; --sc: 0.80; }
+        .radioshow-3  { --ty: -10px; --sc: 0.80; }
+        .radioshow-4  { --ty: -25px; --sc: 0.80; }
+        .radioshow-5  { --ty: -38px; --sc: 0.80; }
+        .radioshow-6  { --ty: -51px; --sc: 0.80; }
+        .radioshow-7  { --ty: -62px; --sc: 0.80; }
+        .radioshow-8  { --ty: -74px; --sc: 0.80; }
+        .radioshow-9  { --ty: -87px; --sc: 0.80; }
+        .radioshow-10 { --ty: -100px; --sc: 0.80; }
+        .radioshow-11 { --ty: -113px; --sc: 0.80; }
+        .radioshow-12 { --ty: -124px; --sc: 0.80; }
+        .radioshow-13 { --ty: -135px; --sc: 0.80; }
+
+        .radio-show-img {
             width: 100%;
+            max-width: 640px;
             height: auto;
             display: block;
+            filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.35));
+            pointer-events: none;
         }
 
-        /* Footer wrapper — two halves, no gap */
-        .footer-stack {
-            width: 100%;
-            line-height: 0;
-        }
-        .footer-stack img {
-            width: 100%;
-            height: auto;
-            display: block;
-        }
-
-        /* ── Audio hotspots ────────────────────────────────────────────── */
-        /*
-         * Hotspots remain absolutely positioned relative to .bg-stack
-         * (the full-height background mosaic), just as before.
-         */
-        .bg-stack { }   /* already position: relative via JS-set style */
-
+        /* ---------- Waveform player ---------- */
         .audio-hotspot {
             position: absolute;
-            left: 18%;
-            width: 60%;
-            height: 2.15%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: min(78%, 420px);
+            height: clamp(30px, 8vw, 38px);
             display: flex;
             align-items: center;
-            gap: 4px;
+            gap: clamp(6px, 1.6vw, 10px);
             z-index: 10;
-            overflow: hidden;
         }
 
-        .show-1  { top: 11.5%; }
-        .show-2  { top: 18.5%; }
-        .show-3  { top: 25.20%; }
-        .show-4  { top: 32.20%; }
-        .show-5  { top: 38.94%; }
-        .show-6  { top: 45.70%; }
-        .show-7  { top: 52.90%; }
-        .show-8  { top: 59.60%; }
-        .show-9  { top: 66.60%; }
-        .show-10 { top: 73.30%; }
-        .show-11 { top: 80.20%; }
-        .show-12 { top: 87.30%; }
-        .show-13 { top: 93.80%; }
-
-        /* ── Play button ───────────────────────────────────────────────── */
         .play-btn {
-            width: 36px;
-            height: 36px;
+            width: clamp(28px, 8vw, 36px);
+            height: clamp(28px, 8vw, 36px);
             flex-shrink: 0;
             border-radius: 50%;
             background: #c1ff72;
@@ -110,111 +207,418 @@
             cursor: pointer;
             padding: 0;
             transition: background 0.15s, transform 0.1s;
-            box-shadow: 0 0 8px rgba(193,255,114,0.4);
+            box-shadow: 0 0 8px rgba(193, 255, 114, 0.4);
         }
         .play-btn:hover  { background: #d6ff96; transform: scale(1.06); }
         .play-btn:active { transform: scale(0.94); }
-        .play-btn svg    { width: 14px; height: 14px; }
+        .play-btn svg    { width: 40%; height: 40%; }
 
-        .waveform-canvas {
+        /* Container for waveform and timer alignment */
+        .waveform-container {
             flex: 1;
             height: 100%;
             min-width: 0;
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .waveform-canvas {
+            width: 100%;
+            height: 100%;
             display: block;
             cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+        }
+
+        .waveform-canvas.is-visible {
+            opacity: 1;
+        }
+
+        /* Timer display at bottom end of waveform */
+        .time-display {
+            position: absolute;
+            bottom: 5px;
+            right: 2px;
+            font-size: clamp(9px, 2.0vw, 11px);
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+            color: #c1ff72;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+            letter-spacing: 0.5px;
+            pointer-events: none;
+            transform: scale(0.85);
+            line-height: 1;
+            
+            /* Hidden by default state */
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        /* Reveal state when playing */
+        .audio-hotspot.is-playing .time-display {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .radioshow-1 .audio-hotspot  { top: 35%; left: 50%; width: 60%; height: clamp(50px, 8vw, 38px); transform: translate(-50%, -50%) scale(1.40); }
+        .radioshow-2 .audio-hotspot  { top: 35%; left: 50%; width: 60%; height: clamp(50px, 8vw, 38px); transform: translate(-50%, -50%) scale(1.40); }
+        .radioshow-3 .audio-hotspot  { top: 35%; left: 50%; width: 60%; height: clamp(50px, 8vw, 38px); transform: translate(-50%, -50%) scale(1.40); }
+        .radioshow-4 .audio-hotspot  { top: 35%; left: 50%; width: 60%; height: clamp(50px, 8vw, 38px); transform: translate(-50%, -50%) scale(1.40); }
+        .radioshow-5 .audio-hotspot  { top: 35%; left: 50%; width: 60%; height: clamp(50px, 8vw, 38px); transform: translate(-50%, -50%) scale(1.40); }
+        .radioshow-6 .audio-hotspot  { top: 35%; left: 50%; width: 60%; height: clamp(50px, 8vw, 38px); transform: translate(-50%, -50%) scale(1.40); }
+        .radioshow-8 .audio-hotspot  { top: 35%; left: 50%; width: 60%; height: clamp(50px, 8vw, 38px); transform: translate(-50%, -50%) scale(1.40); }
+        .radioshow-9 .audio-hotspot  { top: 35%; left: 50%; width: 60%; height: clamp(50px, 8vw, 38px); transform: translate(-50%, -50%) scale(1.40); }
+        .radioshow-10 .audio-hotspot { top: 35%; left: 50%; width: 60%; height: clamp(50px, 8vw, 38px); transform: translate(-50%, -50%) scale(1.40); }
+        .radioshow-7 .audio-hotspot  { top: 35%; left: 50%; width: 60%; height: clamp(50px, 8vw, 38px); transform: translate(-50%, -50%) scale(1.40); }
+        .radioshow-11 .audio-hotspot { top: 35%; left: 50%; width: 60%; height: clamp(50px, 8vw, 38px); transform: translate(-50%, -50%) scale(1.40); }
+        .radioshow-12 .audio-hotspot { top: 35%; left: 50%; width: 60%; height: clamp(50px, 8vw, 38px); transform: translate(-50%, -50%) scale(1.40); }
+        .radioshow-13 .audio-hotspot { top: 35%; left: 50%; width: 60%; height: clamp(50px, 8vw, 38px); transform: translate(-50%, -50%) scale(1.40); } 
+
+        /* ---------- Footer ---------- */
+        .radio-footer {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            row-gap: clamp(24px, 5vw, 40px);
+            padding-top: clamp(32px, 2vw, 34px);
+            padding-bottom: 0;
+            padding-inline: clamp(14px, 4vw, 36px);
+            margin-top: -175px;
+            margin-bottom: 0px;
+        }
+
+        .footer-intro {
+            width: 100%;
+            max-width: 900px;
+            display: flex;
+            flex-direction: column; 
+            align-items: center;
+            justify-content: center;
+            row-gap: clamp(1px, 4vw, 24px); 
+        }
+
+        .footer-badge-img {
+            flex: 0 0 auto;
+            width: clamp(100px, 20vw, 180px);
+            height: auto;
+            transform: translate(-7px, 7px) scale(0.89);
+            aspect-ratio: 198 / 198.75;
+            display: block;
+            margin-left: -250px;
+        }
+
+        .footer-text-img {
+            flex: 0 0 auto;
+            width: 90%;
+            max-width: 650px; 
+            height: auto;
+            aspect-ratio: 823.5 / 228.75;
+            display: block;
+            margin-top: -70px;
+            margin-right: -20px;
+            transform: translate(-5px, -14px) scale(1.19);
+        }
+
+        .footer-cards {
+            width: 100%;
+            max-width: 900px;
+            display: flex;
+            flex-wrap: nowrap;
+            justify-content: center;
+            gap: clamp(8px, 2.5vw, 40px);
+            transform: translate(0px, -47px) scale(0.89);
+        }
+
+        .footer-card-link {
+            display: block;
+            flex: 1 1 50%;
+            max-width: 400px;
+            transition: transform 0.15s ease;
+        }
+        .footer-card-link:hover  { transform: scale(1.02); }
+        .footer-card-link:active { transform: scale(0.98); }
+
+        .footer-card-img {
+            width: 100%;
+            height: auto;
+            display: block;
+            filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.35));
+        }
+
+        .footer-card-respect { aspect-ratio: 280.5 / 176.25; transform: translate(9.5px, 0px) scale(0.92); }
+        .footer-card-season1 { aspect-ratio: 242.88 / 182.25; transform: translate(-9.5px, -10px) scale(0.86); }
+
+        @media (max-width: 420px) {
+            .header-title-img   { width: 98%; }
+            .header-season-img  { width: 80%; }
+            .header-archive-img { width: 68%; }
+            .header-words-img   { width: 96%; }
+        }
+
+        @media (min-width: 900px) {
+            .radio-page { padding-inline: 0; }
+            .radio-header,
+            .radio-shows-flex { max-width: 720px; margin-inline: auto; }
         }
     </style>
 </head>
 <body>
 
-<div class="page-container" id="mobileMainContainer">
+<div class="radio-page" id="mobileMainContainer">
 
-    <!-- ── Background: three slices of radiomobile, stacked ────────── -->
-    <div class="bg-stack" id="bgStack">
+  <!-- ===================== HEADER ===================== -->
+  <header class="radio-header">
+    <img class="header-title-img" src="{% static 'mobile/images/radioshowsheader.svg' %}" alt="The Adventures of One Love Nation" loading="eager" decoding="async">
+    <img class="header-season-img" src="{% static 'mobile/images/seasononetitle.svg' %}" alt="Season One" loading="eager" decoding="async">
+    <img class="header-archive-img" src="{% static 'mobile/images/olnarchivetext.svg' %}" alt="OLN audio archive" loading="eager" decoding="async">
+    <img class="header-words-img" src="{% static 'mobile/images/wordsthatneededtext.svg' %}" alt="Words that needed to be said" loading="eager" decoding="async">
+  </header>
 
-        <!-- Slice 1: rows 0-2666 (above-the-fold hero) — eager load -->
-        <div class="bg-slice">
-            <img src="{% static 'mobile/images/radiomobile_part1.webp' %}"
-                 alt=""
-                 id="mobileBgPart1"
-                 width="1080" height="2666">
+  <!-- ===================== RADIO SHOWS (13, stacked) ===================== -->
+  <section class="radio-shows-flex" aria-label="Season One radio shows">
+
+    <div class="radio-show-card radioshow-1">
+      <img class="radio-show-img" src="{% static 'mobile/images/radioshow1.svg' %}" alt="Show One" loading="eager" decoding="async">
+      <div class="audio-hotspot">
+        <button class="play-btn" data-audio-id="{{ audios.0.id }}">
+          <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </button>
+        <div class="waveform-container">
+          <canvas class="waveform-canvas" data-audio-id="{{ audios.0.id }}"></canvas>
+          <div class="time-display" data-time-id="{{ audios.0.id }}">00:00</div>
         </div>
-
-        <!-- Slices 2 & 3: deferred until Intersection Observer fires -->
-        <div class="bg-slice" data-lazy-src="{% static 'mobile/images/radiomobile_part2.webp' %}">
-            <img src="" alt="" loading="lazy" width="1080" height="2667">
-        </div>
-        <div class="bg-slice" data-lazy-src="{% static 'mobile/images/radiomobile_part3.webp' %}">
-            <img src="" alt="" loading="lazy" width="1080" height="2667">
-        </div>
-
-        <!-- ── Audio hotspots overlaid on the full-height bg-stack ─── -->
-        {% for audio in audios %}
-        <div class="audio-hotspot show-{{ forloop.counter }}">
-            <button class="play-btn" data-audio-id="{{ audio.id }}">
-                <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-            </button>
-            <canvas class="waveform-canvas" data-audio-id="{{ audio.id }}"></canvas>
-            <audio id="audio-mobile-{{ audio.id }}"
-                   data-src="{{ audio.audio_file.url }}"
-                   preload="none"></audio>
-        </div>
-        {% endfor %}
-
-    </div><!-- /.bg-stack -->
-
-    <!-- ── Footer: two halves ───────────────────────────────────────── -->
-    <div class="footer-stack">
-        <img src="{% static 'mobile/images/radiofooter_top.webp' %}"
-             alt="" loading="lazy" width="1080" height="275">
-        <img src="{% static 'mobile/images/radiofooter_bot.webp' %}"
-             alt="" loading="lazy" width="1080" height="275">
+        <audio id="audio-mobile-{{ audios.0.id }}" data-src="{{ audios.0.audio_file.url }}" preload="metadata"></audio>
+      </div>
     </div>
 
-</div><!-- /.page-container -->
+    <div class="radio-show-card radioshow-2">
+      <img class="radio-show-img" src="{% static 'mobile/images/radioshow2.svg' %}" alt="Show Two" loading="lazy" decoding="async">
+      <div class="audio-hotspot">
+        <button class="play-btn" data-audio-id="{{ audios.1.id }}">
+          <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </button>
+        <div class="waveform-container">
+          <canvas class="waveform-canvas" data-audio-id="{{ audios.1.id }}"></canvas>
+          <div class="time-display" data-time-id="{{ audios.1.id }}">00:00</div>
+        </div>
+        <audio id="audio-mobile-{{ audios.1.id }}" data-src="{{ audios.1.audio_file.url }}" preload="metadata"></audio>
+      </div>
+    </div>
+
+    <div class="radio-show-card radioshow-3">
+      <img class="radio-show-img" src="{% static 'mobile/images/radioshow3.svg' %}" alt="Show Three" loading="lazy" decoding="async">
+      <div class="audio-hotspot">
+        <button class="play-btn" data-audio-id="{{ audios.2.id }}">
+          <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </button>
+        <div class="waveform-container">
+          <canvas class="waveform-canvas" data-audio-id="{{ audios.2.id }}"></canvas>
+          <div class="time-display" data-time-id="{{ audios.2.id }}">00:00</div>
+        </div>
+        <audio id="audio-mobile-{{ audios.2.id }}" data-src="{{ audios.2.audio_file.url }}" preload="metadata"></audio>
+      </div>
+    </div>
+
+    <div class="radio-show-card radioshow-4">
+      <img class="radio-show-img" src="{% static 'mobile/images/radioshow4.svg' %}" alt="Show Four" loading="lazy" decoding="async">
+      <div class="audio-hotspot">
+        <button class="play-btn" data-audio-id="{{ audios.3.id }}">
+          <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </button>
+        <div class="waveform-container">
+          <canvas class="waveform-canvas" data-audio-id="{{ audios.3.id }}"></canvas>
+          <div class="time-display" data-time-id="{{ audios.3.id }}">00:00</div>
+        </div>
+        <audio id="audio-mobile-{{ audios.3.id }}" data-src="{{ audios.3.audio_file.url }}" preload="metadata"></audio>
+      </div>
+    </div>
+
+    <div class="radio-show-card radioshow-5">
+      <img class="radio-show-img" src="{% static 'mobile/images/radioshow5.svg' %}" alt="Show Five" loading="lazy" decoding="async">
+      <div class="audio-hotspot">
+        <button class="play-btn" data-audio-id="{{ audios.4.id }}">
+          <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </button>
+        <div class="waveform-container">
+          <canvas class="waveform-canvas" data-audio-id="{{ audios.4.id }}"></canvas>
+          <div class="time-display" data-time-id="{{ audios.4.id }}">00:00</div>
+        </div>
+        <audio id="audio-mobile-{{ audios.4.id }}" data-src="{{ audios.4.audio_file.url }}" preload="metadata"></audio>
+      </div>
+    </div>
+
+    <div class="radio-show-card radioshow-6">
+      <img class="radio-show-img" src="{% static 'mobile/images/radioshow6.svg' %}" alt="Show Six" loading="lazy" decoding="async">
+      <div class="audio-hotspot">
+        <button class="play-btn" data-audio-id="{{ audios.5.id }}">
+          <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </button>
+        <div class="waveform-container">
+          <canvas class="waveform-canvas" data-audio-id="{{ audios.5.id }}"></canvas>
+          <div class="time-display" data-time-id="{{ audios.5.id }}">00:00</div>
+        </div>
+        <audio id="audio-mobile-{{ audios.5.id }}" data-src="{{ audios.5.audio_file.url }}" preload="metadata"></audio>
+      </div>
+    </div>
+
+    <div class="radio-show-card radioshow-7">
+      <img class="radio-show-img" src="{% static 'mobile/images/radioshow7.svg' %}" alt="Show Seven" loading="lazy" decoding="async">
+      <div class="audio-hotspot">
+        <button class="play-btn" data-audio-id="{{ audios.6.id }}">
+          <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </button>
+        <div class="waveform-container">
+          <canvas class="waveform-canvas" data-audio-id="{{ audios.6.id }}"></canvas>
+          <div class="time-display" data-time-id="{{ audios.6.id }}">00:00</div>
+        </div>
+        <audio id="audio-mobile-{{ audios.6.id }}" data-src="{{ audios.6.audio_file.url }}" preload="metadata"></audio>
+      </div>
+    </div>
+
+    <div class="radio-show-card radioshow-8">
+      <img class="radio-show-img" src="{% static 'mobile/images/radioshow8.svg' %}" alt="Show Eight" loading="lazy" decoding="async">
+      <div class="audio-hotspot">
+        <button class="play-btn" data-audio-id="{{ audios.7.id }}">
+          <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </button>
+        <div class="waveform-container">
+          <canvas class="waveform-canvas" data-audio-id="{{ audios.7.id }}"></canvas>
+          <div class="time-display" data-time-id="{{ audios.7.id }}">00:00</div>
+        </div>
+        <audio id="audio-mobile-{{ audios.7.id }}" data-src="{{ audios.7.audio_file.url }}" preload="metadata"></audio>
+      </div>
+    </div>
+
+    <div class="radio-show-card radioshow-9">
+      <img class="radio-show-img" src="{% static 'mobile/images/radioshow9.svg' %}" alt="Show Nine" loading="lazy" decoding="async">
+      <div class="audio-hotspot">
+        <button class="play-btn" data-audio-id="{{ audios.8.id }}">
+          <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </button>
+        <div class="waveform-container">
+          <canvas class="waveform-canvas" data-audio-id="{{ audios.8.id }}"></canvas>
+          <div class="time-display" data-time-id="{{ audios.8.id }}">00:00</div>
+        </div>
+        <audio id="audio-mobile-{{ audios.8.id }}" data-src="{{ audios.8.audio_file.url }}" preload="metadata"></audio>
+      </div>
+    </div>
+
+    <div class="radio-show-card radioshow-10">
+      <img class="radio-show-img" src="{% static 'mobile/images/radioshow10.svg' %}" alt="Show Ten" loading="lazy" decoding="async">
+      <div class="audio-hotspot">
+        <button class="play-btn" data-audio-id="{{ audios.9.id }}">
+          <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </button>
+        <div class="waveform-container">
+          <canvas class="waveform-canvas" data-audio-id="{{ audios.9.id }}"></canvas>
+          <div class="time-display" data-time-id="{{ audios.9.id }}">00:00</div>
+        </div>
+        <audio id="audio-mobile-{{ audios.9.id }}" data-src="{{ audios.9.audio_file.url }}" preload="metadata"></audio>
+      </div>
+    </div>
+
+    <div class="radio-show-card radioshow-11">
+      <img class="radio-show-img" src="{% static 'mobile/images/radioshow11.svg' %}" alt="Show Eleven" loading="lazy" decoding="async">
+      <div class="audio-hotspot">
+        <button class="play-btn" data-audio-id="{{ audios.10.id }}">
+          <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </button>
+        <div class="waveform-container">
+          <canvas class="waveform-canvas" data-audio-id="{{ audios.10.id }}"></canvas>
+          <div class="time-display" data-time-id="{{ audios.10.id }}">00:00</div>
+        </div>
+        <audio id="audio-mobile-{{ audios.10.id }}" data-src="{{ audios.10.audio_file.url }}" preload="metadata"></audio>
+      </div>
+    </div>
+
+    <div class="radio-show-card radioshow-12">
+      <img class="radio-show-img" src="{% static 'mobile/images/radioshow12.svg' %}" alt="Show Twelve" loading="lazy" decoding="async">
+      <div class="audio-hotspot">
+        <button class="play-btn" data-audio-id="{{ audios.11.id }}">
+          <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </button>
+        <div class="waveform-container">
+          <canvas class="waveform-canvas" data-audio-id="{{ audios.11.id }}"></canvas>
+          <div class="time-display" data-time-id="{{ audios.11.id }}">00:00</div>
+        </div>
+        <audio id="audio-mobile-{{ audios.11.id }}" data-src="{{ audios.11.audio_file.url }}" preload="metadata"></audio>
+      </div>
+    </div>
+
+    <div class="radio-show-card radioshow-13">
+      <img class="radio-show-img" src="{% static 'mobile/images/radioshow13.svg' %}" alt="Show Thirteen" loading="lazy" decoding="async">
+      <div class="audio-hotspot">
+        <button class="play-btn" data-audio-id="{{ audios.12.id }}">
+          <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </button>
+        <div class="waveform-container">
+          <canvas class="waveform-canvas" data-audio-id="{{ audios.12.id }}"></canvas>
+          <div class="time-display" data-time-id="{{ audios.12.id }}">00:00</div>
+        </div>
+        <audio id="audio-mobile-{{ audios.12.id }}" data-src="{{ audios.12.audio_file.url }}" preload="metadata"></audio>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="radio-footer">
+    <div class="footer-intro">
+      <img class="footer-badge-img" src="{% static 'mobile/images/radioilluminicirclebadgefooter.svg' %}" alt="OLN Badge" loading="lazy" decoding="async">
+      <img class="footer-text-img" src="{% static 'mobile/images/radiofootertext.svg' %}" alt="Footer Text" loading="lazy" decoding="async">
+    </div>
+    <div class="footer-cards">
+      <a href="#" class="footer-card-link">
+        <img class="footer-card-img footer-card-season1" src="{% static 'mobile/images/season1footerbutton.svg' %}" alt="Season 1 Promo" loading="lazy" decoding="async">
+      </a>
+      <a href="#" class="footer-card-link">
+        <img class="footer-card-img footer-card-respect" src="{% static 'mobile/images/radioilluminifooter.svg' %}" alt="Respect Promo" loading="lazy" decoding="async">
+      </a>
+    </div>
+  </footer>
+
+</div>
+
+<!-- Inject Backend Waveforms -->
+<script>
+    const serverWaveforms = {};
+    {% for audio in audios %}
+        {% if audio.waveform_data %}
+            serverWaveforms["{{ audio.id }}"] = {{ audio.waveform_data }};
+        {% else %}
+            serverWaveforms["{{ audio.id }}"] = [];
+        {% endif %}
+    {% endfor %}
+</script>
 
 <script>
 (function () {
 'use strict';
 
 /* ─────────────────────────────────────────────────────────────────────────
- * ICON STRINGS
+ * ICON STRINGS & TIME FORMATTER
  * ─────────────────────────────────────────────────────────────────────────*/
 const ICON_PLAY  = '<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>';
 const ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
 
-/* ─────────────────────────────────────────────────────────────────────────
- * WAVEFORM CACHE
- * Each show's waveform data is generated once and stored in a Map keyed by
- * audio-id so that re-renders never repeat the deterministic math.
- * ─────────────────────────────────────────────────────────────────────────*/
-const waveformCache = new Map();   // id → Float32Array of per-bar heights
-
-function buildWaveformData(bars) {
-    const data = new Float32Array(bars);
-    for (let i = 0; i < bars; i++) {
-        const t = i / bars;
-        const rise      = 1 - Math.exp(-t * 10);
-        const fall      = Math.pow(1 - t, 0.6);
-        const envelope  = rise * fall;
-        const variation = 0.55 + 0.25 * Math.sin(i * 0.7123 + 0.4)
-                               + 0.12 * Math.sin(i * 1.3571 + 1.1)
-                               + 0.08 * Math.sin(i * 2.1    + 0.7);
-        // Store raw fraction only — Math.max(3px,...) is applied in drawWaveform
-        // after multiplying by (H-4). Storing pixels here would corrupt the scale.
-        data[i] = 0.10 + envelope * variation * 0.88;
-    }
-    return data;
+function formatTime(sec) {
+    if (isNaN(sec) || !isFinite(sec) || sec < 0) return "00:00";
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
 }
 
-function getWaveformData(id, bars) {
-    const key = `${id}:${bars}`;
-    if (!waveformCache.has(key)) waveformCache.set(key, buildWaveformData(bars));
-    return waveformCache.get(key);
+function updateTimeLabel(timeEl, current) {
+    if (!timeEl) return;
+    timeEl.textContent = formatTime(current);
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
- * DRAW WAVEFORM  — only called for the active show or on initial idle draw
+ * DRAW WAVEFORM 
  * ─────────────────────────────────────────────────────────────────────────*/
 function drawWaveform(canvas, progress, audioId) {
     if (!canvas) return;
@@ -227,21 +631,28 @@ function drawWaveform(canvas, progress, audioId) {
         canvas.height = H;
     }
 
-    const ctx   = canvas.getContext('2d');
+    const ctx  = canvas.getContext('2d');
+    const serverData = serverWaveforms[audioId] || [];
+    const serverBars = serverData.length;
+    
+    ctx.clearRect(0, 0, W, H);
+    if (serverBars === 0) return; // Guard clause if database hasn't been updated yet
+
     const BAR_W = 2;
     const GAP   = 4;
     const STEP  = BAR_W + GAP;
-    const bars  = Math.floor(W / STEP);
+    const displayBars = Math.floor(W / STEP);
     const cx    = H / 2;
     const r     = BAR_W / 2;
-    const data  = getWaveformData(audioId || 'default', bars);
 
-    ctx.clearRect(0, 0, W, H);
-
-    for (let i = 0; i < bars; i++) {
-        const x    = i * STEP;
-        const t    = i / bars;
-        const barH = Math.max(3, data[i] * (H - 4));
+    for (let i = 0; i < displayBars; i++) {
+        const x = i * STEP;
+        const t = i / displayBars;
+        
+        const dataIndex = Math.floor((i / displayBars) * serverBars);
+        const val = serverData[dataIndex];
+        
+        const barH = Math.max(3, val * (H - 4));
         const y    = cx - barH / 2;
 
         const grad3d = ctx.createLinearGradient(x, 0, x + BAR_W, 0);
@@ -286,7 +697,7 @@ if (!CanvasRenderingContext2D.prototype.roundRect) {
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
- * LAZY AUDIO LOADING  — src is set only on first interaction
+ * LAZY AUDIO LOADING
  * ─────────────────────────────────────────────────────────────────────────*/
 function ensureAudioSrc(audio) {
     if (!audio.src || audio.src === window.location.href) {
@@ -300,6 +711,7 @@ function ensureAudioSrc(audio) {
 let currentAudio  = null;
 let currentButton = null;
 let currentCanvas = null;
+let currentTimeEl = null;
 let currentId     = null;
 let animationFrameId = null;
 
@@ -310,21 +722,30 @@ function stopAnimation() {
 function pauseAllExcept(exceptId) {
     if (currentAudio && currentId !== exceptId) {
         if (!currentAudio.paused) currentAudio.pause();
-        if (currentButton)        currentButton.innerHTML = ICON_PLAY;
-        if (currentCanvas)        drawWaveform(currentCanvas, 0.5, currentId);
-        currentAudio = currentButton = currentCanvas = currentId = null;
+        if (currentButton) {
+            currentButton.innerHTML = ICON_PLAY;
+            const hotspot = currentButton.closest('.audio-hotspot');
+            if (hotspot) hotspot.classList.remove('is-playing');
+        }
+        if (currentCanvas) drawWaveform(currentCanvas, 0.5, currentId);
+        if (currentTimeEl) updateTimeLabel(currentTimeEl, currentAudio.currentTime);
+        currentAudio = currentButton = currentCanvas = currentTimeEl = currentId = null;
         stopAnimation();
     }
 }
 
-function startProgressAnimation(audio, canvas, id) {
+function startProgressAnimation(audio, canvas, timeEl, id) {
     stopAnimation();
     function update() {
         if (!audio.paused && audio.duration) {
-            drawWaveform(canvas, audio.currentTime / audio.duration, id);
+            const progress = audio.currentTime / audio.duration;
+            drawWaveform(canvas, progress, id);
+            updateTimeLabel(timeEl, audio.currentTime);
             animationFrameId = requestAnimationFrame(update);
         } else {
-            drawWaveform(canvas, audio.ended ? 1 : (audio.currentTime / audio.duration || 0), id);
+            const progress = audio.ended ? 1 : (audio.currentTime / audio.duration || 0);
+            drawWaveform(canvas, progress, id);
+            updateTimeLabel(timeEl, audio.currentTime);
             stopAnimation();
         }
     }
@@ -334,56 +755,63 @@ function startProgressAnimation(audio, canvas, id) {
 /* ─────────────────────────────────────────────────────────────────────────
  * INTERACTION HANDLERS
  * ─────────────────────────────────────────────────────────────────────────*/
-function onPlayClick(btn, audio, canvas, id) {
+function onPlayClick(btn, audio, canvas, timeEl, id) {
     pauseAllExcept(id);
     ensureAudioSrc(audio);
 
+    const hotspot = btn.closest('.audio-hotspot');
+
     if (audio.paused) {
-        audio.currentTime = 0;
-        drawWaveform(canvas, 0, id);
+        if (audio.ended) audio.currentTime = 0;
         audio.play()
             .then(() => {
                 btn.innerHTML = ICON_PAUSE;
+                if (hotspot) hotspot.classList.add('is-playing');
                 currentAudio  = audio;
                 currentButton = btn;
                 currentCanvas = canvas;
+                currentTimeEl = timeEl;
                 currentId     = id;
-                startProgressAnimation(audio, canvas, id);
+                startProgressAnimation(audio, canvas, timeEl, id);
             })
             .catch(() => { btn.innerHTML = ICON_PLAY; });
     } else {
         audio.pause();
         btn.innerHTML = ICON_PLAY;
-        drawWaveform(canvas, audio.currentTime / audio.duration || 0.5, id);
+        if (hotspot) hotspot.classList.remove('is-playing');
+        drawWaveform(canvas, audio.currentTime / audio.duration || 0, id);
+        updateTimeLabel(timeEl, audio.currentTime);
         if (currentAudio === audio) {
-            currentAudio = currentButton = currentCanvas = currentId = null;
+            currentAudio = currentButton = currentCanvas = currentTimeEl = currentId = null;
         }
         stopAnimation();
     }
 }
 
-function onSeekCanvas(e, canvas, audio, id) {
+function onSeekCanvas(e, canvas, audio, timeEl, id) {
+    ensureAudioSrc(audio);
     if (!audio.duration) return;
     const rect  = canvas.getBoundingClientRect();
     const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
     audio.currentTime = ratio * audio.duration;
     drawWaveform(canvas, ratio, id);
+    updateTimeLabel(timeEl, audio.currentTime);
 }
 
-function onAudioEnded(audio, btn, canvas, id) {
+function onAudioEnded(audio, btn, canvas, timeEl, id) {
     btn.innerHTML = ICON_PLAY;
-    drawWaveform(canvas, 0.5, id);
+    const hotspot = btn.closest('.audio-hotspot');
+    if (hotspot) hotspot.classList.remove('is-playing');
+    drawWaveform(canvas, 1, id);
+    updateTimeLabel(timeEl, audio.duration);
     if (currentAudio === audio) {
-        currentAudio = currentButton = currentCanvas = currentId = null;
+        currentAudio = currentButton = currentCanvas = currentTimeEl = currentId = null;
         stopAnimation();
     }
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
  * LAZY WAVEFORM INIT
- * Canvases are only drawn when their hotspot enters the viewport.
- * An IntersectionObserver fires once per canvas; after drawing the idle
- * waveform it unobserves so the canvas is never redrawn from here.
  * ─────────────────────────────────────────────────────────────────────────*/
 function initPlayers() {
     const mainCtx = document.getElementById('mobileMainContainer');
@@ -394,20 +822,21 @@ function initPlayers() {
             if (!entry.isIntersecting) return;
             const canvas = entry.target;
             const id = canvas.dataset.audioId;
-            drawWaveform(canvas, 0.5, id);   // idle state
+            // Restore initial 50% lit progress appearance on load
+            drawWaveform(canvas, 0.5, id); 
             waveformObserver.unobserve(canvas);
         });
-    }, { rootMargin: '100px' });   // draw slightly before entering viewport
+    }, { rootMargin: '100px' });
 
     mainCtx.querySelectorAll('.audio-hotspot').forEach(container => {
         const btn    = container.querySelector('.play-btn');
         const canvas = container.querySelector('.waveform-canvas');
+        const timeEl = container.querySelector('.time-display');
         const audio  = container.querySelector('audio');
         if (!btn || !canvas || !audio) return;
 
         const id = audio.id.replace('audio-mobile-', '');
 
-        /* Clone to remove any stale inline handlers */
         const newBtn    = btn.cloneNode(true);
         const newCanvas = canvas.cloneNode(true);
         btn.parentNode.replaceChild(newBtn, btn);
@@ -415,68 +844,53 @@ function initPlayers() {
 
         newBtn.addEventListener('click', e => {
             e.preventDefault();
-            onPlayClick(newBtn, audio, newCanvas, id);
+            e.stopPropagation();
+            onPlayClick(newBtn, audio, newCanvas, timeEl, id);
         });
-        newCanvas.addEventListener('click', e => onSeekCanvas(e, newCanvas, audio, id));
-        audio.addEventListener('ended', () => onAudioEnded(audio, newBtn, newCanvas, id));
 
-        /* Observe the canvas; waveform draws only when scrolled into view */
+        newCanvas.addEventListener('click', e => {
+            e.preventDefault();
+            e.stopPropagation();
+            onSeekCanvas(e, newCanvas, audio, timeEl, id);
+        });
+
+        audio.addEventListener('ended', () => onAudioEnded(audio, newBtn, newCanvas, timeEl, id));
+        audio.addEventListener('loadedmetadata', () => updateTimeLabel(timeEl, audio.currentTime));
+
         waveformObserver.observe(newCanvas);
     });
 }
 
-/* ─────────────────────────────────────────────────────────────────────────
- * LAZY BACKGROUND SLICES
- * Parts 2 and 3 of the background image are loaded via IntersectionObserver
- * so they don't block the initial page paint.
- * ─────────────────────────────────────────────────────────────────────────*/
-function initLazySlices() {
-    const sliceObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (!entry.isIntersecting) return;
-            const wrapper = entry.target;
-            const src = wrapper.dataset.lazySrc;
-            if (src) {
-                const img = wrapper.querySelector('img');
-                if (img) img.src = src;
-                delete wrapper.dataset.lazySrc;
-            }
-            sliceObserver.unobserve(wrapper);
-        });
-    }, { rootMargin: '400px' });   // load 400 px before the slice enters view
-
-    document.querySelectorAll('.bg-slice[data-lazy-src]').forEach(el => {
-        sliceObserver.observe(el);
+function initResizeRedraw() {
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+            document.querySelectorAll('.waveform-canvas').forEach(canvas => {
+                const id = canvas.dataset.audioId;
+                const isActive = currentCanvas === canvas;
+                const progress = isActive && currentAudio && currentAudio.duration
+                    ? currentAudio.currentTime / currentAudio.duration
+                    : 0.5; // Keep 50% default on resize if not currently active
+                drawWaveform(canvas, progress, id);
+            });
+        }, 150);
     });
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
- * BOOT
+ * PAGE LOAD & BOOT
  * ─────────────────────────────────────────────────────────────────────────*/
-function initUI() {
-    const container = document.getElementById('mobileMainContainer');
-    const bgPart1   = document.getElementById('mobileBgPart1');
+window.addEventListener('load', () => {
+    document.querySelectorAll('.waveform-canvas').forEach(canvas => {
+        canvas.classList.add('is-visible');
+    });
+});
 
-    /* bg-stack needs to be position:relative so hotspots overlay it */
-    const bgStack = document.getElementById('bgStack');
-    if (bgStack) bgStack.style.position = 'relative';
-
-    const finishLoad = () => {
-        initPlayers();
-        initLazySlices();
-        container.classList.add('loaded');
-    };
-
-    if (bgPart1 && bgPart1.complete) {
-        finishLoad();
-    } else if (bgPart1) {
-        bgPart1.addEventListener('load', finishLoad);
-    } else {
-        finishLoad();
-    }
-}
-
-document.addEventListener('DOMContentLoaded', initUI);
+document.addEventListener('DOMContentLoaded', () => {
+    initPlayers();
+    initResizeRedraw();
+});
 })();
 </script>
 </body>

@@ -8,22 +8,44 @@
     <link rel="stylesheet" href="{% static 'css/output.css' %}">
     <style>
         body, html { margin: 0; padding: 0; background-color: #000; overflow-x: hidden; }
-        .page-wrapper { position: relative; width: 100%; }
         
-        .background-layer { display: flex; flex-direction: column; width: 100%; }
-        .background-layer img { width: 100%; display: block; }
+        /* Converted to CSS Grid so both layers can determine the scroll height */
+        .page-wrapper { 
+            display: grid; 
+            width: 100%; 
+            overflow-x: hidden;
+        }
+        
+        .background-layer { 
+            grid-area: 1 / 1;
+            display: flex; 
+            flex-direction: column; 
+            width: 100%; 
+        }
+        
+        .background-layer img { 
+            width: 100%; 
+            display: block; 
+        }
 
         .frames-overlay {
-            position: absolute; top: 0; left: 0; width: 100%; z-index: 20; padding-top: 45%; transform: scale(1.05);
-            display: flex; flex-direction: column; align-items: center;
+            grid-area: 1 / 1;
+            z-index: 20; 
+            padding-top: 45%; 
+            transform: scale(1.05);
+            display: flex; 
+            flex-direction: column; 
+            align-items: center;
         }
 
         .frame-item {
-            position: relative; width: 88%; max-width: 650px;
-            margin-bottom: 12vw; filter: drop-shadow(0 15px 30px rgba(0,0,0,0.6));
+            position: relative; 
+            width: 88%; 
+            max-width: 650px;
+            margin-bottom: 12vw; 
+            filter: drop-shadow(0 15px 30px rgba(0,0,0,0.6));
         }
 
-        /* Updated Hotspot Logic: Now a full-area clickable link */
         .page-link-hotspot {
             position: absolute;
             top: 20%; 
@@ -37,7 +59,7 @@
         }
         .page-link-hotspot:hover {
             transform: scale(1.02);
-            background: rgba(255, 255, 255, 0.1); /* Subtle hover effect */
+            background: rgba(255, 255, 255, 0.1);
         }
     </style>
 </head>
@@ -57,19 +79,19 @@
             
             <!-- UK Frame -->
             <div class="frame-item">
-                <img src="{% static 'mobile/images/egypt.svg' %}" class="w-full">
+                <img src="{% static 'mobile/images/uk.svg' %}" class="w-full" alt="UK">
                 <a href="/ukphotos/" class="page-link-hotspot"></a>
             </div>
 
             <!-- Egypt Frame -->
             <div class="frame-item">
-                <img src="{% static 'mobile/images/egypt.webp' %}" class="w-full">
+                <img src="{% static 'mobile/images/egypt.webp' %}" class="w-full" alt="Egypt">
                 <a href="/egyptphotos/" class="page-link-hotspot"></a>
             </div>
 
             <!-- Kenya Frame -->
             <div class="frame-item">
-                <img src="{% static 'mobile/images/kenya.svg' %}" class="w-full">
+                <img src="{% static 'mobile/images/kenya.svg' %}" class="w-full" alt="Kenya">
                 <a href="/kenyaphotos/" class="page-link-hotspot"></a>
             </div>
 

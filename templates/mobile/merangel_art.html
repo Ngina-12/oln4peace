@@ -8,23 +8,121 @@
     
     <!-- Preloading background and logo as requested -->
     <link rel="preload" as="image" href="{% static 'mobile/Merangel/Merangellogo.svg' %}">
-    <link rel="preload" as="image" href="{% static 'mobile/Merangel/Merangelbackground.avif' %}">
+    <link rel="preload" as="image" href="{% static 'mobile/images/Merangelbackground.avif' %}">
     <link rel="stylesheet" href="{% static 'css/output.css' %}">
     
     <style>
         body { 
-            background: url('{% static 'mobile/Merangel/Merangelbackground.avif' %}') center/cover scroll no-repeat; 
+            background: url('{% static 'mobile/images/Merangelbackground.avif' %}') center/cover scroll no-repeat; 
             min-height: 100dvh;
             margin: 0;
         }
 
         .art-piece {
             position: relative;
+            isolation: isolate;
+        }
+
+        /* ============================================================
+           GLOWING LIGHT BEHIND EACH ART PIECE
+           - .art-piece::before is the diffuse "bleed" light: a soft
+             two-colour radial blob sitting behind the artwork. Its
+             TRANSFORM controls where the light sits:
+               translate(--glow-tx, --glow-ty)  -> light direction
+               scale(--glow-bleed)              -> how far it bleeds
+           - filter: drop-shadow() on the image itself hugs the actual
+             artwork silhouette (works best on transparent SVG/PNG),
+             giving the light a seeping-out-of-the-art look.
+           Every #art-N below can override --glow-tx / --glow-ty /
+           --glow-bleed individually.
+           ============================================================ */
+        .art-piece {
+            --glow-tx: 0px;
+            --glow-ty: 0px;
+            --glow-bleed: 1.2;
+        }
+
+        .art-piece::before {
+            content: "";
+            position: absolute;
+            inset: -12%;
+            z-index: 0;
+            background: radial-gradient(circle at center,
+                #9e51ec 0%,
+                #9e51ec 15%,
+                #bdd7ff 45%,
+                transparent 72%);
+            filter: blur(50px);
+            opacity: 0.6;
+            transform: translate(var(--glow-tx), var(--glow-ty)) scale(var(--glow-bleed));
+            transform-origin: center;
+            pointer-events: none;
+            transition: transform 0.5s ease, opacity 0.5s ease;
         }
 
         .art-piece img {
             position: relative;
             z-index: 1;
+            filter:
+                drop-shadow(0 0 18px rgba(158, 81, 236, 0.7))
+                drop-shadow(0 0 46px rgba(189, 215, 255, 0.5));
+        }
+
+        /* ============================================================
+           SECTIONS
+           Page is split into 5 fluid sections (no scroll-snap — normal
+           continuous scrolling). background-attachment: scroll ensures
+           that backgrounds scroll naturally with content.
+           ============================================================ */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        .art-section {
+            position: relative;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 1.5rem 0 2.5rem;
+            background: var(--section-bg);
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: scroll; /* backgrounds scroll naturally with content */
+        }
+
+        #section-1 {
+            --section-bg:
+                url('{% static "mobile/images/Merangelbackground.avif" %}') center/cover no-repeat,
+                #0a0113;
+            padding-top: 0;
+        }
+
+        #section-2 {
+            --section-bg:
+                url('{% static "mobile/images/Merangelbackground.avif" %}') center/cover no-repeat,
+                #0a0113;
+        }
+
+        #section-3 {
+            --section-bg:
+                url('{% static "mobile/images/Merangelbackground.avif" %}') center/cover no-repeat,
+                #0a0113;
+        }
+
+        #section-4 {
+            --section-bg:
+                url('{% static "mobile/images/Merangelbackground.avif" %}') center/cover no-repeat,
+                #0a0113;
+        }
+
+        #section-5 {
+            --section-bg:
+                url('{% static "mobile/images/Merangelbackground.avif" %}') center/cover no-repeat,
+                #0a0113;
+            padding-bottom: 4rem;
         }
 
         /* ============================================================
@@ -34,25 +132,37 @@
            ============================================================ */
 
         #art-assets-canvas {
-            overflow: hidden;
+            overflow-x: hidden; /* keep horizontal overlays contained; let glow bleed vertically */
         }
 
         .art-piece,
-        #intro-text,
+        #intro-text-1,
+        #intro-text-2,
+        #intro-text-3,
+        #intro-text-4,
         #top-logo {
             --w: 100%;
             --x: 0px;
-            --y: 0px;
+            --y: 2px;
             --z: 1;
+            --s: 1;
             width: var(--w);
-            transform: translate(var(--x), var(--y));
+            transform: translate(var(--x), var(--y)) scale(var(--s));
             z-index: var(--z);
             position: relative;
         }
 
         /* --- PER-PIECE OVERRIDES --- */
-        #top-logo     { --w: 100%; --x: 0px; --y: 0px; --z: 1; }
-        #intro-text   { --w: 100%; --x: -15px; --y: -10px; --z: 5; }
+        #top-logo      { --w: 100%; --x: 0px; --y: 1px; --z: 1;  --s: 1.0; }
+
+        /* Intro text — 3 separate paragraph blocks, each independently
+           sized/positioned. Currently all point at the same source
+           image as a placeholder; swap each src (and adjust --w/--x/--y)
+           once the 3 texts exist as separate assets. */
+        #intro-text-1  { --w: 100%; --x: -36px; --y: -19px; --z: 5;  --s: 0.89;}
+        #intro-text-2  { --w: 100%; --x: 24.5px;   --y: -30px;   --z: 5;  --s: 0.89; }
+        #intro-text-3  { --w: 100%; --x: 0px;   --y: -35px;   --z: 5;  --s: 1.11; }
+        #intro-text-4  { --w: 100%; --x: -2px;   --y: -25px;   --z: 5; --s: 0.88; }
 
         #Merangel108-btn,
         #kalyani-overlay {
@@ -111,7 +221,7 @@
             opacity: 0;
             transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
             position: relative;
-            max-width: 18rem;
+            max-width: 28rem;
             width: 100%;
             max-height: 90dvh;
             overflow-y: auto;
@@ -181,6 +291,7 @@
             position: absolute;
             overflow-y: auto;
             -webkit-overflow-scrolling: touch;
+            padding-bottom: 2rem;
         }
 
         .popup-scroll-content {
@@ -197,7 +308,7 @@
             --win-top: 8%;
             --win-left: 9%;
             --win-w: 82%;
-            --win-h: 78%;
+            --win-h: 80%;
             top: var(--win-top);
             left: var(--win-left);
             width: var(--win-w);
@@ -205,10 +316,10 @@
         }
 
         #prayer4peace-scroll {
-            --win-top: 10%;
+            --win-top: 5%;
             --win-left: 10%;
             --win-w: 80%;
-            --win-h: 76%;
+            --win-h: 87%;
             top: var(--win-top);
             left: var(--win-left);
             width: var(--win-w);
@@ -216,67 +327,124 @@
         }
 
         #perfectharmony-scroll {
-            --win-top: 14%;
-            --win-left: 10%;
-            --win-w: 80%;
-            --win-h: 62%;
+            --win-top: 9%;
+            --win-left: 7%;
+            --win-w: 86%;
+            --win-h: 77%;
             top: var(--win-top);
             left: var(--win-left);
             width: var(--win-w);
             height: var(--win-h);
         }
 
-        #art-0        { --w: 70%;  --x: 0px; --y: 0px; --z: 1; }
-        #art-1        { --w: 70%;  --x: 0px; --y: 0px; --z: 1; }
-        #art-2        { --w: 100%; --x: 0px; --y: 0px; --z: 1; }
-        #art-3        { --w: 100%; --x: 0px; --y: 0px; --z: 1; }
-        #art-4        { --w: 100%; --x: 0px; --y: 0px; --z: 1; }
-        #art-5        { --w: 100%; --x: 0px; --y: 0px; --z: 1; }
-        #art-6        { --w: 100%; --x: 0px; --y: 0px; --z: 1; }
-        #art-7        { --w: 100%; --x: 0px; --y: 0px; --z: 1; }
-        #art-8        { --w: 100%; --x: 0px; --y: 0px; --z: 1; }
-        #art-9        { --w: 75%;  --x: 0px; --y: 0px; --z: 1; }
-        #art-10       { --w: 100%; --x: 0px; --y: 0px; --z: 1; }
-        #art-11       { --w: 100%; --x: 0px; --y: 0px; --z: 1; }
-        #art-12       { --w: 100%; --x: 0px; --y: 0px; --z: 1; }
-        #art-13       { --w: 100%; --x: 0px; --y: 0px; --z: 1; }
-        #art-14       { --w: 100%; --x: 0px; --y: 0px; --z: 1; }
-        #art-15       { --w: 70%;  --x: 0px; --y: 0px; --z: 1; }
-        #art-16       { --w: 100%; --x: 0px; --y: 0px; --z: 1; }
-        #art-17       { --w: 70%;  --x: 0px; --y: 0px; --z: 1; }
-        #art-18       { --w: 100%; --x: 0px; --y: 0px; --z: 1; }
-        #art-19       { --w: 80%;  --x: 0px; --y: 0px; --z: 1; }
-        #art-20       { --w: 100%; --x: 0px; --y: 0px; --z: 1; }
-        #art-21       { --w: 75%;  --x: 0px; --y: 0px; --z: 1; }
-        #art-22       { --w: 100%; --x: 0px; --y: 0px; --z: 1; }
-        #art-23       { --w: 100%; --x: 0px; --y: 0px; --z: 1; }
-        #art-24       { --w: 100%; --x: 0px; --y: 0px; --z: 1; }
-        #art-25       { --w: 70%;  --x: 0px; --y: 0px; --z: 1; }
-        #art-26       { --w: 120%; --x: 0px; --y: 0px; --z: 1; }
-        #art-27       { --w: 75%;  --x: 0px; --y: 0px; --z: 1; }
-        #art-28       { --w: 120%; --x: 0px; --y: 0px; --z: 1; }
-        #art-29       { --w: 75%;  --x: 0px; --y: 0px; --z: 1; }
+        #art-0        { --w: 100%;  --x: 0px; --y: -35px; --z: 1; --s: 0.84; }
+        #art-1        { --w: 100%;  --x: 0px; --y: -28px; --z: 1; --s: 0.76; }
+        #art-2        { --w: 100%; --x: 0px; --y: -34.5px; --z: 1; --s: 0.77; }
+        #art-3        { --w: 100%; --x: 0px; --y: -22.5px; --z: 1; --s: 0.77; }
+        #art-4        { --w: 100%; --x: 0px; --y: -15px; --z: 1; --s: 0.77;}
+        #art-5        { --w: 100%; --x: 0px; --y: -7.5px; --z: 1; --s: 0.77; }
+        #art-6        { --w: 100%; --x: 0px; --y: 7.5px; --z: 1; --s: 0.77; }
+        #art-7        { --w: 100%; --x: 0px; --y: 17px; --z: 1;  --s: 0.77; }
+        #art-8        { --w: 100%; --x: 0px; --y: 27.5px; --z: 1; --s: 0.77; }
+        #art-9        { --w: 100%;  --x: 0px; --y: 10.5px; --z: 1; --s: 0.60; }
+        #art-10       { --w: 100%; --x: 0px; --y: 30px; --z: 1; --s: 0.83; }
+        #art-11       { --w: 100%; --x: 0px; --y: -42px; --z: 1;--s: 0.49; }
+        #art-12       { --w: 100%; --x: 0px; --y: -110px; --z: 1;--s: 0.89; }
+        #art-13       { --w: 100%; --x: 0px; --y: -68px; --z: 1; --s: 0.95; }
+        #art-14       { --w: 100%; --x: 0px; --y: -24px; --z: 1; --s: 0.85; }
+        #art-15       { --w: 100%;  --x: 0px; --y: 0px; --z: 1; --s: 0.43; }
+        #art-16       { --w: 100%; --x: 0px; --y:  -22px; --z: 1; --s: 0.86; }
+        #art-17       { --w: 100%;  --x: 0px; --y: 25.5px; --z: 1; --s: 0.59; }
+        #art-18       { --w: 100%; --x: 0px; --y: -15px; --z: 1; --s: 0.82; }
+        #art-19       { --w: 100%;  --x: 0px; --y: 25px; --z: 1; --s: 0.61; }
+        #art-20       { --w: 100%; --x: 0px; --y: -20px; --z: 1; --s: 0.71; }
+        #art-21       { --w: 100%;  --x: 0px; --y: -19px; --z: 1; --s: 0.61; }
+        #art-22       { --w: 100%; --x: 0px; --y:-57px; --z: 1; --s: 0.76; }
+        #art-23       { --w: 100%; --x: 0px; --y: -55px; --z: 1; --s: 0.64; }
+        #art-24       { --w: 100%; --x: 0px; --y: -74px; --z: 1; --s: 0.79; }
+        #art-25       { --w: 100%;  --x: 0px; --y: -33px; --z: 1; --s: 0.66; }
+        #art-26       { --w: 100%; --x: 0px; --y: -110px; --z: 1; --s: 0.72; }
+        #art-27       { --w: 100%;  --x: 0px; --y: -155px; --z: 1; --s: 0.51; }
+        #art-28       { --w: 100%; --x: 0px; --y: -220px; --z: 1; --s: 0.75; }
+        #art-29       { --w: 100%;  --x: 0px; --y: -240px; --z: 1; --s: 0.75; }
+
+        /* --- PER-PIECE LIGHT DIRECTION (translate) & BLEED DISTANCE (scale) --- */
+        #art-0        { --glow-tx: 0px;    --glow-ty: -15px; --glow-bleed: 0.8; }
+        #art-1        { --glow-tx: 5px;   --glow-ty: -15px; --glow-bleed: 0.5; }
+        #art-2        { --glow-tx: 45px;   --glow-ty: -20px;   --glow-bleed: 0.5; }
+        #art-3        { --glow-tx: 35px;   --glow-ty: 35px;  --glow-bleed: 0.4; }
+        #art-4        { --glow-tx: 0px;    --glow-ty: 45px;  --glow-bleed: 0.25; }
+        #art-5        { --glow-tx: -35px;  --glow-ty: 35px;  --glow-bleed: 0.45; }
+        #art-6        { --glow-tx: -45px;  --glow-ty: 0px;   --glow-bleed: 0.2; }
+        #art-7        { --glow-tx: -35px;  --glow-ty: -35px; --glow-bleed: 0.35; }
+        #art-8        { --glow-tx: 0px;    --glow-ty: -50px; --glow-bleed: 0.5; }
+        #art-9        { --glow-tx: 40px;   --glow-ty: -30px; --glow-bleed: 0.3; }
+        #art-10       { --glow-tx: 50px;   --glow-ty: 0px;   --glow-bleed: 0.25; }
+        #art-11       { --glow-tx: 40px;   --glow-ty: 30px;  --glow-bleed: 0.4; }
+        #art-12       { --glow-tx: 0px;    --glow-ty: 50px;  --glow-bleed: 0.2; }
+        #art-13       { --glow-tx: -40px;  --glow-ty: 30px;  --glow-bleed: 0.35; }
+        #art-14       { --glow-tx: -50px;  --glow-ty: 0px;   --glow-bleed: 0.5; }
+        #art-15       { --glow-tx: -40px;  --glow-ty: -30px; --glow-bleed: 0.3; }
+        #art-16       { --glow-tx: 0px;    --glow-ty: -40px; --glow-bleed: 0.2; }
+        #art-17       { --glow-tx: 30px;   --glow-ty: -40px; --glow-bleed: 0.45; }
+        #art-18       { --glow-tx: 45px;   --glow-ty: 0px;   --glow-bleed: 0.3; }
+        #art-19       { --glow-tx: 30px;   --glow-ty: 40px;  --glow-bleed: 0.25; }
+        #art-20       { --glow-tx: 0px;    --glow-ty: 45px;  --glow-bleed: 0.4; }
+        #art-21       { --glow-tx: -30px;  --glow-ty: 40px;  --glow-bleed: 0.2; }
+        #art-22       { --glow-tx: -45px;  --glow-ty: 0px;   --glow-bleed: 0.5; }
+        #art-23       { --glow-tx: -30px;  --glow-ty: -40px; --glow-bleed: 0.3; }
+        #art-24       { --glow-tx: 0px;    --glow-ty: -45px; --glow-bleed: 0.45; }
+        #art-25       { --glow-tx: 35px;   --glow-ty: -35px; --glow-bleed: 0.2; }
+        #art-26       { --glow-tx: 55px;   --glow-ty: 0px;   --glow-bleed: 0.35; }
+        #art-27       { --glow-tx: 35px;   --glow-ty: 35px;  --glow-bleed: 0.25; }
+        #art-28       { --glow-tx: 0px;    --glow-ty: 40px;  --glow-bleed: 0.5; }
+        #art-29       { --glow-tx: -35px;  --glow-ty: 35px;  --glow-bleed: 0.3; }
     </style>
 </head>
 <body class="text-white py-1">
 
-    <header id="top-logo" class="w-full flex justify-center items-center">
-        <img src="{% static 'mobile/Merangel/Merangellogo.svg' %}" alt="Merangellogo" class="w-full h-auto object-contain">
-        <img id="Merangel108-btn" src="{% static 'mobile/Merangel/Merangel108.svg' %}" alt="108 button" onclick="openMerangel108Popup(this)">
-        <img id="kalyani-overlay" src="{% static 'mobile/Merangel/MerangelKalyani.svg' %}" alt="Kalyani" onclick="openPopup('kalyani-popup', this)">
-    </header>
+    <main id="art-assets-canvas" class="w-full flex-grow min-h-[40dvh]">
 
-    <!-- Intro Text Section -->
-    <section id="intro-text" class="w-full flex justify-center mb-1">
-        <img src="{% static 'mobile/Merangel/Merangelintrotext.svg' %}" alt="Merangelintrotext" class="max-w-full h-auto object-contain px-4">
-    </section>
+      <!-- ============================================================
+           SECTION 1 — top of page (logo + intro) through art-0
+           ============================================================ -->
+      <section id="section-1" class="art-section">
 
-    <main id="art-assets-canvas" class="w-full flex-grow flex flex-col items-center gap-1 min-h-[40dvh] pb-12">
+        <header id="top-logo" class="w-full flex justify-center items-center">
+            <img src="{% static 'mobile/Merangel/Merangellogo.svg' %}" alt="Merangellogo" class="w-full h-auto object-contain">
+            <img id="Merangel108-btn" src="{% static 'mobile/Merangel/Merangel108.svg' %}" alt="108 button" onclick="openMerangel108Popup(this)">
+            <img id="kalyani-overlay" src="{% static 'mobile/Merangel/MerangelKalyani.svg' %}" alt="Kalyani" onclick="openPopup('kalyani-popup', this)">
+        </header>
+
+        <!-- Intro Text — 3 separate paragraph blocks (each its own CSS
+             position/size control above). All 3 currently point at the
+             same placeholder source; replace with the actual split
+             assets when ready. -->
+        <div id="intro-text-1" class="w-full flex justify-center mb-1">
+            <img src="{% static 'mobile/images/forkalyanitext.svg' %}" alt="Merangel intro text 1" class="max-w-full h-auto object-contain px-4">
+        </div>
+        <div id="intro-text-2" class="w-full flex justify-center mb-1">
+            <img src="{% static 'mobile/images/itistext.svg' %}" alt="Merangel intro text 2" class="max-w-full h-auto object-contain px-4">
+        </div>
+        <div id="intro-text-3" class="w-full flex justify-center mb-1">
+            <img src="{% static 'mobile/images/bhaktitext.svg' %}" alt="Merangel intro text 3" class="max-w-full h-auto object-contain px-4">
+        </div>
+        <div id="intro-text-4" class="w-full flex justify-center mb-1">
+            <img src="{% static 'mobile/images/thecanvastext.svg' %}" alt="Merangel intro text 3" class="max-w-full h-auto object-contain px-4">
+        </div>
+
 
         <!-- 0. perfect harmony -->
         <div id="art-0" class="art-piece w-full flex justify-center">
             <img src="{% static 'mobile/Merangel/perfectharmonyart.svg' %}" alt="perfectharmonyart" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300 cursor-pointer" onclick="openPopup('perfectharmony-popup', this)">
         </div>
+
+      </section>
+
+      <!-- ============================================================
+           SECTION 2 — art-1 through art-8
+           ============================================================ -->
+      <section id="section-2" class="art-section">
 
         <!-- 1. divinemagix2set -->
         <div id="art-1" class="art-piece w-full flex justify-center">
@@ -285,17 +453,17 @@
 
         <!-- 2. flehing4dream -->
         <div id="art-2" class="art-piece w-full flex justify-center">
-            <img src="{% static 'mobile/Merangel/flehing4dreams.svg' %}" alt="fleihing4dreams" class="max-w-full h-auto object-contain hover:scale-155 transition-transform duration-300">
+            <img src="{% static 'mobile/Merangel/kissoflife.svg' %}" alt="fleihing4dreams" class="max-w-full h-auto object-contain hover:scale-155 transition-transform duration-300">
         </div>
 
         <!-- 3. kleeoflife -->
         <div id="art-3" class="art-piece w-full flex justify-center">
-            <img src="{% static 'mobile/Merangel/kleeoflifeart.svg' %}" alt="kleeoflifeart" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300">
+            <img src="{% static 'mobile/Merangel/fishing4dreams.svg' %}" alt="kleeoflifeart" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300">
         </div>
 
         <!-- 4. gday mate -->
         <div id="art-4" class="art-piece w-full flex justify-center">
-            <img src="{% static 'mobile/Merangel/gdaymate.svg' %}" alt="gdaymate" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300">
+            <img src="{% static 'mobile/Merangel/spiritualbillionare.svg' %}" alt="gdaymate" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300">
         </div>
 
         <!-- 5. granddad -->
@@ -310,13 +478,20 @@
 
         <!-- 7. the swimmer -->
         <div id="art-7" class="art-piece w-full flex justify-center">
-            <img src="{% static 'mobile/Merangel/theswimmerart.svg' %}" alt="the swimmer" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300">
+            <img src="{% static 'mobile/Merangel/theswimmer.svg' %}" alt="the swimmer" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300">
         </div>
 
         <!-- 8. theperennialcoefficientofsanctity -->
         <div id="art-8" class="art-piece w-full flex justify-center">
             <img src="{% static 'mobile/Merangel/theperennialcoefficientofsanctity.svg' %}" alt="theperennialcoefficientofsanctity" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300">
         </div>
+
+      </section>
+
+      <!-- ============================================================
+           SECTION 3 — art-9 through art-14
+           ============================================================ -->
+      <section id="section-3" class="art-section">
 
         <!-- 9. kgsss -->
         <div id="art-9" class="art-piece w-full flex justify-center">
@@ -347,6 +522,13 @@
         <div id="art-14" class="art-piece w-full flex justify-center">
             <img src="{% static 'mobile/Merangel/twinflame.svg' %}" alt="twin flame" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300">
         </div>
+
+      </section>
+
+      <!-- ============================================================
+           SECTION 4 — art-15 through art-22
+           ============================================================ -->
+      <section id="section-4" class="art-section">
 
         <!-- 15. mdmaa -->
         <div id="art-15" class="art-piece w-full flex justify-center">
@@ -388,6 +570,13 @@
             <img src="{% static 'mobile/Merangel/motherofthemosthigh.svg' %}" alt="mother of the most high" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300 cursor-pointer" onclick="openArtSlider('art-22', this)">
         </div>
 
+      </section>
+
+      <!-- ============================================================
+           SECTION 5 — art-23 through art-29
+           ============================================================ -->
+      <section id="section-5" class="art-section">
+
         <!-- 23. prayer 4 peace wall -->
         <div id="art-23" class="art-piece w-full flex justify-center">
             <img src="{% static 'mobile/Merangel/prayer4peacewall.svg' %}" alt="prayer 4 peace wall" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300 cursor-pointer" onclick="openPopup('prayer4peace-popup', this)">
@@ -423,6 +612,8 @@
             <img src="{% static 'mobile/Merangel/zealous.svg' %}" alt="zealous" class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300">
         </div>
 
+      </section>
+
     </main>
 
     <!-- Dynamic Slider Popup Modal -->
@@ -448,7 +639,7 @@
         <div class="popup-inner">
             <button class="popup-close" onclick="closePopup('perfectharmony-popup')" aria-label="Close">&times;</button>
             <div class="popup-frame">
-                <img src="{% static 'mobile/Merangel/perfectharmonypopupcontainer.avif' %}" alt="" class="popup-frame-bg">
+                <img src="{% static 'mobile/Merangel/perfectharmonypopupcontainer.svg' %}" alt="" class="popup-frame-bg">
                 <div id="perfectharmony-scroll" class="popup-scroll-window">
                     <img src="{% static 'mobile/Merangel/perfectharmonypopuptext.svg' %}" alt="Perfect Harmony text" class="popup-scroll-content">
                 </div>
@@ -461,10 +652,13 @@
         <div class="popup-inner">
             <button class="popup-close" onclick="closePopup('divinemagic2set-popup')" aria-label="Close">&times;</button>
             <div class="popup-frame">
-                <img src="{% static 'mobile/Merangel/utilitybluecontainer.avif' %}" alt="" class="popup-frame-bg">
+                <img src="{% static 'mobile/Merangel/utilitybluecontainer.svg' %}" alt="" class="popup-frame-bg">
                 <div id="divinemagic2set-scroll" class="popup-scroll-window">
-                    <img src="{% static 'mobile/Merangel/divinemagic2settext.svg' %}" alt="Divine Magic 2 Set text" class="popup-scroll-content">
-                </div>
+                   <img src="{% static 'mobile/Merangel/divinemagic2settext.svg' %}" 
+                   alt="Divine Magic 2 Set text" 
+                   class="popup-scroll-content" 
+                   style="width: 100%; margin: 0 auto; transform: scale(1.02);">
+                 </div>
             </div>
         </div>
     </div>
@@ -474,7 +668,7 @@
         <div class="popup-inner">
             <button class="popup-close" onclick="closePopup('kalyani-popup')" aria-label="Close">&times;</button>
             <div class="popup-frame">
-                <img src="{% static 'mobile/Merangel/utilitybluecontainer.avif' %}" alt="" class="popup-frame-bg">
+                <img src="{% static 'mobile/Merangel/MerangelKalyanipopupcontainer.svg' %}" alt="" class="popup-frame-bg">
                 <div id="kalyani-scroll" class="popup-scroll-window">
                     <img src="{% static 'mobile/Merangel/MerangelKalyanipopuptext.svg' %}" alt="Kalyani text" class="popup-scroll-content">
                 </div>
@@ -487,7 +681,7 @@
         <div class="popup-inner">
             <button class="popup-close" onclick="closePopup('kaleidoscopicfractals-popup')" aria-label="Close">&times;</button>
             <div class="popup-frame">
-                <img src="{% static 'mobile/Merangel/utilitybluecontainer.avif' %}" alt="" class="popup-frame-bg">
+                <img src="{% static 'mobile/Merangel/utilitybluecontainer.svg' %}" alt="" class="popup-frame-bg">
                 <div id="kaleidoscopicfractals-scroll" class="popup-scroll-window">
                     <img src="{% static 'mobile/Merangel/kaleidoscopicfractalspopuptext.svg' %}" alt="Kaleidoscopic fractals text" class="popup-scroll-content">
                 </div>
@@ -500,7 +694,7 @@
         <div class="popup-inner">
             <button class="popup-close" onclick="closePopup('androglyphcodex-popup')" aria-label="Close">&times;</button>
             <div class="popup-frame">
-                <img src="{% static 'mobile/Merangel/utilitybluecontainer.avif' %}" alt="" class="popup-frame-bg">
+                <img src="{% static 'mobile/Merangel/utilitybluecontainer.svg' %}" alt="" class="popup-frame-bg">
                 <div id="androglyphcodex-scroll" class="popup-scroll-window">
                     <img src="{% static 'mobile/Merangel/androglyphcodexpopuptext.svg' %}" alt="Androglyph Codex text" class="popup-scroll-content">
                 </div>
@@ -534,7 +728,7 @@
         <div class="popup-inner">
             <button class="popup-close" onclick="closePopup('miscellaneous-popup')" aria-label="Close">&times;</button>
             <div class="popup-frame">
-                <img src="{% static 'mobile/Merangel/utilitybluecontainer.avif' %}" alt="" class="popup-frame-bg">
+                <img src="{% static 'mobile/Merangel/utilitybluecontainer.svg' %}" alt="" class="popup-frame-bg">
                 <div id="miscellaneous-scroll" class="popup-scroll-window">
                     <img src="{% static 'mobile/Merangel/miscellaneouspopuptext.svg' %}" alt="Miscellaneous text" class="popup-scroll-content">
                 </div>

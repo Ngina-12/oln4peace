@@ -4,37 +4,556 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kenya Photos • OLN4PEACE</title>
+    <title>kenya Photos • OLN4PEACE</title>
     <link rel="stylesheet" href="{% static 'css/output.css' %}">
     <style>
-        body { background: url('{% static "images/Newbackground.jpeg" %}') center/cover fixed; }
-        .cosmic-card { background: rgba(255,255,255,0.08); backdrop-filter: blur(12px); }
-        .photo-card { transition: transform 0.25s ease, box-shadow 0.25s ease; }
-        .photo-card:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(0,0,0,0.4); }
+        body {
+            margin: 0;
+            background-image: url('{% static "mobile/images/photoviewerbg.svg" %}');
+            background-position: top center;
+            background-repeat: repeat-y; /* tile down so it covers the full scroll height, not just the first viewport */
+            background-size: 100% auto;
+            background-attachment: scroll; /* fixed + repeat doesn't tile correctly on most browsers */
+        }
+
+        nav.back-nav {
+            position: fixed;
+            top: 24px;
+            left: 24px;
+            z-index: 50;
+        }
+
+        .kenya-page-wrap {
+            max-width: 650px;
+            margin: 0 auto;
+            padding: 14vh 6vw 10vh;
+            z-index: 50;
+        }
+
+        /* Responsive photo template frame */
+        .kenya-frame {
+            display: block;
+            width: 100%;
+            padding: 0;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            margin-bottom: 6vw;
+            line-height: 0;
+            transition: transform 0.25s ease, filter 0.25s ease;
+        }
+        .kenya-frame:hover,
+        .kenya-frame:focus-visible {
+            transform: translateY(-3px);
+            filter: brightness(1.08);
+        }
+        .kenya-frame img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        #photoViewOverlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 4, 10, 0.95);
+            backdrop-filter: blur(12px);
+            display: none;
+            z-index: 100;
+            overflow: hidden;
+        }
+        #photoViewOverlay.open { display: block; }
+
+        .photo-view-inner {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .photo-view-header {
+            flex-shrink: 0;
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 10;
+            background: linear-gradient(to bottom, rgba(2,4,10,0.75), rgba(2,4,10,0));
+        }
+
+        .header-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        .header-title {
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            color: rgba(255,255,255,0.92);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .header-count {
+            font-size: 12px;
+            font-weight: 500;
+            color: rgba(255,255,255,0.4);
+            letter-spacing: 0.03em;
+        }
+
+        .close-btn {
+            flex-shrink: 0;
+            color: rgba(255,255,255,0.85);
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9999px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.08);
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .close-btn:hover {
+            background: rgba(255,255,255,0.14);
+            color: #fff;
+        }
+        .close-btn svg { width: 16px; height: 16px; }
+
+        .gallery-carousel {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            touch-action: pan-y;
+        }
+
+        .carousel-track {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+            height: 100%;
+        }
+
+        .carousel-slide {
+            flex: 0 0 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 24px 56px;
+            position: relative;
+        }
+
+        .photo-card {
+            position: relative;
+            max-height: 100%;
+            max-width: 100%;
+            border-radius: 1px;
+            overflow: hidden;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            box-shadow: 0 30px 60px -15px rgb(0 0 0 / 0.55), 0 0 0 1px rgba(255,255,255,0.02);
+        }
+
+        .photo-card img {
+            display: block;
+            max-height: 68vh;
+            max-width: 100%;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+        }
+
+        .dots-wrapper {
+            position: absolute;
+            bottom: 22px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 84px;
+            height: 12px;
+            overflow: hidden;
+            z-index: 20;
+        }
+        .dots-track {
+            display: flex;
+            align-items: center;
+            height: 100%;
+            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .dot-slot {
+            width: 12px;
+            height: 12px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 9999px;
+            background: rgba(255,255,255,0.32);
+            transition: all 0.25s ease;
+        }
+        .dot-slot.active .dot {
+            background: #06d6a0;
+            width: 7px;
+            height: 7px;
+        }
+        .dot-slot.mid .dot { transform: scale(0.72); opacity: 0.65; }
+        .dot-slot.small .dot { transform: scale(0.5); opacity: 0.4; }
+        .dot-slot.tiny .dot { transform: scale(0.3); opacity: 0.2; }
     </style>
 </head>
-<body class="min-h-screen text-white">
-    <div class="max-w-6xl mx-auto px-6 py-20">
-        <a href="/main/" class="text-emerald-400 hover:text-emerald-300 text-lg">← Back to Sanctuary</a>
-        <h1 class="text-5xl font-black text-cyan-400 text-center my-12">Kenya</h1>
+<body class="text-white">
 
-        {% if photos %}
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {% for photo in photos %}
-            <div class="cosmic-card photo-card rounded-3xl overflow-hidden">
-                <img src="{{ photo.image.url }}" alt="{{ photo.title }}" class="w-full h-64 object-cover" loading="lazy">
-                <div class="p-5">
-                    <h2 class="text-xl font-bold text-cyan-300">{{ photo.title }}</h2>
-                    {% if photo.description %}
-                    <p class="text-white/80 mt-2">{{ photo.description }}</p>
-                    {% endif %}
+    <nav class="back-nav">
+        <a href="/photogallery/" class="text-yellow-300 text-lg font-bold drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">← Back</a>
+    </nav>
+
+    <main class="kenya-page-wrap">
+
+        <button class="kenya-frame" data-location="nai-robi" data-title="Nairobi" aria-label="View Bexhill-on-Sea photos">
+            <img src="{% static 'mobile/images/kenya1.svg' %}" alt="Bexhill-on-Sea" loading="eager">
+        </button>
+
+        <button class="kenya-frame" data-location="capital-fm" data-title="Capital Fm" aria-label="View De La Warr Pavilion photos">
+            <img src="{% static 'mobile/images/kenya2.svg' %}" alt="De La Warr Pavilion" loading="lazy">
+        </button>
+        <button class="kenya-frame" data-location="kibe-ra" data-title="Kibera" aria-label="View more De La Warr Pavilion photos">
+            <img src="{% static 'mobile/images/kenya3.svg' %}" alt="De La Warr Pavilion" loading="lazy">
+        </button>
+        <button class="kenya-frame" data-location="kibe-ra" data-title="Kibera" aria-label="View more De La Warr Pavilion photos">
+            <img src="{% static 'mobile/images/kenya4.svg' %}" alt="De La Warr Pavilion" loading="lazy">
+        </button>
+        <button class="kenya-frame" data-location="kibe-ra" data-title="Kibera" aria-label="View more De La Warr Pavilion photos">
+            <img src="{% static 'mobile/images/kenya5.svg' %}" alt="De La Warr Pavilion" loading="lazy">
+        </button>
+
+        <button class="kenya-frame" data-location="ka-ren" data-title="Karen" aria-label="View more De La Warr Pavilion photos">
+            <img src="{% static 'mobile/images/kenya6.svg' %}" alt="De La Warr Pavilion at night" loading="lazy">
+        </button>
+
+        <button class="kenya-frame" data-location="great-rift-valley" data-title="Great Rift Valley" aria-label="View Lion of Judah photos">
+            <img src="{% static 'mobile/images/kenya7.svg' %}" alt="Ras and the Lion of Judah" loading="lazy">
+        </button>
+
+        <button class="kenya-frame" data-location="nai-vasha" data-title="Naivasha" aria-label="View Winter Sun photos">
+            <img src="{% static 'mobile/images/kenya8.svg' %}" alt="Winter Sun" loading="lazy">
+        </button>
+
+        <button class="kenya-frame" data-location="sanctuary-farm" data-title="sanctuary farm" aria-label="View kenya photos">
+            <img src="{% static 'mobile/images/kenya9.svg' %}" alt="kenya" loading="lazy">
+        </button>
+        <button class="kenya-frame" data-location="hells-gate" data-title="Hell's Gate" aria-label="View kenya photos">
+            <img src="{% static 'mobile/images/kenya10.svg' %}" alt="kenya" loading="lazy">
+        </button>
+        <button class="kenya-frame" data-location="hells-gate" data-title="Lion King" aria-label="View kenya photos">
+            <img src="{% static 'mobile/images/kenya11.svg' %}" alt="kenya" loading="lazy">
+        </button>
+        <button class="kenya-frame" data-location="lion-king" data-title="Lion King" aria-label="View kenya photos">
+            <img src="{% static 'mobile/images/kenya12.svg' %}" alt="kenya" loading="lazy">
+        </button>
+        <button class="kenya-frame" data-location="ngong-hills" data-title="kenya" aria-label="View kenya photos">
+            <img src="{% static 'mobile/images/kenya13.svg' %}" alt="kenya" loading="lazy">
+        </button>
+        <button class="kenya-frame" data-location="mo-mbasa" data-title="Mombasa" aria-label="View kenya photos">
+            <img src="{% static 'mobile/images/kenya14.svg' %}" alt="kenya" loading="lazy">
+        </button>
+        <button class="kenya-frame" data-location="wa-tamu" data-title="Watamu" aria-label="View kenya photos">
+            <img src="{% static 'mobile/images/kenya15.svg' %}" alt="kenya" loading="lazy">
+        </button>
+        <button class="kenya-frame" data-location="wa-tamu" data-title="Watamu" aria-label="View kenya photos">
+            <img src="{% static 'mobile/images/kenya16.svg' %}" alt="kenya" loading="lazy">
+        </button>
+        <button class="kenya-frame" data-location="wa-tamu" data-title="Watamu" aria-label="View kenya photos">
+            <img src="{% static 'mobile/images/kenya17.svg' %}" alt="kenya" loading="lazy">
+        </button>
+        <button class="kenya-frame" data-location="malindi-football" data-title="kenya" aria-label="View kenya photos">
+            <img src="{% static 'mobile/images/kenya18.svg' %}" alt="kenya" loading="lazy">
+        </button>
+        <button class="kenya-frame" data-location="dongo-kundu" data-title="Dongo Kundu" aria-label="View kenya photos">
+            <img src="{% static 'mobile/images/kenya19.svg' %}" alt="kenya" loading="lazy">
+        </button>
+        <button class="kenya-frame" data-location="wishing-rock" data-title="kenya" aria-label="View kenya photos">
+            <img src="{% static 'mobile/images/kenya20.svg' %}" alt="kenya" loading="lazy">
+        </button>
+        <button class="kenya-frame" data-location="wihsing rock" data-title="kenya" aria-label="View kenya photos">
+            <img src="{% static 'mobile/images/kenya21.svg' %}" alt="kenya" loading="lazy">
+        </button>
+        <button class="kenya-frame" data-location="kenya-turtles" data-title="kenya" aria-label="View kenya photos">
+            <img src="{% static 'mobile/images/kenya22.svg' %}" alt="kenya" loading="lazy">
+        </button>
+        <button class="kenya-frame" data-location="oln-crew" data-title="Watamu" aria-label="View kenya photos">
+            <img src="{% static 'mobile/images/kenya23.svg' %}" alt="kenya" loading="lazy">
+        </button>
+        <button class="kenya-frame" data-location="ga-roda" data-title="Watamu" aria-label="View kenya photos">
+            <img src="{% static 'mobile/images/kenya24.svg' %}" alt="kenya" loading="lazy">
+        </button>
+        <button class="kenya-frame" data-location="short-beach" data-title="kenya" aria-label="View kenya photos">
+            <img src="{% static 'mobile/images/kenya25.svg' %}" alt="kenya" loading="lazy">
+        </button>
+        <button class="kenya-frame" data-location="short-beach" data-title="Dongo Kundu" aria-label="View kenya photos">
+            <img src="{% static 'mobile/images/kenya26.svg' %}" alt="kenya" loading="lazy">
+        </button>
+
+        <button class="kenya-frame" data-location="nyumba-hatimaye" data-title="kenya" aria-label="View kenya photos">
+            <img src="{% static 'mobile/images/kenya27.svg' %}" alt="kenya" loading="lazy">
+        </button>
+        <button class="kenya-frame" data-location="simba-house" data-title="kenya" aria-label="View kenya photos">
+            <img src="{% static 'mobile/images/kenya28.svg' %}" alt="kenya" loading="lazy">
+        </button>
+        <button class="kenya-frame" data-location="simba-house" data-title="kenya" aria-label="View kenya photos">
+            <img src="{% static 'mobile/images/kenya29.svg' %}" alt="kenya" loading="lazy">
+        </button>
+
+    </main>
+
+    <div id="photoViewOverlay" role="dialog" aria-modal="true" aria-label="Photo viewer">
+        <div class="photo-view-inner">
+            <div class="photo-view-header">
+                <div class="header-meta">
+                    <h2 id="photoViewTitle" class="header-title"></h2>
+                    <span id="photoViewCount" class="header-count"></span>
+                </div>
+                <button id="photoViewClose" class="close-btn" aria-label="Close">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+
+            <div id="galleryCarousel" class="gallery-carousel">
+                <div id="carouselTrack" class="carousel-track"></div>
+
+                <div id="dotsWrapper" class="dots-wrapper">
+                    <div id="dotsTrack" class="dots-track"></div>
                 </div>
             </div>
-            {% endfor %}
         </div>
-        {% else %}
-        <p class="text-yellow-300 text-2xl text-center">No Kenya photos have been added yet. Add some in the Admin panel.</p>
-        {% endif %}
     </div>
+
+<script>
+    const overlay = document.getElementById('photoViewOverlay');
+    const titleEl = document.getElementById('photoViewTitle');
+    const countEl = document.getElementById('photoViewCount');
+    const closeBtn = document.getElementById('photoViewClose');
+    const carouselTrack = document.getElementById('carouselTrack');
+    const dotsWrapper = document.getElementById('dotsWrapper');
+    const dotsTrack = document.getElementById('dotsTrack');
+
+    let currentPhotos = [];
+    let currentIndex = 0;
+    let isDragging = false;
+    let startX = 0;
+    let currentTranslate = 0;
+    let prevTranslate = 0;
+
+    const DOT_SLOT = 12;
+    const CATEGORY = 'kenya';
+
+    let allPhotos = null;
+    let isFetchingGallery = false;
+
+    const locationTitles = {};
+    document.querySelectorAll('.kenya-frame').forEach((h) => {
+        if (!(h.dataset.location in locationTitles)) {
+            locationTitles[h.dataset.location] = h.dataset.title;
+        }
+    });
+
+    function openPhotoView(title) {
+        titleEl.textContent = title;
+        countEl.textContent = '';
+        carouselTrack.innerHTML = '';
+        dotsTrack.innerHTML = '';
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closePhotoView() {
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+        currentPhotos = [];
+        currentIndex = 0;
+    }
+
+    function renderCarousel(photos, startIndex = 0) {
+        currentPhotos = photos;
+        currentIndex = Math.max(0, Math.min(startIndex, photos.length - 1));
+        carouselTrack.innerHTML = '';
+
+        photos.forEach((photo, index) => {
+            const slide = document.createElement('div');
+            slide.className = 'carousel-slide';
+            slide.innerHTML = `
+                <div class="photo-card">
+                    <img src="${photo.url}" alt="${photo.title || ''}" loading="${index === currentIndex ? 'eager' : 'lazy'}">
+                </div>
+            `;
+            carouselTrack.appendChild(slide);
+        });
+
+        dotsTrack.innerHTML = photos.map((_, i) => `
+            <span class="dot-slot" data-index="${i}"><span class="dot"></span></span>
+        `).join('');
+        dotsWrapper.style.display = photos.length > 1 ? 'block' : 'none';
+
+        document.querySelectorAll('.dot-slot').forEach(slot => {
+            slot.addEventListener('click', () => {
+                currentIndex = parseInt(slot.dataset.index);
+                updateCarouselPosition();
+            });
+        });
+
+        carouselTrack.style.transition = 'none';
+        updateCarouselPosition();
+        requestAnimationFrame(() => {
+            carouselTrack.style.transition = 'transform 0.4s cubic-bezier(0.32, 0.72, 0, 1)';
+        });
+    }
+
+    function updateCarouselPosition() {
+        currentTranslate = -currentIndex * 100;
+        prevTranslate = currentTranslate;
+        carouselTrack.style.transform = `translateX(${currentTranslate}%)`;
+
+        const activePhoto = currentPhotos[currentIndex];
+        if (activePhoto && locationTitles[activePhoto.location]) {
+            titleEl.textContent = locationTitles[activePhoto.location];
+        }
+
+        if (countEl) {
+            countEl.textContent = currentPhotos.length ? `${currentIndex + 1} of ${currentPhotos.length}` : '';
+        }
+
+        updateDots();
+    }
+
+    function updateDots() {
+        const slots = document.querySelectorAll('.dot-slot');
+        slots.forEach((slot, i) => {
+            const distance = Math.abs(i - currentIndex);
+            slot.classList.remove('active', 'mid', 'small', 'tiny');
+            if (distance === 0) slot.classList.add('active');
+            else if (distance === 1) { /* normal size */ }
+            else if (distance === 2) slot.classList.add('mid');
+            else if (distance === 3) slot.classList.add('small');
+            else slot.classList.add('tiny');
+        });
+
+        const wrapperWidth = dotsWrapper.clientWidth || 84;
+        const totalWidth = currentPhotos.length * DOT_SLOT;
+        let target = -(currentIndex * DOT_SLOT) + (wrapperWidth / 2 - DOT_SLOT / 2);
+        const minTranslate = Math.min(0, wrapperWidth - totalWidth);
+        target = Math.max(minTranslate, Math.min(0, target));
+        dotsTrack.style.transform = `translateX(${target}px)`;
+    }
+
+    function goToNext() {
+        if (currentIndex < currentPhotos.length - 1) {
+            currentIndex++;
+            updateCarouselPosition();
+        }
+    }
+
+    function goToPrev() {
+        if (currentIndex > 0) {
+            currentIndex--;
+            updateCarouselPosition();
+        }
+    }
+
+    closeBtn.addEventListener('click', closePhotoView);
+    overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) closePhotoView();
+    });
+    document.addEventListener('keydown', (e) => {
+        if (!overlay.classList.contains('open')) return;
+        if (e.key === 'Escape') closePhotoView();
+        if (e.key === 'ArrowRight') goToNext();
+        if (e.key === 'ArrowLeft') goToPrev();
+    });
+
+    carouselTrack.addEventListener('touchstart', (e) => {
+        isDragging = true;
+        startX = e.touches[0].clientX;
+    });
+
+    carouselTrack.addEventListener('touchmove', (e) => {
+        if (!isDragging) return;
+        const currentX = e.touches[0].clientX;
+        const diff = currentX - startX;
+        const move = prevTranslate + (diff / window.innerWidth * 100);
+        carouselTrack.style.transition = 'none';
+        carouselTrack.style.transform = `translateX(${move}%)`;
+    });
+
+    carouselTrack.addEventListener('touchend', (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        carouselTrack.style.transition = 'transform 0.4s cubic-bezier(0.32, 0.72, 0, 1)';
+
+        const movedBy = parseFloat(carouselTrack.style.transform.replace('translateX(', '').replace('%)', '')) - prevTranslate;
+
+        if (movedBy < -15 && currentIndex < currentPhotos.length - 1) {
+            currentIndex++;
+        } else if (movedBy > 15 && currentIndex > 0) {
+            currentIndex--;
+        }
+
+        updateCarouselPosition();
+    });
+
+    document.querySelectorAll('.kenya-frame').forEach((frame) => {
+        frame.addEventListener('click', async () => {
+            const location = frame.dataset.location;
+            const title = frame.dataset.title;
+            openPhotoView(title);
+
+            try {
+                if (!allPhotos) {
+                    if (isFetchingGallery) return;
+                    isFetchingGallery = true;
+                    carouselTrack.innerHTML = `
+                        <div class="flex items-center justify-center h-full text-white/50 text-base">
+                            Loading gallery…
+                        </div>
+                    `;
+
+                    const response = await fetch(`/api/gallery-photos/${CATEGORY}/`);
+                    if (!response.ok) throw new Error('Request failed');
+                    const data = await response.json();
+                    allPhotos = data.photos || [];
+                    isFetchingGallery = false;
+                }
+
+                if (!allPhotos.length) {
+                    carouselTrack.innerHTML = `
+                        <div class="flex items-center justify-center h-full text-white/60 text-xl">
+                            No full-size photos have been tagged yet.<br>Check back soon!
+                        </div>
+                    `;
+                    return;
+                }
+
+                const pivotIndex = allPhotos.findIndex(p => p.location === location);
+                renderCarousel(allPhotos, pivotIndex !== -1 ? pivotIndex : 0);
+            } catch (err) {
+                isFetchingGallery = false;
+                allPhotos = null;
+                carouselTrack.innerHTML = `
+                    <div class="flex items-center justify-center h-full text-red-300 text-xl">
+                        Something went wrong loading these photos.<br>Please try again.
+                    </div>
+                `;
+            }
+        });
+    });
+</script>
 </body>
 </html>

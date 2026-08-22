@@ -7,6 +7,7 @@ from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from django_ratelimit.core import is_ratelimited
 from django_ratelimit.decorators import ratelimit
+from django.core.cache import cache
 
 from .forms import EmailSignupForm
 from .maintenance import maintenance_mode
@@ -143,17 +144,34 @@ def main_page(request):
 
 @ratelimit(key=get_client_ip, rate='80/m', block=True)
 def radio_page(request): 
-    audios = Audio.objects.only('id', 'audio_file').order_by('id')[:14]
+    cache_key = 'radio_audios_first_14'
+    
+    audios = cache.get(cache_key)
+    
+    if not audios:
+        audios = list(Audio.objects.only('id', 'audio_file').order_by('id')[:14])
+        
+        cache.set(cache_key, audios, timeout=900)
     return render_hybrid(request, 'radio-shows.html', {'audios': audios})
-
 @ratelimit(key=get_client_ip, rate='80/m', block=True)
 def music_page(request): 
-    music = MusicTrack.objects.only('id', 'title', 'slug', 'audio_file')
-    track_urls = {
-        track.slug: track.audio_file.url for track in music if track.slug and track.audio_file
-    }
-    return render_hybrid(request, 'music.html', {'music': music, 'track_urls': track_urls})
+    cache_key_music = 'music_track_list'
+    cache_key_urls = 'music_track_urls'
+    
+    music = cache.get(cache_key_music)
+    track_urls = cache.get(cache_key_urls)
+    
+    if music is None or track_urls is None:
+        music = list(MusicTrack.objects.only('id', 'title', 'slug', 'audio_file'))
+        
+        track_urls = {
+            track.slug: track.audio_file.url for track in music if track.slug and track.audio_file
+        }
+        
+        cache.set(cache_key_music, music, timeout=900)
+        cache.set(cache_key_urls, track_urls, timeout=900)
 
+    return render_hybrid(request, 'music.html', {'music': music, 'track_urls': track_urls})
 @ratelimit(key=get_client_ip, rate='60/m', block=True)
 def photo_gallery_page(request): 
     photos = GalleryPhoto.objects.only('id', 'image')
@@ -300,24 +318,36 @@ def gallery_photos_by_category_json(request, category):
     if category not in valid_categories:
         return JsonResponse({'error': 'Unknown category'}, status=404)
 
-    photos = (
-        GalleryPhoto.objects
-        .filter(category=category)
-        .select_related('location')
-        .order_by('location__order', 'order', 'id')
-    )
+    cache_key = f'gallery_photos_json_{category}'
+    data = cache.get(cache_key)
 
-    data = [
-        {
-            'title': p.title,
-            'description': p.description,
-            'url': p.image.url,
-            'location': p.location.slug if p.location_id else None,
-        }
-        for p in photos
-    ]
-    return JsonResponse({'category': category, 'label': valid_categories[category], 'count': len(data), 'photos': data})
+    if not data:
+        photos = (
+            GalleryPhoto.objects
+            .filter(category=category)
+            .select_related('location')
+            .order_by('location__order', 'order', 'id')
+        )
 
+        data = [
+            {
+                'title': p.title,
+                'description': p.description,
+                'url': p.image.url,
+                'location': p.location.slug if p.location_id else None,
+            }
+            for p in photos
+        ]
+        
+        # Cache for 1 hour (3600 seconds) since gallery photos rarely change
+        cache.set(cache_key, data, timeout=3600)
+
+    return JsonResponse({
+        'category': category, 
+        'label': valid_categories[category], 
+        'count': len(data), 
+        'photos': data
+    })
 def maintenance_page(request):
     return render_hybrid(request, 'maintenance.html')
 

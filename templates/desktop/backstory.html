@@ -47,7 +47,7 @@
 
         /* Alternating section background classes */
      	.bg-1 {
-            background-image: url("{% static 'desktop/images/1backstory.svg' %}");
+            background-image: url("{% static 'desktop/images/1backstorybg.svg' %}");
         }
 
         .bg-2 {
@@ -64,7 +64,11 @@
         .z-0 { z-index: 0; }
         .z-10 { z-index: 10; }
         .z-15 { z-index: 15; }
-
+  
+       #section-8 {
+           overflow: hidden;
+           z-index: 1; 
+        }
         .hotspot-container {
             position: absolute;
             top: 0;
@@ -114,7 +118,7 @@
     <section class="viewport-section bg-1" id="section-1">
         <!-- Section 1 Header -->
         <img 
-            src="{% static 'mobile/images/favicon.svg' %}" 
+            src="{% static 'desktop/images/favicon.svg' %}" 
             alt="Backstory Section One Header" 
             class="section-element z-10"
             style="top: -1%; left: 8%; transform: translateX(-50%); width: 100%; max-width: 4000px; height: 17vh;"
@@ -266,26 +270,28 @@
             style="top: 60%; left: 8%; width: 31%; height: 75vh;"
         >
         <img 
-            src="{% static 'mobile/images/lion&hearts.svg' %}" 
+            src="{% static 'desktop/images/lion&hearts.svg' %}" 
             alt="Backstory Section Two Text Content 3" 
             class="section-element z-0"
             style="top: -25%; left: 70%; width: 22%; height: 75vh;"
         >
 
         <!-- Section 2 Assets -->
+        <a href="https://youtu.be/AyzdU34cGK0?si=OCEyYPDRI22IACzo" class="section-element z-15" style="top: 7%; left: 2%; width: 34%; height: auto; transform: rotate(0deg); pointer-events: auto; display: block;">
         <img 
             src="{% static 'desktop/images/backstorysection2pieceforpeacetv.svg' %}" 
             alt="Section 2 Piece For Peace TV" 
-            class="section-element z-15"
-            style="top: 7%; left: 2%; width: 34%; height: auto; transform: rotate(0deg);"
+            style="width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none;"
         >
+        </a>
 
+        <a href="{% url 'response-to-windrush' %}" class="section-element z-15" style="top: 54%; left: 28%; width: 13%; height: auto; transform: rotate(0deg); pointer-events: auto; display: block;">
         <img 
             src="{% static 'desktop/images/responsecover.svg' %}" 
             alt="Section 2 Response Cover" 
-            class="section-element z-15"
-            style="top: 54%; left: 28%; width: 13%; height: auto; transform: rotate(0deg);"
+            style="width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none;"
         >
+        </a>
         <div class="hotspot-container">
             <!-- Add hotspots for section 2 here -->
         </div>
@@ -301,10 +307,10 @@
             style="top: -17%; left: 7%; width: 24%; height: 75vh;"
         >
         <img 
-            src="{% static 'desktop/images/backstory3top.svg' %}" 
+            src="{% static 'desktop/images/backstory3thepoemmentions.svg' %}" 
             alt="Backstory Section Three Text Content 2" 
             class="section-element z-0"
-            style="top: -20%; left: 67%; width: 24%; height: 75vh;"
+            style="top: -20%; left: 70%; width: 26%; height: 75vh;"
         >
         <img 
             src="{% static 'desktop/images/backstory3leading.svg' %}" 
@@ -320,18 +326,20 @@
         >
 
         <!-- Section 3 Assets -->
+        <a href="https://youtu.be/EY93g_5-jJk?si=3qTJinWkADkMvKKo" class="section-element z-15" style="top: 51%; left: 36%; width: 35%; height: auto; transform: rotate(0deg); pointer-events: auto; display: block;">
         <img 
             src="{% static 'desktop/images/backstorysection3windrushreggaetv.svg' %}" 
             alt="Section 3 Windrush Reggae TV" 
-            class="section-element z-15"
-            style="top: 51%; left: 36%; width: 35%; height: auto; transform: rotate(0deg);"
+            style="width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none;"
         >
+        </a>
+        <a href="https://youtu.be/DBJS2Fyl9Do?si=0h4fQ8Xwb5Q6lYPK" class="section-element z-15" style="top: -1%; left: 35%; width: 30%; height: auto; transform: rotate(0deg); pointer-events: auto; display: block;">
         <img 
             src="{% static 'desktop/images/backstorysection3newearthseasontv.svg' %}" 
             alt="Section 3 New Earth Season TV" 
-            class="section-element z-15"
-            style="top: -1%; left: 35%; width: 30%; height: auto; transform: rotate(0deg);"
+            style="width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none;"
         >
+        </a>
 
         <div class="hotspot-container">
             <!-- Add hotspots for section 3 here -->
@@ -356,18 +364,20 @@
         >
 
         <!-- Section 4 Assets -->
+        <a href="https://www.facebook.com/share/v/1J8tA1VQGM/" class="section-element z-15" style="top: 5%; left: 6%; width: 35%; height: auto; transform: rotate(0deg); pointer-events: auto; display: block;">
         <img 
             src="{% static 'desktop/images/backstorysection4endtimemeditationtv.svg' %}" 
             alt="Section 4 End Time Meditation TV" 
-            class="section-element z-15"
-            style="top: 5%; left: 6%; width: 35%; height: auto; transform: rotate(0deg);"
+            style="width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none;"
         >
+        </a>
+        <a href="https://web.facebook.com/share/v/1Difc65M5d/" class="section-element z-15" style="top: 5%; left: 60%; width: 35%; height: auto; transform: rotate(0deg); pointer-events: auto; display: block;">
         <img 
             src="{% static 'desktop/images/backstorysection4spirituallockdowntv.svg' %}" 
             alt="Section 4 Spiritual Lockdown TV" 
-            class="section-element z-15"
-            style="top: 5%; left: 60%; width: 35%; height: auto; transform: rotate(0deg);"
+            style="width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none;"
         >
+        </a>
 
         <div class="hotspot-container">
             <!-- Add hotspots for section 4 here -->
@@ -400,24 +410,27 @@
         >
 
         <!-- Section 5 Assets -->
+        <a href="https://share.google/u350jK8aftrQ0UctP" class="section-element z-15" style="top: 19%; left: 4%; width: 30%; height: auto; transform: rotate(0deg); pointer-events: auto; display: block;">
         <img 
             src="{% static 'desktop/images/backstorysection5uknstmagazine.svg' %}" 
             alt="Section 5 Ukunst Magazine" 
-            class="section-element z-15"
-            style="top: 19%; left: 4%; width: 30%; height: auto; transform: rotate(0deg);"
+            style="width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none;"
         >
+        </a>
+        <a href="https://www.facebook.com/share/v/18piPZYPoq/" class="section-element z-15" style="top: 6%; left: 35%; width: 25%; height: auto; transform: rotate(0deg); pointer-events: auto; display: block;">
         <img 
             src="{% static 'desktop/images/backstory5rainbowsend.svg' %}" 
             alt="Section 5 Rainbow Stelly" 
-            class="section-element z-15"
-            style="top: 6%; left: 35%; width: 25%; height: auto; transform: rotate(0deg);"
+            style="width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none;"
         >
+        </a>
+        <a href="https://youtu.be/_xGwRhsj5Rw?si=utPQ_IlngdLW760c" class="section-element z-15" style="top: 52%; left: 67%; width: 30%; height: auto; transform: rotate(0deg); pointer-events: auto; display: block;">
         <img 
             src="{% static 'desktop/images/backstorysection5returnofthewindrushchildrentv.svg' %}" 
             alt="Section 5 Return of the Windrush Children TV" 
-            class="section-element z-15"
-            style="top: 52%; left: 67%; width: 30%; height: auto; transform: rotate(0deg);"
+            style="width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none;"
         >
+        </a>
 
         <div class="hotspot-container">
             <!-- Add hotspots for section 5 here -->
@@ -474,30 +487,33 @@
         >
 
         <!-- Section 6 Assets -->
+        <a href="https://youtu.be/IGSxW25BLHY?si=UdhccdlRHlL3Fk89" class="section-element z-15" style="top: 65%; left: 34%; width: 25%; height: auto; transform: rotate(0deg); pointer-events: auto; display: block;">
         <img 
             src="{% static 'desktop/images/backstorysection6brighton.svg' %}" 
             alt="Section 6 Brighton" 
-            class="section-element z-15"
-            style="top: 65%; left: 34%; width: 25%; height: auto; transform: rotate(0deg);"
+            style="width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none;"
         >
+        </a>
         <img 
             src="{% static 'desktop/images/backstorysection6hastingspierreggae.svg' %}" 
             alt="Section 6 Hastings Pier Reggae" 
             class="section-element z-15"
             style="top: 7%; left: 32%; width: 20%; height: auto; transform: rotate(0deg);"
         >
+        <a href="https://www.instagram.com/tv/CsrPr0Ngl-C/?igsh=MXNyMGVqbzVicThxbA==" class="section-element z-15" style="top: 38%; left: 64%; width: 30%; height: auto; transform: rotate(0deg); pointer-events: auto; display: block;">
         <img 
             src="{% static 'desktop/images/backstorysection6thenehrucentre.svg' %}" 
             alt="Section 6 The Nehru Centre" 
-            class="section-element z-15"
-            style="top: 38%; left: 64%; width: 30%; height: auto; transform: rotate(0deg);"
+            style="width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none;"
         >
+        </a>
+        <a href="https://youtu.be/Adj-iiJM0t8?si=6lLAFlMuczZwvXOt" class="section-element z-15" style="top: 28%; left: 1%; width: 28%; height: auto; transform: rotate(0deg); pointer-events: auto; display: block;">
         <img 
             src="{% static 'desktop/images/backstorysection6lughnasadh.svg' %}" 
             alt="Section 6 Lughnasadh" 
-            class="section-element z-15"
-            style="top: 28%; left: 1%; width: 28%; height: auto; transform: rotate(0deg);"
+            style="width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none;"
         >
+        </a>
         <img 
             src="{% static 'desktop/images/backstorysection6nightworkshastingspiers.svg' %}" 
             alt="Section 6 Night Works Hastings Piers" 
@@ -540,6 +556,12 @@
             style="top: 60%; left: 33%; width: 28%; height: 68vh;"
         >
         <img 
+            src="{% static 'desktop/images/backstory7spring2024.svg' %}" 
+            alt="Backstory Section Seven Text Content 3" 
+            class="section-element z-0"
+            style="top:-15%; left: 68%; width: 26%; height: 68vh;"
+        >
+        <img 
             src="{% static 'desktop/images/backstory7inaddition.svg' %}" 
             alt="Backstory Section Seven Text Content 3" 
             class="section-element z-0"
@@ -559,18 +581,20 @@
             class="section-element z-15"
             style="top: 40%; left: 4%; width: 25%; height: auto; transform: rotate(0deg);"
         >
+        <a href="{% url 'radio-shows' %}" class="section-element z-15" style="top: 4%; left: 38%; width: 23%; height: auto; transform: rotate(0deg); pointer-events: auto; display: block;">
         <img 
             src="{% static 'desktop/images/backstorysection7radioillumini.svg' %}" 
             alt="Section 7 Radio Illumini" 
-            class="section-element z-15"
-            style="top: 4%; left: 38%; width: 23%; height: auto; transform: rotate(0deg);"
+            style="width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none;"
         >
+        </a>
+        <a href="https://share.google/aErBE0xOEcZnoiAjF" class="section-element z-15" style="top: 4%; left: 2%; width: 22%; height: auto; transform: rotate(-10deg); pointer-events: auto; display: block;">
         <img 
             src="{% static 'desktop/images/backstorysection7ukunst.svg' %}" 
             alt="Section 7 Ukunst" 
-            class="section-element z-15"
-            style="top: 4%; left: 2%; width: 22%; height: auto; transform: rotate(-10deg);"
+            style="width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none;"
         >
+        </a>
 
         <div class="hotspot-container">
             <!-- Add hotspots for section 7 here -->
@@ -583,55 +607,169 @@
 
         <!-- Section 8 Split Content SVGs -->
         <img 
-            src="{% static 'desktop/images/backstorysection8text1.svg' %}" 
+            src="{% static 'desktop/images/backstory8landed.svg' %}" 
             alt="Backstory Section Eight Text Content 1" 
-            class="section-element z-0"
-            style="top: 14%; left: 5%; width: 30%; height: 79vh;"
+            class="section-element z-20"
+            style="top: -38%; left: 9%; width: 30%; height: 79vh; transform: scale(1.40);"
         >
         <img 
-            src="{% static 'desktop/images/backstorysection8text2.svg' %}" 
+            src="{% static 'desktop/images/backstory8thanksto.svg' %}" 
             alt="Backstory Section Eight Text Content 2" 
             class="section-element z-0"
-            style="top: 14%; left: 38%; width: 30%; height: 79vh;"
+            style="top: -25%; left: 2%; width: 27%; height: 73vh;"
         >
         <img 
-            src="{% static 'desktop/images/backstorysection8text3.svg' %}" 
+            src="{% static 'desktop/images/backstory8capitalfm.svg' %}" 
             alt="Backstory Section Eight Text Content 3" 
             class="section-element z-0"
-            style="top: 14%; left: 72%; width: 25%; height: 79vh;"
+            style="top: 30%; left: 4%; width: 20%; height: 75vh;"
+        >
+        <img 
+            src="{% static 'desktop/images/backstory8may2025.svg' %}" 
+            alt="Backstory Section Eight Text Content 1" 
+            class="section-element z-0"
+            style="top: 16%; left: 27%; width: 35%; height: 79vh;"
+        >
+        <img 
+            src="{% static 'desktop/images/backstory8downon.svg' %}" 
+            alt="Backstory Section Eight Text Content 2" 
+            class="section-element z-0"
+            style="top: -22%; left: 67%; width: 24%; height: 72vh;"
+        >
+        <img 
+            src="{% static 'desktop/images/backstory8overtheyears.svg' %}" 
+            alt="Backstory Section Eight Text Content 3" 
+            class="section-element z-0"
+            style="top: 37%; left: 26%; width: 59%; height: 79vh;"
+        >
+        <img 
+            src="{% static 'desktop/images/backstory8seniors.svg' %}" 
+            alt="Backstory Section Eight Text Content 3" 
+            class="section-element z-0"
+            style="top: 25%; left: 66%; width: 26%; height: 79vh;"
+        >
+
+        <img 
+            src="{% static 'desktop/images/backstory8notleast.svg' %}" 
+            alt="Backstory Section Eight Text Content 1" 
+            class="section-element z-0"
+            style="top: 44%; left: 27%; width: 23%; height: 79vh;"
+        >
+        <img 
+            src="{% static 'desktop/images/backstory8hosney.svg' %}" 
+            alt="Backstory Section Eight Text Content 2" 
+            class="section-element z-0"
+            style="top: 50%; left: 24%; width: 20%; height: 79vh;"
+        >
+        <img 
+            src="{% static 'desktop/images/backstory8plusnora.svg' %}" 
+            alt="Backstory Section Eight Text Content 2" 
+            class="section-element z-0"
+            style="top: 52%; left: 46%; width: 35%; height: 79vh;"
+        >
+        <img 
+            src="{% static 'desktop/images/backstory8monica.svg' %}" 
+            alt="Backstory Section Eight Text Content 2" 
+            class="section-element z-0"
+            style="top: 45%; left: 48%; width: 20%; height: 79vh;"
+        >
+        <img 
+            src="{% static 'desktop/images/backstory8simbahouse.svg' %}" 
+            alt="Backstory Section Eight Text Content 2" 
+            class="section-element z-0"
+            style="top: 45%; left: 70%; width: 10%; height: 79vh; "
         >
 
         <!-- Section 8 Assets -->
         <img 
-            src="{% static 'desktop/images/backstorysection8simbahouse.svg' %}" 
+            src="{% static 'desktop/images/favicon.svg' %}" 
             alt="Section 8 Simba House" 
             class="section-element z-15"
-            style="top: 95%; left: 54%; width: 10%; height: auto; transform: rotate(0deg);"
+            style="top: 83%; left: 1%; width: 10%; height: auto; transform: scale(0.78);"
         >
+        <a href="" class="section-element z-15" style="top: 86%; left: 16%; width: 10%; height: auto; transform: scale(0.44); pointer-events: auto; display: block;">
+        <img 
+            src="{% static 'desktop/images/backstorysection8monicas.svg' %}" 
+            alt="Section 8 Simba House" 
+            style="width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none;"
+        >
+        </a>
+        <a href="https://siritamukenya.com/" class="section-element z-15" style="top: 86%; left: 23%; width: 10%; height: auto; transform: scale(0.44); pointer-events: auto; display: block;">
+        <img 
+            src="{% static 'desktop/images/backstorysection8siritamu.svg' %}" 
+            alt="Section 8 Simba House" 
+            style="width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none;"
+        >
+        </a>
+        <a href="https://kayaapartmentswatamu.com" class="section-element z-15" style="top: 86%; left: 36%; width: 10%; height: auto; transform: scale(0.44); pointer-events: auto; display: block;">
+        <img 
+            src="{% static 'desktop/images/backstorysection8kaya.svg' %}" 
+            alt="Section 8 Simba House" 
+            style="width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none;"
+        >
+        </a>
+        <a href="" class="section-element z-15" style="top: 87%; left: 46%; width: 10%; height: auto; transform: scale(0.46); pointer-events: auto; display: block;">
+        <img 
+            src="{% static 'desktop/images/backstorysection8ba.svg' %}" 
+            alt="Section 8 Simba House" 
+            style="width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none;"
+        >
+        </a>
+        <a href="tel:+254727904398" class="section-element z-15" style="top: 86%; left: 52%; width: 10%; height: auto; transform: scale(0.44); pointer-events: auto; display: block;">
+        <img 
+            src="{% static 'desktop/images/backstorysection8tortugabar.svg' %}" 
+            alt="Section 8 Simba House" 
+            style="width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none;"
+        >
+        </a>
+        <a href="https://maps.app.goo.gl/KN8NNcdwqXaXDK858?g_st=aw" class="section-element z-15" style="top: 86%; left: 65%; width: 10%; height: auto; transform: scale(0.44); pointer-events: auto; display: block;">
+        <img 
+            src="{% static 'desktop/images/backstorysection8nyumbani.svg' %}" 
+            alt="Section 8 Simba House" 
+            style="width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none;"
+        >
+        </a>
+        <a href="https://www.simbahouse.com/en/index.php" class="section-element z-15" style="top: 86%; left: 72%; width: 10%; height: auto; transform: scale(0.44); pointer-events: auto; display: block;">
+        <img 
+            src="{% static 'desktop/images/backstorysection8simbahouse.svg' %}" 
+            alt="Section 8 Simba House" 
+            style="width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none;"
+        >
+        </a>
+        <a href="tel:+393201982194" class="section-element z-15" style="top: 88%; left: 78%; width: 10%; height: auto; transform: scale(0.48); pointer-events: auto; display: block;">
+        <img 
+            src="{% static 'desktop/images/backstorysection8theking.svg' %}" 
+            alt="Section 8 Simba House" 
+            style="width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none;"
+        >
+        </a>
+
         <img 
             src="{% static 'desktop/images/backstorysection8builtby.svg' %}" 
             alt="Section 8 Built By" 
             class="section-element z-15"
-            style="top: 85%; left: 83%; width: 5%; height: auto; transform: rotate(0deg);"
+            style="top: 70%; left: 89%; width: 8%; height: auto; transform: scale(1.1);"
         >
         <img 
             src="{% static 'desktop/images/backstorysection8worldoceanday.svg' %}" 
             alt="Section 8 World Ocean Day" 
             class="section-element z-15"
-            style="top: 49%; left: 68%; width: 15%; height: auto; transform: rotate(0deg);"
+            style="top: 37%; left: 71.5%; width: 15%; height: auto; transform: scale(1.85);"
         >
+        <a href="" class="section-element z-15" style="top: 4%; left: 26.7%; width: 35%; height: auto; transform: rotate(0deg); pointer-events: auto; display: block;">
         <img 
             src="{% static 'desktop/images/backstorysection8kibera.svg' %}" 
             alt="Section 8 Kibera" 
-            class="section-element z-15"
-            style="top: 35%; left: 40%; width: 15%; height: auto; transform: rotate(0deg);"
+            style="width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none;"
         >
+        </a>
+        <a href="https://soundcloud.com/984capitalfm/one-love-nation-interview-on-thefuse984?si=0f94b35e7dec4ecead08df4ea968274d&utm_source=clipboard&utm_medium=text&utm_campaign=social_sharing" class="section-element z-15" style="top: 20%; left: 4.5%; width: 20%; height: auto; transform: rotate(0deg) scale(1.0); pointer-events: auto; display: block;">
         <img 
             src="{% static 'desktop/images/backstorysection8capitalfm.svg' %}" 
             alt="Section 8 Capital FM" 
-            class="section-element z-15"
-            style="top: 32%; left: 17%; width: 18%; height: auto; transform: rotate(0deg);"
+            style="width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none;"
         >
+        </a>
 
         <div class="hotspot-container">
             <!-- Add hotspots for section 8 here -->

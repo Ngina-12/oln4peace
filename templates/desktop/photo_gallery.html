@@ -6,10 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>OLN Photo Gallery • One Love Nation</title>
 
-
     <style>
         :root {
             --lightbox-arrow: #fde047;
+            --accent-glow: rgba(253, 224, 71, 0.5);
         }
 
         html, body {
@@ -22,8 +22,7 @@
             overflow-x: hidden;
         }
 
-        /* Desktop viewport background — swapped in above the breakpoint so
-           smaller viewports (served their own template) never load it. */
+        /* Desktop viewport background */
         @media (min-width: 1024px) {
             body.gallery-page {
                 background-image: url("{% static 'desktop/images/photogallerybackground.svg' %}");
@@ -62,7 +61,7 @@
             box-sizing: border-box;
         }
 
-        /* Header rebuilt from the oln / photo / gallery logo SVGs */
+        /* Header */
         .gallery-header {
             width: 100%;
             max-width: 700px;
@@ -85,6 +84,7 @@
 
         /* Gallery frames */
         .gallery-frames {
+            position: relative;
             width: 100%;
             max-width: 980px;
             transform: scale(1.20);
@@ -94,6 +94,7 @@
             align-items: center;
             justify-items: center;
             margin: auto 0;
+            box-sizing: border-box;
         }
 
         @media (max-width: 900px) {
@@ -106,11 +107,9 @@
             position: relative;
             width: 100%;
             max-width: 380px;
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
 
-        /* The frame graphic enlarges on hover; the photos beneath (in
-           .hotspot-container, a sibling) are untouched by this transform
-           so they stay put at their normal size/position. */
         .frame-card > .frame-img {
             width: 100%;
             height: auto;
@@ -129,9 +128,7 @@
             z-index: 5;
         }
 
-        /* Sits above the frame graphic, sized to the frame-card itself.
-           Each hotspot photo below is positioned individually (per-country
-           percentages) to match that frame's window cutouts. */
+        /* Hotspots */
         .hotspot-container {
             position: absolute;
             inset: 0;
@@ -149,8 +146,6 @@
             transform-origin: center center;
         }
 
-        /* Only the specific photo being hovered animates - hovering
-           elsewhere on the frame does not affect it. */
         .hotspot:hover {
             transform: scale(1.06);
             z-index: 10;
@@ -161,11 +156,10 @@
             border-radius: 50%;
         }
 
-        /* UK & Kenya frames share the same window layout:
-           two large windows up top, a large + a circular window below. */
+        /* UK & Kenya positioning */
         .frame-card[data-country="uk"] .hotspot-1,
         .frame-card[data-country="kenya"] .hotspot-1 {
-            top: 20%; left: 7%; width: 27%; height: 38%;
+            top: 25%; left: 3%; width: 34%; height: 32%; transform: scale(0.75);
         }
         .frame-card[data-country="uk"] .hotspot-2,
         .frame-card[data-country="kenya"] .hotspot-2 {
@@ -180,8 +174,7 @@
             top: 57%; left: 65%; width: 25%; height: 38%;
         }
 
-        /* Egypt frame has its own layout: a small circular window and one
-           larger rectangular window. */
+        /* Egypt positioning */
         .frame-card[data-country="egypt"] .hotspot-1 {
             top: 22%; left: 9%; width: 31%; height: 25%;
         }
@@ -197,44 +190,113 @@
         .frame-card[data-country="egypt"] .hotspot-5 {
             top: 58%; left: 70%; width: 24%; height: 30%;
         }
-        /* NOTE: the percentages above were measured against the uploaded
-           frame SVGs and should be close, but nudge them if a window edge
-           looks slightly off once real photos are in place. */
 
-        /* Lightbox */
+        /* Lightbox Overlay Wrapper */
         #lightbox {
             display: none;
             position: fixed;
             inset: 0;
-            background: url("{% static 'desktop/images/photogalleybackground.svg' %}");
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-            background-attachment: fixed;
-            z-index: 0;
+            z-index: 1000;
             justify-content: center;
             align-items: center;
             touch-action: none;
         }
 
+        /* Base Expanding Panel (Z-indexed over frames grid) */
+        #lightbox-bg-expand {
+            position: fixed;
+            background-image: url("{% static 'desktop/images/photogallerybackground.svg' %}");
+            background-size: cover;
+            background-position: center;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 2px solid rgba(253, 224, 71, 0.4);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), 0 0 35px rgba(253, 224, 71, 0.25);
+            z-index: 1;
+            pointer-events: none;
+            overflow: hidden;
+            box-sizing: border-box;
+            border-radius: 10px;
+        }
+
+        /* ==========================================================================
+           FRAME SPECIFIC LIGHTBOX BACKGROUND INITIAL & FINAL TRANSFORM CONTROLS
+           ========================================================================== */
+
+        /* Default Custom Properties for Panel Expansion */
+        #lightbox {
+            --bg-outer-padding: 96px;     /* Distance starting outward from clicked frame */
+            --bg-start-scale: 1.05;       /* Initial starting scale of background */
+            --bg-final-scale: 1.50;       /* Final target scale */
+            --bg-final-inset: 0px;        /* Padding offset to keep inside frame bounds */
+        }
+
+        /* UK Frame Controls */
+        #lightbox[data-frame="uk"] {
+            --bg-outer-padding: 28px;
+            --bg-start-scale: 1.06;
+            --bg-final-scale: 1.50;
+            --bg-final-inset: 4px;
+        }
+        #lightbox[data-frame="uk"] #lightbox-bg-expand {
+            border-color: rgba(253, 224, 71, 0.5);
+        }
+
+        /* Egypt Frame Controls */
+        #lightbox[data-frame="egypt"] {
+            --bg-outer-padding: 22px;
+            --bg-start-scale: 1.08;
+            --bg-final-scale: 1.00;
+            --bg-final-inset: 0px;
+        }
+        #lightbox[data-frame="egypt"] #lightbox-bg-expand {
+            border-color: rgba(253, 224, 71, 0.6);
+        }
+
+        /* Kenya Frame Controls */
+        #lightbox[data-frame="kenya"] {
+            --bg-outer-padding: 18px;
+            --bg-start-scale: 1.06;
+            --bg-final-scale: 1.00;
+            --bg-final-inset: 4px;
+        }
+        #lightbox[data-frame="kenya"] #lightbox-bg-expand {
+            border-color: rgba(253, 224, 71, 0.5);
+        }
+
+        /* Lightbox Contents */
+        #lightbox img, .lightbox-arrow, .lightbox-close, #counter {
+            z-index: 2;
+            position: relative; 
+            opacity: 0;
+        }
+
         #lightbox img {
-            max-width: 90%;
-            z-index: 100;
-            max-height: 85vh;
+            max-width: 80%;
+            max-height: 75vh;
             border-radius: 8px;
-            box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.7);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.3s ease;
+            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.6));
+        }
+
+        #lightbox img:hover {
+            transform: translateY(-8px) scale(1.03);
+            filter: drop-shadow(0 15px 30px var(--accent-glow));
         }
 
         #counter {
             position: absolute;
             bottom: 5%;
-            color: #888;
+            color: #aaa;
             font-family: monospace;
+            font-size: 1.1rem;
         }
 
         .lightbox-close {
             position: absolute;
-            top: 2.5rem;
+            top: 2rem;
             right: 2.5rem;
             font-size: 2.25rem;
             color: #fff;
@@ -255,22 +317,21 @@
             user-select: none;
         }
 
-        .lightbox-arrow.prev { left: 1.25rem; }
-        .lightbox-arrow.next { right: 1.25rem; }
+        .lightbox-arrow.prev { left: 2.5rem; }
+        .lightbox-arrow.next { right: 2.5rem; }
     </style>
 </head>
 <body class="gallery-page">
 
-
     <!-- Main Container Layout -->
     <main class="gallery-main">
 
-        <!-- HEADER: rebuilt from the oln / photo / gallery SVGs -->
+        <!-- HEADER -->
         <header class="gallery-header">
             <img src="{% static 'desktop/images/companionheader.svg' %}" alt="OLN">
         </header>
 
-        <!-- GALLERY SECTION: 3 frames side by side on desktop -->
+        <!-- GALLERY SECTION -->
         <section class="gallery-frames">
 
             <!-- UK Frame -->
@@ -284,11 +345,11 @@
                 </div>
             </div>
 
-            <!-- Egypt Frame -->
+            <!-- Egypt Frame (Middle Frame) -->
             <div class="frame-card" data-country="egypt">
                 <img class="frame-img" src="{% static 'desktop/images/egyptframe.svg' %}" alt="Egypt Frame">
                 <div class="hotspot-container">
-                    <img class="hotspot hotspot-1 " src="{% static 'desktop/images/egypt1.svg' %}" alt="Egypt photo 1" onclick="openLightbox(0, 'egypt')">
+                    <img class="hotspot hotspot-1" src="{% static 'desktop/images/egypt1.svg' %}" alt="Egypt photo 1" onclick="openLightbox(0, 'egypt')">
                     <img class="hotspot hotspot-2" src="{% static 'desktop/images/egypt2.svg' %}" alt="Egypt photo 2" onclick="openLightbox(1, 'egypt')">
                     <img class="hotspot hotspot-3" src="{% static 'desktop/images/egypt3.svg' %}" alt="Egypt photo 3" onclick="openLightbox(2, 'egypt')">
                     <img class="hotspot hotspot-4" src="{% static 'desktop/images/egypt4.svg' %}" alt="Egypt photo 4" onclick="openLightbox(3, 'egypt')">
@@ -303,7 +364,7 @@
                     <img class="hotspot hotspot-1" src="{% static 'desktop/images/kenya1.svg' %}" alt="Kenya photo 1" onclick="openLightbox(0, 'kenya')">
                     <img class="hotspot hotspot-2" src="{% static 'desktop/images/kenya2.svg' %}" alt="Kenya photo 2" onclick="openLightbox(1, 'kenya')">
                     <img class="hotspot hotspot-3" src="{% static 'desktop/images/kenya3.svg' %}" alt="Kenya photo 3" onclick="openLightbox(2, 'kenya')">
-                    <img class="hotspot hotspot-4 "src="{% static 'desktop/images/kenya4.svg' %}" alt="Kenya photo 4" onclick="openLightbox(3, 'kenya')">
+                    <img class="hotspot hotspot-4" src="{% static 'desktop/images/kenya4.svg' %}" alt="Kenya photo 4" onclick="openLightbox(3, 'kenya')">
                 </div>
             </div>
 
@@ -313,25 +374,26 @@
 
     <!-- Lightbox Modal -->
     <div id="lightbox" onclick="closeLightbox()">
+        <!-- Expanding Panel z-indexed over frames area -->
+        <div id="lightbox-bg-expand"></div>
+
         <button class="lightbox-close">&times;</button>
         <button class="lightbox-arrow prev" onclick="event.stopPropagation(); changeImage(-1)">&#10094;</button>
-        <img id="lightbox-img" src="" alt="Lightbox Preview" onerror="this.style.opacity=0.2;">
+        <img id="lightbox-img" src="" alt="Lightbox Preview">
         <button class="lightbox-arrow next" onclick="event.stopPropagation(); changeImage(1)">&#10095;</button>
         <div id="counter"></div>
     </div>
 
-    <!-- Script Handling Lightbox -->
+    <!-- Script Handling Lightbox & Translations -->
     <script>
         const STATIC_DESKTOP_BASE = "{% static 'desktop/' %}";
-
-        // Swipe-gallery photo count per country. Update these numbers to
         const gallerySizes = { uk: 22, egypt: 15, kenya: 19 };
 
         function buildGallery(country) {
             const count = gallerySizes[country] || 0;
             const urls = [];
             for (let n = 1; n <= count; n++) {
-                urls.push(`${STATIC_DESKTOP_BASE}photo gallery/${country}/${n}.svg`);
+                urls.push(`${STATIC_DESKTOP_BASE}images/photo gallery/${country}/${n}.svg`);
             }
             return urls;
         }
@@ -344,15 +406,154 @@
 
         let currentActiveGallery = [];
         let currentIndex = 0;
+        let isAnimating = false;
 
-        // index is the position of the clicked frame photo within that
-        // country's full swipe gallery, so the lightbox opens on the
-        // photo the user actually clicked before swiping through the rest.
+        let middleFramePreviousTranslate = 'left';
+
+        function toggleMiddleFrameTranslate() {
+            const middleFrame = document.querySelector('.frame-card[data-country="egypt"]');
+            if (!middleFrame) return;
+
+            if (middleFramePreviousTranslate === 'left') {
+                middleFrame.style.transform = 'translateX(40px)';
+                middleFramePreviousTranslate = 'right';
+            } else {
+                middleFrame.style.transform = 'translateX(-40px)';
+                middleFramePreviousTranslate = 'left';
+            }
+        }
+
         function openLightbox(index, category) {
-            currentActiveGallery = galleries[category];
-            currentIndex = Math.min(index, currentActiveGallery.length - 1);
-            updateDisplay();
-            document.getElementById('lightbox').style.display = 'flex';
+            if (isAnimating) return;
+            isAnimating = true;
+
+            const frameCard = document.querySelector(`.frame-card[data-country="${category}"]`);
+            const framesGrid = document.querySelector('.gallery-frames');
+            if (!frameCard || !framesGrid) {
+                isAnimating = false;
+                return;
+            }
+
+            const lb = document.getElementById('lightbox');
+            const lbBg = document.getElementById('lightbox-bg-expand');
+            const lbImg = document.getElementById('lightbox-img');
+            const lbControls = document.querySelectorAll('.lightbox-arrow, .lightbox-close, #counter');
+
+            // Apply frame-specific CSS variables target
+            lb.setAttribute('data-frame', category);
+
+            // Fetch CSS variable values for outer padding & scale
+            const computedStyle = getComputedStyle(lb);
+            const outerPadding = parseFloat(computedStyle.getPropertyValue('--bg-outer-padding')) || 16;
+            const startScale = parseFloat(computedStyle.getPropertyValue('--bg-start-scale')) || 1.05;
+            const finalScale = parseFloat(computedStyle.getPropertyValue('--bg-final-scale')) || 1.00;
+            const finalInset = parseFloat(computedStyle.getPropertyValue('--bg-final-inset')) || 0;
+
+            const startRect = frameCard.getBoundingClientRect();
+            const gridRect = framesGrid.getBoundingClientRect();
+
+            // Initial UI Reset
+            lb.style.display = 'flex';
+            lbImg.style.opacity = '0';
+            lbImg.style.display = 'none';
+            lbControls.forEach(el => {
+                el.style.opacity = '0';
+                el.style.pointerEvents = 'none';
+            });
+
+            // Position panel STARTING JUST OUTSIDE the clicked frame
+            lbBg.style.transition = 'none';
+            lbBg.style.left = (startRect.left - outerPadding) + 'px';
+            lbBg.style.top = (startRect.top - outerPadding) + 'px';
+            lbBg.style.width = (startRect.width + (outerPadding * 2)) + 'px';
+            lbBg.style.height = (startRect.height + (outerPadding * 2)) + 'px';
+            lbBg.style.transform = `scale(${startScale})`;
+            lbBg.style.borderRadius = '20px';
+            lbBg.style.opacity = '1';
+
+            if (category === 'egypt') {
+                toggleMiddleFrameTranslate();
+            }
+
+            // Force reflow
+            void lbBg.offsetWidth;
+
+            // EXPAND AND CONTAIN: Final position bounded inside gallery grid without overflowing
+            lbBg.style.transition = 'all 0.6s cubic-bezier(0.25, 1, 0.5, 1)';
+            lbBg.style.left = (gridRect.left + finalInset) + 'px';
+            lbBg.style.top = (gridRect.top + finalInset) + 'px';
+            lbBg.style.width = (gridRect.width - (finalInset * 2)) + 'px';
+            lbBg.style.height = (gridRect.height - (finalInset * 2)) + 'px';
+            lbBg.style.transform = `scale(${finalScale})`;
+            lbBg.style.borderRadius = '24px';
+
+            setTimeout(() => {
+                currentActiveGallery = galleries[category];
+                currentIndex = Math.min(index, currentActiveGallery.length - 1);
+                updateDisplay();
+
+                lbImg.style.display = 'block';
+
+                setTimeout(() => {
+                    lbImg.style.transition = 'transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.3s ease, opacity 0.4s ease';
+                    lbImg.style.opacity = '1';
+
+                    lbControls.forEach(el => {
+                        el.style.transition = 'opacity 0.4s ease';
+                        el.style.opacity = '1';
+                        el.style.pointerEvents = 'auto';
+                    });
+
+                    isAnimating = false;
+                }, 50);
+
+            }, 600);
+        }
+
+        function closeLightbox() {
+            if (isAnimating) return;
+            isAnimating = true;
+
+            const lb = document.getElementById('lightbox');
+            const lbBg = document.getElementById('lightbox-bg-expand');
+            const lbImg = document.getElementById('lightbox-img');
+            const lbControls = document.querySelectorAll('.lightbox-arrow, .lightbox-close, #counter');
+
+            lbImg.style.transition = 'opacity 0.3s ease';
+            lbImg.style.opacity = '0';
+            lbControls.forEach(el => {
+                el.style.transition = 'opacity 0.3s ease';
+                el.style.opacity = '0';
+                el.style.pointerEvents = 'none';
+            });
+
+            setTimeout(() => {
+                lbImg.style.display = 'none';
+
+                const currentCategory = lb.getAttribute('data-frame') || Object.keys(galleries).find(key => galleries[key] === currentActiveGallery);
+                if (currentCategory) {
+                    const frameCard = document.querySelector(`.frame-card[data-country="${currentCategory}"]`);
+                    const endRect = frameCard.getBoundingClientRect();
+                    const computedStyle = getComputedStyle(lb);
+                    const outerPadding = parseFloat(computedStyle.getPropertyValue('--bg-outer-padding')) || 16;
+                    const startScale = parseFloat(computedStyle.getPropertyValue('--bg-start-scale')) || 1.05;
+
+                    lbBg.style.left = (endRect.left - outerPadding) + 'px';
+                    lbBg.style.top = (endRect.top - outerPadding) + 'px';
+                    lbBg.style.width = (endRect.width + (outerPadding * 2)) + 'px';
+                    lbBg.style.height = (endRect.height + (outerPadding * 2)) + 'px';
+                    lbBg.style.transform = `scale(${startScale})`;
+                    lbBg.style.borderRadius = '20px';
+
+                    setTimeout(() => {
+                        lb.style.display = 'none';
+                        isAnimating = false;
+                    }, 600);
+                } else {
+                    lb.style.display = 'none';
+                    isAnimating = false;
+                }
+            }, 300);
         }
 
         function changeImage(dir) {
@@ -363,10 +564,6 @@
         function updateDisplay() {
             document.getElementById('lightbox-img').src = currentActiveGallery[currentIndex];
             document.getElementById('counter').innerText = `${currentIndex + 1} / ${currentActiveGallery.length}`;
-        }
-
-        function closeLightbox() {
-            document.getElementById('lightbox').style.display = 'none';
         }
 
         document.addEventListener('keydown', e => {

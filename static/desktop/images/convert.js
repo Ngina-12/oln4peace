@@ -1,44 +1,18 @@
-const sharp = require('sharp'); //
-const path = require('path'); //[cite: 1]
+const sharp = require('sharp'); 
+const path = require('path'); 
 
 // The directory where your files are located
-const BASE_DIR = 'C:\\Users\\Administrator\\oln4peace\\static\\desktop\\images';
+const BASE_DIR = 'C:\\Users\\Administrator\\oln4peace\\static\\mobile\\images';
 
-// Add your specific SVG filenames to this array[cite: 1]
+// Add your specific SVG filenames to this array
 const images = [
-  'cwbackground.svg',
-  'entroducingtitlec1left.svg',
-  'entroducingtitlec1right.svg',
-  'entroducingtitlec2left.svg',
-  'filmbackground.svg',
-  'mainyoutube.svg',
-  'Merangel108popup.svg',
-  'merangelbackground.svg',
-  'messengersfromjahc1left.svg',
-  'messengersfromjahc1right.svg',
-  'messengersfromjahc2left.svg',
-  'messengersfromjahc2right.svg',
-  'musicbackground.svg',
-  'musicbg.svg',
-  'poembook.svg',
-  'portalbg.svg',
-  'portalin2.svg',
-  'portalonelovenation.svg',
-  'rainbowsendbackground.svg',
-  'rainbowsendfooterimage2.svg',
-  'responsebackground.svg',
-  'shopshirt.svg',
-  'TheAbsoluteEndofEvil.svg',
-  'TheGrandRemonstrance.svg',
-  'WereOutOut.svg',
+  'backstory6.svg',
 ];
+
+const MAX_DIMENSION = 8192;
 
 /**
  * Converts an SVG to WebP with settings optimized for high clarity and low size.
- * - density: 300        → Renders the vector graphic at high resolution before compression.
- * - quality: 85         → High-quality lossy compression (drastically reduces size vs lossless).
- * - effort: 6           → Slower encode, smallest possible file size.
- * - smartSubsample      → Improves quality of sharp edges and text in lossy WebP.
  * @param {string} file - The input filename
  */
 const convertSvgToWebp = async (file) => {
@@ -46,13 +20,19 @@ const convertSvgToWebp = async (file) => {
   const output = fullPath.replace(/\.svg$/i, '.webp');
 
   try {
-    // Note: We pass { density: 300 } into the sharp() constructor to render 
-    // the SVG sharply before it becomes a pixel grid.
-    const info = await sharp(fullPath, { density: 300 })
+    // 1. Lowered density to 144 (2x Retina scale) to prevent initial memory spikes.
+    const info = await sharp(fullPath, { density: 144 })
+      // 2. The safety buffer constraint.
+      .resize({
+        width: MAX_DIMENSION,
+        height: MAX_DIMENSION,
+        fit: 'inside',             // Scales the image down to fit within 8192x8192, preserving aspect ratio.
+        withoutEnlargement: true   // Prevents small images from being stretched up to 8192px.
+      })
       .withMetadata(false)                          
       .webp({
         quality: 85,          
-        effort: 6,            //[cite: 1]
+        effort: 6,            
         smartSubsample: true, 
         lossless: false       
       })
@@ -60,19 +40,19 @@ const convertSvgToWebp = async (file) => {
 
     console.log(`✅ ${file} → ${path.basename(output)} (${(info.size / 1024).toFixed(2)} KB)`);
   } catch (err) {
-    console.error(`❌ Error converting ${file}:`, err.message); //[cite: 1]
+    console.error(`❌ Error converting ${file}:`, err.message); 
   }
 };
 
-// Process in batches of 2 to avoid memory spikes on large images[cite: 1]
-const CONCURRENCY = 2; //[cite: 1]
+// Process in batches of 2 to avoid memory spikes on large images
+const CONCURRENCY = 2; 
 
-const runBatched = async (items, fn, limit) => { //[cite: 1]
-  for (let i = 0; i < items.length; i += limit) { //[cite: 1]
-    await Promise.all(items.slice(i, i + limit).map(fn)); //[cite: 1]
+const runBatched = async (items, fn, limit) => { 
+  for (let i = 0; i < items.length; i += limit) { 
+    await Promise.all(items.slice(i, i + limit).map(fn)); 
   }
 };
 
-runBatched(images, convertSvgToWebp, CONCURRENCY) //[cite: 1]
-  .then(() => console.log('\n--- All conversions finished! ---')) //[cite: 1]
-  .catch(err => console.error('A critical error occurred:', err)); //[cite: 1]
+runBatched(images, convertSvgToWebp, CONCURRENCY) 
+  .then(() => console.log('\n--- All conversions finished! ---')) 
+  .catch(err => console.error('A critical error occurred:', err));
