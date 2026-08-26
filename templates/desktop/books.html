@@ -83,6 +83,20 @@
         .l-audiobooks { top: 33.6%; left: 78.8%; width: 10%;  height: 9.7%;  z-index: 3; }
 
         /* Mini covers */
+        
+        /* 
+           =============================================================================
+           HOW TO FIX THE HOVER COLLISION:
+           The reason "We're Out Out" and "The Grand Remonstrance" are colliding is 
+           because their 'width' values (15.9% and 21.7%) combined with their 'left' 
+           positions cause their transparent wrapper boxes to overlap. 
+
+           To fix this, carefully reduce the 'width' of each cover below (e.g., closer 
+           to 10-12%) and adjust the 'left' property to space them out evenly so their 
+           boxes no longer touch. Keep in mind you may also need to adjust the 
+           .layer img { width: 170%; } rule above if the artwork resizes too much.
+           =============================================================================
+        */
         .l-cover-1 { top: 66%; left: 26%; width: 15.9%; height: 20%; z-index: 3; }
         .l-cover-2 { top: 66%; left: 32.38%; width: 21.7%; height: 20%; z-index: 3; }
         .l-cover-3 { top: 66%; left: 41.91%; width: 20.9%; height: 20%; z-index: 3; }
@@ -113,6 +127,107 @@
         .book-cover:hover img {
             transform: scale(1.045);
             filter: drop-shadow(0 0 22px rgba(254, 223, 16, 0.55));
+        }
+
+        /* Cover pop-up preview wrappers */
+        .cover-pop-wrap {
+            overflow: visible;
+        }
+
+        /* FIX: Elevate the entire wrapper on hover so popups appear above all other layers */
+        .cover-pop-wrap:hover,
+        .cover-pop-wrap:focus-within {
+            z-index: 50;
+        }
+
+        .cover-popup {
+            position: absolute;
+            z-index: 40;
+            margin-bottom: 4%;
+            pointer-events: none;
+            opacity: 0;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            -webkit-transform-origin: 50% 100%;
+            transform-origin: 10% 100%;
+            
+            /* Initial resting state (hidden) */
+            -webkit-transform: translate3d(-50%, 18px, 0) scale(0.8);
+            transform: translate3d(-50%, 18px, 0) scale(0.8);
+            
+            -webkit-transition: opacity 0.32s ease, -webkit-transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: opacity 0.32s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform, opacity;
+        }
+
+        .cover-popup img {
+            display: block;
+            width: 100%;
+            height: auto;
+            filter: drop-shadow(0 18px 32px rgba(0, 0, 0, 0.55));
+        }
+
+        /* Generic hover fade-in (Transform is now handled individually below) */
+        .cover-pop-wrap:hover .cover-popup,
+        .cover-pop-wrap:focus-within .cover-popup {
+            opacity: 1;
+        }
+
+        /* 
+           =============================================================================
+           INDIVIDUAL POPUP POSITIONS & HOVER TRANSFORMS
+           Edit the base 'width', 'left', and 'bottom' here.
+           Edit the final 'translate3d' and 'scale' inside the :hover rules below 
+           to finely tune exactly where each element lands and how big it gets.
+           =============================================================================
+        */
+
+        /* 1. Trilogy Popup */
+        .popup-trilogy { 
+            width: 18vw; 
+            aspect-ratio: 324 / 427.5; 
+            left: 50%;
+            bottom: 10%;
+        }
+        .cover-pop-wrap:hover .popup-trilogy {
+            -webkit-transform: translate3d(-50%, -14px, 0) scale(1);
+            transform: translate3d(-190%, 20px, 0) scale(1.45);
+        }
+
+        /* 2. Cover 1 Popup (The Grand Remonstrance) */
+        .popup-cover-1 { 
+            width: 24vw; 
+            aspect-ratio: 335.25 / 440.25; 
+            left: 50%;
+            bottom: 30%;
+        }
+        .cover-pop-wrap:hover .popup-cover-1 {
+            -webkit-transform: translate3d(-50%, -14px, 0) scale(1);
+            transform: translate3d(-50%, -14px, 0) scale(1);
+        }
+
+        /* 3. Cover 2 Popup (We're Out Out) */
+        .popup-cover-2 { 
+            width: 24vw; 
+            aspect-ratio: 335.25 / 401.25; 
+            left: 50%;
+            bottom: 30%;
+        }
+        .cover-pop-wrap:hover .popup-cover-2 {
+            -webkit-transform: translate3d(-50%, -14px, 0) scale(1);
+            transform: translate3d(-50%, -14px, 0) scale(1);
+        }
+
+        /* 4. Cover 3 Popup (The Absolute End of Evil) */
+        .popup-cover-3 { 
+            width: 24vw; 
+            aspect-ratio: 337.5 / 378; 
+            left: 50%;
+            bottom: 30%;
+        }
+        .cover-pop-wrap:hover .popup-cover-3 {
+            -webkit-transform: translate3d(-50%, -14px, 0) scale(1);
+            transform: translate3d(-50%, -14px, 0) scale(1);
         }
 
         /* Hover — buy-now buttons & audiobooks button */
@@ -190,9 +305,14 @@
 
 
         <!-- Deep Shift Trilogy cover -->
-        <a href="{% url 'shop' %}" class="layer l-trilogy book-cover">
-            <img src="{% static 'desktop/images/booksdeepshifttrilogy.svg' %}" alt="The Deep Shift Trilogy Special Edition">
-        </a>
+        <div class="layer l-trilogy cover-pop-wrap">
+            <a href="{% url 'shop' %}" class="book-cover" style="display:block; width:100%; height:100%;">
+                <img src="{% static 'desktop/images/booksdeepshifttrilogy.svg' %}" alt="The Deep Shift Trilogy Special Edition">
+            </a>
+            <div class="cover-popup popup-trilogy">
+                <img src="{% static 'desktop/images/deepshiftbookspopup.svg' %}" alt="" aria-hidden="true">
+            </div>
+        </div>
 
         <!-- Audiobooks button — links to the OLN audiobooks playlist -->
         <a href="https://youtube.com/playlist?list=PLcyyruGe1PZ8&si=BrzKkAtUmQgbsK5d" class="layer l-audiobooks" target="_blank" rel="noopener">
@@ -200,15 +320,32 @@
         </a>
 
         <!-- Mini book covers -->
-        <a href="{% url 'shop' %}" class="layer l-cover-1 book-cover">
-            <img src="{% static 'desktop/images/grandremonstrancebooks.svg' %}" alt="The Grand Remonstrance">
-        </a>
-        <a href="{% url 'shop' %}" class="layer l-cover-2 book-cover">
-            <img src="{% static 'desktop/images/wereouutoutbooks.svg' %}" alt="We're Out Out">
-        </a>
-        <a href="{% url 'shop' %}" class="layer l-cover-3 book-cover">
-            <img src="{% static 'desktop/images/absoluteendofevilbooks.svg' %}" alt="The Absolute End of Evil">
-        </a>
+        <div class="layer l-cover-1 cover-pop-wrap">
+            <a href="{% url 'shop' %}" class="book-cover" style="display:block; width:100%; height:100%;">
+                <img src="{% static 'desktop/images/grandremonstrancebooks.svg' %}" alt="The Grand Remonstrance">
+            </a>
+            <div class="cover-popup popup-cover-1">
+                <img src="{% static 'desktop/images/grandremonstrancebookspopup.svg' %}" alt="" aria-hidden="true">
+            </div>
+        </div>
+
+        <div class="layer l-cover-2 cover-pop-wrap">
+            <a href="{% url 'shop' %}" class="book-cover" style="display:block; width:100%; height:100%;">
+                <img src="{% static 'desktop/images/wereouutoutbooks.svg' %}" alt="We're Out Out">
+            </a>
+            <div class="cover-popup popup-cover-2">
+                <img src="{% static 'desktop/images/wereoutoutbookspopup.svg' %}" alt="" aria-hidden="true">
+            </div>
+        </div>
+
+        <div class="layer l-cover-3 cover-pop-wrap">
+            <a href="{% url 'shop' %}" class="book-cover" style="display:block; width:100%; height:100%;">
+                <img src="{% static 'desktop/images/absoluteendofevilbooks.svg' %}" alt="The Absolute End of Evil">
+            </a>
+            <div class="cover-popup popup-cover-3">
+                <img src="{% static 'desktop/images/absoluteendofevilbookspopup.svg' %}" alt="" aria-hidden="true">
+            </div>
+        </div>
 
         <!-- Buy now buttons -->
         <a href="{% url 'shop' %}" class="layer l-buy-1 buy-btn">

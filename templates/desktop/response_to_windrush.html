@@ -17,7 +17,7 @@
             padding: 0;
             width: 100vw;
             height: 100vh;
-            background: url('{% static "desktop/images/responsebackground.webp" %}') no-repeat center center fixed;
+            background: url('{% static "desktop/images/responsebackground.avif" %}') no-repeat center center fixed;
             background-size: cover;
             overflow: hidden; 
             font-family: 'Great Vibes', cursive;
@@ -53,19 +53,24 @@
             justify-content: center;
             flex: 1;
             max-width: 40%;
-            gap: 2px;
+            gap: 12px;
         }
 
         .header-img {
-            width: 80%;
+            width: 100%;
+            transform: scale(0.85);
             height: auto;
             max-width: 420px;
-            margin-bottom: -50px;
+            margin-top: -140px;
+            margin-left: -50px;
         }
 
         .cover-img {
             width: 90%;
             height: 90%;
+            margin-left: -50px;
+            margin-top: -30px;
+            transform: scale(1.25);
             max-width: 260px;
             box-shadow: 0 0 25px rgba(255, 215, 0, 0.2);
             border-radius: 5px;
@@ -86,7 +91,7 @@
             margin: 0;
             display: flex;
             flex-direction: column;
-            gap: 1.8vh;
+            gap: 1.3vh;
         }
 
         .poem-list li {
@@ -105,16 +110,131 @@
             filter: brightness(1.2);
         }
         
+        /* Shared Base for Poem Index Images */
         .poem-index-img {
             height: 7vh;
             width: auto;
             max-height: 60px; 
         }
+
+        /* 
+           =========================================================
+           Poem Index Modifiers (Size & Position)
+           Use these classes to adjust margin, transform, or height 
+           for each individual index without affecting the others.
+           =========================================================
+        */
+        .poem-index-img--response {
+             margin-left: 145px; 
+             margin-top: 25px;
+             transform: scale(1.50);
+        }
+        
+        .poem-index-img--come-one {
+             margin-left: 136px; 
+             transform: scale(1.45);
+             margin-top: 15px;
+        }
+        
+        .poem-index-img--win-lose {
+             transform: scale(1.45);
+             margin-left: 136px; 
+             margin-top: 15px;
+        }
+        
+        .poem-index-img--one-love {
+             transform: scale(1.40);
+             margin-left: 122px; 
+             margin-top: 15px;
+        }
+        
+        .poem-index-img--evolution {
+             transform: scale(1.50);
+             margin-left: 146px; 
+             margin-top: 15px;
+        }
+        
+        .poem-index-img--messengers {
+             transform: scale(1.40);
+             margin-left: 157px; 
+             margin-top: 15px;
+        }
+        
+        .poem-index-img--new-earth {
+             transform: scale(1.40);
+             margin-left: 140px; 
+             margin-top: 15px;
+        }
+        
+        .poem-index-img--overseeing {
+             transform: scale(1.90);
+             margin-left: 175px; 
+             margin-top: 15px;
+        }
+        
+        .poem-index-img--entroducing {
+             transform: scale(1.70);
+             margin-left: 154px; 
+             margin-top: 28px;
+        }
+
+        /* Spoken Word button — shared base */
+        .spoken-word-link {
+            display: block;
+            flex-shrink: 0;
+            text-decoration: none;
+            transition: transform 0.3s ease, filter 0.3s ease;
+        }
+
+        .spoken-word-link:hover {
+            transform: scale(1.08);
+            filter: brightness(1.25);
+        }
+
+        .spoken-word-btn {
+            display: block;
+            height: auto;
+            transform: scale(1.20);
+        }
+
+        /* Spoken Word button — i. Response to Windrush */
+        .spoken-word-btn--response {
+            width: 100px;
+            margin-left: 180px;
+            margin-top: 35px;
+        }
+
+        /* Spoken Word button — iv. One Love Nation */
+        .spoken-word-btn--one-love-nation {
+            width: 100px;
+            margin-left: 250px;
+            margin-top:20px;
+        }
+
+        /* Spoken Word button — vi. Messengers from Jah */
+        .spoken-word-btn--messengers-from-jah {
+            width: 100px;
+            margin-left: 40px;
+            margin-top: 5px;
+        }
+
+        /* Spoken Word button — vii. The New Earth Season */
+        .spoken-word-btn--new-earth-season {
+            width: 100px;
+            margin-left: 150px;
+        }
+
+        /* Spoken Word button — viii. Overseeing the Return of the Windrush Children */
+        .spoken-word-btn--overseeing-the-return {
+            width: 100px;
+            margin-left: 210px;
+            margin-top: 35px;
+        }
     </style>
 </head>
 <body>
 
-    <a href="{% url 'main' %}" class="back-link">← Back to Homepage</a>
+    <a href="{% url 'main' %}" class="back-link">←</a>
 
     <div class="main-content">
         
@@ -127,47 +247,62 @@
             <ul class="poem-list">
                 <li>
                     <a href="{% url 'response-to-windrush-poem-detail' 'response-to-windrush' %}" class="poem-link">
-                        <img src="{% static 'desktop/images/responsetowindrushindex.svg' %}" alt="i. Response to Windrush" class="poem-index-img">
+                        <img src="{% static 'desktop/images/responsetowindrushindex.svg' %}" alt="i. Response to Windrush" class="poem-index-img poem-index-img--response">
+                    </a>
+                    <a href="#" class="spoken-word-link" target="_blank" rel="noopener">
+                        <img src="{% static 'desktop/images/spokenword.svg' %}" alt="Spoken Word" class="spoken-word-btn spoken-word-btn--response">
                     </a>
                 </li>
                 <li>
                     <a href="{% url 'response-to-windrush-poem-detail' 'come-one-come-all' %}" class="poem-link">
-                        <img src="{% static 'desktop/images/comeonecomeallindex.svg' %}" alt="ii. Come One, Come All" class="poem-index-img">
+                        <img src="{% static 'desktop/images/comeonecomeallindex.svg' %}" alt="ii. Come One, Come All" class="poem-index-img poem-index-img--come-one">
                     </a>
                 </li>
                 <li>
                     <a href="{% url 'response-to-windrush-poem-detail' 'win-lose-or-draw' %}" class="poem-link">
-                        <img src="{% static 'desktop/images/winloseordrawindex.svg' %}" alt="iii. Win, Lose or Draw" class="poem-index-img">
+                        <img src="{% static 'desktop/images/winloseordrawindex.svg' %}" alt="iii. Win, Lose or Draw" class="poem-index-img poem-index-img--win-lose">
                     </a>
                 </li>
                 <li>
                     <a href="{% url 'response-to-windrush-poem-detail' 'one-love-nation' %}" class="poem-link">
-                        <img src="{% static 'desktop/images/onelovenationindex.svg' %}" alt="iv. One Love Nation" class="poem-index-img">
+                        <img src="{% static 'desktop/images/onelovenationindex.svg' %}" alt="iv. One Love Nation" class="poem-index-img poem-index-img--one-love">
+                    </a>
+                    <a href="#" class="spoken-word-link" target="_blank" rel="noopener">
+                        <img src="{% static 'desktop/images/spokenword.svg' %}" alt="Spoken Word" class="spoken-word-btn spoken-word-btn--one-love-nation">
                     </a>
                 </li>
                 <li>
                     <a href="{% url 'response-to-windrush-poem-detail' 'evolution-loves-solution' %}" class="poem-link">
-                        <img src="{% static 'desktop/images/evolutionlovessolutionindex.svg' %}" alt="v. Evolution: Love's Solution" class="poem-index-img">
+                        <img src="{% static 'desktop/images/evolutionlovessolutionindex.svg' %}" alt="v. Evolution: Love's Solution" class="poem-index-img poem-index-img--evolution">
                     </a>
                 </li>
                 <li>
                     <a href="{% url 'response-to-windrush-poem-detail' 'messengers-from-jah' %}" class="poem-link">
-                        <img src="{% static 'desktop/images/messengersfromjahindex.svg' %}" alt="vi. Messengers from Jah" class="poem-index-img">
+                        <img src="{% static 'desktop/images/messengersfromjahindex.svg' %}" alt="vi. Messengers from Jah" class="poem-index-img poem-index-img--messengers">
+                    </a>
+                    <a href="#" class="spoken-word-link" target="_blank" rel="noopener">
+                        <img src="{% static 'desktop/images/spokenword.svg' %}" alt="Spoken Word" class="spoken-word-btn spoken-word-btn--messengers-from-jah">
                     </a>
                 </li>
                 <li>
                     <a href="{% url 'response-to-windrush-poem-detail' 'the-new-earth-season' %}" class="poem-link">
-                        <img src="{% static 'desktop/images/thenewearthseasonindex.svg' %}" alt="vii. The New Earth Season" class="poem-index-img">
+                        <img src="{% static 'desktop/images/thenewearthseasonindex.svg' %}" alt="vii. The New Earth Season" class="poem-index-img poem-index-img--new-earth">
+                    </a>
+                    <a href="#" class="spoken-word-link" target="_blank" rel="noopener">
+                        <img src="{% static 'desktop/images/spokenword.svg' %}" alt="Spoken Word" class="spoken-word-btn spoken-word-btn--new-earth-season">
                     </a>
                 </li>
                 <li>
                     <a href="{% url 'response-to-windrush-poem-detail' 'overseeing-the-return' %}" class="poem-link">
-                        <img src="{% static 'desktop/images/overseeingthereturnofindex.svg' %}" alt="viii. Overseeing the Return of the Windrush Children" class="poem-index-img">
+                        <img src="{% static 'desktop/images/overseeingthereturnofindex.svg' %}" alt="viii. Overseeing the Return of the Windrush Children" class="poem-index-img poem-index-img--overseeing">
+                    </a>
+                    <a href="#" class="spoken-word-link" target="_blank" rel="noopener">
+                        <img src="{% static 'desktop/images/spokenword.svg' %}" alt="Spoken Word" class="spoken-word-btn spoken-word-btn--overseeing-the-return">
                     </a>
                 </li>
                 <li>
                     <a href="{% url 'response-to-windrush-poem-detail' 'entroducing-hrh-lady-hindsight' %}" class="poem-link">
-                        <img src="{% static 'desktop/images/entroducinghrhindex.svg' %}" alt="ix. Entroducing: HRH Lady Hindsight" class="poem-index-img">
+                        <img src="{% static 'desktop/images/entroducinghrhindex.svg' %}" alt="ix. Entroducing: HRH Lady Hindsight" class="poem-index-img poem-index-img--entroducing">
                     </a>
                 </li>
             </ul>

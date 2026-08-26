@@ -40,46 +40,108 @@
             width: 85vw;
             max-width: 1100px;
             height: 75vh;
-            max-height: 680px;
-           margin-top: 80px;
+            max-height: 550px;
+           margin-top: 85px;
            margin-left: 100px;
             background: url('{% static "desktop/images/poembook.svg" %}') center/contain no-repeat;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            transform: scale(1.25);
+            transform: scale(1.40);
             padding: 50px 290px;
             box-sizing: border-box;
         }
 
+        /* Shared canvas: each book-page is a free-positioning surface.
+           overflow:visible + position:relative means header/body pieces
+           are placed via absolute top/left and can never get clipped. */
         .book-page {
+            position: relative;
             width: 44%;
             height: 85%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            overflow-y: auto;
-            padding: 10px 20px;
+            overflow: visible;
             box-sizing: border-box;
         }
 
-        .poem-title {
-            font-size: 2.2rem;
-            color: #8B0000;
-            margin-bottom: 15px;
-            font-weight: normal;
+        .poem-header,
+        .poem-text {
+            position: absolute;
         }
 
-        .poem-body {
-            font-family: 'Great Vibes', cursive;
-            font-size: 1.25rem;
-            line-height: 1.6;
-            color: #2b1200;
+        .poem-header img,
+        .poem-text {
+            display: block;
+            width: auto;
+            height: auto;
+            max-width: none;
         }
 
-        .poem-body p {
-            margin: 0 0 15px 0;
+        /* Left page — Come One, Come All */
+        .left-page-header {
+            top: -11%;
+            left: 85%;
+            transform: translate(-50%, 0) scale(0.90);
+        }
+
+        .left-page-header img {
+            max-height: 50px;
+        }
+
+        /* Left page body — split into one class per text SVG so each
+           stanza can be positioned and sized independently */
+        .left-page-text-1 {
+            top: 2%;
+            left: 80%;
+            transform: translate(-50%, 0) scale(1.26);
+            max-height: 100px;
+        }
+
+        .left-page-text-2 {
+            top: 38%;
+            left: 75%;
+            transform: translate(-50%, 0) scale(1.99);
+            max-height: 70px;
+        }
+
+        .left-page-text-3 {
+            top: 70%;
+            left: 75%;
+            transform: translate(-50%, 0) scale(1.20);
+            max-height: 100px;
+        }
+
+        /* Right page — Win, Lose or Draw */
+        .right-page-header {
+            top: -7%;
+            left: 70%;
+            transform: translate(-50%, 0)scale(1.10);
+        }
+
+        .right-page-header img {
+            max-height: 50px;
+        }
+
+        /* Right page body — same per-image split as the left page */
+        .right-page-text-1 {
+            top: 5%;
+            left: 10%;
+            transform: translate(-50%, 0);
+            max-height: 320px;
+            transform: scale(1.10);
+        }
+
+        .right-page-text-2 {
+            top: 20%;
+            left: 70%;
+            transform: translate(-50%, 0);
+            max-height: 320px;
+        }
+
+        .right-page-text-3 {
+            top: 35%;
+            left: 70%;
+            transform: translate(-50%, 0);
+            max-height: 320px;
         }
     </style>
 </head>
@@ -90,40 +152,20 @@
     <div class="book-container">
         <!-- Left Page -->
         <div class="book-page">
-            <h1 class="poem-title">Come one, Come all</h1>
-            <div class="poem-body">
-                <p>Come One, Come All<br>
-                If you're feeling the call<br>
-                we're gonna have a ball<br>
-                at the One Love Planet Nation</p>
-                
-                <p>You feel our happy vibration<br>
-                You at the One Love Nation<br>
-                You hear the happy vibration<br>
-                at the One Love Nation</p>
-
-                <p>You see the love we're making<br>
-                There will be no mistake making<br>
-                & we ain't, Jah faking</p>
+            <div class="poem-header left-page-header">
+                <img src="{% static 'desktop/images/comeonecomealltitle.svg' %}" alt="Come One, Come All">
             </div>
+            <img class="poem-text left-page-text-1" src="{% static 'desktop/images/comeonecomeallfirsttext.svg' %}" alt="Come One, Come All poem text">
+            <img class="poem-text left-page-text-2" src="{% static 'desktop/images/comeonecomeall2ndtext.svg' %}" alt="Come One, Come All poem text">
+            <img class="poem-text left-page-text-3" src="{% static 'desktop/images/comeonecomeall3rdtext.svg' %}" alt="Come One, Come All poem text">
         </div>
 
         <!-- Right Page -->
         <div class="book-page">
-            <h1 class="poem-title">Win, Lose or Draw</h1>
-            <div class="poem-body">
-                <p>Win, Lose as Draw<br>
-                We all know the score<br>
-                When you know what it's for<br>
-                Then when you're hearing a draw<br>
-                You're neither winner nor loser</p>
-
-                <p>See me Mr Accuser<br>
-                Just 'cos ya think me user<br>
-                Trust me I am no abuser<br>
-                of the gifts we're given<br>
-                And I am never forgetting</p>
+            <div class="poem-header right-page-header">
+                <img src="{% static 'desktop/images/winloseordrawtitle.svg' %}" alt="Win, Lose or Draw">
             </div>
+            <img class="poem-text right-page-text-1" src="{% static 'desktop/images/winloseordrawtext2.svg' %}" alt="Win, Lose or Draw poem text">
         </div>
     </div>
 

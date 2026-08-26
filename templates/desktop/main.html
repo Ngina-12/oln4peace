@@ -1,482 +1,758 @@
 {% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>One Love Nation • Desktop Portals</title>
 
-<!-- Browser Tab Favicon -->
-<link rel="icon" type="image/svg+xml" href="{% static 'desktop/images/favicon.svg' %}">
+    <!-- Browser Tab Favicon -->
+    <link rel="icon" type="image/svg+xml" href="{% static 'desktop/images/favicon.svg' %}">
 
-<!-- Background Preload Link -->
-<link rel="preload" href="{% static 'desktop/images/mainbackground.svg' %}" as="image" type="image/svg+xml" fetchpriority="high">
+    <!-- Background Preload Link -->
+    <link rel="preload" href="{% static 'desktop/images/mainbackground.svg' %}" as="image" type="image/svg+xml" fetchpriority="high">
 
-<!-- Prefetch/Preload Hints for Below-the-fold / Late-loading Assets -->
-<link rel="prefetch" href="{% static 'desktop/images/mainyoutube.webp' %}" as="image" type="image/svg+xml">
-<link rel="prefetch" href="{% static 'desktop/images/gemstack.svg' %}" as="image" type="image/svg+xml">
-<link rel="preload" href="{% static 'desktop/images/shopgem.svg' %}" as="image" type="image/svg+xml" fetchpriority="high">
+    <!-- Prefetch/Preload Hints for Below-the-fold / Late-loading Assets -->
+    <link rel="prefetch" href="{% static 'desktop/images/mainyoutube.webp' %}" as="image" type="image/svg+xml">
+    <link rel="prefetch" href="{% static 'desktop/images/gemstack.svg' %}" as="image" type="image/svg+xml">
+    <link rel="preload" href="{% static 'desktop/images/shopgem.svg' %}" as="image" type="image/svg+xml" fetchpriority="high">
 
-<style>
-    /* Fullscreen viewport lock - prevents any scrolling */
-    html, body {
-        margin: 0;
-        padding: 0;
-        width: 100vw;
-        height: 100vh;
-        overflow: hidden;
-        background-image: url("{% static 'desktop/images/mainbackground.svg' %}");
-        background-size: cover;
-        background-position: center top;
-        background-repeat: no-repeat;
-    }
+    <style>
+        /* Fullscreen viewport lock - prevents any scrolling */
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background-image: url("{% static 'desktop/images/mainbackground.svg' %}");
+            background-size: cover;
+            background-position: center top;
+            background-repeat: no-repeat;
+        }
 
-    /* Viewport-locked 16:9 container that scales to fit any screen perfectly */
-    .desktop-wrapper {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        width: 100vw;
-        height: 57.85vw; /* Maintains strict 16:9 aspect ratio (9 / 16 = 56.25%) */
-        max-height: 100vh;
-        max-width: 207.78vh; 
-        overflow: hidden;
-        /* Stay hidden until every asset inside has finished loading, then fade in as one piece */
-        opacity: 0;
-        transition: opacity 0.35s ease;
-    }
+        /* Viewport-locked 16:9 container that scales to fit any screen perfectly */
+        .desktop-wrapper {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100vw;
+            height: 57.85vw; /* Maintains strict 16:9 aspect ratio (9 / 16 = 56.25%) */
+            max-height: 100vh;
+            max-width: 207.78vh; 
+            overflow: hidden;
+            /* Stay hidden until every asset inside has finished loading, then fade in as one piece */
+            opacity: 0;
+            transition: opacity 0.35s ease;
+        }
 
-    .desktop-wrapper.assets-loaded {
-        opacity: 1;
-    }
+        .desktop-wrapper.assets-loaded {
+            opacity: 1;
+        }
 
-    /* Top-Left Favicon Back Button */
-    .favicon-back-section {
-        position: absolute;
-        top: 2%;
-        left: 4%;
-        z-index: 50;
-        width: 4%;
-        max-width: 60px;
-    }
+        /* ====================== MUSIC CONTROL UTILITIES (From Mobile) ====================== */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
 
-    .favicon-back-img {
-        width: 100%;
-        transform: scale(1.10);
-        height: auto;
-        display: block;
-        transition: transform 0.2s ease, filter 0.2s ease;
-        cursor: pointer;
-    }
+        #music-control {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 22px;
+            height: 22px;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            cursor: move;
+            touch-action: none;
+            user-select: none;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
 
-    .favicon-back-img:hover {
-        transform: scale(1.1);
-        filter: brightness(1.2);
-    }
+        #music-control:hover {
+            border-color: rgba(255, 255, 255, 0.3);
+            background: rgba(10, 5, 20, 0.85);
+        }
 
-    /* Top Centered Page Header (oln4PEACE logo) */
-    .top-header-section {
-        position: absolute;
-        top: 1%;
-        left: 56.3%;
-        transform: translateX(-50%);
-        z-index: 40;
-        width: 100%;
-        max-width: 1055px;
-        text-align: center;
-    }
+        .hidden { display: none !important; }
+        
+        #music-mute:checked ~ .unmute-icon { display: none; }
+        #music-mute:not(:checked) ~ .mute-icon { display: none; }
+        
+        .flex { display: flex; }
+        .w-full { width: 100%; }
+        .h-full { height: 100%; }
+        .items-center { align-items: center; }
+        .justify-center { justify-content: center; }
+        .cursor-pointer { cursor: pointer; }
+        .w-5 { width: 1.25rem; }
+        .h-5 { height: 1.25rem; }
+        .transition-colors { transition-property: color, background-color, border-color, fill, stroke; transition-duration: 150ms; }
 
-    .main-header-img {
-        width: 83.5%;
-        height: auto;
-        display: block;
-        transform: scale(1.01);
-    }
+        /* ====================== DESKTOP ELEMENTS ====================== */
+        /* Top-Left Favicon Back Button */
+        .favicon-back-section {
+            position: absolute;
+            top: 2%;
+            left: 4%;
+            z-index: 50;
+            width: 4%;
+            max-width: 60px;
+        }
 
-    /* Left-Aligned Congratulations Main Title */
-    .main-title-section {
-        position: absolute;
-        top: 22.5%;
-        left: 3.31%;
-        z-index: 20;
-        width: 85%;
-        max-width: 705px;
-       transform: scale(1.05);
-    }
+        .favicon-back-img {
+            width: 100%;
+            transform: scale(1.10);
+            height: auto;
+            display: block;
+            transition: transform 0.2s ease, filter 0.2s ease;
+            cursor: pointer;
+        }
 
-    .main-title-img {
-        width: 100%;
-        height: auto;
-        display: block;
-    }
+        .favicon-back-img:hover {
+            transform: scale(1.1);
+            filter: brightness(1.2);
+        }
 
-    /* Left Margin Portal Gems Navigation */
-    .gems-section-left {
-        position: relative;
-        top: 35.1%;
-        left: -4.5%;
-        z-index: 20;
-        width: 58%;
-        max-width: 300px;
-    }
+        /* Top Centered Page Header (oln4PEACE logo) */
+        .top-header-section {
+            position: absolute;
+            top: 1%;
+            left: 56.3%;
+            transform: translateX(-50%);
+            z-index: 40;
+            width: 100%;
+            max-width: 1055px;
+            text-align: center;
+        }
 
-    .gems-header-img {
-        display: block;
-        width: 100%;
-        max-width: 800px;
-        height: auto;
-        margin-left: 31%;
-        margin-top: -1%;
-        margin-bottom: 5%; 
-    }
+        .main-header-img {
+            width: 83.5%;
+            height: auto;
+            display: block;
+            transform: scale(1.01);
+        }
 
-    .gems-flex-column {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 0.10rem; 
-        position: relative; 
-        width: 70%;
-    }
+        /* Left-Aligned Congratulations Main Title */
+        .main-title-section {
+            position: absolute;
+            top: 22.5%;
+            left: 3.31%;
+            z-index: 20;
+            width: 85%;
+            max-width: 705px;
+           transform: scale(1.05);
+        }
 
-    /* Single stacked gem image (replaces individual gem images) */
-    .gemstack-img {
-        display: block;
-        width: 100%;
-        height: 1%;
-        transform: scale(0.43);
-        /* Converted pixels to vw for responsive scaling */
-        margin-top: -21.5vw; 
-        margin-left: 3.6vw; 
-    }
+        .main-title-img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
 
-    /* Invisible pill-shaped hotspots overlaid on each gem in the stack */
-    .gem-hotspot {
-        position: absolute;
-        left: 55%;
-        width: 36%;
-        height: 4.4%;
-        border-radius: 999px;
-        cursor: pointer;
-        transition: box-shadow 0.2s ease;
-        box-shadow: 0 0 10px 4px rgba(255, 255, 255, 0.05);
+        /* Left Margin Portal Gems Navigation */
+        .gems-section-left {
+            position: relative;
+            top: 35.1%;
+            left: -4.5%;
+            z-index: 20;
+            width: 58%;
+            max-width: 300px;
+        }
 
-    }
+        .gems-header-img {
+            display: block;
+            width: 100%;
+            max-width: 800px;
+            height: auto;
+            margin-left: 31%;
+            margin-top: -1%;
+            margin-bottom: 5%; 
+        }
 
-    .gem-hotspot:hover {
-        box-shadow: 0 0 10px 4px rgba(255, 255, 255, 0.05);
-    }
+        .gems-flex-column {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.10rem; 
+            position: relative; 
+            width: 70%;
+        }
 
-    .gem-hotspot-1  { top: -4.11%; }
-    .gem-hotspot-2  { top: 2.3%; }
-    .gem-hotspot-3  { top: 9%; }
-    .gem-hotspot-4  { top: 15%; }
-    .gem-hotspot-5  { top: 21.3%; }
-    .gem-hotspot-6  { top: 27.3%; }
-    .gem-hotspot-7  { top: 34.3%; }
-    .gem-hotspot-8  { top: 40.3%; left: 55%; }
-    .gem-hotspot-9  { top: 46.3%; }
-    .gem-hotspot-10 { top: 53.3%; }
+        /* Single stacked gem image */
+        .gemstack-img {
+            display: block;
+            width: 100%;
+            height: 1%;
+            transform: scale(0.43);
+            margin-top: -21.5vw; 
+            margin-left: 3.6vw; 
+        }
 
-    /* Deep Shift Trilogy Text (Center-Top) */
-    .deep-shift-section {
-        position: absolute;
-        top: 35.7%;
-        left: 35.3%;
-        transform: translateX(-50%);
-        z-index: 20;
-        width: 60%;
-        max-width: 400px;
-        transform: scale(1.13);
-    }
+        /* Invisible pill-shaped hotspots overlaid on each gem in the stack */
+        .gem-hotspot {
+            position: absolute;
+            left: 55%;
+            width: 36%;
+            height: 4.4%;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: box-shadow 0.2s ease;
+            box-shadow: 0 0 10px 4px rgba(255, 255, 255, 0.05);
+        }
 
-    .deep-shift-img {
-        width: 80%;
-        height: auto;
-        display: block;
-    }
+        .gem-hotspot:hover {
+            box-shadow: 0 0 10px 4px rgba(255, 255, 255, 0.05);
+        }
 
-    /* Listen Now Text (Mid-Left area) */
-    .listen-now-section {
-        position: absolute;
-        top: 63.5%;
-        left: 12.1%;
-        transform: translateY(-50%);
-        z-index: 20;
-        width: 64%;
-        max-width: 320px;
-    }
+        .gem-hotspot-1  { top: -4.11%; }
+        .gem-hotspot-2  { top: 2.3%; }
+        .gem-hotspot-3  { top: 9%; }
+        .gem-hotspot-4  { top: 15%; }
+        .gem-hotspot-5  { top: 21.3%; }
+        .gem-hotspot-6  { top: 27.3%; }
+        .gem-hotspot-7  { top: 34.3%; }
+        .gem-hotspot-8  { top: 40.3%; left: 55%; }
+        .gem-hotspot-9  { top: 46.3%; }
+        .gem-hotspot-10 { top: 53.3%; }
 
-    .listen-now-img {
-        width: 75.5%;
-        transform: scale(1.10); /* Fixed 'transfomr' typo */
-        height: auto;
-        display: block;
-        /* Converted pixels to vw for responsive scaling */
-        margin-top: -0.85vw; 
-    }
+        /* Deep Shift Trilogy Text */
+        .deep-shift-section {
+            position: absolute;
+            top: 35.7%;
+            left: 35.3%;
+            transform: translateX(-50%);
+            z-index: 20;
+            width: 60%;
+            max-width: 400px;
+            transform: scale(1.13);
+        }
 
-    /* Center Shop Gem */
-    .shop-gem-section {
-        position: absolute;
-        top: 64%;
-        left: 39.7%;
-        transform: translate(-50%, -50%);
-        z-index: 20;
-        width: 37%; 
-        max-width: 186px;
-        transform: scale(1.15);
-    }
+        .deep-shift-img {
+            width: 80%;
+            height: auto;
+            display: block;
+        }
 
-    .shop-gem-img {
-        width: 100%; 
-        height: auto;
-        cursor: pointer;
-        transition: transform 0.2s ease, filter 0.2s ease;
-    }
+        /* Listen Now Text */
+        .listen-now-section {
+            position: absolute;
+            top: 63.5%;
+            left: 12.1%;
+            transform: translateY(-50%);
+            z-index: 20;
+            width: 64%;
+            max-width: 320px;
+        }
 
-    .shop-gem-img:hover {
-        transform: scale(1.08) translateY(-2px);
-        filter: brightness(1.2) drop-shadow(0 0 12px rgba(255, 215, 0, 0.6));
-    }
+        .listen-now-img {
+            width: 75.5%;
+            transform: scale(1.10); 
+            height: auto;
+            display: block;
+            margin-top: -0.85vw; 
+        }
 
-    /* Right Side Frames: YouTube & Photo Frame */
-    .youtube-section-right {
-        position: absolute;
-        top: 27%;
-        right: -0.5%;
-        width: 50%;
-        max-width: 560px;
-        z-index: 20;
-    }
+        /* Center Shop Gem */
+        .shop-gem-section {
+            position: absolute;
+            top: 64%;
+            left: 39.7%;
+            transform: translate(-50%, -50%);
+            z-index: 20;
+            width: 37%; 
+            max-width: 186px;
+            transform: scale(1.15);
+        }
 
-    .youtube-frame-img {
-        position: absolute;
-        top: 5%;
-        left: 15%; 
-        width: 68%;
-        height: auto;
-        display: block;
-        transition: transform 0.2s ease, filter 0.2s ease;
-        transform: scale(1.07);
-    }
+        .shop-gem-img {
+            width: 100%; 
+            height: auto;
+            cursor: pointer;
+            transition: transform 0.2s ease, filter 0.2s ease;
+        }
 
-    .youtube-frame-img:hover {
-        transform: scale(1.03);
-        filter: brightness(1.1);
-    }
+        .shop-gem-img:hover {
+            transform: scale(1.08) translateY(-2px);
+            filter: brightness(1.2) drop-shadow(0 0 12px rgba(255, 215, 0, 0.6));
+        }
 
-    .youtube-text-img {
-        position: absolute;
-        margin-top: 36.3%;
-        left: 12%; 
-        width: 77%;
-        height: auto;
-        display: block;
-        transform: scale(1.10);
-    }
+        /* Right Side Frames: YouTube & Photo Frame */
+        .youtube-section-right {
+            position: absolute;
+            top: 27%;
+            right: -0.5%;
+            width: 50%;
+            max-width: 560px;
+            z-index: 20;
+        }
 
-    .image-section-right {
-        position: absolute;
-        top: 73.0%;
-        right: 17%;
-        width: 54%;
-        max-width: 340px;
-        z-index: 20;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-    }
+        .youtube-frame-img {
+            position: absolute;
+            top: 5%;
+            left: 15%; 
+            width: 68%;
+            height: auto;
+            display: block;
+            transition: transform 0.2s ease, filter 0.2s ease;
+            transform: scale(1.07);
+        }
 
-    .image-frame-img {
-        width: 83%;
-        transform: scale(1.13);
-        height: auto;
-        display: block;
-    }
+        .youtube-frame-img:hover {
+            transform: scale(1.03);
+            filter: brightness(1.1);
+        }
 
-    .image-text-img {
-        width: 48%;
-        height: auto;
-        display: block;
-        transform: translateX(85%); 
-        margin-top: -60%; 
-        margin-left: 94%;
-    }
+        .youtube-text-img {
+            position: absolute;
+            margin-top: 36.3%;
+            left: 12%; 
+            width: 77%;
+            height: auto;
+            display: block;
+            transform: scale(1.10);
+        }
 
-    /* Bottom Free Companion Workbook Text Banner */
-    .bottom-text-section {
-        position: absolute;
-        bottom: 3%;
-        left: 21.5%;
-        transform: translateX(-50%);
-        z-index: 20;
-        text-align: center;
-        width: 30.5%;
-        transform: scale(1.99);
-        max-width: 710px;
-    }
+        .image-section-right {
+            position: absolute;
+            top: 73.0%;
+            right: 17%;
+            width: 54%;
+            max-width: 340px;
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
 
-    .bottom-text-img {
-        width: 53%;
-        height: auto;
-        display: block;
-        margin-left:19px;
-    }
+        .image-frame-img {
+            width: 83%;
+            transform: scale(1.13);
+            height: auto;
+            display: block;
+        }
 
-    /* Bottom-most Right Built By Button */
-    .built-by-section {
-        position: absolute;
-        bottom: -1%;
-        right: 5.2%;
-        z-index: 20;
-        width: 3.6%; 
-        max-width: 75px;
-    }
+        .image-text-img {
+            width: 48%;
+            height: auto;
+            display: block;
+            transform: translateX(85%); 
+            margin-top: -60%; 
+            margin-left: 94%;
+        }
 
-    .built-by-img {
-        width: 100%; 
-        height: auto;
-        display: block;
-        transition: transform 0.2s ease;
-    }
+        /* Bottom Free Companion Workbook Text Banner */
+        .bottom-text-section {
+            position: absolute;
+            bottom: 3%;
+            left: 21.5%;
+            transform: translateX(-50%);
+            z-index: 20;
+            text-align: center;
+            width: 30.5%;
+            transform: scale(1.99);
+            max-width: 710px;
+        }
 
-    .built-by-img:hover {
-        transform: scale(1.08);
-    }
-</style>
+        .bottom-text-img {
+            width: 53%;
+            height: auto;
+            display: block;
+            margin-left:19px;
+        }
 
-<div class="desktop-wrapper">
-    <!-- Top-Left Favicon Back Link -->
-    <div class="favicon-back-section">
-        <a href="javascript:history.back()" aria-label="Go Back">
-            <img src="{% static 'desktop/images/favicon.svg' %}" class="favicon-back-img" alt="Back" loading="eager">
-        </a>
+        /* Bottom-most Right Built By Button */
+        .built-by-section {
+            position: absolute;
+            bottom: -1%;
+            right: 5.2%;
+            z-index: 20;
+            width: 3.6%; 
+            max-width: 75px;
+        }
+
+        .built-by-img {
+            width: 100%; 
+            height: auto;
+            display: block;
+            transition: transform 0.2s ease;
+        }
+
+        .built-by-img:hover {
+            transform: scale(1.08);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background Music Audio & Controls (Ported from Mobile) -->
+    {% if music_track and music_track.audio_file %}
+    <audio id="background-music" loop>
+        <source src="{{ music_track.audio_file.url }}" type="audio/mpeg">
+    </audio>
+    {% endif %}
+
+    <div id="music-control" class="hidden">
+        <label for="music-mute" class="w-full h-full flex items-center justify-center cursor-pointer">
+            <input type="checkbox" id="music-mute" class="sr-only" aria-label="Mute or unmute global background audio soundtracks">
+            <svg class="unmute-icon w-5 h-5 transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="color: rgba(255,255,255,0.8);">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
+            </svg>
+            <svg class="mute-icon w-5 h-5 transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="color: rgba(250,204,21,0.9);">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" opacity="0.35"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l2 2m-2-2l-2-2"></path>
+            </svg>
+        </label>
     </div>
 
-    <!-- Top Centered Header -->
-    <div class="top-header-section">
-        <img src="{% static 'desktop/images/header.svg' %}" class="main-header-img" alt="oln4PEACE.org Header" loading="eager">
-    </div>
+    <div class="desktop-wrapper">
+        <!-- Top-Left Favicon Back Link -->
+        <div class="favicon-back-section">
+            <a href="javascript:history.back()" aria-label="Go Back">
+                <img src="{% static 'desktop/images/favicon.svg' %}" class="favicon-back-img" alt="Back" loading="eager">
+            </a>
+        </div>
 
-    <!-- Left Aligned Main Title Text -->
-    <div class="main-title-section">
-        <img src="{% static 'desktop/images/maintitle.svg' %}" class="main-title-img" alt="Congratulations Text" loading="eager">
-    </div>
+        <!-- Top Centered Header -->
+        <div class="top-header-section">
+            <img src="{% static 'desktop/images/header.svg' %}" class="main-header-img" alt="oln4PEACE.org Header" loading="eager">
+        </div>
 
-    <!-- Left Margin Portal Gems Navigation -->
-    <div class="gems-section-left">
-        <img src="{% static 'desktop/images/Gemsheader.svg' %}" class="gems-header-img" alt="Explore Our Portals" loading="eager">
-        <div class="gems-flex-column">
-            <img src="{% static 'desktop/images/gemstack.svg' %}" class="gemstack-img" alt="Explore Our Portals" loading="eager">
-            <a href="{% url 'backstory' %}" class="gem-hotspot gem-hotspot-1" aria-label="OLN Backstory"></a>
-            <a href="{% url 'response-to-windrush' %}" class="gem-hotspot gem-hotspot-2" aria-label="Response to Windrush"></a>
-            <a href="{% url 'radio-shows' %}" class="gem-hotspot gem-hotspot-3" aria-label="OLN Radio Shows"></a>
-            <a href="{% url 'books' %}" class="gem-hotspot gem-hotspot-4" aria-label="OLN Books"></a>
-            <a href="{% url 'companion_workbooks' %}" class="gem-hotspot gem-hotspot-5" aria-label="OLN Companion Workbooks"></a>
-            <a href="{% url 'film_archives' %}" class="gem-hotspot gem-hotspot-6" aria-label="OLN Film Archives"></a>
-            <a href="{% url 'music' %}" class="gem-hotspot gem-hotspot-7" aria-label="OLN Music"></a>
-            <a href="{% url 'photo_gallery' %}" class="gem-hotspot gem-hotspot-8" aria-label="OLN Photo Gallery"></a>
-            <a href="{% url 'merangel_art' %}" class="gem-hotspot gem-hotspot-9" aria-label="Merangel's Art Gallery"></a>
-            <a href="{% url 'rainbows_end' %}" class="gem-hotspot gem-hotspot-10" aria-label="Rainbow's End"></a>
+        <!-- Left Aligned Main Title Text -->
+        <div class="main-title-section">
+            <img src="{% static 'desktop/images/maintitle.svg' %}" class="main-title-img" alt="Congratulations Text" loading="eager">
+        </div>
+
+        <!-- Left Margin Portal Gems Navigation -->
+        <div class="gems-section-left">
+            <img src="{% static 'desktop/images/Gemsheader.svg' %}" class="gems-header-img" alt="Explore Our Portals" loading="eager">
+            <div class="gems-flex-column">
+                <img src="{% static 'desktop/images/gemstack.svg' %}" class="gemstack-img" alt="Explore Our Portals" loading="eager">
+                <a href="{% url 'backstory' %}" class="gem-hotspot gem-hotspot-1" aria-label="OLN Backstory"></a>
+                <a href="{% url 'response-to-windrush' %}" class="gem-hotspot gem-hotspot-2" aria-label="Response to Windrush"></a>
+                <a href="{% url 'radio-shows' %}" class="gem-hotspot gem-hotspot-3" aria-label="OLN Radio Shows"></a>
+                <a href="{% url 'books' %}" class="gem-hotspot gem-hotspot-4" aria-label="OLN Books"></a>
+                <a href="{% url 'companion_workbooks' %}" class="gem-hotspot gem-hotspot-5" aria-label="OLN Companion Workbooks"></a>
+                <a href="{% url 'film_archives' %}" class="gem-hotspot gem-hotspot-6" aria-label="OLN Film Archives"></a>
+                <a href="{% url 'music' %}" class="gem-hotspot gem-hotspot-7" aria-label="OLN Music"></a>
+                <a href="{% url 'photo_gallery' %}" class="gem-hotspot gem-hotspot-8" aria-label="OLN Photo Gallery"></a>
+                <a href="{% url 'merangel_art' %}" class="gem-hotspot gem-hotspot-9" aria-label="Merangel's Art Gallery"></a>
+                <a href="{% url 'rainbows_end' %}" class="gem-hotspot gem-hotspot-10" aria-label="Rainbow's End"></a>
+            </div>
+        </div>
+
+        <!-- Deep Shift Trilogy Text Graphic -->
+        <div class="deep-shift-section">
+            <img src="{% static 'desktop/images/maindeepshifttrilogy.svg' %}" class="deep-shift-img" alt="The Deep Shift Trilogy" loading="eager">
+        </div>
+
+        <!-- Listen Now Text Graphic -->
+        <div class="listen-now-section">
+            <img src="{% static 'desktop/images/mainlistennow.svg' %}" class="listen-now-img" alt="Listen Now" loading="eager">
+        </div>
+
+        <!-- Middle Shop Gem -->
+        <div class="shop-gem-section">
+            <a href="{% url 'shop' %}">
+                <img src="{% static 'desktop/images/shopgem.svg' %}" class="shop-gem-img" alt="OLN Shop" loading="eager">
+            </a>
+        </div>
+
+        <!-- Right Top Youtube Frame + Link & Text -->
+        <div class="youtube-section-right">
+            <a href="https://youtu.be/cOVhV82Mg8w?si=I4je-T8y9qqscOqa" target="_blank" rel="noopener noreferrer">
+                <img src="{% static 'desktop/images/mainyoutube.webp' %}" class="youtube-frame-img" alt="OLN YouTube" loading="eager">
+                <img src="{% static 'desktop/images/youtubetext.svg' %}" class="youtube-text-img" alt="Youtube Text" loading="eager">
+            </a>
+        </div>
+
+        <!-- Right Bottom Image Frame & Text -->
+        <div class="image-section-right">
+            <img src="{% static 'desktop/images/mainimage.svg' %}" class="image-frame-img" alt="OLN Image" loading="eager">
+            <img src="{% static 'desktop/images/mainphotogallerytext.svg' %}" class="image-text-img" alt="Visit our Photo Gallery" loading="eager">
+        </div>
+
+        <!-- Bottom Free Companion Workbook Banner -->
+        <div class="bottom-text-section">
+            <!-- Ensure an active parent <a> is wrapping this if meant to be a link -->
+            <img src="{% static 'desktop/images/freecompanionworkbookstext.svg' %}" class="bottom-text-img" alt="Free Companion Workbooks" loading="eager">
+        </div>
+
+        <!-- Bottom-Most Right Built By Button -->
+        <div class="built-by-section">
+            <img src="{% static 'desktop/images/builtby.svg' %}" class="built-by-img" alt="Built By" loading="eager">
         </div>
     </div>
 
-    <!-- Deep Shift Trilogy Text Graphic -->
-    <div class="deep-shift-section">
-        <img src="{% static 'desktop/images/maindeepshifttrilogy.svg' %}" class="deep-shift-img" alt="The Deep Shift Trilogy" loading="eager">
-    </div>
+    <!-- Background Music Logic Script (Ported from Mobile) -->
+    <script>
+        const MAX_VOLUME = 0.40;
+        const STORAGE_KEY = 'olnMuted';
+        let fadeInterval = null;
 
-    <!-- Listen Now Text Graphic -->
-    <div class="listen-now-section">
-        <img src="{% static 'desktop/images/mainlistennow.svg' %}" class="listen-now-img" alt="Listen Now" loading="eager">
-    </div>
-
-    <!-- Middle Shop Gem -->
-    <div class="shop-gem-section">
-        <a href="{% url 'shop' %}">
-            <img src="{% static 'desktop/images/shopgem.svg' %}" class="shop-gem-img" alt="OLN Shop" loading="eager">
-        </a>
-    </div>
-
-    <!-- Right Top YouTube Frame + Link & Text -->
-    <div class="youtube-section-right">
-        <a href="https://youtu.be/cOVhV82Mg8w?si=I4je-T8y9qqscOqa" target="_blank" rel="noopener noreferrer">
-            <img src="{% static 'desktop/images/mainyoutube.webp' %}" class="youtube-frame-img" alt="OLN YouTube" loading="eager">
-            <img src="{% static 'desktop/images/youtubetext.svg' %}" class="youtube-text-img" alt="Youtube Text" loading="eager">
-        </a>
-    </div>
-
-    <!-- Right Bottom Image Frame & Text -->
-    <div class="image-section-right">
-        <img src="{% static 'desktop/images/mainimage.svg' %}" class="image-frame-img" alt="OLN Image" loading="eager">
-        <img src="{% static 'desktop/images/mainphotogallerytext.svg' %}" class="image-text-img" alt="Visit our Photo Gallery" loading="eager">
-    </div>
-
-    <!-- Bottom Free Companion Workbook Banner -->
-    <div class="bottom-text-section">
-            <img src="{% static 'desktop/images/freecompanionworkbookstext.svg' %}" class="bottom-text-img" alt="Free Companion Workbooks" loading="eager">
-        </a>
-    </div>
-
-    <!-- Bottom-Most Right Built By Button -->
-    <div class="built-by-section">
-        <img src="{% static 'desktop/images/builtby.svg' %}" class="built-by-img" alt="Built By" loading="eager">
-    </div>
-</div>
-
-<script>
-    // Reveal the page only once every image inside it has fully rendered,
-    // so elements stop popping in one-by-one in load order.
-    (function () {
-        var wrapper = document.querySelector('.desktop-wrapper');
-        var images = Array.prototype.slice.call(wrapper.querySelectorAll('img'));
-
-        function whenReady(img) {
-            return new Promise(function (resolve) {
-                if (img.complete && img.naturalWidth !== 0) {
-                    resolve();
-                } else {
-                    img.addEventListener('load', resolve, { once: true });
-                    img.addEventListener('error', resolve, { once: true });
-                }
-            });
+        function isMutedByUser() {
+            return sessionStorage.getItem(STORAGE_KEY) === 'true';
         }
 
-        Promise.all(images.map(whenReady)).then(function () {
-            wrapper.classList.add('assets-loaded');
-        });
-    })();
-</script>
-
-<script>
-    // Anticipate navigation on hover
-    (function () {
-        var already = new Set();
-        var supportsSpecRules =
-            HTMLScriptElement.supports &&
-            HTMLScriptElement.supports('speculationrules');
-
-        function anticipate(href) {
-            if (!href || already.has(href)) return;
-            already.add(href);
-
-            if (supportsSpecRules) {
-                var script = document.createElement('script');
-                script.type = 'speculationrules';
-                script.textContent = JSON.stringify({
-                    prerender: [{ source: 'list', urls: [href], eagerness: 'moderate' }]
-                });
-                document.body.appendChild(script);
-            } else {
-                var link = document.createElement('link');
-                link.rel = 'prefetch';
-                link.href = href;
-                document.head.appendChild(link);
+        function clearFade() {
+            if (fadeInterval !== null) {
+                clearInterval(fadeInterval);
+                fadeInterval = null;
             }
         }
 
-        document.querySelectorAll('.desktop-wrapper a[href]').forEach(function (a) {
-            a.addEventListener('mouseenter', function () {
-                anticipate(a.getAttribute('href'));
-            }, { once: true });
+        function fadeIn(music) {
+            clearFade();
+            music.muted = false;
+            if (music.volume >= MAX_VOLUME) return;
+            let vol = music.volume;
+            fadeInterval = setInterval(() => {
+                vol += 0.04;
+                music.volume = Math.min(vol, MAX_VOLUME);
+                if (vol >= MAX_VOLUME) clearFade();
+            }, 80);
+        }
+
+        function fadeOut(music, onComplete) {
+            clearFade();
+            let vol = music.volume;
+            fadeInterval = setInterval(() => {
+                vol -= 0.06;
+                music.volume = Math.max(vol, 0);
+                if (vol <= 0) {
+                    clearFade();
+                    music.volume = 0;
+                    music.muted = true;
+                    if (onComplete) onComplete();
+                }
+            }, 40);
+        }
+
+        function runAudioEngine() {
+            const music        = document.getElementById('background-music');
+            const musicControl = document.getElementById('music-control');
+            const musicMute    = document.getElementById('music-mute');
+
+            if (!music) return;
+            musicControl.classList.remove('hidden');
+            clearFade();
+
+            // Restart track when returning/refreshing (Desktop Requirement)
+            music.currentTime = 0;
+
+            const muted = isMutedByUser();
+            if (musicMute) musicMute.checked = muted;
+            if (muted) {
+                music.muted = true;
+                music.volume = 0;
+                return;
+            }
+
+            music.muted = false;
+            let gestureArmed = true;
+            const unlock = () => {
+                if (!gestureArmed) return;
+                gestureArmed = false;
+                document.removeEventListener('click',    unlock, true);
+                document.removeEventListener('touchend', unlock, true);
+                if (!isMutedByUser()) {
+                    music.volume = 0;
+                    music.muted  = false;
+                    music.play().then(() => fadeIn(music)).catch(() => {});
+                }
+            };
+            document.addEventListener('click',    unlock, true);
+            document.addEventListener('touchend', unlock, true);
+
+            setTimeout(() => {
+                if (isMutedByUser()) return;
+                music.volume = 0;
+                music.play().then(() => {
+                    gestureArmed = false;
+                    document.removeEventListener('click',    unlock, true);
+                    document.removeEventListener('touchend', unlock, true);
+                    fadeIn(music);
+                }).catch(() => {});
+            }, 200);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const music        = document.getElementById('background-music');
+            const musicControl = document.getElementById('music-control');
+            const musicMute    = document.getElementById('music-mute');
+
+            if (musicMute) {
+                musicMute.addEventListener('change', () => {
+                    if (!music) return;
+                    if (musicMute.checked) {
+                        sessionStorage.setItem(STORAGE_KEY, 'true');
+                        fadeOut(music);
+                    } else {
+                        sessionStorage.setItem(STORAGE_KEY, 'false');
+                        if (music.paused) {
+                            music.volume = 0;
+                            music.muted  = false;
+                            music.play().then(() => fadeIn(music)).catch(() => {});
+                        } else {
+                            fadeIn(music);
+                        }
+                    }
+                });
+            }
+
+            if (musicControl) {
+                let isDragging = false;
+                let startX, startY, initialLeft, initialTop;
+
+                const dragStart = (e) => {
+                    isDragging = false;
+                    const pt = e.type.includes('touch') ? e.touches[0] : e;
+                    startX = pt.clientX;
+                    startY = pt.clientY;
+
+                    const rect = musicControl.getBoundingClientRect();
+                    initialLeft = rect.left;
+                    initialTop  = rect.top;
+
+                    musicControl.style.right  = 'auto';
+                    musicControl.style.bottom = 'auto';
+                    musicControl.style.left   = `${initialLeft}px`;
+                    musicControl.style.top    = `${initialTop}px`;
+
+                    document.addEventListener('mousemove',   dragMove);
+                    document.addEventListener('mouseup',     dragEnd);
+                    document.addEventListener('touchmove',   dragMove, { passive: false });
+                    document.addEventListener('touchend',    dragEnd);
+                    document.addEventListener('touchcancel', dragEnd);
+                };
+
+                const dragMove = (e) => {
+                    const pt = e.type.includes('touch') ? e.touches[0] : e;
+                    const dx = pt.clientX - startX;
+                    const dy = pt.clientY - startY;
+
+                    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) isDragging = true;
+
+                    if (isDragging) {
+                        if (e.cancelable) e.preventDefault();
+                        const pad     = 12;
+                        const newLeft = Math.max(pad, Math.min(initialLeft + dx, window.innerWidth  - musicControl.offsetWidth  - pad));
+                        const newTop  = Math.max(pad, Math.min(initialTop  + dy, window.innerHeight - musicControl.offsetHeight - pad));
+                        musicControl.style.left = `${newLeft}px`;
+                        musicControl.style.top = `${newTop}px`;
+                    }
+                };
+
+                const dragEnd = () => {
+                    document.removeEventListener('mousemove',   dragMove);
+                    document.removeEventListener('mouseup',     dragEnd);
+                    document.removeEventListener('touchmove',   dragMove);
+                    document.removeEventListener('touchend',    dragEnd);
+                    document.removeEventListener('touchcancel', dragEnd);
+
+                    if (isDragging) {
+                        const swallow = (evt) => {
+                            evt.stopPropagation();
+                            evt.preventDefault();
+                            document.removeEventListener('click', swallow, true);
+                        };
+                        document.addEventListener('click', swallow, true);
+                        setTimeout(() => document.removeEventListener('click', swallow, true), 50);
+                    }
+                };
+
+                musicControl.addEventListener('mousedown',  dragStart);
+                musicControl.addEventListener('touchstart', dragStart, { passive: true });
+            }
+
+            // Pause audio when clicking any navigation link
+            document.querySelectorAll('a[href]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (!music) return;
+                    clearFade();
+                    music.pause();
+                    music.volume = 0;
+                });
+            });
         });
-    })();
-</script>
+
+        window.addEventListener('pageshow', runAudioEngine);
+    </script>
+
+    <!-- Original Desktop Core Scripts -->
+    <script>
+        // Reveal the page only once every image inside it has fully rendered,
+        // so elements stop popping in one-by-one in load order.
+        (function () {
+            var wrapper = document.querySelector('.desktop-wrapper');
+            var images = Array.prototype.slice.call(wrapper.querySelectorAll('img'));
+
+            function whenReady(img) {
+                return new Promise(function (resolve) {
+                    if (img.complete && img.naturalWidth !== 0) {
+                        resolve();
+                    } else {
+                        img.addEventListener('load', resolve, { once: true });
+                        img.addEventListener('error', resolve, { once: true });
+                    }
+                });
+            }
+
+            Promise.all(images.map(whenReady)).then(function () {
+                wrapper.classList.add('assets-loaded');
+            });
+        })();
+    </script>
+
+    <script>
+        // Anticipate navigation on hover
+        (function () {
+            var already = new Set();
+            var supportsSpecRules =
+                HTMLScriptElement.supports &&
+                HTMLScriptElement.supports('speculationrules');
+
+            function anticipate(href) {
+                if (!href || already.has(href)) return;
+                already.add(href);
+
+                if (supportsSpecRules) {
+                    var script = document.createElement('script');
+                    script.type = 'speculationrules';
+                    script.textContent = JSON.stringify({
+                        prerender: [{ source: 'list', urls: [href], eagerness: 'moderate' }]
+                    });
+                    document.body.appendChild(script);
+                } else {
+                    var link = document.createElement('link');
+                    link.rel = 'prefetch';
+                    link.href = href;
+                    document.head.appendChild(link);
+                }
+            }
+
+            document.querySelectorAll('.desktop-wrapper a[href]').forEach(function (a) {
+                a.addEventListener('mouseenter', function () {
+                    anticipate(a.getAttribute('href'));
+                }, { once: true });
+            });
+        })();
+    </script>
 </body>
 </html>

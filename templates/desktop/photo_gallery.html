@@ -22,7 +22,6 @@
             overflow-x: hidden;
         }
 
-        /* Desktop viewport background */
         @media (min-width: 1024px) {
             body.gallery-page {
                 background-image: url("{% static 'desktop/images/photogallerybackground.svg' %}");
@@ -75,7 +74,7 @@
         }
 
         .gallery-header img {
-            height: clamp(73px, 11vw, 128px);
+            height: clamp(73px, 10vw, 128px);
             width: auto;
             object-fit: contain;
             flex-shrink: 0;
@@ -157,21 +156,29 @@
         }
 
         /* UK & Kenya positioning */
-        .frame-card[data-country="uk"] .hotspot-1,
+        .frame-card[data-country="uk"] .hotspot-1 {
+            top: 15%; left: -3%; width: 56%; height: 52%; transform: scale(0.60);
+        }
         .frame-card[data-country="kenya"] .hotspot-1 {
-            top: 25%; left: 3%; width: 34%; height: 32%; transform: scale(0.75);
+            top: 15%; left: 5%; width: 30%; height: 47%; transform: scale(0.85);
         }
-        .frame-card[data-country="uk"] .hotspot-2,
+        .frame-card[data-country="uk"] .hotspot-2 {
+            top: 21%; left: 38%; width: 64%; height: 39%; transform: scale(0.76);
+        }
         .frame-card[data-country="kenya"] .hotspot-2 {
-            top: 23%; left: 36%; width: 57%; height: 32%;
+            top: 15%; left: 30%; width: 75%; height: 39%; transform: scale(0.76);
         }
-        .frame-card[data-country="uk"] .hotspot-3,
+        .frame-card[data-country="uk"] .hotspot-3 {
+            top: 63%; left: 5%; width: 56%; height: 33%; transform: scale(0.86);
+        }
         .frame-card[data-country="kenya"] .hotspot-3 {
-            top: 63%; left: 9%; width: 50%; height: 30%;
+            top: 56%; left: 2%; width: 59%; height: 39%; transform: scale(0.76);
         }
-        .frame-card[data-country="uk"] .hotspot-4,
+        .frame-card[data-country="uk"] .hotspot-4 {
+            top: 57%; left: 60%; width: 28%; height: 40%; transform: scale(0.86);
+        }
         .frame-card[data-country="kenya"] .hotspot-4 {
-            top: 57%; left: 65%; width: 25%; height: 38%;
+            top: 57%; left: 60%; width: 29%; height: 38%; transform: scale(0.96);
         }
 
         /* Egypt positioning */
@@ -200,6 +207,14 @@
             justify-content: center;
             align-items: center;
             touch-action: none;
+            --bg-outer-padding: 96px;     /* Distance starting outward from clicked frame */
+            --bg-start-scale: 0.65;       /* Initial starting scale of background */
+            --bg-final-scale: 1.0;       /* Final target scale */
+            --bg-final-inset: 0px;        /* Padding offset to keep inside frame bounds */
+            --bg-translate-x: 0px;        /* Horizontal translate shift */
+            --bg-translate-y: 0px;        /* Vertical translate shift */
+            --bg-clip-x: 0px;             /* Horizontal clipping reduction (each side) */
+            --bg-clip-y: 0px;             /* Vertical clipping reduction (each side) */
         }
 
         /* Base Expanding Panel (Z-indexed over frames grid) */
@@ -223,20 +238,16 @@
            FRAME SPECIFIC LIGHTBOX BACKGROUND INITIAL & FINAL TRANSFORM CONTROLS
            ========================================================================== */
 
-        /* Default Custom Properties for Panel Expansion */
-        #lightbox {
-            --bg-outer-padding: 96px;     /* Distance starting outward from clicked frame */
-            --bg-start-scale: 1.05;       /* Initial starting scale of background */
-            --bg-final-scale: 1.50;       /* Final target scale */
-            --bg-final-inset: 0px;        /* Padding offset to keep inside frame bounds */
-        }
-
         /* UK Frame Controls */
         #lightbox[data-frame="uk"] {
             --bg-outer-padding: 28px;
             --bg-start-scale: 1.06;
-            --bg-final-scale: 1.50;
-            --bg-final-inset: 4px;
+            --bg-final-scale: 1.0;
+            --bg-final-inset: 34px;
+            --bg-translate-x: 200px;
+            --bg-translate-y: -105px;
+            --bg-clip-x: 120px;
+            --bg-clip-y: -150px;
         }
         #lightbox[data-frame="uk"] #lightbox-bg-expand {
             border-color: rgba(253, 224, 71, 0.5);
@@ -247,7 +258,11 @@
             --bg-outer-padding: 22px;
             --bg-start-scale: 1.08;
             --bg-final-scale: 1.00;
-            --bg-final-inset: 0px;
+            --bg-final-inset: 34px;
+            --bg-translate-x: -200px;
+            --bg-translate-y: -100px;
+            --bg-clip-x: 120px;
+            --bg-clip-y: -150px;
         }
         #lightbox[data-frame="egypt"] #lightbox-bg-expand {
             border-color: rgba(253, 224, 71, 0.6);
@@ -259,6 +274,10 @@
             --bg-start-scale: 1.06;
             --bg-final-scale: 1.00;
             --bg-final-inset: 4px;
+            --bg-translate-x: -200px;
+            --bg-translate-y: -100px;
+            --bg-clip-x: 120px;
+            --bg-clip-y: -150px;
         }
         #lightbox[data-frame="kenya"] #lightbox-bg-expand {
             border-color: rgba(253, 224, 71, 0.5);
@@ -442,12 +461,16 @@
             // Apply frame-specific CSS variables target
             lb.setAttribute('data-frame', category);
 
-            // Fetch CSS variable values for outer padding & scale
+            // Fetch CSS variable values for outer padding, scale, position, translate, and clipping
             const computedStyle = getComputedStyle(lb);
             const outerPadding = parseFloat(computedStyle.getPropertyValue('--bg-outer-padding')) || 16;
             const startScale = parseFloat(computedStyle.getPropertyValue('--bg-start-scale')) || 1.05;
             const finalScale = parseFloat(computedStyle.getPropertyValue('--bg-final-scale')) || 1.00;
             const finalInset = parseFloat(computedStyle.getPropertyValue('--bg-final-inset')) || 0;
+            const translateX = computedStyle.getPropertyValue('--bg-translate-x').trim() || '0px';
+            const translateY = computedStyle.getPropertyValue('--bg-translate-y').trim() || '0px';
+            const clipX = parseFloat(computedStyle.getPropertyValue('--bg-clip-x')) || 0;
+            const clipY = parseFloat(computedStyle.getPropertyValue('--bg-clip-y')) || 0;
 
             const startRect = frameCard.getBoundingClientRect();
             const gridRect = framesGrid.getBoundingClientRect();
@@ -467,7 +490,7 @@
             lbBg.style.top = (startRect.top - outerPadding) + 'px';
             lbBg.style.width = (startRect.width + (outerPadding * 2)) + 'px';
             lbBg.style.height = (startRect.height + (outerPadding * 2)) + 'px';
-            lbBg.style.transform = `scale(${startScale})`;
+            lbBg.style.transform = `translate(0px, 0px) scale(${startScale})`;
             lbBg.style.borderRadius = '20px';
             lbBg.style.opacity = '1';
 
@@ -478,13 +501,13 @@
             // Force reflow
             void lbBg.offsetWidth;
 
-            // EXPAND AND CONTAIN: Final position bounded inside gallery grid without overflowing
+            // EXPAND AND CONTAIN: Final position with custom clipping and translation
             lbBg.style.transition = 'all 0.6s cubic-bezier(0.25, 1, 0.5, 1)';
-            lbBg.style.left = (gridRect.left + finalInset) + 'px';
-            lbBg.style.top = (gridRect.top + finalInset) + 'px';
-            lbBg.style.width = (gridRect.width - (finalInset * 2)) + 'px';
-            lbBg.style.height = (gridRect.height - (finalInset * 2)) + 'px';
-            lbBg.style.transform = `scale(${finalScale})`;
+            lbBg.style.left = (gridRect.left + finalInset + clipX) + 'px';
+            lbBg.style.top = (gridRect.top + finalInset + clipY) + 'px';
+            lbBg.style.width = (gridRect.width - ((finalInset + clipX) * 2)) + 'px';
+            lbBg.style.height = (gridRect.height - ((finalInset + clipY) * 2)) + 'px';
+            lbBg.style.transform = `translate(${translateX}, ${translateY}) scale(${finalScale})`;
             lbBg.style.borderRadius = '24px';
 
             setTimeout(() => {
@@ -542,7 +565,7 @@
                     lbBg.style.top = (endRect.top - outerPadding) + 'px';
                     lbBg.style.width = (endRect.width + (outerPadding * 2)) + 'px';
                     lbBg.style.height = (endRect.height + (outerPadding * 2)) + 'px';
-                    lbBg.style.transform = `scale(${startScale})`;
+                    lbBg.style.transform = `translate(0px, 0px) scale(${startScale})`;
                     lbBg.style.borderRadius = '20px';
 
                     setTimeout(() => {
