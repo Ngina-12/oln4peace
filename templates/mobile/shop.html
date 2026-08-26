@@ -239,5 +239,23 @@
     </div>
 
   </section>
+
+  <script>
+    function forceScrollReflow() {
+      requestAnimationFrame(() => {
+        // Reading offsetHeight forces a synchronous layout pass.
+        void document.body.offsetHeight;
+        // Dispatching resize nudges Chrome into recomputing the
+        // non-fast-scrollable region / compositor scroll bounds.
+        window.dispatchEvent(new Event('resize'));
+      });
+    }
+
+    window.addEventListener('load', forceScrollReflow);
+    // Background images (loaded via CSS background-image, not <img>) can
+    // finish decoding after `load` fires, so run it again shortly after
+    // as a safety net.
+    window.addEventListener('load', () => setTimeout(forceScrollReflow, 300));
+  </script>
 </body>
 </html>

@@ -24,17 +24,19 @@
             padding: 0;
         }
 
-        /* Scrollbar-free smooth scrolling. Only `html` owns document
-           scrolling — giving `body` its own overflow-y too used to create
-           two independent nested scroll containers, which is what caused
-           scrolling to only "wake up" once the popup forced a reflow. */
-        html {
+        /* Hardware-friendly document scrolling borrowed from Film Archives */
+        html, body {
+            margin: 0;
+            padding: 0;
+            max-width: 100vw;
             width: 100%;
-            min-height: 100vh;
+            min-height: 100dvh;
             overflow-x: hidden;
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch; /* smooth momentum scroll on iOS */
-            touch-action: pan-y; /* make sure touch scroll isn't captured by anything else */
+            background-color: #150a30;
+            color: #000;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-y: contain;
+            touch-action: pan-y;
             scrollbar-width: none; /* Firefox */
             -ms-overflow-style: none; /* IE/Edge */
         }
@@ -44,27 +46,26 @@
         }
 
         body {
-            width: 100%;
-            min-height: 100vh;
-            overflow-x: hidden;
             display: flex;
             flex-direction: column;
             align-items: center;
             position: relative;
-            color: #000;
-            background-color: #150a30;
         }
 
-        .page-bg {
-            position: absolute;
-            top: 0;
-            left: 0;
+        /* Isolation container with paint containment & hardware acceleration */
+        .page-wrapper {
             width: 100%;
-            height: auto;
-            z-index: -1;
-            pointer-events: none;
-            user-select: none;
-            display: block;
+            min-height: 100dvh;
+            background: url('{% static "mobile/images/rainbowsendbg.webp" %}') center top / 100% auto no-repeat scroll;
+            overflow-x: hidden;
+            position: relative;
+            transform: translateZ(0);
+            will-change: transform;
+            backface-visibility: hidden;
+            contain: paint;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
         }
 
         /* Back Link */
@@ -106,6 +107,7 @@
         .header-title-img {
             width: 100%;
             height: auto;
+            aspect-ratio: 2516 / 1504; /* rainbowsendheader.webp */
             display: block;
             margin-top: -15%;
             margin-left: -15%;
@@ -115,6 +117,7 @@
         .header-subtitle-img {
             width: 58%;
             height: auto;
+            aspect-ratio: 742 / 460; /* consciousness4kids.webp */
             margin-top: -33.5%;
             margin-left: -7%;
             transform: scale(0.80);
@@ -139,7 +142,7 @@
             display: flex;
             justify-content: center;
             z-index: 5;
-            margin-top: -12.5%;
+            margin-top: -11.5%;
             position: relative;
         }
 
@@ -147,6 +150,7 @@
             width: 82%;
             max-width: 320px;
             height: auto;
+            aspect-ratio: 1606 / 1072; /* rainbowsendtv.webp */
             display: block;
             z-index: 6;
         }
@@ -161,11 +165,8 @@
             /* Background Settings */
             background-image: url('{% static "mobile/images/characterstagebg.webp" %}');
             background-repeat: no-repeat;
-            
-            /* Adjust these values to move the background position (e.g., top left, 50% 50%, 10px -20px) */
             background-position: center; 
             top: -60px;
-            /* Adjust these values to edit the background size (e.g., contain, cover, 120%, 800px) */
             background-size: contain; 
         }
 
@@ -176,6 +177,7 @@
             right: -1%;
             width: 32%;
             height: auto;
+            aspect-ratio: 420 / 1542; /* stagerainbow.webp */
             pointer-events: none;
             user-select: none;
             z-index: 1;
@@ -193,6 +195,7 @@
             top: 55%;
             left: -9%;
             width: 40%;
+            aspect-ratio: 608 / 526; /* lightbelowbendy.webp */
             z-index: 1;
             opacity: 0.55;
         }
@@ -201,6 +204,7 @@
             top: 17%;
             right: 3%;
             width: 40%;
+            aspect-ratio: 682 / 760; /* fairyleelight.webp */
             z-index: 1;
             opacity: 0.9;
         }
@@ -209,6 +213,7 @@
             bottom: 15%;
             right: -18%;
             width: 70%;
+            aspect-ratio: 742 / 578; /* lightbehindmerangel.webp */
             z-index: 1;
             opacity: 0.95;
         }
@@ -217,6 +222,7 @@
             bottom: 5%;
             right: -6%;
             width: 15%;
+            aspect-ratio: 230 / 172; /* turtle.webp */
             z-index: 2;
         }
 
@@ -224,9 +230,10 @@
         .celtic-merangel-art {
             position: absolute;
             left: 22%;
-            bottom: 10%;
+            bottom: 13%;
             width: 40%;
             height: auto;
+            aspect-ratio: 790 / 798; /* acelticmerangeltale.webp */
             z-index: 8;
             border-radius: 4px;
             box-shadow: 0 0 20px rgba(147, 51, 234, 0.4);
@@ -254,21 +261,24 @@
             top: 1%;
             margin-left: -40%;
             width: 78%;
-           transform: scale(0.75);
+            aspect-ratio: 1272 / 488; /* welcometotext.webp */
+            transform: scale(0.75);
         }
 
         .verysoon-text-img {
             top: 11%;
             width: 65%;
             margin-left: -54%;
-           transform: scale(0.90);
+            aspect-ratio: 1202 / 806; /* verysoontext.webp */
+            transform: scale(0.90);
         }
 
         .toshare-text-img {
             top: 35%;
             width: 72%;
             margin-left: -24%;
-           transform: scale(1.10);
+            aspect-ratio: 1632 / 680; /* tosharetext.webp */
+            transform: scale(1.10);
         }
 
         /* Avatar Floating Animations */
@@ -297,24 +307,37 @@
             left: -5%;
             top: 34%;
             width: 40%;
+            animation-delay: 0s, 0.2s;
             z-index: 10;
+        }
+
+        #bendy img {
+            aspect-ratio: 938 / 1182; /* Bendy avatar */
         }
 
         #fairylee {
             right: 16%;
             top: 12%;
             width: 28%;
-            animation-delay: 0.04s, 0.02s;
-           transform: scale(0.45);
+            animation-delay: 0.4s, 0.5s;
+            transform: scale(0.45);
+        }
+
+        #fairylee img {
+            aspect-ratio: 1162 / 1764; /* fairylee.webp */
         }
 
         #merangle {
             right: -5%;
             bottom: 12%;
             width: 44%;
-            animation-delay: 0.01s, 0.46s;
+            animation-delay: 0.8s, 0.9s;
             z-index: 15;
-           transform: scale(1.12);
+            transform: scale(1.12);
+        }
+
+        #merangle img {
+            aspect-ratio: 828 / 1120; /* merangel.webp */
         }
 
         @keyframes fadeIn {
@@ -342,10 +365,11 @@
         .footer-text-img {
             width: 75%;
             height: auto;
+            aspect-ratio: 1702 / 536; /* rainbowsendfootertext.webp */
             display: block;
-           margin-top: -42%;
-           margin-left: 126%;
-           transform: scale(2.45);
+            margin-top: -41%;
+            left: 18px;
+            transform: scale(2.45);
         }
 
         .footer-images-row {
@@ -367,28 +391,31 @@
         
         .footer-img.item-1 {
             width: 60%;
+            aspect-ratio: 690 / 438; /* footer1.webp */
             margin-top: -20%;
             transform: scale(1.35);
             position: relative;
-            right: -24px; 
+            right: 74px; 
             top: 39px;
         }
 
         .footer-img.item-2 {
             width: 32%;
+            aspect-ratio: 284 / 426; /* footer2.webp */
             margin-top: -20%;
             transform: scale(1.10);
             position: relative;
-            right: -61px; 
+            right: 41px; 
             top: 39px;
         }
 
         .footer-img.item-3 {
             width: 50%;
+            aspect-ratio: 556 / 432; /* footer3.webp */
             margin-top: -10%;
             transform: scale(1.29);
             position: relative;
-            right: -101px; 
+            right: 7px; 
             top: 33px;
         }
 
@@ -449,73 +476,73 @@
 </head>
 <body>
 
-    <img class="page-bg" src="{% static 'mobile/images/rainbowsendbg.webp' %}" alt="" aria-hidden="true">
+    <div class="page-wrapper">
+        <a href="/main/" class="back-link">← </a>
 
-    <a href="/main/" class="back-link">← </a>
+        <!-- HEADER SECTION -->
+        <header class="hero-section">
+            <div class="header-container">
+                <img class="header-title-img" src="{% static 'mobile/images/rainbowsendheader.webp' %}" alt="Rainbow's End" loading="eager">
+                <img class="header-subtitle-img" src="{% static 'mobile/images/consciousness4kids.webp' %}" alt="Consciousness 4 Kids" loading="eager">
+            </div>
+        </header>
 
-    <!-- HEADER SECTION -->
-    <header class="hero-section">
-        <div class="header-container">
-            <img class="header-title-img" src="{% static 'mobile/images/rainbowsendheader.webp' %}" alt="Rainbow's End" loading="eager">
-            <img class="header-subtitle-img" src="{% static 'mobile/images/consciousness4kids.webp' %}" alt="Consciousness 4 Kids" loading="eager">
-        </div>
-    </header>
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
 
-    <!-- MAIN CONTENT -->
-    <main class="main-content">
-
-        <!-- TV SECTION -->
-        <div class="telly-section">
-            <img class="hero-banner-img" src="{% static 'mobile/images/rainbowsendtv.webp' %}" alt="Rainbow's End TV - One Love Nation" loading="eager">
-        </div>
-
-        <!-- STAGE SECTION -->
-        <div class="characters-stage">
-            <!-- Spreading Rainbow WEBP Element -->
-            <img class="stage-rainbow-img" src="{% static 'mobile/images/stagerainbow.webp' %}" alt="" aria-hidden="true">
-
-            <!-- Stage Text Overlays -->
-            <img class="stage-text welcome-text-img" src="{% static 'mobile/images/welcometotext.webp' %}" alt="Welcome to our consciousness4kids portal" loading="eager">
-            <img class="stage-text verysoon-text-img" src="{% static 'mobile/images/verysoontext.webp' %}" alt="Very soon we'll be calling on Bendy Merangel 108 Rasta Fairy Lee" loading="eager">
-            <img class="stage-text toshare-text-img" src="{% static 'mobile/images/tosharetext.webp' %}" alt="to share a little of their world here at Rainbow's End..." loading="eager">
-
-            <!-- Celtic Merangel Tale Artwork beside Merangel -->
-            <img class="celtic-merangel-art" src="{% static 'mobile/images/acelticmerangletale.webp' %}" alt="A Celtic Merangel's Tale - The story behind Rainbow's End" loading="eager">
-
-            <!-- Stage Light and Element Overlays -->
-            <img class="stage-fx light-bendy" src="{% static 'mobile/images/lightbelowbendy.webp' %}" alt="" aria-hidden="true">
-            <img class="stage-fx light-fairylee" src="{% static 'mobile/images/fairyleelight.webp' %}" alt="" aria-hidden="true">
-            <img class="stage-fx light-merangle" src="{% static 'mobile/images/lightbehindmerangel.webp' %}" alt="" aria-hidden="true">
-            <img class="stage-fx stage-turtle" src="{% static 'mobile/images/turtle.webp' %}" alt="" aria-hidden="true">
-
-            <!-- Interactive Avatars -->
-            <div id="bendy" class="avatar-wrapper" onclick="showPopup(this)">
-                <img src="{% static 'mobile/images/Bendy.svg' %}" alt="Bendy" loading="eager">
+            <!-- TV SECTION -->
+            <div class="telly-section">
+                <img class="hero-banner-img" src="{% static 'mobile/images/rainbowsendtv.webp' %}" alt="Rainbow's End TV - One Love Nation" loading="eager">
             </div>
 
-            <div id="fairylee" class="avatar-wrapper" onclick="showPopup(this)">
-                <img src="{% static 'mobile/images/fairylee.svg' %}" alt="Fairylee" loading="lazy">
+            <!-- STAGE SECTION -->
+            <div class="characters-stage">
+                <!-- Spreading Rainbow WEBP Element -->
+                <img class="stage-rainbow-img" src="{% static 'mobile/images/stagerainbow.webp' %}" alt="" aria-hidden="true">
+
+                <!-- Stage Text Overlays -->
+                <img class="stage-text welcome-text-img" src="{% static 'mobile/images/welcometotext.webp' %}" alt="Welcome to our consciousness4kids portal" loading="eager">
+                <img class="stage-text verysoon-text-img" src="{% static 'mobile/images/verysoontext.webp' %}" alt="Very soon we'll be calling on Bendy Merangel 108 Rasta Fairy Lee" loading="eager">
+                <img class="stage-text toshare-text-img" src="{% static 'mobile/images/tosharetext.webp' %}" alt="to share a little of their world here at Rainbow's End..." loading="eager">
+
+                <!-- Celtic Merangel Tale Artwork beside Merangel -->
+                <img class="celtic-merangel-art" src="{% static 'mobile/images/acelticmerangeltale.webp' %}" alt="A Celtic Merangel's Tale - The story behind Rainbow's End" loading="eager">
+
+                <!-- Stage Light and Element Overlays -->
+                <img class="stage-fx light-bendy" src="{% static 'mobile/images/lightbelowbendy.webp' %}" alt="" aria-hidden="true">
+                <img class="stage-fx light-fairylee" src="{% static 'mobile/images/fairyleelight.webp' %}" alt="" aria-hidden="true">
+                <img class="stage-fx light-merangle" src="{% static 'mobile/images/merangellight.webp' %}" alt="" aria-hidden="true">
+                <img class="stage-fx stage-turtle" src="{% static 'mobile/images/turtle.webp' %}" alt="" aria-hidden="true">
+
+                <!-- Interactive Avatars -->
+                <div id="bendy" class="avatar-wrapper" onclick="showPopup(this)">
+                    <img src="{% static 'mobile/images/Bendy.svg' %}" alt="Bendy" loading="eager">
+                </div>
+
+                <div id="fairylee" class="avatar-wrapper" onclick="showPopup(this)">
+                    <img src="{% static 'mobile/images/fairylee.webp' %}" alt="Fairylee" loading="lazy">
+                </div>
+
+                <div id="merangle" class="avatar-wrapper" onclick="showPopup(this)">
+                    <img src="{% static 'mobile/images/merangel.webp' %}" alt="Merangle" loading="eager">
+                </div>
             </div>
 
-            <div id="merangle" class="avatar-wrapper" onclick="showPopup(this)">
-                <img src="{% static 'mobile/images/merangel.svg' %}" alt="Merangle" loading="eager">
+        </main>
+
+        <!-- FOOTER SECTION -->
+        <footer class="rainbows-footer">
+            <!-- Text Above Footer Elements -->
+            <img class="footer-text-img" src="{% static 'mobile/images/rainbowsendfootertext.webp' %}" alt="Not too many sleeps from now, we will be bringing you a full on mini Moana aquatic adventure musical." loading="lazy">
+            
+            <!-- Side-by-Side Flex Row -->
+            <div class="footer-images-row">
+                <img class="footer-img item-1" src="{% static 'mobile/images/footer1.webp' %}" alt="Dare to Dream" loading="lazy">
+                <img class="footer-img item-2" src="{% static 'mobile/images/footer2.webp' %}" alt="Dongo Kundu Tribe" loading="lazy">
+                <img class="footer-img item-3" src="{% static 'mobile/images/footer3.webp' %}" alt="Community" loading="lazy">
             </div>
-        </div>
-
-    </main>
-
-    <!-- FOOTER SECTION -->
-    <footer class="rainbows-footer">
-        <!-- New Text Above Footer Elements -->
-        <img class="footer-text-img" src="{% static 'mobile/images/rainbowsendfootertext.webp' %}" alt="Not too many sleeps from now, we will be bringing you a full on mini Moana aquatic adventure musical." loading="lazy">
-        
-        <!-- Re-arranged into a Side-by-Side Flex Row -->
-        <div class="footer-images-row">
-            <img class="footer-img item-1" src="{% static 'mobile/images/footer1.webp' %}" alt="Dare to Dream" loading="lazy">
-            <img class="footer-img item-2" src="{% static 'mobile/images/footer2.webp' %}" alt="Dongo Kundu Tribe" loading="lazy">
-            <img class="footer-img item-3" src="{% static 'mobile/images/footer3.webp' %}" alt="Community" loading="lazy">
-        </div>
-    </footer>
+        </footer>
+    </div>
 
     <!-- POPUP MODAL -->
     <div id="popup-modal" class="popup-modal">
@@ -529,17 +556,20 @@
         const characters = {
             bendy: {
                 name: "Bendy Bakti Yogi",
-                image: "{% static 'mobile/images/Bendypopup.svg' %}",
+                image: "{% static 'mobile/images/Bendypopup.webp' %}",
+                ratio: "1374 / 1030",
                 glow: "rgba(220, 38, 38, 0.09)"
             },
             merangle: {
                 name: "Merangel 108",
-                image: "{% static 'mobile/images/merangelpopup.svg' %}",
+                image: "{% static 'mobile/images/merangelpopup.webp' %}",
+                ratio: "1160 / 820",
                 glow: "rgba(59, 130, 246, 0.9)"
             },
             fairylee: {
                 name: "Rasta Fairy Lee",
-                image: "{% static 'mobile/images/fairyleepopup.svg' %}",
+                image: "{% static 'mobile/images/fairyleepopup.webp' %}",
+                ratio: "1348 / 956",
                 glow: "rgba(34, 197, 94, 0.9)"
             }
         };
@@ -551,6 +581,7 @@
             const content = modal.querySelector('.popup-content');
             const imgEl = document.getElementById('popup-image');
 
+            imgEl.style.aspectRatio = char.ratio;
             imgEl.src = char.image;
             imgEl.alt = char.name;
             content.style.boxShadow = `0 0 70px ${char.glow}`;
