@@ -426,6 +426,11 @@
             musicControl.classList.remove('hidden');
             clearFade();
 
+            // Restart from the top every time this page shows (fresh load, refresh,
+            // or a back/forward-cache restore). This only seeks the existing element —
+            // it never touches src or calls load(), so it can't trigger a new request.
+            music.currentTime = 0;
+
             const muted = isMutedByUser();
             if (musicMute) musicMute.checked = muted;
             if (muted) {
@@ -470,11 +475,8 @@
 
             const images = [
                 "{% static 'mobile/images/musicmobilebck.webp' %}",
-                "{% static 'mobile/images/introtext.svg' %}",
                 "{% static 'mobile/images/scrollcontainer.svg' %}", 
-                "{% static 'mobile/images/outershade.svg' %}", 
-                "{% static 'mobile/images/innerspinner.svg' %}", 
-                "{% static 'mobile/images/thedivinemagicduoep.svg' %}" 
+                "{% static 'mobile/images/musiclogo.svg' %}", 
             ];
             images.forEach(src => {
                 const img = new Image();
@@ -590,11 +592,6 @@
 
             registerServiceWorker();
 
-            // Restore scroll position. With aspect-ratio locking section height up
-            // front, layout is stable by DOMContentLoaded, so we no longer need to
-            // wait for window.onload (all images) to fire. The scrollY === 0 guard
-            // avoids clobbering a position the browser's own scroll restoration (or
-            // the user) has already set by the time this runs.
             if (window.scrollY === 0) {
                 const savedScrollPos = sessionStorage.getItem('olnScrollPos');
                 if (savedScrollPos) {

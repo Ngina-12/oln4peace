@@ -5,6 +5,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rainbow's End • One Love Nation</title>
+    
+    <!-- Preload links for backgrounds with high priority -->
+    <link rel="preload" as="image" href="{% static 'mobile/images/rainbowsendbg.webp' %}" fetchpriority="high">
+    <link rel="preload" as="image" href="{% static 'mobile/images/characterstagebg.webp' %}" fetchpriority="high">
+
     <link rel="stylesheet" href="{% static 'css/output.css' %}">
     <style>
         @font-face {
@@ -19,32 +24,38 @@
             padding: 0;
         }
 
-        html, body {
-            width: 100%;
-        }
-
+        /* Scrollbar-free smooth scrolling. Only `html` owns document
+           scrolling — giving `body` its own overflow-y too used to create
+           two independent nested scroll containers, which is what caused
+           scrolling to only "wake up" once the popup forced a reflow. */
         html {
-            scrollbar-width: none;
-            -ms-overflow-style: none;
+            width: 100%;
+            min-height: 100vh;
+            overflow-x: hidden;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch; /* smooth momentum scroll on iOS */
+            touch-action: pan-y; /* make sure touch scroll isn't captured by anything else */
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none; /* IE/Edge */
         }
 
         html::-webkit-scrollbar {
-            display: none;
+            display: none; /* Chrome, Safari, Opera */
         }
 
         body {
-            min-height: 100dvh;
-            background: url('{% static "mobile/images/RainbowsEndbackground.avif" %}') center/cover no-repeat;
+            width: 100%;
+            min-height: 100vh;
+            overflow-x: hidden;
             display: flex;
             flex-direction: column;
-            align-items: stretch;
+            align-items: center;
             position: relative;
             color: #000;
-            scrollbar-width: none;
-            -ms-overflow-style: none;
+            background-color: #150a30;
         }
 
-        .bg-atmosphere {
+        .page-bg {
             position: absolute;
             top: 0;
             left: 0;
@@ -53,13 +64,10 @@
             z-index: -1;
             pointer-events: none;
             user-select: none;
+            display: block;
         }
 
-        body::-webkit-scrollbar {
-            display: none;
-        }
-
-        /* Back link */
+        /* Back Link */
         .back-link {
             position: fixed;
             top: 1.25rem;
@@ -77,108 +85,205 @@
             transform: scale(1.1);
         }
 
-        /* ============ HERO SECTION ============ */
+        /* ============ HERO HEADER SECTION ============ */
         .hero-section {
             width: 100%;
-            max-width: 480px;
-            margin: 0 auto;
-            padding: 0rem 1.25rem 0.5rem;
+            max-width: 440px;
+            padding: 0.75rem 1rem 0;
             display: flex;
             justify-content: center;
+            z-index: 10;
         }
 
-        .hero-grid {
+        .header-container {
+            position: relative;
             width: 100%;
             display: flex;
             flex-direction: column;
-            flex-wrap: wrap;
             align-items: center;
-            justify-content: center;
-            gap: 0rem;
         }
 
-        .hero-grid-item {
-            flex: 1 1 100%;
-            display: flex;
-            justify-content: center;
-        }
-
-        .hero-title-svg {
+        .header-title-img {
             width: 100%;
-            max-width: 680px;
             height: auto;
-            margin-top: -2rem;
+            display: block;
+            margin-top: -15%;
+            margin-left: -15%;
+            transform: scale(1.30);
         }
 
-        /* ============ TELLY SECTION ============ */
-        .telly-section {
-            width: 100%;
-            display: flex;
-            justify-content: center;
-            margin-bottom: 0rem;
-        }
-
-        .hero-banner-img {
-            width: 100%;
-            max-width: 320px;
+        .header-subtitle-img {
+            width: 58%;
             height: auto;
-            margin-top: -2.4rem;
-			z-index: 90;
+            margin-top: -33.5%;
+            margin-left: -7%;
+            transform: scale(0.80);
+            display: block;
         }
 
         /* ============ MAIN CONTENT ============ */
         .main-content {
             flex: 1 0 auto;
             width: 100%;
+            max-width: 500px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 0 1.25rem 5.5rem;
+            padding: 0.5rem 1rem 2rem;
+            gap: 0.75rem;
         }
+
+        /* Telly Section */
+        .telly-section {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            z-index: 5;
+            margin-top: -12.5%;
+            position: relative;
+        }
+
+        .hero-banner-img {
+            width: 82%;
+            max-width: 320px;
+            height: auto;
+            display: block;
+            z-index: 6;
+        }
+
+        /* ============ CHARACTERS STAGE ============ */
         .characters-stage {
             position: relative;
             width: 100%;
-            max-width: 540px;
-            margin: -3rem auto 9.5rem;
+            aspect-ratio: 594 / 1000;
+            margin: 0 auto;
+            
+            /* Background Settings */
+            background-image: url('{% static "mobile/images/characterstagebg.webp" %}');
+            background-repeat: no-repeat;
+            
+            /* Adjust these values to move the background position (e.g., top left, 50% 50%, 10px -20px) */
+            background-position: center; 
+            top: -60px;
+            /* Adjust these values to edit the background size (e.g., contain, cover, 120%, 800px) */
+            background-size: contain; 
         }
 
-        .stage-illustration {
-            z-index: 1;
-            max-width: 200px;
-            width: 80%;
+        /* Stage Rainbow spreading from beneath TV */
+        .stage-rainbow-img {
+            position: absolute;
+            top: -20%;
+            right: -1%;
+            width: 32%;
             height: auto;
-            display: block;
-            margin-top: 0rem;
-            margin-left: 7rem;
             pointer-events: none;
-            position: relative;
-        }
-		
-		.farylee-shadow {
+            user-select: none;
             z-index: 1;
-            max-width: 200px;
-            width: 80%;
-            height: auto;
-            display: block;
-            margin-top: -1rem;
-            margin-left: 5rem;
-            pointer-events: none;
-            position: relative;
+            opacity: 0.99;
         }
 
+        /* Stage Lights & FX Layers */
+        .stage-fx {
+            position: absolute;
+            pointer-events: none;
+            user-select: none;
+        }
 
+        .light-bendy {
+            top: 55%;
+            left: -9%;
+            width: 40%;
+            z-index: 1;
+            opacity: 0.55;
+        }
+
+        .light-fairylee {
+            top: 17%;
+            right: 3%;
+            width: 40%;
+            z-index: 1;
+            opacity: 0.9;
+        }
+
+        .light-merangle {
+            bottom: 15%;
+            right: -18%;
+            width: 70%;
+            z-index: 1;
+            opacity: 0.95;
+        }
+
+        .stage-turtle {
+            bottom: 5%;
+            right: -6%;
+            width: 15%;
+            z-index: 2;
+        }
+
+        /* Celtic Merangel's Tale Artwork beside Merangel */
+        .celtic-merangel-art {
+            position: absolute;
+            left: 22%;
+            bottom: 10%;
+            width: 40%;
+            height: auto;
+            z-index: 8;
+            border-radius: 4px;
+            box-shadow: 0 0 20px rgba(147, 51, 234, 0.4);
+            pointer-events: auto;
+            transition: transform 0.3s ease;
+        }
+
+        .celtic-merangel-art:hover {
+            transform: scale(1.05);
+        }
+
+        /* Stage Text Overlays */
+        .stage-text {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            height: auto;
+            pointer-events: none;
+            user-select: none;
+            z-index: 4;
+            display: block;
+        }
+
+        .welcome-text-img {
+            top: 1%;
+            margin-left: -40%;
+            width: 78%;
+           transform: scale(0.75);
+        }
+
+        .verysoon-text-img {
+            top: 11%;
+            width: 65%;
+            margin-left: -54%;
+           transform: scale(0.90);
+        }
+
+        .toshare-text-img {
+            top: 35%;
+            width: 72%;
+            margin-left: -24%;
+           transform: scale(1.10);
+        }
+
+        /* Avatar Floating Animations */
         .avatar-wrapper {
             position: absolute;
-            z-index: 100;
+            z-index: 10;
             cursor: pointer;
             pointer-events: auto;
-            animation: floatGentle 10.2s ease-in-out infinite;
+            opacity: 0;
+            animation: floatGentle 20.2s ease-in-out infinite, fadeIn 0.8s ease 0.18s forwards;
         }
 
         .avatar-wrapper:hover {
             transform: scale(1.08) rotate(6deg) !important;
         }
-
 
         .avatar-wrapper img {
             width: 100%;
@@ -187,71 +292,111 @@
             display: block;
         }
 
-        .bendy-group {
-            position: absolute;
-            left: -2rem;
-            top: 40%;
-            width: 50%;
-        }
-
+        /* Character Positioning Relative to Stage */
         #bendy {
-            position: relative;
-            margin: 0;
-            top: 0;
-            left: 0;
-            width: 100%;
+            left: -5%;
+            top: 34%;
+            width: 40%;
+            z-index: 10;
         }
 
-        .bendy-text-svg {
-            position: absolute;
-            top: 100%;
-            left: 1%;
-            width: 100%;
-            height: auto;
-            margin-top: 0.5rem;
-            z-index: 2;
-            pointer-events: none;
-            user-select: none;
-            transform: scale(1.30);
-            transform-origin: left top;
-        }
         #fairylee {
-            left: 29%;
-            top:  1%;
-            width: 55%;
-            animation-delay: 1.4s;
+            right: 16%;
+            top: 12%;
+            width: 28%;
+            animation-delay: 0.04s, 0.02s;
+           transform: scale(0.45);
         }
+
         #merangle {
-            left: 50%;
-            top: 99%;
-            width: 50%;
-            animation-delay: 0.7s;
-            z-index: 20;
-            transform: scale(1.10);
+            right: -5%;
+            bottom: 12%;
+            width: 44%;
+            animation-delay: 0.01s, 0.46s;
+            z-index: 15;
+           transform: scale(1.12);
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        @keyframes floatGentle {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
         }
 
         /* ============ FOOTER SECTION ============ */
         .rainbows-footer {
-            width: 90%;
-            margin: 6px 3px 1px 15px;
+            width: 50%;
+            max-width: 480px;
             display: flex;
-            justify-content: center;
-            padding-bottom: 1rem;
+            flex-direction: column;
+            align-items: center;
+            padding: 1.5rem 1rem 2.5rem;
+            gap: 1.25rem;
+            z-index: 10;
+            margin-top: -25%;
         }
 
-        .footer-img {
-            width: 85%;
-            max-width: 640px;
+        .footer-text-img {
+            width: 75%;
             height: auto;
-            margin-bottom: 4px;
             display: block;
+           margin-top: -42%;
+           margin-left: 126%;
+           transform: scale(2.45);
         }
 
-        /* Popup */
+        .footer-images-row {
+            width: 100%;
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Base styles for all 3 images */
+        .footer-img {
+            height: auto;
+            display: block;
+            border-radius: 4px;
+        }
+
+        /* --- INDIVIDUAL FOOTER IMAGE MODIFIERS --- */
+        
+        .footer-img.item-1 {
+            width: 60%;
+            margin-top: -20%;
+            transform: scale(1.35);
+            position: relative;
+            right: -24px; 
+            top: 39px;
+        }
+
+        .footer-img.item-2 {
+            width: 32%;
+            margin-top: -20%;
+            transform: scale(1.10);
+            position: relative;
+            right: -61px; 
+            top: 39px;
+        }
+
+        .footer-img.item-3 {
+            width: 50%;
+            margin-top: -10%;
+            transform: scale(1.29);
+            position: relative;
+            right: -101px; 
+            top: 33px;
+        }
+
+        /* ============ POPUP MODAL ============ */
         .popup-modal {
             position: fixed;
             inset: 0;
-            background: rgba(17, 17, 17, 0.008);
+            background: rgba(17, 17, 17, 0.4);
             display: none;
             align-items: center;
             justify-content: center;
@@ -304,44 +449,56 @@
 </head>
 <body>
 
-    <img class="bg-atmosphere" src="{% static 'mobile/images/RainbowsEndbackground.avif' %}" alt="" aria-hidden="true" loading="eager">
+    <img class="page-bg" src="{% static 'mobile/images/rainbowsendbg.webp' %}" alt="" aria-hidden="true">
 
     <a href="/main/" class="back-link">← </a>
 
-    <!-- HERO SECTION -->
+    <!-- HEADER SECTION -->
     <header class="hero-section">
-        <div class="hero-grid">
-            <div class="hero-grid-item">
-                <img class="hero-title-svg" src="{% static 'mobile/images/RainbowsEndhero.svg' %}" alt="Rainbow's End - Consciousness 4 Kids" loading="eager">
-            </div>
+        <div class="header-container">
+            <img class="header-title-img" src="{% static 'mobile/images/rainbowsendheader.webp' %}" alt="Rainbow's End" loading="eager">
+            <img class="header-subtitle-img" src="{% static 'mobile/images/consciousness4kids.webp' %}" alt="Consciousness 4 Kids" loading="eager">
         </div>
     </header>
 
     <!-- MAIN CONTENT -->
     <main class="main-content">
 
+        <!-- TV SECTION -->
         <div class="telly-section">
-            <img class="hero-banner-img" src="{% static 'mobile/images/rainbowstelly.png' %}" alt="Rainbow's End - One Love Nation" loading="eager">
+            <img class="hero-banner-img" src="{% static 'mobile/images/rainbowsendtv.webp' %}" alt="Rainbow's End TV - One Love Nation" loading="eager">
         </div>
 
+        <!-- STAGE SECTION -->
         <div class="characters-stage">
-            <div class="bendy-group">
-                <div id="bendy" class="avatar-wrapper" onclick="showPopup(this)">
-                    <img src="{% static 'mobile/images/Bendy.svg' %}" alt="Bendy" loading="eager">
-                </div>
+            <!-- Spreading Rainbow WEBP Element -->
+            <img class="stage-rainbow-img" src="{% static 'mobile/images/stagerainbow.webp' %}" alt="" aria-hidden="true">
 
-                <img class="bendy-text-svg" src="{% static 'mobile/images/RainbowsEndtext.svg' %}" alt="Welcome to our consciousness4kids portal at Rainbow's End" loading="lazy">
+            <!-- Stage Text Overlays -->
+            <img class="stage-text welcome-text-img" src="{% static 'mobile/images/welcometotext.webp' %}" alt="Welcome to our consciousness4kids portal" loading="eager">
+            <img class="stage-text verysoon-text-img" src="{% static 'mobile/images/verysoontext.webp' %}" alt="Very soon we'll be calling on Bendy Merangel 108 Rasta Fairy Lee" loading="eager">
+            <img class="stage-text toshare-text-img" src="{% static 'mobile/images/tosharetext.webp' %}" alt="to share a little of their world here at Rainbow's End..." loading="eager">
+
+            <!-- Celtic Merangel Tale Artwork beside Merangel -->
+            <img class="celtic-merangel-art" src="{% static 'mobile/images/acelticmerangletale.webp' %}" alt="A Celtic Merangel's Tale - The story behind Rainbow's End" loading="eager">
+
+            <!-- Stage Light and Element Overlays -->
+            <img class="stage-fx light-bendy" src="{% static 'mobile/images/lightbelowbendy.webp' %}" alt="" aria-hidden="true">
+            <img class="stage-fx light-fairylee" src="{% static 'mobile/images/fairyleelight.webp' %}" alt="" aria-hidden="true">
+            <img class="stage-fx light-merangle" src="{% static 'mobile/images/lightbehindmerangel.webp' %}" alt="" aria-hidden="true">
+            <img class="stage-fx stage-turtle" src="{% static 'mobile/images/turtle.webp' %}" alt="" aria-hidden="true">
+
+            <!-- Interactive Avatars -->
+            <div id="bendy" class="avatar-wrapper" onclick="showPopup(this)">
+                <img src="{% static 'mobile/images/Bendy.svg' %}" alt="Bendy" loading="eager">
             </div>
 
             <div id="fairylee" class="avatar-wrapper" onclick="showPopup(this)">
                 <img src="{% static 'mobile/images/fairylee.svg' %}" alt="Fairylee" loading="lazy">
             </div>
 
-            <img class="farylee-shadow" src="{% static 'mobile/images/fairyleeshadow.png' %}" alt="" loading="lazy">
-
-            <!-- Underlying z-indexed turtle png positioned directly below the fairy lee character -->
             <div id="merangle" class="avatar-wrapper" onclick="showPopup(this)">
-                <img src="{% static 'mobile/images/merangle.svg' %}" alt="Merangle" loading="eager">
+                <img src="{% static 'mobile/images/merangel.svg' %}" alt="Merangle" loading="eager">
             </div>
         </div>
 
@@ -349,10 +506,18 @@
 
     <!-- FOOTER SECTION -->
     <footer class="rainbows-footer">
-        <img class="footer-img" src="{% static 'mobile/images/rainbowsfooter.png' %}" alt="Community, Dongo Kundu Tribe, and Dare to Dream" loading="lazy">
+        <!-- New Text Above Footer Elements -->
+        <img class="footer-text-img" src="{% static 'mobile/images/rainbowsendfootertext.webp' %}" alt="Not too many sleeps from now, we will be bringing you a full on mini Moana aquatic adventure musical." loading="lazy">
+        
+        <!-- Re-arranged into a Side-by-Side Flex Row -->
+        <div class="footer-images-row">
+            <img class="footer-img item-1" src="{% static 'mobile/images/footer1.webp' %}" alt="Dare to Dream" loading="lazy">
+            <img class="footer-img item-2" src="{% static 'mobile/images/footer2.webp' %}" alt="Dongo Kundu Tribe" loading="lazy">
+            <img class="footer-img item-3" src="{% static 'mobile/images/footer3.webp' %}" alt="Community" loading="lazy">
+        </div>
     </footer>
 
-    <!-- Popup -->
+    <!-- POPUP MODAL -->
     <div id="popup-modal" class="popup-modal">
         <div class="popup-content">
             <span class="popup-close" onclick="closePopup()">×</span>
@@ -403,17 +568,6 @@
 
         document.addEventListener('keydown', (e) => {
             if (e.key === "Escape") closePopup();
-        });
-
-        // Initial load animation
-        window.addEventListener('load', () => {
-            document.querySelectorAll('.avatar-wrapper').forEach((wrapper, index) => {
-                wrapper.style.opacity = '0';
-                setTimeout(() => {
-                    wrapper.style.transition = 'opacity 0.8s ease, transform 0.8s ease';
-                    wrapper.style.opacity = '1';
-                }, 180 + index * 140);
-            });
         });
     </script>
 </body>

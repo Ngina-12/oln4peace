@@ -250,7 +250,7 @@
         })();
 
         // Register the service worker so backstory images are cached after first load
-        // and served instantly from cache on every subsequent visit.
+        // and served instantly from cache on eery subsequent visit.
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register("{% static 'sw.js' %}").catch((err) => {

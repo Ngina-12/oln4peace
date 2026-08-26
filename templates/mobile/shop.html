@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>OLN Shop • OLN4PEACE</title>
 <style>
+  /* ---- Scrollbar Hiding & Base Layout ---- */
   html, body {
     margin: 0;
     padding: 0;
@@ -13,6 +14,15 @@
     width: 100%;
     min-height: 100vh;
     overflow-x: hidden;
+    
+    /* Hide scrollbar for IE, Edge and Firefox */
+    -ms-overflow-style: none;  
+    scrollbar-width: none;  
+  }
+
+  /* Hide scrollbar for Chrome, Safari and Opera */
+  html::-webkit-scrollbar, body::-webkit-scrollbar {
+    display: none;
   }
 
   /* Vertical container tailored for mobile aspect ratio */
@@ -25,7 +35,7 @@
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
-    overflow: hidden;
+    /* overflow: auto; <-- Removed to allow native body scrolling */
   }
 
   /* Shared base for absolutely-placed elements */
@@ -146,19 +156,19 @@
 
   .el-shirt {
     left: 20%;
-    top: 64.5%;
+    top: 59.5%;
     width: 60%;
     height: 18%;
     z-index: 18;
     filter: drop-shadow(0 10px 24px rgba(0,0,0,0.55)) drop-shadow(0 0 22px rgba(120,90,255,0.35));
     transition: transform .35s ease;
+    transform: rotate(-37deg) scale(1.23);
   }
-  .el-shirt:hover { transform: rotate(2deg) scale(1.03); }
 
   /* ---- Footer Crest ---- */
   .el-lionhearts {
     left: 12.5%;
-    top: 84.5%;
+    top: 74.5%;
     width: 75%;
     height: 11%;
     z-index: 20;
@@ -186,7 +196,7 @@
       <img src="{% static 'desktop/images/booksdeepshifttrilogy.svg' %}" alt="The Adventures of One Love Nation — The Deep Shift Trilogy">
     </div>
     <button class="stage-el el-bigprice" onclick="alert('Added to cart ✨ — Stripe ready when you activate it')" aria-label="Buy The Deep Shift Trilogy for $7.77">
-      <img src="{% static 'desktop/images/shopdeepshiftprice.svg' %}" alt="Buy now $7.77">
+      <img src="{% static 'desktop/images/shopdeepshiftpricetag.svg' %}" alt="Buy now $7.77">
     </button>
 
     <!-- Mini book 1: The Grand Remonstrance -->
@@ -194,7 +204,7 @@
       <img src="{% static 'desktop/images/grandremonstrancebooks.svg' %}" alt="Book One — The Grand Remonstrance">
     </div>
     <button class="stage-el el-miniprice el-price1" onclick="alert('Added to cart ✨ — Stripe ready when you activate it')" aria-label="Buy The Grand Remonstrance for $3.33">
-      <img src="{% static 'desktop/images/shopgrandremonstranceprice.svg' %}" alt="Buy now $3.33">
+      <img src="{% static 'desktop/images/shopgrandremonstrancepricetag.svg' %}" alt="Buy now $3.33">
     </button>
 
     <!-- Mini book 2: We're Out Out -->
@@ -202,7 +212,7 @@
       <img src="{% static 'desktop/images/wereouutoutbooks.svg' %}" alt="Book Two — We're Out Out">
     </div>
     <button class="stage-el el-miniprice el-price2" onclick="alert('Added to cart ✨ — Stripe ready when you activate it')" aria-label="Buy We're Out Out for $3.33">
-      <img src="{% static 'desktop/images/shopswereoutoutprice.svg' %}" alt="Buy now $3.33">
+      <img src="{% static 'desktop/images/shopwereoutoutprice.svg' %}" alt="Buy now $3.33">
     </button>
 
     <!-- Mini book 3: The Absolute End of Evil -->
@@ -210,7 +220,7 @@
       <img src="{% static 'desktop/images/absoluteendofevilbooks.svg' %}" alt="The Absolute End of Evil">
     </div>
     <button class="stage-el el-miniprice el-price3" onclick="alert('Added to cart ✨ — Stripe ready when you activate it')" aria-label="Buy The Absolute End of Evil for $3.33">
-      <img src="{% static 'desktop/images/shopsendofevilprice.svg' %}" alt="Buy now $3.33">
+      <img src="{% static 'desktop/images/shopendofevilprice.svg' %}" alt="Buy now $3.33">
     </button>
 
     <!-- Custom merchandise coming soon -->
