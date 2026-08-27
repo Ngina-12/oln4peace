@@ -55,7 +55,7 @@
             overflow-x: hidden;
 
             /* Responsive tiled background */
-            background-image: url("{% static 'mobile/images/radioshowsbackground.avif' %}");
+            background-image: url("{% static 'mobile/images/radioshowsbg.webp' %}");
             background-attachment: scroll;
             background-size: 100% auto;
             background-repeat: repeat-y;
@@ -143,16 +143,13 @@
 
         /* Hover Interaction State */
         .radio-show-card:hover {
-            background: radial-gradient(ellipse at center, rgba(193, 255, 114, 0.22) 0%, rgba(10, 48, 12, 0.85) 100%);
-            border-color: rgba(193, 255, 114, 0.65);
-            box-shadow: 0 0 36px rgba(193, 255, 114, 0.35), inset 0 0 18px rgba(193, 255, 114, 0.15), 0 12px 40px rgba(0, 0, 0, 0.6);
+            background: radial-gradient(ellipse at center, rgba(193, 255, 114, 0.02) 0%, rgba(10, 48, 12, 0.05) 100%);
             transform: translate(var(--tx), var(--ty)) scale(calc(var(--sc) * 1.035));
         }
 
         /* Active Click Animation State */
         .radio-show-card:active {
             transform: translate(var(--tx), var(--ty)) scale(calc(var(--sc) * 0.95));
-            box-shadow: 0 0 16px rgba(193, 255, 114, 0.2), 0 4px 16px 0 rgba(0, 0, 0, 0.6);
         }
 
         /* ---------- INDIVIDUAL POD POSITION & SIZE HANDLERS ---------- */

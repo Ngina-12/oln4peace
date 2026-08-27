@@ -7,95 +7,101 @@
     <title>OLN Photo Gallery • One Love Nation</title>
     <link rel="stylesheet" href="{% static 'css/output.css' %}">
     <style>
-        body, html { margin: 0; padding: 0; background-color: #000; overflow-x: hidden; }
-        
-        /* Converted to CSS Grid so both layers can determine the scroll height */
-        .page-wrapper { 
-            display: grid; 
-            width: 100%; 
-        }
-        
-        .background-layer { 
-            grid-area: 1 / 1;
-            display: flex; 
-            flex-direction: column; 
-            width: 100%; 
-        }
-        
-        .background-layer img { 
-            width: 100%; 
-            display: block; 
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: #000;
+            width: 100%;
+            min-height: 100vh;
+            overflow-x: hidden;
+            overflow-y: auto !important;
+            -webkit-overflow-scrolling: touch;
         }
 
-        .frames-overlay {
-            grid-area: 1 / 1;
-            z-index: 20; 
-            padding-top: 45%; 
-            transform: scale(1.05);
-            display: flex; 
-            flex-direction: column; 
+        .page-wrapper { 
+            width: 100%; 
+            min-height: 100vh;
+            background-image: url("{% static 'mobile/images/photogallerybg.webp' %}");
+            background-size: cover;
+            background-position: top center;
+            background-repeat: no-repeat;
+            display: flex;
+            flex-direction: column;
             align-items: center;
         }
 
+        .gallery-header {
+            width: 100%;
+            max-width: 800px;
+            padding: 2rem 1.5rem 1rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .header-graphic {
+            width: 100%;
+            max-width: 420px;
+            transform: scale(1.30);
+            height: auto;
+            margin-left: -40px;
+            display: block;
+            margin-top: -4rem;
+        }
+
+        .frames-container {
+            display: flex; 
+            flex-direction: column; 
+            align-items: center;
+            width: 100%;
+            padding-bottom: 4rem;
+        }
+
+        /* Frame anchor styling replacing the invisible hotspot */
         .frame-item {
+            display: block;
             position: relative; 
             width: 88%; 
             max-width: 650px;
-            margin-bottom: 12vw; 
+            margin-bottom: 2.5rem; 
             filter: drop-shadow(0 15px 30px rgba(0,0,0,0.6));
+            transition: transform 0.3s ease, filter 0.3s ease;
         }
 
-        .page-link-hotspot {
-            position: absolute;
-            top: 20%; 
-            left: 10%; 
-            width: 80%; 
-            height: 75%;
-            z-index: 30;
-            cursor: pointer;
-            border-radius: 10px;
-            transition: transform 0.3s ease;
-        }
-        .page-link-hotspot:hover {
+        .frame-item:hover {
             transform: scale(1.02);
-            background: rgba(255, 255, 255, 0.1);
+            filter: drop-shadow(0 20px 35px rgba(255,255,255,0.15));
         }
     </style>
 </head>
 <body class="text-white">
 
-    <nav class="fixed top-8 left-8 z-50">
-        <a href="/main/" class="text-yellow-300 text-lg font-bold drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">← </a>
-    </nav>
+    <div class="page-wrapper">
+        <header class="gallery-header">
+            <a href="/main/" class="back-button text-yellow-300 text-lg font-bold drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]"></a>
+            <img src="{% static 'mobile/images/photogalleryheader.webp' %}" alt="OLN Photo Gallery" class="header-graphic">
+        </header>
 
-    <main class="page-wrapper">
-        <div class="background-layer">
-            <img src="{% static 'mobile/images/OLN photogallery1.webp' %}" alt="Top">
-            <img src="{% static 'mobile/images/OLN photogallery2.webp' %}" alt="Bottom">
-        </div>
-
-        <div class="frames-overlay">
+        <main class="frames-container">
             
-            <!-- UK Frame -->
-            <div class="frame-item">
-                <img src="{% static 'mobile/images/uk.webp' %}" class="w-full" alt="UK">
-                <a href="/ukphotos/" class="page-link-hotspot"></a>
-            </div>
+            <!-- UK Frame Link -->
+            <a href="/ukphotos/" class="frame-item" aria-label="View UK Photos">
+                <img src="{% static 'mobile/images/uk.webp' %}" class="w-full block" alt="UK">
+            </a>
 
-            <!-- Egypt Frame -->
-            <div class="frame-item">
-                <img src="{% static 'mobile/images/egypt.webp' %}" class="w-full" alt="Egypt">
-                <a href="/egyptphotos/" class="page-link-hotspot"></a>
-            </div>
+            <!-- Egypt Frame Link -->
+            <a href="/egyptphotos/" class="frame-item" aria-label="View Egypt Photos">
+                <img src="{% static 'mobile/images/egypt.webp' %}" class="w-full block" alt="Egypt">
+            </a>
 
-            <!-- Kenya Frame -->
-            <div class="frame-item">
-                <img src="{% static 'mobile/images/kenya.webp' %}" class="w-full" alt="Kenya">
-                <a href="/kenyaphotos/" class="page-link-hotspot"></a>
-            </div>
+            <!-- Kenya Frame Link -->
+            <a href="/kenyaphotos/" class="frame-item" aria-label="View Kenya Photos">
+                <img src="{% static 'mobile/images/kenya.webp' %}" class="w-full block" alt="Kenya">
+            </a>
 
-        </div>
-    </main>
+        </main>
+    </div>
 
 </body>
 </html>

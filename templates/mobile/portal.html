@@ -11,7 +11,7 @@
     
     <!-- 2. Secondary Asset Preloads -->
     <link rel="preload" href="{% static 'mobile/images/globebanner.svg' %}" as="image">
-    <link rel="preload" href="{% static 'mobile/images/portalin2.png' %}" as="image">
+    <link rel="preload" href="{% static 'mobile/images/portalin2.webp' %}" as="image" type="image/webp">
 
     <link rel="stylesheet" href="{% static 'css/output.css' %}">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js" ></script>
@@ -151,13 +151,12 @@
          #portal-footer {
             position: absolute;
             bottom: 3%; 
-            left: 10%;
-            transform: translateX(-50%);
+            left: 50%;
+            transform: translateX(-50%) scale(1.18);
             z-index: 5;
             width: 80vw; /* Scales with the screen width */
             max-width: 420px; /* Prevents it from getting too large on tablets/desktop */
             height: auto;
-            transform: scale(1.18);
             pointer-events: none;
             filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
         }    
@@ -201,32 +200,32 @@
     </button>
 
     <img id="all-things-img" 
-         src="{% static 'mobile/images/allthings.svg' %}" 
+         src="{% static 'mobile/images/allthings2.webp' %}" 
          alt="all things"
          width="180" 
          draggable="false">
 
     <img id="portal-bendy-img" 
          src="{% static 'mobile/images/portalbendy.svg' %}" 
-         alt="all things"
+         alt="Bendy Bhakti Yogi"
          width="180" 
          draggable="false">
 
     <img id="portal-merangel-img" 
          src="{% static 'mobile/images/merangel.webp' %}" 
-         alt="all things"
+         alt="Merangel 108"
          width="180" 
          draggable="false">
 
     <img id="portal-fairylee-img" 
          src="{% static 'mobile/images/fairylee.svg' %}" 
-         alt="all things"
+         alt="Rasta Fairy Lee"
          width="180" 
          draggable="false">
 
     <div id="onelovenation-brand">
         <img id="portal-footer" 
-             src="{% static 'mobile/images/portalfooter.svg' %}" 
+             src="{% static 'mobile/images/portalfooter.webp' %}" 
              alt="One Love Nation"
              width="420" 
              draggable="false">
@@ -269,11 +268,11 @@
                 "{% url 'radio-shows' %}",
 
                 "{% static 'mobile/images/OLN HOMEPAGE.webp' %}",
-                "{% static 'mobile/images/portalbackground.avif' %}",
+                "{% static 'mobile/images/portalbg.svg' %}",
                 "{% static 'mobile/images/globecover.jpg' %}",
-                "{% static 'mobile/images/portalin2.png' %}",
+                "{% static 'mobile/images/portalin2.webp' %}",
                 "{% static 'mobile/images/globebanner.svg' %}",
-                "{% static 'mobile/images/allthings.png' %}",
+                "{% static 'mobile/images/allthings.svg' %}",
                 "{% static 'mobile/images/heartlion.png' %}",
             ];
 
@@ -486,16 +485,34 @@
             underGlow.position.set(0, -6.2, 1.2);
             scene.add(underGlow);
 
-            /* Spin forever */
+            /* Spin while the portal is visible */
             let last = performance.now();
+            let animationId = null;
+            let running = true;
+
             function animate(now) {
-                requestAnimationFrame(animate);
-                const dt = (now - last) / 1000;
+                if (!running) return;
+
+                animationId = requestAnimationFrame(animate);
+                const dt = Math.min((now - last) / 1000, 0.1);
                 last = now;
                 if (earth) earth.rotation.y += ROTATION_SPEED * dt;
                 renderer.render(scene, camera);
             }
-            requestAnimationFrame(animate);
+
+            document.addEventListener('visibilitychange', () => {
+                running = !document.hidden;
+
+                if (running) {
+                    last = performance.now();
+                    animationId = requestAnimationFrame(animate);
+                } else if (animationId !== null) {
+                    cancelAnimationFrame(animationId);
+                    animationId = null;
+                }
+            });
+
+            animationId = requestAnimationFrame(animate);
         }
 
 document.addEventListener("DOMContentLoaded", function () {
