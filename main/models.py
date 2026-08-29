@@ -140,7 +140,7 @@ class Workbook(models.Model):
                       f"name={self.pdf_file.name!r}, storage_location={resolved_path!r}, exists={exists}")
                 if exists:
                     return self.pdf_file.url
-            except Exception as e:
+            except Exception as e: # noqa: BLE001
                 print(f"DEBUG: Could not resolve local pdf_file, falling back to Cloudinary: {e}")
             return self.get_signed_url()
         else:
