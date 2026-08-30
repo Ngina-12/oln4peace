@@ -6,10 +6,7 @@ const BASE_DIR = 'C:\\Users\\Administrator\\oln4peace\\static\\mobile\\images';
 
 // Add your specific SVG filenames to this array
 const images = [
-  'portalfooter.svg',
-  'portalin2.svg',
-  'merangel.svg',
-
+  'backstory7.svg',
 ];
 
 const MAX_DIMENSION = 8192;
