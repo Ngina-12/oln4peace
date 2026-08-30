@@ -11,7 +11,7 @@
         :root {
             --bg-color: #0b1a3a;
 
-            --header-top: -9%;       --header-left: 0%;      --header-w: 97%;
+            --header-top: 0%;       --header-left: 0%;      --header-w: 97%;
             --title-top: 6.08%;     --title-left: 30.44%;   --title-w: 43.83%;
             --text-top: 11.18%;    --text-left: 15.09%;   --text-w: 71.65%;
             --trilogy-caption-top: 35.5%; --trilogy-caption-left: 1%;   --trilogy-caption-w: 47%;
@@ -23,7 +23,7 @@
             --footer-top: 91.16%;   --footer-left: 8.70%;   --footer-w: 90.87%;
 
             /* ── Mini book cvers (individual assets, replaces the old flattened
-                 olnshopbooks.svg composite) — same % system as above.
+                 olnshopbooks.webp composite) — same % system as above.
                  Nudge left/width per cover to close gaps or re-balance spacing. */
             --mcover-top: 65.97%;
             --mcover-1-left: 15.93%; --mcover-1-w: 20.62%;
@@ -115,7 +115,7 @@
         /* Hide skeleton once the background has loaded */
         .page-bg.loaded ~ .page-skeleton { display: none; }
 
-        /* Design-element overlays (positions extracted from oln_fulldesignBooks.svg, whole-page %) */
+        /* Design-element overlays (positions extracted from oln_fulldesignBooks.webp, whole-page %) */
         #oln-books-header  { top: var(--header-top);   left: var(--header-left);   width: var(--header-w); }
         #oln-books-title   { top: var(--title-top);    left: var(--title-left);    width: var(--title-w); }
         #oln-books-text   { top: var(--text-top);    left: var(--text-left);    width: var(--text-w); }
@@ -253,21 +253,21 @@
                  onload="this.classList.add('loaded')"
                  onerror="this.classList.add('loaded')">
 
-            <!-- Design-element overlays, positions extracted from oln_fulldesignBooks.svg -->
+            <!-- Design-element overlays, positions extracted from oln_fulldesignBooks.webp -->
             <div id="oln-books-header" class="overlay-svg manual-pos">
-                <img src="{% static 'mobile/images/booksheader.svg' %}" alt="One Love Nation — OLN Books" loading="eager">
+                <img src="{% static 'mobile/images/booksheader.webp' %}" alt="One Love Nation — OLN Books" loading="eager">
             </div>
             <div id="oln-books-title" class="overlay-svg manual-pos">
-                <img src="{% static 'mobile/images/TITLEbooks.svg' %}" alt="OLN Books" loading="eager">
+                <img src="{% static 'mobile/images/TITLEbooks.webp' %}" alt="OLN Books" loading="eager">
             </div>
             <div id="oln-books-text" class="overlay-svg manual-pos">
-                <img src="{% static 'mobile/images/bookstext.svg' %}" alt="" loading="lazy">
+                <img src="{% static 'mobile/images/bookstext.webp' %}" alt="" loading="lazy">
             </div>
             <div id="oln-shop-caption" class="overlay-svg manual-pos">
                 <img src="{% static 'mobile/images/olnshoptext.svg' %}" alt="Also available individually at the OLN Shop or Kindle" loading="lazy">
             </div>
             <div id="oln-books-footer" class="overlay-svg manual-pos">
-                <img src="{% static 'mobile/images/booksfooter.svg' %}" alt="Book Four: Game Over — coming soon" loading="lazy">
+                <img src="{% static 'mobile/images/booksfooter.webp' %}" alt="Book Four: Game Over — coming soon" loading="lazy">
             </div>
 
             <!-- Deep Shift Trilogy — individual assets + hover/tap pop-up preview,
@@ -283,7 +283,7 @@
                     <img src="{% static 'mobile/images/booksdeepshifttrilogy.svg' %}" alt="The Deep Shift Trilogy — Special Edition" loading="lazy">
                 </a>
                 <div class="cover-popup popup-trilogy" aria-hidden="true">
-                    <img src="{% static 'mobile/images/deepshiftbookspopup.svg' %}" alt="" loading="lazy">
+                    <img src="{% static 'mobile/images/deepshiftbookspopup.webp' %}" alt="" loading="lazy">
                 </div>
             </div>
 
@@ -301,44 +301,44 @@
                  same layered-SVG approach as desktopbooks.html -->
             <div class="cover-pop-wrap mcover-1 manual-pos" data-popup-toggle>
                 <a href="{% url 'shop' %}" class="book-cover">
-                    <img src="{% static 'mobile/images/grandremonstrancebooks.svg' %}" alt="The Grand Remonstrance" loading="lazy">
+                    <img src="{% static 'mobile/images/grandremonstrancebooks.webp' %}" alt="The Grand Remonstrance" loading="lazy">
                 </a>
                 <div class="cover-popup popup-cover-1" aria-hidden="true">
-                    <img src="{% static 'mobile/images/grandremonstrancebookspopup.svg' %}" alt="" loading="lazy">
+                    <img src="{% static 'mobile/images/grandremonstrancebookspopup.webp' %}" alt="" loading="lazy">
                 </div>
             </div>
             <a href="{% url 'shop' %}" class="mini-buy mini-buy-1 manual-pos">
-                <img src="{% static 'mobile/images/grandremonstrancebuynow.svg' %}" alt="Buy The Grand Remonstrance" loading="lazy">
+                <img src="{% static 'mobile/images/grandremonstrancebuynow.webp' %}" alt="Buy The Grand Remonstrance" loading="lazy">
             </a>
 
             <div class="cover-pop-wrap mcover-2 manual-pos" data-popup-toggle>
                 <a href="{% url 'shop' %}" class="book-cover">
-                    <img src="{% static 'mobile/images/wereouutoutbooks.svg' %}" alt="We're Out Out" loading="lazy">
+                    <img src="{% static 'mobile/images/wereouutoutbooks.webp' %}" alt="We're Out Out" loading="lazy">
                 </a>
                 <div class="cover-popup popup-cover-2" aria-hidden="true">
-                    <img src="{% static 'mobile/images/wereouutoutbookspopup.svg' %}" alt="" loading="lazy">
+                    <img src="{% static 'mobile/images/wereouutoutbookspopup.webp' %}" alt="" loading="lazy">
                 </div>
             </div>
             <a href="{% url 'shop' %}" class="mini-buy mini-buy-2 manual-pos">
-                <img src="{% static 'mobile/images/wereouutoutbuynow.svg' %}" alt="Buy We're Out Out" loading="lazy">
+                <img src="{% static 'mobile/images/wereouutoutbuynow.webp' %}" alt="Buy We're Out Out" loading="lazy">
             </a>
 
             <div class="cover-pop-wrap mcover-3 manual-pos" data-popup-toggle>
                 <a href="{% url 'shop' %}" class="book-cover">
-                    <img src="{% static 'mobile/images/absoluteendofevilbooks.svg' %}" alt="The Absolute End of Evil" loading="lazy">
+                    <img src="{% static 'mobile/images/absoluteendofevilbooks.webp' %}" alt="The Absolute End of Evil" loading="lazy">
                 </a>
                 <!-- Taller text than its frame, so it scrolls instead of overflowing -->
                 <div class="cover-popup popup-cover-3" aria-hidden="true">
                     <div class="popup-scroll-frame">
-                        <img class="popup-frame-bg" src="{% static 'mobile/images/absoluteendofevilbookspopupcontainer.svg' %}" alt="">
+                        <img class="popup-frame-bg" src="{% static 'mobile/images/absoluteendofevilbookspopupcontainer.webp' %}" alt="">
                         <div class="popup-scroll-inner">
-                            <img src="{% static 'mobile/images/absoluteendofevilbookstext.svg' %}" alt="The Absolute End of Evil — back cover text">
+                            <img src="{% static 'mobile/images/absoluteendofevilbookstext.webp' %}" alt="The Absolute End of Evil — back cover text">
                         </div>
                     </div>
                 </div>
             </div>
             <a href="{% url 'shop' %}" class="mini-buy mini-buy-3 manual-pos">
-                <img src="{% static 'mobile/images/absoluteendofevilbuynow.svg' %}" alt="Buy The Absolute End of Evil" loading="lazy">
+                <img src="{% static 'mobile/images/absoluteendofevilbuynow.webp' %}" alt="Buy The Absolute End of Evil" loading="lazy">
             </a>
         </div>
 

@@ -91,31 +91,40 @@
             position: fixed;
             top: 20px;
             left: 20px;
-            color: #f5e8c7;
-            font-size: 1.2rem;
-            text-decoration: none;
             z-index: 20;
-            text-shadow: 1px 1px 2px #000;
-        }
-
-        /* Minimal next-page arrow, bottom left */
-        .next-arrow {
-            position: fixed;
-            bottom: 30px;
-            left: 30px;
-            z-index: 50;
-            color: #f5e8c7;
-            text-decoration: none;
             display: flex;
-            align-items: center;
-            gap: 8px;
-            opacity: 0.75;
+            opacity: 0.85;
             transition: opacity 0.3s ease, transform 0.3s ease;
         }
 
-        .next-arrow svg {
-            width: 36px;
-            height: 36px;
+        .back-link img {
+            width: 44px;
+            height: 44px;
+            display: block;
+            filter: drop-shadow(0 1px 3px rgba(0,0,0,0.8));
+        }
+
+        .back-link:hover {
+            opacity: 1;
+            transform: translateX(-4px);
+        }
+
+        /* Minimal next-page button, bottom right (matches heart corner in the Canva design) */
+        .next-arrow {
+            position: fixed;
+            bottom: -5px;
+            right: 30px;
+            z-index: 50;
+            display: flex;
+            opacity: 1;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .next-arrow img {
+            width: 100px;
+            max-width: 34vw;
+            height: auto;
+            display: block;
             filter: drop-shadow(0 1px 3px rgba(0,0,0,0.8));
         }
 
@@ -132,13 +141,12 @@
         <img src="{% static 'mobile/images/responsecover.avif'%}" alt="Response to Windrush cover" class="cover-img" fetchpriority="high">
     </div>
 
-    <a href="/main/" class="back-link">← Back</a>
+    <a href="/main/" class="back-link">
+        <img src="{% static 'mobile/images/backbuttonresponse.svg' %}" alt="Back">
+    </a>
 
     <a href="/response-to-windrush-youtubepoems/" class="next-arrow" aria-label="Open the Book">
-        <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="18" cy="18" r="17" stroke="#f5e8c7" stroke-width="1.5" opacity="0.5"/>
-            <polyline points="14,10 24,18 14,26" stroke="#f5e8c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
+        <img src="{% static 'mobile/images/nextpage.svg' %}" alt="Next Page">
     </a>
 
     <script>

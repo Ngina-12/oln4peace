@@ -30,7 +30,7 @@
             position: relative;
             min-height: 100dvh;
             width: 100%;
-            background: url('{% static "mobile/images/responseyoutubebackground.avif" %}') center center / cover no-repeat fixed;
+            background: url('{% static "mobile/images/responseyoutubebackground.avif" %}') center center / cover no-repeat;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -190,30 +190,63 @@
         /* Add specific overrides or additional styling for Telly 4 here */
 
 
-        /* ---------- Footer ---------- */
+        /* ---------- Back button (top-left, matches cover page position) ---------- */
+        .back-link {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 50;
+            display: flex;
+            opacity: 0.85;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .back-link img {
+            width: 44px;
+            height: 44px;
+            display: block;
+            filter: drop-shadow(0 1px 3px rgba(0,0,0,0.8));
+        }
+
+        .back-link:hover {
+            opacity: 1;
+            transform: translateX(-4px);
+        }
+
+        /* ---------- Footer / Next Page button ---------- */
         footer.next-page {
             margin-top: auto;
             padding: 4dvh 0 1dvh;
         }
 
-        .btn-subtle {
-            color: rgba(255, 255, 255, 0.55);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.25);
-            transition: all 0.3s ease;
-            font-size: 0.85rem;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            text-decoration: none;
-            font-family: Georgia, serif;
+        .next-page-link {
+            display: block;
+            opacity: 0.85;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
         }
 
-        .btn-subtle:hover {
-            color: rgba(255, 255, 255, 0.9);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.6);
+        .next-page-link img {
+            width: 130px;
+            margin-left: 280px;
+            max-width: 25vw;
+            height: auto;
+            display: block;
+            filter: drop-shadow(0 1px 3px rgba(0,0,0,0.6));
+        }
+
+        .next-page-link:hover {
+            opacity: 1;
+            transform: translateX(4px);
         }
     </style>
 </head>
 <body>
+
+    <a href="/response-to-windrush/" class="back-link" aria-label="Back">
+        <img src="{% static 'mobile/images/backbuttonresponse.svg' %}" alt="Back">
+    </a>
 
     <!-- Top Hero: header pinned near the top, title below it -->
     <section class="hero">
@@ -259,10 +292,10 @@
 
     </div>
 
-    <!-- Subtle Next Page Button -->
+    <!-- Next Page Button -->
     <footer class="next-page">
-        <a href="/response-to-windrush-index/" class="btn-subtle">
-            Next Page —&gt;
+        <a href="/response-to-windrush-index/" class="next-page-link" aria-label="Next Page">
+            <img src="{% static 'mobile/images/nextpage.svg' %}" alt="Next Page">
         </a>
     </footer>
 
