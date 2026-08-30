@@ -212,24 +212,25 @@
 
         /* ── 2. Card-Specific Class Handlers ─────────────────────────────── */
         .card-divine-magic {
-            transform: scale(1.0);
-            margin-top: -6%;
+            transform: scale(0.98);
+            margin-top: -4.5%;
+            margin-left: 1%;
             --play-left: 54.9%; --play-top: 60.5%; --play-size: 12.2%;
             --img-left: 4%; --img-top: 7%; --img-width: 37.5%;
         }
         .card-divine-magic .bandcamp-badge { left: 88.84%; top: 79.52%; width: 8%; }
 
         .card-shakespeare {
-            transform: scale(1.0);
-            margin-top: -6%;
+            transform: scale(0.96);
+            margin-top: -2.8%;
             --play-left: 54.5%; --play-top: 55.5%; --play-size: 12.2%;
-            --img-left: 4%; --img-top: 7%; --img-width: 39.5%;
+            --img-left: 4%; --img-top: 7%; --img-width: 37.5%;
         }
         .card-shakespeare .bandcamp-badge { left: 88.84%; top: 78.52%; width: 8%; }
 
         .card-born-raised {
-            transform: scale(1.0);
-            margin-top: -6%;
+            transform: scale(0.98);
+            margin-top: -2%;
             margin-left: -1%;
             --play-left: 54.6%; --play-top: 60.8%; --play-size: 12.1%;
             --img-left: 4%; --img-top: 7%; --img-width: 37.5%;
@@ -237,24 +238,24 @@
         .card-born-raised .bandcamp-badge { left: 88.84%; top: 78.52%; width: 8%; }
 
         .card-new-earth {
-            transform: scale(1.0);
-            margin-top: -3%;
+            transform: scale(0.96);
+            margin-top: -4%;
             --play-left: 54%; --play-top: 57.5%; --play-size: 12.3%;
             --img-left: 4%; --img-top: 7%; --img-width: 37.5%;
         }
         .card-new-earth .bandcamp-badge { left: 88.84%; top: 78.52%; width: 8%; }
 
         .card-song-david {
-            transform: scale(1.0);
-            margin-top: -3%;
+            transform: scale(0.96);
+            margin-top: -5%;
             --play-left: 54.9%; --play-top: 59.7%; --play-size: 11.9%;
             --img-left: 4%; --img-top: 7%; --img-width: 37.5%;
         }
         .card-song-david .bandcamp-badge { left: 89.84%; top: 77.52%; width: 8%; }
 
         .card-ocean-words {
-            transform: scale(1.0);
-            margin-top: -3%;
+            transform: scale(0.96);
+            margin-top: 0%;
             --play-left: 54.9%; --play-top: 61.5%; --play-size: 11.9%;
             --img-left: 4%; --img-top: 7%; --img-width: 37.5%;
         }
@@ -268,7 +269,7 @@
             display: flex;
             flex-direction: column;
             justify-content: flex-start;
-            gap: 20px;
+            gap: 15px;
             height: auto;
             transform-origin: center center;
             touch-action: pan-y;
@@ -311,12 +312,12 @@
             border-radius: 1px;
         }
 
-        .cover-divine-magic { transform: scale(0.75); left: 8.2%; top: 1.2%; }
-        .cover-shakespeare { transform: scale(0.75); left: 8.2%; top: 1.2%; }
-        .cover-born-raised { transform: scale(0.75); left: 8.2%; top: 1.2%; }
-        .cover-new-earth { transform: scale(0.75); left: 8.2%; top: 1.2%; }
-        .cover-song-david { transform: scale(0.75); left: 8.2%; top: 1.2%; }
-        .cover-ocean-words { transform: scale(0.75); left: 8.2%; top: 1.2%; }
+        .cover-divine-magic { transform: scale(0.90); left: 4.2%; top: 6%; }
+        .cover-shakespeare { transform: scale(0.90); left: 4.2%; top: 6%; }
+        .cover-born-raised { transform: scale(0.90); left: 4.2%; top: 6%; }
+        .cover-new-earth { transform: scale(0.90); left: 4.2%; top: 6%; }
+        .cover-song-david { transform: scale(0.90); left: 4.2%; top: 6%; }
+        .cover-ocean-words { transform: scale(0.90); left: 4.2%; top: 6%; }
 
         .btn-overlay {
             position: absolute;
@@ -456,7 +457,7 @@
 
         <!-- Card 5: Song for David -->
         <div class="music-card card-song-david" id="card-5" data-audio="https://pub-82100559a92d47e2965a431050cbe1b2.r2.dev/Michael%20Mavrik's%202am%20Jam%20-%20Song%20for%20David.mp3">
-            <img class="card-svg-frame" src="{% static 'mobile/images/songfordavid.webp' %}" alt="" loading="lazy" decoding="async">
+            <img class="card-svg-frame" src="{% static 'mobile/images/songforDavid.webp' %}" alt="" loading="lazy" decoding="async">
             <img class="card-webp-cover cover-song-david" src="{% static 'mobile/images/songfordavidalbumcover.webp' %}" alt="Song for David" loading="lazy" decoding="async">
             
             <div class="btn-overlay play-btn"  onclick="togglePlay(5)"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><polygon points="25,19 43,30 25,41" fill="white"/></svg></div>
