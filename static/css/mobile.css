@@ -21,7 +21,7 @@ body {
     -webkit-tap-highlight-color: transparent;
     
     /* Prevents pull-to-refresh overscroll bounce on mobile browsers */
-    overscroll-behavior-y: contain;
+    overscroll-behavior-y: auto;
 }
 
 /* Prevents accidental text selection on double-taps */
