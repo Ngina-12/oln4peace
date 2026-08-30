@@ -28,10 +28,20 @@
             position: absolute;
             top: 35px;
             left: 35px;
-            color: #f5e8c7;
-            font-size: 1.2rem;
-            text-decoration: none;
             z-index: 20;
+            display: block;
+        }
+
+        .back-link img {
+            display: block;
+            height: 45px;
+            width: auto;
+            transition: transform 0.3s ease, filter 0.3s ease;
+        }
+
+        .back-link:hover img {
+            transform: scale(1.08);
+            filter: brightness(1.15);
         }
 
         .main-content {
@@ -211,6 +221,12 @@
             margin-top:20px;
         }
 
+        .spoken-word-btn--evolution {
+            width: 100px;
+            margin-left: 170px;
+            margin-top:20px;
+        }
+
         /* Spoken Word button — vi. Messengers from Jah */
         .spoken-word-btn--messengers-from-jah {
             width: 100px;
@@ -234,7 +250,9 @@
 </head>
 <body>
 
-    <a href="{% url 'main' %}" class="back-link">←</a>
+    <a href="{% url 'main' %}" class="back-link">
+        <img src="{% static 'desktop/images/backbutton1.webp' %}" alt="Back to Main">
+    </a>
 
     <div class="main-content">
         
@@ -249,7 +267,7 @@
                     <a href="{% url 'response-to-windrush-poem-detail' 'response-to-windrush' %}" class="poem-link">
                         <img src="{% static 'desktop/images/responsetowindrushindex.svg' %}" alt="i. Response to Windrush" class="poem-index-img poem-index-img--response">
                     </a>
-                    <a href="#" class="spoken-word-link" target="_blank" rel="noopener">
+                    <a href="https://youtu.be/75mgJwgGEDE?si=4YPQnjJGbc3WSRtc" class="spoken-word-link" target="_blank" rel="noopener">
                         <img src="{% static 'desktop/images/spokenword.svg' %}" alt="Spoken Word" class="spoken-word-btn spoken-word-btn--response">
                     </a>
                 </li>
@@ -267,7 +285,7 @@
                     <a href="{% url 'response-to-windrush-poem-detail' 'one-love-nation' %}" class="poem-link">
                         <img src="{% static 'desktop/images/onelovenationindex.svg' %}" alt="iv. One Love Nation" class="poem-index-img poem-index-img--one-love">
                     </a>
-                    <a href="#" class="spoken-word-link" target="_blank" rel="noopener">
+                    <a href="https://youtu.be/Ri4nYAgZPE8?si=u9S73Vujnckdu3Iy" class="spoken-word-link" target="_blank" rel="noopener">
                         <img src="{% static 'desktop/images/spokenword.svg' %}" alt="Spoken Word" class="spoken-word-btn spoken-word-btn--one-love-nation">
                     </a>
                 </li>
@@ -275,6 +293,10 @@
                     <a href="{% url 'response-to-windrush-poem-detail' 'evolution-loves-solution' %}" class="poem-link">
                         <img src="{% static 'desktop/images/evolutionlovessolutionindex.svg' %}" alt="v. Evolution: Love's Solution" class="poem-index-img poem-index-img--evolution">
                     </a>
+                    <a href="#" class="spoken-word-link" target="_blank" rel="noopener">
+                        <img src="{% static 'desktop/images/spokenword.svg' %}" alt="Spoken Word" class="spoken-word-btn spoken-word-btn--evolution">
+                    </a>
+
                 </li>
                 <li>
                     <a href="{% url 'response-to-windrush-poem-detail' 'messengers-from-jah' %}" class="poem-link">
@@ -288,7 +310,7 @@
                     <a href="{% url 'response-to-windrush-poem-detail' 'the-new-earth-season' %}" class="poem-link">
                         <img src="{% static 'desktop/images/thenewearthseasonindex.svg' %}" alt="vii. The New Earth Season" class="poem-index-img poem-index-img--new-earth">
                     </a>
-                    <a href="#" class="spoken-word-link" target="_blank" rel="noopener">
+                    <a href="https://youtu.be/DBJS2Fyl9Do?si=MHDb8XV78H9dcLRD" class="spoken-word-link" target="_blank" rel="noopener">
                         <img src="{% static 'desktop/images/spokenword.svg' %}" alt="Spoken Word" class="spoken-word-btn spoken-word-btn--new-earth-season">
                     </a>
                 </li>

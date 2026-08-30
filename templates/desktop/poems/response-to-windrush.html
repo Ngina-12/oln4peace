@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Come One, Come All • Response to Windrush</title>
+    <title> Response to Windrush</title>
 
     <style>
         @font-face {
@@ -29,10 +29,20 @@
             position: absolute;
             top: 25px;
             left: 35px;
-            color: #f5e8c7;
-            font-size: 1.2rem;
-            text-decoration: none;
             z-index: 20;
+            display: block;
+        }
+
+        .back-link img {
+            display: block;
+            height: 45px;
+            width: auto;
+            transition: transform 0.3s ease, filter 0.3s ease;
+        }
+
+        .back-link:hover img {
+            transform: scale(1.08);
+            filter: brightness(1.15);
         }
 
         .book-container {
@@ -40,90 +50,80 @@
             width: 85vw;
             max-width: 1100px;
             height: 75vh;
-            max-height: 680px;
-           margin-top: 80px;
+            max-height: 550px;
+           margin-top: 85px;
            margin-left: 100px;
-            background: url('{% static "desktop/images/poembook.svg" %}') center/contain no-repeat;
+            background: url('{% static "desktop/images/responsebook.svg" %}') center/contain no-repeat;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            transform: scale(1.25);
+            transform: scale(1.40);
             padding: 50px 290px;
             box-sizing: border-box;
         }
 
+        /* Shared canvas: each book-page is a free-positioning surface.
+           overflow:visible + position:relative means header/body pieces
+           are placed via absolute top/left and can never get clipped. */
         .book-page {
+            position: relative;
             width: 44%;
             height: 85%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            overflow-y: auto;
-            padding: 10px 20px;
+            overflow: visible;
             box-sizing: border-box;
         }
 
-        .poem-title {
-            font-size: 2.2rem;
-            color: #8B0000;
-            margin-bottom: 15px;
-            font-weight: normal;
+        .poem-header,
+        .poem-text {
+            position: absolute;
         }
 
-        .poem-body {
-            font-family: 'Great Vibes', cursive;
-            font-size: 1.25rem;
-            line-height: 1.6;
-            color: #2b1200;
+        .poem-text {
+            display: block;
+            width: auto;
+            height: auto;
+            max-width: none;
         }
 
-        .poem-body p {
-            margin: 0 0 15px 0;
+
+        /* Left page body — split into one class per text SVG so each
+           stanza can be positioned and sized independently */
+        .left-page-text-1 {
+            top: 19%;
+            left: 80%;
+            transform: translate(-50%, 0) scale(1.36);
+            max-height: 230px;
+        }
+
+
+        /* Right page body — same per-image split as the left page */
+        .right-page-text-1 {
+            top: 13%;
+            left: 74%;
+            transform: translate(-50%, 0)  scale(1.15);
+            max-height: 260px;
         }
     </style>
 </head>
 <body>
 
-    <a href="{% url 'response-to-windrush' %}" class="back-link">← Back to Index</a>
+    <a href="{% url 'response-to-windrush' %}" class="back-link">
+        <img src="{% static 'desktop/images/backbutton1.webp' %}" alt="Back to Index">
+    </a>
 
     <div class="book-container">
         <!-- Left Page -->
         <div class="book-page">
-            <h1 class="poem-title">Come one, Come all</h1>
-            <div class="poem-body">
-                <p>Come One, Come All<br>
-                If you're feeling the call<br>
-                we're gonna have a ball<br>
-                at the One Love Planet Nation</p>
-                
-                <p>You feel our happy vibration<br>
-                You at the One Love Nation<br>
-                You hear the happy vibration<br>
-                at the One Love Nation</p>
-
-                <p>You see the love we're making<br>
-                There will be no mistake making<br>
-                & we ain't, Jah faking</p>
+            <div class="poem-header left-page-header">
             </div>
+            <img class="poem-text left-page-text-1" src="{% static 'desktop/images/responsec1left.svg' %}" alt="Response to Windrush poem text">
         </div>
 
         <!-- Right Page -->
         <div class="book-page">
-            <h1 class="poem-title">Win, Lose or Draw</h1>
-            <div class="poem-body">
-                <p>Win, Lose as Draw<br>
-                We all know the score<br>
-                When you know what it's for<br>
-                Then when you're hearing a draw<br>
-                You're neither winner nor loser</p>
-
-                <p>See me Mr Accuser<br>
-                Just 'cos ya think me user<br>
-                Trust me I am no abuser<br>
-                of the gifts we're given<br>
-                And I am never forgetting</p>
+            <div class="poem-header right-page-header">
             </div>
+            <img class="poem-text right-page-text-1" src="{% static 'desktop/images/responsec1right.svg' %}" alt="Response to Windrush poem text">
         </div>
     </div>
 

@@ -29,10 +29,20 @@
             position: absolute;
             top: 25px;
             left: 35px;
-            color: #f5e8c7;
-            font-size: 1.2rem;
-            text-decoration: none;
             z-index: 20;
+            display: block;
+        }
+
+        .back-link img {
+            display: block;
+            height: 45px;
+            width: auto;
+            transition: transform 0.3s ease, filter 0.3s ease;
+        }
+
+        .back-link:hover img {
+            transform: scale(1.08);
+            filter: brightness(1.15);
         }
 
         .book-container {
@@ -147,7 +157,9 @@
 </head>
 <body>
 
-    <a href="{% url 'response-to-windrush' %}" class="back-link">← Back to Index</a>
+    <a href="{% url 'response-to-windrush' %}" class="back-link">
+        <img src="{% static 'desktop/images/backbutton1.webp' %}" alt="Back to Index">
+    </a>
 
     <div class="book-container">
         <!-- Left Page -->

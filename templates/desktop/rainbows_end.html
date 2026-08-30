@@ -52,27 +52,27 @@
            SPLIT CSS: INDIVIDUAL STAGE ELEMENTS
            ------------------------------------------------------------ */
         #rb-header {
-            --top: 1%;
+            --top: 0px;
             --left: 6%;
             --w: 55%;
             --x: 0px;
-            --y: 0px;
+            --y: -65px;
             --z: 20;
             --transform: scale(1.31);
         }
 
         #rb-bendy {
-            --top: 49.3%;
+            --top: 45.3%;
             --left: 9.9%;
             --w: 7%;
             --x: 0px;
             --y: 0px;
             --z: 20;
-            --transform: scale(1.11);
+            --transform: scale(1.05);
         }
 
         #rb-consciousness-text {
-            --top: 24.5%;
+            --top: 21.5%;
             --left: 27.5%;
             --w: 19%;
             --x: 0px;
@@ -82,16 +82,16 @@
         }
 
         #rb-middle-text {
-            --top: 43%;
+            --top: 40%;
             --left: 15%;
             --w: 51%;
             --x: 0px;
             --y: 0px;
-            --z: 20;
+            --z: 0;
         }
 
         #rb-fairylee {
-            --top: 14%;
+            --top: 12.5%;
             --right: 25%;
             --w: 8%;
             --x: 0px;
@@ -101,17 +101,17 @@
         }
 
         #rb-telly-container {
-            --top: 47%;
+            --top: 45%;
             --right: 17%;
             --w: 12%;
             --x: 0px;
             --y: 0px;
-            --z: 20;
-            --transform: scale(2.39);
+            --z: 0;
+            --transform: scale(2.35);
         }
 
         #rb-telly-text {
-            --top: 71%;
+            --top: 69%;
             --right: 12%;
             --w: 22%;
             --x: 0px;
@@ -121,7 +121,7 @@
         }
 
         #rb-turtle {
-            --top: 96%;
+            --top: 91%;
             --left: 2%;
             --w: 4.5%;
             --x: 0px;
@@ -130,28 +130,28 @@
         }
 
         #rb-merangel {
-            --top: 71%;
+            --top: 67%;
             --left: 3%;
             --w: 9%;
             --x: 0px;
             --y: 0px;
             --z: 30;
-            --transform: scale(1.25);
+            --transform: scale(1.15);
         }
 
         #rb-celtic-merangel {
-            --top: 87%;
+            --top: 83%;
             --left: 13.5%;
             --w: 8%;
             --x: 0px;
             --y: 0px;
             --z: 25;
-            --transform: scale(1.11);
+            --transform: scale(1.10);
         }
 
         /* INDIVIDUAL FOOTER ELEMENT SETTINGS */
         #rb-footer-text {
-            --top: 85%;
+            --top: 82%;
             --left: 26.5%;
             --w: 20%;
             --x: 0px;
@@ -161,7 +161,7 @@
         }
 
         #rb-footer-dream {
-            --top: 86%;
+            --top: 83%;
             --left: 50%;
             --w: 10%;
             --x: 0px;
@@ -171,8 +171,8 @@
 
         }
 
-        #rb-footer-bongo {
-            --top: 86%;
+        #rb-footer-dongo {
+            --top: 82%;
             --left: 68%;
             --w: 4%;
             --x: 0px;
@@ -183,13 +183,13 @@
         }
 
         #rb-footer-collage {
-            --top: 84%;
+            --top: 81%;
             --left: 79%;
             --w: 10%;
             --x: 0px;
             --y: 0px;
             --z: 20;
-            --transform: scale(1.45);
+            --transform: scale(1.40);
 
         }
 
@@ -218,15 +218,18 @@
            ============================================================ */
         .rb-popup {
             position: absolute;
-            bottom: 105%;
-            left: 50%;
-            transform: translateX(-50%) translateY(10px) scale(0.7);
+            top: var(--popup-top, auto);
+            bottom: var(--popup-bottom, 105%);
+            left: var(--popup-left, 50%);
+            right: var(--popup-right, auto);
+            transform: translate(var(--popup-x, -50%), var(--popup-y, 10px)) scale(calc(var(--popup-scale, 1) * 0.7));
+            transform-origin: var(--popup-origin, center bottom);
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
             transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275), visibility 0.35s ease;
             z-index: 100;
-            width: 150%;
+            width: var(--popup-w, 100%);
             min-width: 120px;
         }
 
@@ -241,7 +244,37 @@
         .rb-hover-float:hover .rb-popup {
             opacity: 1;
             visibility: visible;
-            transform: translateX(-50%) translateY(0px) scale(1);
+            transform: translate(var(--popup-x, -50%), 0px) scale(var(--popup-scale, 1));
+        }
+
+        /* ------------------------------------------------------------
+           INDIVIDUAL POPUP POSITION & TRANSLATE OVERRIDES
+           ------------------------------------------------------------ */
+        #rb-bendy .rb-popup {
+            --popup-bottom: 100%;
+            --popup-left: 90%;
+            --popup-top: -20%;
+            --popup-x: 110%;
+            --popup-y: 20px;
+            --popup-scale: 3.2;
+        }
+
+        #rb-fairylee .rb-popup {
+            --popup-bottom: 100%;
+            --popup-left: -50%;
+            --popup-top: 50%;
+            --popup-x: -90%;
+            --popup-y: -10px;
+            --popup-scale: 2.1;
+        }
+
+        #rb-merangel .rb-popup {
+            --popup-bottom: 100%;
+            --popup-left: 50%;
+            --popup-top: 10%;
+            --popup-x: 100%;
+            --popup-y: 10px;
+            --popup-scale: 2.1;
         }
 
         .rb-tv-link {
@@ -313,7 +346,7 @@
                  class="w-full h-auto">
             <!-- Bendy Popup Element -->
             <div class="rb-popup">
-                <img src="{% static 'desktop/images/bendypopup.svg' %}" 
+                <img src="{% static 'desktop/images/Bendypopup.webp' %}" 
                      alt="Bendy Info Popup" 
                      class="w-full h-auto">
             </div>
@@ -334,7 +367,7 @@
                  class="w-full h-auto">
             <!-- Fairy Lee Popup Element -->
             <div class="rb-popup">
-                <img src="{% static 'desktop/images/fairyleepopup.svg' %}" 
+                <img src="{% static 'desktop/images/fairyleepopup.webp' %}" 
                      alt="Fairy Lee Info Popup" 
                      class="w-full h-auto">
             </div>
@@ -370,7 +403,7 @@
                  class="w-full h-auto drop-shadow-md">
             <!-- Merangel Popup Element -->
             <div class="rb-popup">
-                <img src="{% static 'desktop/images/merangelpopup.svg' %}" 
+                <img src="{% static 'desktop/images/merangelpopup.webp' %}" 
                      alt="Merangel Info Popup" 
                      class="w-full h-auto">
             </div>
@@ -396,7 +429,7 @@
                  class="w-full h-auto">
         </div>
 
-        <div id="rb-footer-bongo" class="stage-element">
+        <div id="rb-footer-dongo" class="stage-element">
             <img src="{% static 'desktop/images/rainbowsendfooterimage3.svg' %}" 
                  alt="Bongo Manu Tribe Poster" 
                  class="w-full h-auto">

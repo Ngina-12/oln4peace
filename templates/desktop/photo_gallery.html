@@ -232,6 +232,10 @@
             overflow: hidden;
             box-sizing: border-box;
             border-radius: 10px;
+            /* Center the active image inside the panel itself, not the viewport */
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
         /* ==========================================================================
@@ -284,17 +288,18 @@
         }
 
         /* Lightbox Contents */
-        #lightbox img, .lightbox-arrow, .lightbox-close, #counter {
+        #lightbox img, .lightbox-arrow, .lightbox-close {
             z-index: 2;
             position: relative; 
             opacity: 0;
         }
 
         #lightbox img {
-            max-width: 80%;
-            max-height: 75vh;
+            max-width: 78%;
+            max-height: 85%;
             border-radius: 8px;
             cursor: pointer;
+            pointer-events: auto;
             box-shadow: 0 10px 25px rgba(0, 0, 0, 0.7);
             transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.3s ease;
             filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.6));
@@ -305,13 +310,7 @@
             filter: drop-shadow(0 15px 30px var(--accent-glow));
         }
 
-        #counter {
-            position: absolute;
-            bottom: 5%;
-            color: #aaa;
-            font-family: monospace;
-            font-size: 1.1rem;
-        }
+
 
         .lightbox-close {
             position: absolute;
@@ -394,13 +393,13 @@
     <!-- Lightbox Modal -->
     <div id="lightbox" onclick="closeLightbox()">
         <!-- Expanding Panel z-indexed over frames area -->
-        <div id="lightbox-bg-expand"></div>
+        <div id="lightbox-bg-expand">
+            <img id="lightbox-img" src="" alt="Lightbox Preview">
+        </div>
 
         <button class="lightbox-close">&times;</button>
         <button class="lightbox-arrow prev" onclick="event.stopPropagation(); changeImage(-1)">&#10094;</button>
-        <img id="lightbox-img" src="" alt="Lightbox Preview">
         <button class="lightbox-arrow next" onclick="event.stopPropagation(); changeImage(1)">&#10095;</button>
-        <div id="counter"></div>
     </div>
 
     <!-- Script Handling Lightbox & Translations -->
@@ -456,7 +455,7 @@
             const lb = document.getElementById('lightbox');
             const lbBg = document.getElementById('lightbox-bg-expand');
             const lbImg = document.getElementById('lightbox-img');
-            const lbControls = document.querySelectorAll('.lightbox-arrow, .lightbox-close, #counter');
+            const lbControls = document.querySelectorAll('.lightbox-arrow, .lightbox-close');
 
             // Apply frame-specific CSS variables target
             lb.setAttribute('data-frame', category);
@@ -540,7 +539,7 @@
             const lb = document.getElementById('lightbox');
             const lbBg = document.getElementById('lightbox-bg-expand');
             const lbImg = document.getElementById('lightbox-img');
-            const lbControls = document.querySelectorAll('.lightbox-arrow, .lightbox-close, #counter');
+            const lbControls = document.querySelectorAll('.lightbox-arrow, .lightbox-close');
 
             lbImg.style.transition = 'opacity 0.3s ease';
             lbImg.style.opacity = '0';
@@ -586,7 +585,6 @@
 
         function updateDisplay() {
             document.getElementById('lightbox-img').src = currentActiveGallery[currentIndex];
-            document.getElementById('counter').innerText = `${currentIndex + 1} / ${currentActiveGallery.length}`;
         }
 
         document.addEventListener('keydown', e => {

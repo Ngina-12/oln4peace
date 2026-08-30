@@ -14,7 +14,16 @@
 
     <!-- Prefetch/Preload Hints for Below-the-fold / Late-loading Assets -->
     <link rel="prefetch" href="{% static 'desktop/images/mainyoutube.webp' %}" as="image" type="image/svg+xml">
-    <link rel="prefetch" href="{% static 'desktop/images/gemstack.svg' %}" as="image" type="image/svg+xml">
+    <link rel="prefetch" href="{% static 'desktop/images/backstorygem.webp' %}" as="image">
+    <link rel="prefetch" href="{% static 'desktop/images/responsegem.webp' %}" as="image">
+    <link rel="prefetch" href="{% static 'desktop/images/radioshowsgem.webp' %}" as="image">
+    <link rel="prefetch" href="{% static 'desktop/images/booksgem.webp' %}" as="image">
+    <link rel="prefetch" href="{% static 'desktop/images/companionworkbooksgem.webp' %}" as="image">
+    <link rel="prefetch" href="{% static 'desktop/images/filmgem.webp' %}" as="image">
+    <link rel="prefetch" href="{% static 'desktop/images/musicgem.webp' %}" as="image">
+    <link rel="prefetch" href="{% static 'desktop/images/photogallerygem.webp' %}" as="image">
+    <link rel="prefetch" href="{% static 'desktop/images/merangelgem.webp' %}" as="image">
+    <link rel="prefetch" href="{% static 'desktop/images/rainbowsendgem.webp' %}" as="image">
     <link rel="preload" href="{% static 'desktop/images/shopgem.svg' %}" as="image" type="image/svg+xml" fetchpriority="high">
 
     <style>
@@ -133,7 +142,7 @@
         /* Top Centered Page Header (oln4PEACE logo) */
         .top-header-section {
             position: absolute;
-            top: 1%;
+            top: -1%;
             left: 56.3%;
             transform: translateX(-50%);
             z-index: 40;
@@ -152,7 +161,7 @@
         /* Left-Aligned Congratulations Main Title */
         .main-title-section {
             position: absolute;
-            top: 22.5%;
+            top: 20.5%;
             left: 3.31%;
             z-index: 20;
             width: 85%;
@@ -169,7 +178,7 @@
         /* Left Margin Portal Gems Navigation */
         .gems-section-left {
             position: relative;
-            top: 35.1%;
+            top: 33%;
             left: -4.5%;
             z-index: 20;
             width: 58%;
@@ -182,55 +191,86 @@
             max-width: 800px;
             height: auto;
             margin-left: 31%;
-            margin-top: -1%;
+            margin-top: -2%;
             margin-bottom: 5%; 
         }
 
         .gems-flex-column {
             display: flex;
             flex-direction: column;
-            align-items: flex-start;
-            gap: 0.10rem; 
-            position: relative; 
-            width: 70%;
+            align-items: center;
+            gap: 0.15rem;
+            position: relative;
+            width: 90%;
+            margin-left: 6%;
         }
 
-        /* Single stacked gem image */
-        .gemstack-img {
-            display: block;
+        /* Individual gem buttons — same technique as the mobile version:
+           each gem is its own image inside a sized/positioned box, instead
+           of one flat stacked image with generic uniform hotspots. */
+        .gem-child {
+            position: relative;
+            top: var(--gem-top, auto);
+            bottom: var(--gem-bottom, auto);
+            left: var(--gem-left, auto);
+            right: var(--gem-right, auto);
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
             width: 100%;
-            height: 1%;
-            transform: scale(0.43);
-            margin-top: -21.5vw; 
-            margin-left: 3.6vw; 
         }
 
-        /* Invisible pill-shaped hotspots overlaid on each gem in the stack */
-        .gem-hotspot {
-            position: absolute;
-            left: 55%;
-            width: 36%;
-            height: 4.4%;
-            border-radius: 999px;
+        .gem-btn {
+            position: relative;
+            /* The clickable box now scales WITH the artwork (--gem-scale) instead of
+               staying full-size while only the image visually shrinks inside it.
+               This keeps the exact same visual result (still centered in .gem-child)
+               but makes the hit area match what's actually visible, so neighboring
+               gems' click regions stop overlapping. */
+            width: calc(100% * var(--gem-scale, 1));
+            aspect-ratio: 129.59 / 62.75; /* Constant locked box for every gem, same as mobile */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
             cursor: pointer;
-            transition: box-shadow 0.2s ease;
-            box-shadow: 0 0 10px 4px rgba(255, 255, 255, 0.05);
+            background: rgba(255, 255, 255, 0.0);
+            overflow: visible; /* lets hover/active bump breathe past the box edge */
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        .gem-hotspot:hover {
-            box-shadow: 0 0 10px 4px rgba(255, 255, 255, 0.05);
+        .gem-btn img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transform-origin: center;
+            /* Baseline scale is now handled by .gem-btn's own box width above,
+               so the image itself sits at 1x here — hover/active add a small
+               relative bump on top, without inflating the resting hit area. */
+            transform: scale(1);
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease, opacity 0.3s ease;
+            opacity: 0.95;
         }
 
-        .gem-hotspot-1  { top: -4.11%; }
-        .gem-hotspot-2  { top: 2.3%; }
-        .gem-hotspot-3  { top: 9%; }
-        .gem-hotspot-4  { top: 15%; }
-        .gem-hotspot-5  { top: 21.3%; }
-        .gem-hotspot-6  { top: 27.3%; }
-        .gem-hotspot-7  { top: 34.3%; }
-        .gem-hotspot-8  { top: 40.3%; left: 55%; }
-        .gem-hotspot-9  { top: 46.3%; }
-        .gem-hotspot-10 { top: 53.3%; }
+        /* Relaxed hover: soft lift + gentle golden bloom, same as mobile */
+        .gem-btn:hover {
+            transform: translateY(-4%);
+        }
+
+        .gem-btn:hover img {
+            transform: scale(1.07);
+            filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.35)) drop-shadow(0 0 20px rgba(255, 214, 130, 0.5));
+            opacity: 1;
+        }
+
+        .gem-btn:active {
+            transform: translateY(-1%) scale(0.97);
+        }
+
+        .gem-btn:active img {
+            transform: scale(1.02);
+        }
 
         /* Deep Shift Trilogy Text */
         .deep-shift-section {
@@ -443,17 +483,65 @@
         <div class="gems-section-left">
             <img src="{% static 'desktop/images/Gemsheader.svg' %}" class="gems-header-img" alt="Explore Our Portals" loading="eager">
             <div class="gems-flex-column">
-                <img src="{% static 'desktop/images/gemstack.svg' %}" class="gemstack-img" alt="Explore Our Portals" loading="eager">
-                <a href="{% url 'backstory' %}" class="gem-hotspot gem-hotspot-1" aria-label="OLN Backstory"></a>
-                <a href="{% url 'response-to-windrush' %}" class="gem-hotspot gem-hotspot-2" aria-label="Response to Windrush"></a>
-                <a href="{% url 'radio-shows' %}" class="gem-hotspot gem-hotspot-3" aria-label="OLN Radio Shows"></a>
-                <a href="{% url 'books' %}" class="gem-hotspot gem-hotspot-4" aria-label="OLN Books"></a>
-                <a href="{% url 'companion_workbooks' %}" class="gem-hotspot gem-hotspot-5" aria-label="OLN Companion Workbooks"></a>
-                <a href="{% url 'film_archives' %}" class="gem-hotspot gem-hotspot-6" aria-label="OLN Film Archives"></a>
-                <a href="{% url 'music' %}" class="gem-hotspot gem-hotspot-7" aria-label="OLN Music"></a>
-                <a href="{% url 'photo_gallery' %}" class="gem-hotspot gem-hotspot-8" aria-label="OLN Photo Gallery"></a>
-                <a href="{% url 'merangel_art' %}" class="gem-hotspot gem-hotspot-9" aria-label="Merangel's Art Gallery"></a>
-                <a href="{% url 'rainbows_end' %}" class="gem-hotspot gem-hotspot-10" aria-label="Rainbow's End"></a>
+                <div class="gem-child" style="--gem-top: -40px; --gem-left: 0px; --gem-scale: 0.35;">
+                    <a href="{% url 'backstory' %}" id="gem-backstory" class="gem-btn" title="OLN Backstory" aria-label="Navigate to OLN Backstory archives">
+                        <img src="{% static 'desktop/images/backstorygem.webp' %}" loading="eager" alt="Backstory Gem" >
+                    </a>
+                </div>
+
+                <div class="gem-child" style="--gem-top: -43px; --gem-left: 0px; --gem-scale: 0.35;">
+                    <a href="{% url 'response-to-windrush' %}" id="gem-response" class="gem-btn" title="Response to Windrush" aria-label="Navigate to Response to Windrush section">
+                        <img src="{% static 'desktop/images/responsegem.webp' %}" loading="eager" alt="Response to Windrush Gem">
+                    </a>
+                </div>
+
+                <div class="gem-child" style="--gem-top: -47px; --gem-left: 0px; --gem-scale: 0.35;">
+                    <a href="{% url 'radio-shows' %}" id="gem-radio" class="gem-btn" title="OLN Radio Shows" aria-label="Navigate to OLN Radio Shows hub">
+                        <img src="{% static 'desktop/images/radioshowsgem.webp' %}" loading="eager" alt="Radio Shows Gem" >
+                    </a>
+                </div>
+
+                <div class="gem-child" style="--gem-top: -55px; --gem-left: 0px; --gem-scale: 0.35;">
+                    <a href="{% url 'books' %}" id="gem-books" class="gem-btn" title="OLN Books" aria-label="Navigate to OLN Books marketplace">
+                        <img src="{% static 'desktop/images/booksgem.webp' %}" loading="eager" alt="Books Gem" >
+                    </a>
+                </div>
+
+                <div class="gem-child" style="--gem-top: -65px; --gem-left: 0px; --gem-scale: 0.35;">
+                    <a href="{% url 'companion_workbooks' %}" id="gem-workbooks" class="gem-btn" title="OLN Companion Workbooks" aria-label="Navigate to OLN Companion Workbooks gallery">
+                        <img src="{% static 'desktop/images/companionworkbooksgem.webp' %}" loading="eager" alt="Workbooks Gem">
+                    </a>
+                </div>
+
+                <div class="gem-child" style="--gem-top: -70px; --gem-left: 0px; --gem-scale: 0.35;">
+                    <a href="{% url 'film_archives' %}" id="gem-film" class="gem-btn" title="OLN Film Archives" aria-label="Navigate to OLN Film Archives streaming center">
+                        <img src="{% static 'desktop/images/filmgem.webp' %}" loading="eager" alt="Film Archives Gem">
+                    </a>
+                </div>
+
+                <div class="gem-child" style="--gem-top: -75px; --gem-left: 0px; --gem-scale: 0.35;">
+                    <a href="{% url 'music' %}" id="gem-music" class="gem-btn" title="OLN Music" aria-label="Navigate to OLN Music streaming portfolio">
+                        <img src="{% static 'desktop/images/musicgem.webp' %}" loading="eager" alt="Music Gem">
+                    </a>
+                </div>
+
+                <div class="gem-child" style="--gem-top: -82px; --gem-left: 0px; --gem-scale: 0.35;">
+                    <a href="{% url 'photo_gallery' %}" id="gem-gallery" class="gem-btn" title="OLN Photo Gallery" aria-label="Navigate to OLN Photo Gallery collections">
+                        <img src="{% static 'desktop/images/photogallerygem.webp' %}" loading="eager" alt="Photo Gallery Gem">
+                    </a>
+                </div>
+
+                <div class="gem-child" style="--gem-top: -90px; --gem-left: 0px; --gem-scale: 0.35;">
+                    <a href="{% url 'merangel_art' %}" id="gem-merangles" class="gem-btn" title="Merangel's Art Gallery" aria-label="Navigate to Merangel's Art Gallery selection">
+                        <img src="{% static 'desktop/images/merangelgem.webp' %}" loading="eager" alt="Merangel's Art Gallery Gem">
+                    </a>
+                </div>
+
+                <div class="gem-child" style="--gem-top: -101px; --gem-left: 0px; --gem-scale: 0.35;">
+                    <a href="{% url 'rainbows_end' %}" id="gem-rainbow" class="gem-btn" title="Rainbow's End" aria-label="Navigate to Rainbow's End gateway">
+                        <img src="{% static 'desktop/images/rainbowsendgem.webp' %}" loading="eager" alt="Rainbow's End Gem">
+                    </a>
+                </div>
             </div>
         </div>
 

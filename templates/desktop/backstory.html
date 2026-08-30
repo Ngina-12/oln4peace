@@ -110,6 +110,31 @@
             pointer-events: none;
             background: linear-gradient(to top, rgba(74, 0, 0, 0) 0%, rgba(74, 0, 0, 1) 100%);
         }
+
+        /* ============================================================
+           SECTION 8 — GOLDEN FRAME (edit width/height/position/border here)
+           Wraps the "Over the years..." text + host-family circle icons.
+           ============================================================ */
+        :root {
+            --s8-frame-top: 70%;      /* distance from top of section-8 */
+            --s8-frame-left: 24%;     /* distance from left of section-8 */
+            --s8-frame-width: 60.7%;    /* rectangle width */
+            --s8-frame-height: 29%;   /* rectangle height */
+            --s8-frame-border-thickness: 2px;   /* border thickness */
+            --s8-frame-border-color: #d4af37;   /* gold */
+        }
+
+        .section8-golden-frame {
+            position: absolute;
+            top: var(--s8-frame-top);
+            left: var(--s8-frame-left);
+            width: var(--s8-frame-width);
+            height: var(--s8-frame-height);
+            border: var(--s8-frame-border-thickness) solid var(--s8-frame-border-color);
+            box-sizing: border-box;
+            z-index: 25;         /* sits above the artwork so it reads as a frame */
+            pointer-events: none; /* never blocks clicks on the icons/links beneath it */
+        }
     </style>
 </head>
 <body>
@@ -604,6 +629,12 @@
     <!-- ====================== SECTION 8 ====================== -->
     <section class="viewport-section bg-2" id="section-8">
         <!-- Section 8 Background Tag -->
+        <img 
+            src="{% static 'desktop/images/backstory8landed.svg' %}" 
+            alt="Backstory Section Eight Text Content 1" 
+            class="section-element z-20"
+            style="top: -36%; left: 9%; width: 30%; height: 79vh; transform: scale(1.40);"
+        >
 
         <!-- Section 8 Split Content SVGs -->
         <img 
@@ -640,7 +671,7 @@
             src="{% static 'desktop/images/backstory8overtheyears.svg' %}" 
             alt="Backstory Section Eight Text Content 3" 
             class="section-element z-0"
-            style="top: 37%; left: 26%; width: 59%; height: 79vh;"
+            style="top: 35%; left: 26%; width: 59%; height: 79vh;"
         >
         <img 
             src="{% static 'desktop/images/backstory8seniors.svg' %}" 
@@ -653,31 +684,31 @@
             src="{% static 'desktop/images/backstory8notleast.svg' %}" 
             alt="Backstory Section Eight Text Content 1" 
             class="section-element z-0"
-            style="top: 44%; left: 27%; width: 23%; height: 79vh;"
+            style="top: 42%; left: 27%; width: 23%; height: 79vh;"
         >
         <img 
             src="{% static 'desktop/images/backstory8hosney.svg' %}" 
             alt="Backstory Section Eight Text Content 2" 
             class="section-element z-0"
-            style="top: 50%; left: 24%; width: 20%; height: 79vh;"
+            style="top: 47%; left: 24%; width: 20%; height: 79vh;"
         >
         <img 
             src="{% static 'desktop/images/backstory8plusnora.svg' %}" 
             alt="Backstory Section Eight Text Content 2" 
             class="section-element z-0"
-            style="top: 52%; left: 46%; width: 35%; height: 79vh;"
+            style="top: 48%; left: 46%; width: 35%; height: 79vh;"
         >
         <img 
             src="{% static 'desktop/images/backstory8monica.svg' %}" 
             alt="Backstory Section Eight Text Content 2" 
             class="section-element z-0"
-            style="top: 45%; left: 48%; width: 20%; height: 79vh;"
+            style="top: 43%; left: 48%; width: 20%; height: 79vh;"
         >
         <img 
             src="{% static 'desktop/images/backstory8simbahouse.svg' %}" 
             alt="Backstory Section Eight Text Content 2" 
             class="section-element z-0"
-            style="top: 45%; left: 70%; width: 10%; height: 79vh; "
+            style="top: 43%; left: 70%; width: 10%; height: 79vh; "
         >
 
         <!-- Section 8 Assets -->
@@ -687,58 +718,51 @@
             class="section-element z-15"
             style="top: 83%; left: 1%; width: 10%; height: auto; transform: scale(0.78);"
         >
-        <a href="" class="section-element z-15" style="top: 86%; left: 16%; width: 10%; height: auto; transform: scale(0.44); pointer-events: auto; display: block;">
+        <a href="" class="section-element z-15" style="top: 83%; left: 24%; width: 10%; height: auto; transform: scale(0.54); pointer-events: auto; display: block;">
         <img 
             src="{% static 'desktop/images/backstorysection8monicas.svg' %}" 
             alt="Section 8 Simba House" 
             style="width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none;"
         >
         </a>
-        <a href="https://siritamukenya.com/" class="section-element z-15" style="top: 86%; left: 23%; width: 10%; height: auto; transform: scale(0.44); pointer-events: auto; display: block;">
+        <a href="https://siritamukenya.com/" class="section-element z-15" style="top: 83%; left: 31%; width: 10%; height: auto; transform: scale(0.54); pointer-events: auto; display: block;">
         <img 
             src="{% static 'desktop/images/backstorysection8siritamu.svg' %}" 
             alt="Section 8 Simba House" 
             style="width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none;"
         >
         </a>
-        <a href="https://kayaapartmentswatamu.com" class="section-element z-15" style="top: 86%; left: 36%; width: 10%; height: auto; transform: scale(0.44); pointer-events: auto; display: block;">
+        <a href="https://kayaapartmentswatamu.com" class="section-element z-15" style="top: 83%; left: 40%; width: 10%; height: auto; transform: scale(0.54); pointer-events: auto; display: block;">
         <img 
             src="{% static 'desktop/images/backstorysection8kaya.svg' %}" 
             alt="Section 8 Simba House" 
             style="width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none;"
         >
         </a>
-        <a href="" class="section-element z-15" style="top: 87%; left: 46%; width: 10%; height: auto; transform: scale(0.46); pointer-events: auto; display: block;">
+        <a href="" class="section-element z-15" style="top: 85%; left: 48%; width: 9%; height: auto; transform: scale(0.59); pointer-events: auto; display: block;">
         <img 
             src="{% static 'desktop/images/backstorysection8ba.svg' %}" 
             alt="Section 8 Simba House" 
             style="width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none;"
         >
         </a>
-        <a href="tel:+254727904398" class="section-element z-15" style="top: 86%; left: 52%; width: 10%; height: auto; transform: scale(0.44); pointer-events: auto; display: block;">
+        <a href="tel:+254727904398" class="section-element z-15" style="top: 84.5%; left: 55%; width: 9%; height: auto; transform: scale(0.57); pointer-events: auto; display: block;">
         <img 
             src="{% static 'desktop/images/backstorysection8tortugabar.svg' %}" 
             alt="Section 8 Simba House" 
             style="width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none;"
         >
         </a>
-        <a href="https://maps.app.goo.gl/KN8NNcdwqXaXDK858?g_st=aw" class="section-element z-15" style="top: 86%; left: 65%; width: 10%; height: auto; transform: scale(0.44); pointer-events: auto; display: block;">
+        <a href="https://maps.app.goo.gl/KN8NNcdwqXaXDK858?g_st=aw" class="section-element z-15" style="top: 84.5%; left: 65%; width: 9%; height: auto; transform: scale(0.54); pointer-events: auto; display: block;">
         <img 
             src="{% static 'desktop/images/backstorysection8nyumbani.svg' %}" 
             alt="Section 8 Simba House" 
             style="width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none;"
         >
         </a>
-        <a href="https://www.simbahouse.com/en/index.php" class="section-element z-15" style="top: 86%; left: 72%; width: 10%; height: auto; transform: scale(0.44); pointer-events: auto; display: block;">
+        <a href="https://www.simbahouse.com/en/index.php" class="section-element z-15" style="top: 83.5%; left: 72%; width: 10%; height: auto; transform: scale(0.54); pointer-events: auto; display: block;">
         <img 
             src="{% static 'desktop/images/backstorysection8simbahouse.svg' %}" 
-            alt="Section 8 Simba House" 
-            style="width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none;"
-        >
-        </a>
-        <a href="tel:+393201982194" class="section-element z-15" style="top: 88%; left: 78%; width: 10%; height: auto; transform: scale(0.48); pointer-events: auto; display: block;">
-        <img 
-            src="{% static 'desktop/images/backstorysection8theking.svg' %}" 
             alt="Section 8 Simba House" 
             style="width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none;"
         >
@@ -747,14 +771,14 @@
         <img 
             src="{% static 'desktop/images/backstorysection8builtby.svg' %}" 
             alt="Section 8 Built By" 
-            class="section-element z-15"
+            class="section-element z-20"
             style="top: 70%; left: 89%; width: 8%; height: auto; transform: scale(1.1);"
         >
         <img 
             src="{% static 'desktop/images/backstorysection8worldoceanday.svg' %}" 
             alt="Section 8 World Ocean Day" 
             class="section-element z-15"
-            style="top: 37%; left: 71.5%; width: 15%; height: auto; transform: scale(1.85);"
+            style="top: 35%; left: 71.5%; width: 15%; height: auto; transform: scale(1.85);"
         >
         <a href="" class="section-element z-15" style="top: 7%; left: 26.7%; width: 35%; height: auto; transform: rotate(0deg); pointer-events: auto; display: block;">
         <img 
@@ -770,6 +794,9 @@
             style="width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none;"
         >
         </a>
+
+        <!-- Section 8 Golden Frame (see .section8-golden-frame CSS block for controls) -->
+        <div class="section8-golden-frame"></div>
 
         <div class="hotspot-container">
             <!-- Add hotspots for section 8 here -->

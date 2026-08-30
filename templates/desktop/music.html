@@ -24,11 +24,11 @@
             min-height: 100vh;
 
             /* ---- full-viewport background SVG ---- */
-            background-image: url('{% static "desktop/images/musicbg.avif" %}');
+            background-image: url('{% static "desktop/images/musicbg.webp" %}');
             background-size: cover;
             background-position: center top;
             background-repeat: no-repeat;
-            background-color: #1a0033; /* fallback while the SVG loads */
+            background-color: #1a0033; /* fallback while the WebP loads */
 
             display: flex;
             flex-direction: column;
@@ -57,18 +57,19 @@
 
         /* Header — " music library" — centered */
         .header-text {
-            top: -15%;
-            left: 46.5%;
-            transform: translateX(-50%);
-            width: min(46vw, 650px);
+            top: 8%;
+            left: 50%;
+            transform: translateX(-50%) scale(1.20);
+            width: min(36vw, 650px);
             z-index: 3;
         }
 
         /* Left surrounding text — Scherzando  */
         .surround-text-left {
-            top: 1%;
-            left: 1.3%;
-            width: min(25vw, 390px) scale(1.20);
+            top: 12%;
+            left: 4.3%;
+            width: min(35vw, 350px);
+            transform: scale(1.25);
             z-index: 2;
             
         }
@@ -76,20 +77,20 @@
 
         /* Center-right surrounding text — MATRIX / Shakespeare Reggae  */
         .surround-text-right {
-            top: 67.2%;
-            left: 30%;
-            width: min(34vw, 450px);
+            top: 72.2%;
+            left: 34%;
+            width: min(34vw, 370px);
             z-index: 20;
-            transform: scale(1.45);
+            transform: scale(1.4);
         }
 
         /* Badge group — outer blue shade + inner spinner, top right */
         .badge-group {
             position: absolute;
-            top: -5.5%;
-            right: -0.7%;
+            top: -1.5%;
+            right: -3.7%;
             width: min(33vw, 500px);
-            transform: scale(0.90);
+            transform: scale(1.15);
             aspect-ratio: 1 / 1;
             z-index: 3;
         }
@@ -132,7 +133,7 @@
             position: relative;
             z-index: 4;
             width: 100%;
-            min-height: 360px;
+            min-height: 400px;
             padding: clamp(14px, 1vh, 32px) clamp(12px, 3vw, 32px) clamp(20px, 4vh, 44px);
         }
 
@@ -144,7 +145,6 @@
             position: absolute;
             width: clamp(300px, 40vw, 340px);
             height: 300px;
-            transform: scale(1.17);
             background-image: url('{% static "desktop/images/musiccontainer.svg" %}');
             background-size: 150% 150%;
             background-repeat: no-repeat;
@@ -153,9 +153,9 @@
 
         /* Independent placement — each container has its own top/left/width/
            height. Nudge any one of these without touching the others. */
-        #music-container-1 { top: 0%;  left: 5.3%;  }
-        #music-container-2 { top: 0%;  left: 37%; }
-        #music-container-3 { top: 0%;  left: 70%; }
+        #music-container-1 { top: -3%;  left: 2.3%;  }
+        #music-container-2 { top: -2%;  left: 35%; }
+        #music-container-3 { top: -2%;  left: 68%; }
 
         /* ── MULTI-LAYER MUSIC CARD LAYOUT ── */
         /* Shared look only (radius, overflow clip, aspect-ratio). Position
@@ -170,7 +170,7 @@
             border-radius: 14px;
             overflow: hidden;
             line-height: 0;
-            transform:scale(1.20);
+            transform:scale(1.0);
         }
 
         /* Independent placement — top card and bottom card in every
@@ -371,14 +371,14 @@
 
     <!-- ====================== HERO AREA ====================== -->
     <div class="hero-area">
-        <img src="{% static 'desktop/images/musicheader.svg' %}" alt=" Music Library" class="header-text">
+        <img src="{% static 'desktop/images/musicheader.webp' %}" alt=" Music Library" class="header-text">
 
-        <img src="{% static 'desktop/images/musictext1.svg' %}" alt="Scherzando — playful spirit of One Love Nation" class="surround-text-left">
+        <img src="{% static 'desktop/images/musictext1.webp' %}" alt="Scherzando — playful spirit of One Love Nation" class="surround-text-left">
 
-        <img src="{% static 'desktop/images/musictext3.svg' %}" alt="Shakespeare Reggae — freeing the soul from the matrix" class="surround-text-right">
+        <img src="{% static 'desktop/images/musictext3.webp' %}" alt="Shakespeare Reggae — freeing the soul from the matrix" class="surround-text-right">
 
         <div class="badge-group">
-            <img src="{% static 'desktop/images/musicbadge.svg' %}" alt="" class="outer-shade" aria-hidden="true">
+            <img src="{% static 'desktop/images/musicbadge.webp' %}" alt="" class="outer-shade" aria-hidden="true">
         </div>
     </div>
 
@@ -388,25 +388,25 @@
         <!-- Container 1: The Divine Magic Duo EP + The New Earth Season -->
         <div class="music-container" id="music-container-1">
             <!-- Card 1: Divine Magic Duo -->
-            <div class="song-card" id="song-card-1" data-audio="https://pub-82100559a92d47e2965a431050cbe1b2.r2.dev/The%20Divine%20Magic%20Duo.mp3" style="--play-left:54%; --play-top:62%; --play-size:11.5%; --img-left:4%; --img-top:10%; --img-width:30%;">
-                <img class="card-svg-frame" src="{% static 'desktop/images/musicdivinemagicduo.svg' %}" alt="The Divine Magic Duo EP Frame">
+            <div class="song-card" id="song-card-1" data-audio="https://pub-82100559a92d47e2965a431050cbe1b2.r2.dev/The%20Divine%20Magic%20Duo.mp3" style="--play-left:54%; --play-top:62%; --play-size:11.5%; --img-left:10%; --img-top:10%; --img-width:30%;">
+                <img class="card-svg-frame" src="{% static 'desktop/images/musicdivinemagicduo.webp' %}" alt="The Divine Magic Duo EP Frame">
                 <img class="card-webp-cover" src="{% static 'mobile/images/TheDivineMagicDuocover.webp' %}" alt="The Divine Magic Duo EP Album Cover">
 
                 <div class="btn-overlay play-btn" onclick="togglePlay(this)">
                     <svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><polygon points="25,19 43,30 25,41" fill="white"/></svg>
                 </div>
                 <div class="btn-overlay pause-btn" onclick="togglePlay(this)">
-                    <svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><rect x="20" y="18" width="7" height="24" rx="2" fill="white"/><rect x="33" y="78" width="7" height="24" rx="2" fill="white"/></svg>
+                    <svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><rect x="20" y="18" width="7" height="24" rx="2" fill="white"/><rect x="33" y="18" width="7" height="24" rx="2" fill="white"/></svg>
                 </div>
 
-                <a class="bandcamp-hotspot" style="left:74%;top:42%;width:20%;height:52%; --badge-left:46%; --badge-top:66%; --badge-size:40%;" href="https://onelovenation.bandcamp.com/album/the-divine-magic-duo-ep" target="_blank" rel="noopener" aria-label="The Divine Magic Duo EP on Bandcamp">
-                    <img class="bandcamp-badge" src="{% static 'mobile/images/bandcampplay.svg' %}" alt="Bandcamp Play Button">
+                <a class="bandcamp-hotspot" style="left:79%;top:45%;width:20%;height:52%; --badge-left:46%; --badge-top:66%; --badge-size:40%;" href="https://onelovenation.bandcamp.com/album/the-divine-magic-duo-ep" target="_blank" rel="noopener" aria-label="The Divine Magic Duo EP on Bandcamp">
+                    <img class="bandcamp-badge" src="{% static 'mobile/images/bandcampplay.webp' %}" alt="Bandcamp Play Button">
                 </a>
             </div>
 
             <!-- Card 2: The New Earth Season -->
-            <div class="song-card" id="song-card-2" data-audio="https://pub-82100559a92d47e2965a431050cbe1b2.r2.dev/One_Love_Nation_The_New_Earth_Season_Shakespeare_Reggae_Spiritual.mp3" style="--play-left:54%; --play-top:62%; --play-size:11.5%; --img-left:4%; --img-top:10%; --img-width:30%;">
-                <img class="card-svg-frame" src="{% static 'desktop/images/musicnewearthseason.svg' %}" alt="The New Earth Season Frame">
+            <div class="song-card" id="song-card-2" data-audio="https://pub-82100559a92d47e2965a431050cbe1b2.r2.dev/One_Love_Nation_The_New_Earth_Season_Shakespeare_Reggae_Spiritual.mp3" style="--play-left:54%; --play-top:62%; --play-size:11.5%; --img-left:10%; --img-top:10%; --img-width:30%;">
+                <img class="card-svg-frame" src="{% static 'desktop/images/newearthseason desktop.webp' %}" alt="The New Earth Season Frame">
                 <img class="card-webp-cover" src="{% static 'mobile/images/thenewearthseasoncover.webp' %}" alt="The New Earth Season Album Cover">
 
                 <div class="btn-overlay play-btn" onclick="togglePlay(this)">
@@ -416,8 +416,8 @@
                     <svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><rect x="20" y="18" width="7" height="24" rx="2" fill="white"/><rect x="33" y="18" width="7" height="24" rx="2" fill="white"/></svg>
                 </div>
 
-                <a class="bandcamp-hotspot" style="left:74%;top:40%;width:20%;height:52%; --badge-left:45%; --badge-top:60%; --badge-size:40%;" href="https://onelovenation.bandcamp.com/album/the-new-earth-season" target="_blank" rel="noopener" aria-label="The New Earth Season on Bandcamp">
-                    <img class="bandcamp-badge" src="{% static 'mobile/images/bandcampplay.svg' %}" alt="Bandcamp Play Button">
+                <a class="bandcamp-hotspot" style="left:79%;top:44%;width:20%;height:52%; --badge-left:45%; --badge-top:60%; --badge-size:40%;" href="https://onelovenation.bandcamp.com/album/the-new-earth-season" target="_blank" rel="noopener" aria-label="The New Earth Season on Bandcamp">
+                    <img class="bandcamp-badge" src="{% static 'mobile/images/bandcampplay.webp' %}" alt="Bandcamp Play Button">
                 </a>
             </div>
         </div>
@@ -425,8 +425,8 @@
         <!-- Container 2: Shakspheare Reggae + Song for David -->
         <div class="music-container" id="music-container-2">
             <!-- Card 3: Shakespeare Reggae -->
-            <div class="song-card" id="song-card-3" data-audio="https://pub-82100559a92d47e2965a431050cbe1b2.r2.dev/SHAKESPEARE%20REGGAE%20MIXAPE.mp3" style="--play-left:54%; --play-top:62%; --play-size:11.5%; --img-left:4%; --img-top:10%; --img-width:30.5%;">
-                <img class="card-svg-frame" src="{% static 'desktop/images/musicshakesphearereggae.svg' %}" alt="Shakspheare Reggae Frame">
+            <div class="song-card" id="song-card-3" data-audio="https://pub-82100559a92d47e2965a431050cbe1b2.r2.dev/SHAKESPEARE%20REGGAE%20MIXAPE.mp3" style="--play-left:54%; --play-top:62%; --play-size:11.5%; --img-left:10%; --img-top:10%; --img-width:30.5%;">
+                <img class="card-svg-frame" src="{% static 'desktop/images/musicshakesphearereggae.webp' %}" alt="Shakspheare Reggae Frame">
                 <img class="card-webp-cover" src="{% static 'mobile/images/shakespearreggaecover.webp' %}" alt="Shakespheare Reggae Album Cover">
 
                 <div class="btn-overlay play-btn" onclick="togglePlay(this)">
@@ -436,15 +436,15 @@
                     <svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><rect x="20" y="18" width="7" height="24" rx="2" fill="white"/><rect x="33" y="18" width="7" height="24" rx="2" fill="white"/></svg>
                 </div>
 
-                <a class="bandcamp-hotspot" style="left:74.8%;top:31%;width:19.7%;height:60%; --badge-left:45%; --badge-top:72%; --badge-size:40%;" href="https://onelovenation.bandcamp.com/album/shakespheare-reggae" target="_blank" rel="noopener" aria-label="Shakspheare Reggae on Bandcamp">
-                    <img class="bandcamp-badge" src="{% static 'mobile/images/bandcampplay.svg' %}" alt="Bandcamp Play Button">
+                <a class="bandcamp-hotspot" style="left:82%;top:38%;width:19.7%;height:60%; --badge-left:45%; --badge-top:72%; --badge-size:40%;" href="https://onelovenation.bandcamp.com/album/shakespheare-reggae" target="_blank" rel="noopener" aria-label="Shakspheare Reggae on Bandcamp">
+                    <img class="bandcamp-badge" src="{% static 'mobile/images/bandcampplay.webp' %}" alt="Bandcamp Play Button">
                 </a>
             </div>
 
             <!-- Card 4: Song for David -->
-            <div class="song-card" id="song-card-4" data-audio="https://pub-82100559a92d47e2965a431050cbe1b2.r2.dev/Michael%20Mavrik's%202am%20Jam%20-%20Song%20for%20David.mp3" style="--play-left:54%; --play-top:62%; --play-size:11.5%; --img-left:4%; --img-top:10%; --img-width:30.5%;">
-                <img class="card-svg-frame" src="{% static 'desktop/images/musicsongfrodavid.svg' %}" alt="Song for David Frame">
-                <img class="card-webp-cover" src="{% static 'mobile/images/songforDavid.webp' %}" alt="Song for David Album Cover">
+            <div class="song-card" id="song-card-4" data-audio="https://pub-82100559a92d47e2965a431050cbe1b2.r2.dev/Michael%20Mavrik's%202am%20Jam%20-%20Song%20for%20David.mp3" style="--play-left:54%; --play-top:62%; --play-size:11.5%; --img-left:10%; --img-top:10%; --img-width:30.5%;">
+                <img class="card-svg-frame" src="{% static 'desktop/images/musicsongfrodavid.webp' %}" alt="Song for David Frame">
+                <img class="card-webp-cover" src="{% static 'mobile/images/songfordavidalbumcover.webp' %}" alt="Song for David Album Cover">
 
                 <div class="btn-overlay play-btn" onclick="togglePlay(this)">
                     <svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><polygon points="25,19 43,30 25,41" fill="white"/></svg>
@@ -453,8 +453,8 @@
                     <svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><rect x="20" y="18" width="7" height="24" rx="2" fill="white"/><rect x="33" y="18" width="7" height="24" rx="2" fill="white"/></svg>
                 </div>
 
-                <a class="bandcamp-hotspot" style="left:74.2%;top:40%;width:20.9%;height:52%; --badge-left:45%; --badge-top:68%; --badge-size:40%;" href="https://onelovenation.bandcamp.com/album/song-for-david" target="_blank" rel="noopener" aria-label="Song for David on Bandcamp">
-                    <img class="bandcamp-badge" src="{% static 'mobile/images/bandcampplay.svg' %}" alt="Bandcamp Play Button">
+                <a class="bandcamp-hotspot" style="left:81.2%;top:40%;width:20.9%;height:52%; --badge-left:45%; --badge-top:68%; --badge-size:40%;" href="https://onelovenation.bandcamp.com/album/song-for-david" target="_blank" rel="noopener" aria-label="Song for David on Bandcamp">
+                    <img class="bandcamp-badge" src="{% static 'mobile/images/bandcampplay.webp' %}" alt="Bandcamp Play Button">
                 </a>
             </div>
         </div>
@@ -462,8 +462,8 @@
         <!-- Container 3: Born & Raised in the Ghetto + Ocean of Words -->
         <div class="music-container" id="music-container-3">
             <!-- Card 5: Born & Raised in the Ghetto -->
-            <div class="song-card" id="song-card-5" data-audio="https://pub-82100559a92d47e2965a431050cbe1b2.r2.dev/BORNRAISEDINTHEGHETTOMIXTAPE.mp3" style="--play-left:54%; --play-top:62%; --play-size:11.5%; --img-left:4%; --img-top:10%; --img-width:30.5%;">
-                <img class="card-svg-frame" src="{% static 'desktop/images/musicbornraisedintheghetto.svg' %}" alt="Born and Raised in the Ghetto Frame">
+            <div class="song-card" id="song-card-5" data-audio="https://pub-82100559a92d47e2965a431050cbe1b2.r2.dev/BORNRAISEDINTHEGHETTOMIXTAPE.mp3" style="--play-left:54%; --play-top:62%; --play-size:11.5%; --img-left:9%; --img-top:10%; --img-width:30.5%;">
+                <img class="card-svg-frame" src="{% static 'desktop/images/musicbornraisedintheghetto.webp' %}" alt="Born and Raised in the Ghetto Frame">
                 <img class="card-webp-cover" src="{% static 'mobile/images/bornandraisedintheghettoalbumcover.webp' %}" alt="Born and Raised in the Ghetto Album Cover">
 
                 <div class="btn-overlay play-btn" onclick="togglePlay(this)">
@@ -473,14 +473,14 @@
                     <svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><rect x="20" y="18" width="7" height="24" rx="2" fill="white"/><rect x="33" y="18" width="7" height="24" rx="2" fill="white"/></svg>
                 </div>
 
-                <a class="bandcamp-hotspot" style="left:80.4%;top:35%;width:20.3%;height:56%; --badge-left:20%; --badge-top:59%; --badge-size:40%;" href="https://onelovenation.bandcamp.com/album/born-raised-in-the-ghetto" target="_blank" rel="noopener" aria-label="Born and Raised in the Ghetto on Bandcamp">
-                    <img class="bandcamp-badge" src="{% static 'mobile/images/bandcampplay.svg' %}" alt="Bandcamp Play Button">
+                <a class="bandcamp-hotspot" style="left:85.4%;top:44%;width:20.3%;height:56%; --badge-left:20%; --badge-top:59%; --badge-size:40%;" href="https://onelovenation.bandcamp.com/album/born-raised-in-the-ghetto" target="_blank" rel="noopener" aria-label="Born and Raised in the Ghetto on Bandcamp">
+                    <img class="bandcamp-badge" src="{% static 'mobile/images/bandcampplay.webp' %}" alt="Bandcamp Play Button">
                 </a>
             </div>
 
             <!-- Card 6: Ocean of Words -->
-            <div class="song-card" id="song-card-6" data-audio="https://pub-82100559a92d47e2965a431050cbe1b2.r2.dev/Michael%20Mavrik%20-%20Ocean%20of%20Words.mp3" style="--play-left:54%; --play-top:57%; --play-size:11.5%; --img-left:4%; --img-top:10%; --img-width:30.5%;">
-                <img class="card-svg-frame" src="{% static 'desktop/images/musicoceanofwords.svg' %}" alt="Ocean of Words Frame">
+            <div class="song-card" id="song-card-6" data-audio="https://pub-82100559a92d47e2965a431050cbe1b2.r2.dev/Michael%20Mavrik%20-%20Ocean%20of%20Words.mp3" style="--play-left:54%; --play-top:57%; --play-size:11.5%; --img-left:8%; --img-top:10%; --img-width:30.5%;">
+                <img class="card-svg-frame" src="{% static 'desktop/images/musicoceanofwords.webp' %}" alt="Ocean of Words Frame">
                 <img class="card-webp-cover" src="{% static 'mobile/images/oceanofwordscover.webp' %}" alt="Ocean of Words Album Cover">
 
                 <div class="btn-overlay play-btn" onclick="togglePlay(this)">
@@ -490,8 +490,8 @@
                     <svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><rect x="20" y="18" width="7" height="24" rx="2" fill="white"/><rect x="33" y="18" width="7" height="24" rx="2" fill="white"/></svg>
                 </div>
 
-                <a class="bandcamp-hotspot" style="left:74.2%;top:37%;width:20.9%;height:52%; --badge-left:45%; --badge-top:64%; --badge-size:40%;" href="https://onelovenation.bandcamp.com/album/ocean-of-words" target="_blank" rel="noopener" aria-label="Ocean of Words on Bandcamp">
-                    <img class="bandcamp-badge" src="{% static 'mobile/images/bandcampplay.svg' %}" alt="Bandcamp Play Button">
+                <a class="bandcamp-hotspot" style="left:80.2%;top:42%;width:20.9%;height:52%; --badge-left:45%; --badge-top:64%; --badge-size:40%;" href="https://onelovenation.bandcamp.com/album/ocean-of-words" target="_blank" rel="noopener" aria-label="Ocean of Words on Bandcamp">
+                    <img class="bandcamp-badge" src="{% static 'mobile/images/bandcampplay.webp' %}" alt="Bandcamp Play Button">
                 </a>
             </div>
         </div>

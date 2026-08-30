@@ -30,12 +30,25 @@
         }
 
         :root {
+            /* --- BASE SITE THEME --- */
             --bg-color: #0b1a3a;
             --accent-blue: #5588ff;
             --dashboard-bg: #000066;
             --text-color: #e6e0ff;
             --overlay-bg: rgba(0, 5, 15, 0.98);
             --reader-font: 'Bauhaus Light', sans-serif;
+
+            
+            /* Base Colors */
+            --oln-dark-blue: #0b1a3a; /* Matches the PDF background */
+            --oln-light-pink: #ffb6c1; /* Soft pink for text and boxes */
+            
+            /* Component Assignments */
+            --reader-bg: var(--oln-dark-blue);
+            --reader-text-outside: var(--oln-light-pink);
+            --reader-box-bg: var(--oln-light-pink);
+            --reader-box-text: var(--oln-dark-blue);
+            --reader-box-hover: #ff9cb0; /* Slightly darker pink for hover */
         }
 
         html, body {
@@ -491,28 +504,31 @@
         /* PDF Reader UI */
         #reader-overlay {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: var(--overlay-bg); display: none; z-index: 1000;
+            background: var(--reader-bg); display: none; z-index: 1000;
         }
 
+        /* Light Mode uses the centralized variables for easy swapping */
         #reader-overlay.light-mode {
-            --overlay-bg: #f0f2f5;
-            --dashboard-bg: #ffffff;
-            --text-color: #1a1a2e;
-            --accent-blue: #2e5fd4;
+            --reader-bg: #ffffff;
+            --dashboard-bg: #f0f2f5;
+            --reader-text-outside: #1a1a2e;
+            --reader-box-bg: #2e5fd4;
+            --reader-box-text: #ffffff;
+            --reader-box-hover: #1c4599;
         }
 
         .reader-container { display: flex; height: 100%; position: relative; overflow: hidden; }
 
         .reader-dashboard {
             width: 200px; min-width: 200px; background: var(--dashboard-bg);
-            border-right: 1px solid var(--accent-blue); padding: 15px 10px; overflow-y: auto;
+            border-right: 1px solid var(--reader-box-bg); padding: 15px 10px; overflow-y: auto;
             font-size: 0.82rem; font-family: var(--reader-font); transition: all 0.3s ease;
         }
         .reader-dashboard.collapsed { width: 0; min-width: 0; padding: 0; overflow: hidden; opacity: 0; }
 
         #sidebar-toggle {
             position: absolute; top: 50%; left: 200px; transform: translateY(-50%);
-            width: 18px; height: 48px; background: var(--accent-blue);
+            width: 18px; height: 48px; background: var(--reader-box-bg); color: var(--reader-box-text);
             border-radius: 0 6px 6px 0; cursor: pointer; z-index: 20;
             display: flex; align-items: center; justify-content: center; transition: left 0.3s;
         }
@@ -520,32 +536,32 @@
 
         .theme-toggle {
             margin-bottom: 16px; padding: 6px 10px; cursor: pointer;
-            border: 1px solid rgba(85, 136, 255, 0.4); color: var(--accent-blue);
+            border: 1px solid var(--reader-text-outside); color: var(--reader-text-outside);
             text-align: center; border-radius: 4px; font-size: 0.73rem; background: transparent;
         }
-        .theme-toggle:hover { background: rgba(85, 136, 255, 0.1); }
+        .theme-toggle:hover { background: rgba(255, 182, 193, 0.1); }
 
-        #reader-title { font-size: 0.95rem; margin: 0 0 12px; color: var(--text-color); }
+        #reader-title { font-size: 0.95rem; margin: 0 0 12px; color: var(--reader-text-outside); }
 
         .chapter-label { 
             font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em; 
-            text-transform: uppercase; color: var(--accent-blue); margin: 18px 0 8px 4px; 
+            text-transform: uppercase; color: var(--reader-text-outside); margin: 18px 0 8px 4px; 
         }
 
         .chapter-link {
-            padding: 9px 8px; margin: 4px 0; background: var(--accent-blue);
-            color: #e6e0ff; cursor: pointer; border-radius: 4px; transition: all 0.2s;
+            padding: 9px 8px; margin: 4px 0; background: var(--reader-box-bg);
+            color: var(--reader-box-text); cursor: pointer; border-radius: 4px; transition: all 0.2s;
         }
-        .chapter-link:hover { background: #3366dd; color: #fff; }
-        .chapter-link strong { font-size: 0.82rem; display: block; color: #e6e0ff; }
-        .chapter-link small { font-size: 0.7rem; opacity: 0.8; display: block; margin-top: 3px; color: #e6e0ff; }
+        .chapter-link:hover { background: var(--reader-box-hover); color: var(--reader-box-text); }
+        .chapter-link strong { font-size: 0.82rem; display: block; color: var(--reader-box-text); }
+        .chapter-link small { font-size: 0.7rem; opacity: 0.8; display: block; margin-top: 3px; color: var(--reader-box-text); }
 
         #continue-btn {
-            background: var(--accent-blue); color: white; padding: 10px 12px;
+            background: var(--reader-box-bg); color: var(--reader-box-text); padding: 10px 12px;
             border-radius: 5px; text-align: center; margin-bottom: 15px;
             cursor: pointer; font-weight: 600; display: none;
         }
-        #continue-btn:hover { background: #3366dd; }
+        #continue-btn:hover { background: var(--reader-box-hover); }
 
         .reader-content { 
             flex: 1; min-width: 0; overflow-y: auto; background: transparent;
@@ -570,7 +586,7 @@
 
         .close-btn {
             position: absolute; top: 12px; right: 20px; font-size: 2.4rem;
-            cursor: pointer; color: var(--accent-blue); z-index: 1001;
+            cursor: pointer; color: var(--reader-text-outside); z-index: 1001;
         }
     </style>
 </head>
@@ -757,7 +773,7 @@
             
             <div id="sidebar-toggle" onclick="toggleSidebar()">
                 <svg width="8" height="14" viewBox="0 0 8 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <polyline points="6,1 1,7 6,13" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    <polyline points="6,1 1,7 6,13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
             </div>
 
