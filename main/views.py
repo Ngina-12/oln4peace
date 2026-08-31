@@ -272,7 +272,16 @@ def windrush_index_view(request):
 @ratelimit(key=get_client_ip, rate='50/m', block=True)
 def windrush_viewer_view(request, slug):
     poem = get_object_or_404(Poem.objects.prefetch_related('images'), slug=slug)
-    return render_hybrid(request, 'windrush_viewer.html', {'poem': poem})
+    context = {'poem': poem}
+    
+    # Target individual poem template file by slug
+    template_name = f'poems/{slug}.html'
+    
+    try:
+        return render_hybrid(request, template_name, context)
+    except TemplateDoesNotExist:
+        # Fall back to default viewer template if specific template does not exist
+        return render_hybrid(request, 'windrush_viewer.html', context)
 
 @ratelimit(key=get_client_ip, rate='50/m', block=True)
 def response_to_windrush_youtubepoems_page(request):

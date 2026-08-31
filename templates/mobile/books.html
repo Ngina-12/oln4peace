@@ -5,7 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>OLN Books • One Love Nation</title>
-    <link rel="preload" as="image" href="{% static 'mobile/images/booksbackground.svg' %}" fetchpriority="high">
+    <link rel="preload" as="image" href="{% static 'mobile/images/olnBooksbackground mobile.webp' %}" fetchpriority="high">
+    <link rel="preload" as="image" href="{% static 'mobile/images/bookscontainerbackground.webp' %}" fetchpriority="high">
     <link rel="stylesheet" href="{% static 'css/output.css' %}">
     <style>
         :root {
@@ -21,6 +22,17 @@
 
             --shopcap-top: 58.98%;  --shopcap-left: 10.30%; --shopcap-w: 80.46%;
             --footer-top: 91.16%;   --footer-left: 8.70%;   --footer-w: 90.87%;
+
+            /* ── Gem border container ──
+                 Previously baked into booksbackground.svg, which meant the
+                 border rode along with object-fit:cover and got cropped at
+                 the page edges on phone aspect ratios that didn't match the
+                 source canvas. Now a standalone asset positioned like every
+                 other overlay (%-based top/left/width, height:auto), so it
+                 scales with the viewport instead of being cover-cropped.
+                 Nudge --gem-top / --gem-w by eye to re-align with the
+                 header/footer if the frame drifts. */
+            --gem-top: 6%; --gem-left: 0%; --gem-w: 100%;
 
             /* ── Mini book cvers (individual assets, replaces the old flattened
                  olnshopbooks.webp composite) — same % system as above.
@@ -49,12 +61,24 @@
             overflow-x: hidden;
             overflow-y: auto;
             -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;      /* Firefox */
+            -ms-overflow-style: none;   /* legacy Edge/IE */
+        }
+        html::-webkit-scrollbar, body::-webkit-scrollbar {
+            display: none;              /* Chrome/Safari — scrolling still works, bar just doesn't render */
         }
 
         body {
             margin: 0;
             padding: 0;
-            background: var(--bg-color); /* Fallback color for any leftover space below the page on tall viewports — same role as rainbows_end.html's body background-color under its .page-bg */
+            /* Same starfield asset as .page-bg, cover-fit directly on body.
+               .book-page's height is aspect-ratio-locked to its own width
+               (see .book-page below) and can end up shorter than a tall
+               viewport — this wallpaper fills that leftover strip so it
+               blends into the design instead of showing a flat color.
+               --bg-color stays as the underlying fallback in case the
+               image is slow to load or fails. */
+            background: var(--bg-color) url('{% static "mobile/images/olnBooksbackground mobile.webp" %}') top center / cover no-repeat;
             display: flex;
             justify-content: center;
             font-family: 'ITC Bauhaus Light Regular', 'Bauhaus', sans-serif;
@@ -79,7 +103,17 @@
         .book-page {
             position: relative;
             width: 100%;
-            height: max(calc(min(100vw, 900px) * 16 / 9), 100vh);
+            /* Height derives ONLY from width, never from viewport height.
+               The previous max(..., 100vh) floor forced this box taller
+               than its 16:9 design canvas on tall/narrow viewports —
+               since every element inside is positioned with top:% (tied
+               to height) but sized with width:% (tied to width), that
+               extra forced height stretched vertical spacing out of
+               proportion without touching horizontal sizing, breaking
+               the layout. aspect-ratio keeps both axes locked together
+               at every viewport size; any leftover space below on short
+               viewports is covered by the body's --bg-color fallback. */
+            aspect-ratio: 1080 / 1920;
             overflow: hidden;
         }
 
@@ -114,6 +148,29 @@
 
         /* Hide skeleton once the background has loaded */
         .page-bg.loaded ~ .page-skeleton { display: none; }
+
+        /* ═══════════════════════════════════════════════════════════════
+           Gem border container — separated from the starfield background
+           so it can never be cropped by object-fit:cover on odd phone
+           aspect ratios. Sits above the background, below the content
+           overlays (transparent center, so stacking order rarely matters).
+           height:auto locks it to its own intrinsic aspect ratio — it
+           always scales down/up as one piece with the viewport width
+           instead of being stretched or cover-cropped.
+           ═══════════════════════════════════════════════════════════════ */
+        .gem-border {
+            position: absolute;
+            top: var(--gem-top);
+            left: var(--gem-left);
+            width: var(--gem-w);
+            z-index: 2;
+            pointer-events: none;
+        }
+        .gem-border img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
 
         /* Design-element overlays (positions extracted from oln_fulldesignBooks.webp, whole-page %) */
         #oln-books-header  { top: var(--header-top);   left: var(--header-left);   width: var(--header-w); }
@@ -243,7 +300,7 @@
         <div class="book-page" id="book-page">
             <div class="page-skeleton" aria-hidden="true"></div>
 
-            <img src="{% static 'mobile/images/booksbackground.svg' %}"
+            <img src="{% static 'mobile/images/olnBooksbackground mobile.webp' %}"
                  alt="OLN Books"
                  class="page-bg"
                  id="page-bg"
@@ -253,6 +310,12 @@
                  onload="this.classList.add('loaded')"
                  onerror="this.classList.add('loaded')">
 
+            <!-- Gem border, now its own layer instead of being baked into the
+                 background — see .gem-border CSS section for why. -->
+            <div class="gem-border" aria-hidden="true">
+                <img src="{% static 'mobile/images/bookscontainerbackground.webp' %}" alt="" loading="eager" fetchpriority="high">
+            </div>
+
             <!-- Design-element overlays, positions extracted from oln_fulldesignBooks.webp -->
             <div id="oln-books-header" class="overlay-svg manual-pos">
                 <img src="{% static 'mobile/images/booksheader.webp' %}" alt="One Love Nation — OLN Books" loading="eager">
@@ -261,7 +324,7 @@
                 <img src="{% static 'mobile/images/TITLEbooks.webp' %}" alt="OLN Books" loading="eager">
             </div>
             <div id="oln-books-text" class="overlay-svg manual-pos">
-                <img src="{% static 'mobile/images/Bookstext.webp' %}" alt="" loading="lazy">
+                <img src="{% static 'mobile/images/bookstext.svg' %}" alt="" loading="lazy">
             </div>
             <div id="oln-shop-caption" class="overlay-svg manual-pos">
                 <img src="{% static 'mobile/images/olnshoptext.svg' %}" alt="Also available individually at the OLN Shop or Kindle" loading="lazy">

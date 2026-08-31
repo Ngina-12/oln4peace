@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
     <title>Music Library • One Love Nation</title>
 
     <!-- Preload Critical Shell Assets for Fast Initial Paint -->
@@ -152,13 +152,17 @@
             overflow: visible;
         }
 
-        .music-logo {
+        .music-logo-wrapper {
             position: absolute;
             top: 46%;
             left: 49%;
             width: 100%;
             transform: translate(-50%, -50%) scale(1.2);
             z-index: 2;
+        }
+
+        .music-logo {
+            width: 100%;
             cursor: grab;
             touch-action: none;
             user-select: none;
@@ -388,7 +392,9 @@
 
 <div class="header-grid">
          <div class="logo" id="logoDeck">
-            <img src="{% static 'mobile/images/musiclogo.webp' %}" class="music-logo" id="musicLogo" alt="" aria-hidden="true" loading="eager" decoding="async">
+            <div class="music-logo-wrapper">
+                <img src="{% static 'mobile/images/musiclogo.webp' %}" class="music-logo" id="musicLogo" alt="" aria-hidden="true" loading="eager" decoding="async">
+            </div>
          </div>
 
          <img src="{% static 'mobile/images/introtext.webp' %}" class="intro-text" alt="Intro">
@@ -554,7 +560,7 @@
     function applySpinnerRotation() {
         if (!activeAudio) return;
         const deg = ((activeAudio.currentTime % SPIN_PERIOD) / SPIN_PERIOD) * 360;
-        logoSpinner.style.transform = `translate(-50%, -50%) scale(1.0) rotate(${deg}deg)`;
+        logoSpinner.style.transform = `rotate(${deg}deg)`;
     }
 
     function spinTick() {

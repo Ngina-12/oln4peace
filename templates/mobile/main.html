@@ -286,11 +286,15 @@
         <div id="hero-overlay" class="canvas-overlay opacity-0">
             <div class="hero-elements-wrapper">
                 <div class="hero-top-image">
-                    <img src="{% static 'mobile/images/image.avif' %}" class="hero-img-content" alt="Top Golden Frame Structure" loading="lazy">
+                    <a href="{% url 'photo_gallery' %}" title="OLN Photo Gallery" aria-label="Navigate to OLN Photo Gallery collections">
+                        <img src="{% static 'mobile/images/image.avif' %}" class="hero-img-content" alt="Top Golden Frame Structure" loading="lazy">
+                    </a>
                 </div>
 
                 <div class="hero-bottom-youtube">
-                    <img src="{% static 'mobile/images/youtube.avif' %}" class="hero-img-content" alt="Bottom Golden Frame" loading="lazy">
+                    <a href="https://youtu.be/cOVhV82Mg8w?si=qPTTNEWPxgTVWELf" target="_blank" rel="noopener" title="Watch on YouTube" aria-label="Watch video on YouTube">
+                        <img src="{% static 'mobile/images/youtube.avif' %}" class="hero-img-content" alt="Bottom Golden Frame" loading="lazy">
+                    </a>
                 </div>
             </div>
         </div>
