@@ -36,7 +36,7 @@
         .page-wrapper {
             width: 100%;
             min-height: 100dvh;
-            background: url('{% static "mobile/images/filmarchivebackground.avif" %}') center top / cover no-repeat scroll;
+            background: url('{% static "mobile/images/filmarchivebackground.avif" %}') center top / 100% 100% no-repeat scroll;
             overflow-x: hidden;
             position: relative;
             transform: translateZ(0);
@@ -215,51 +215,49 @@
             z-index: 40;
         }
 
-        /* mobile-inspired responsiv  text styling — YouTube list */
+        /* One combined YouTube title panel with an invisible link layer. */
         .text-list-wrapper-youtube {
             width: 100%;
             padding: 0 5%;
             box-sizing: border-box;
-            display: flex;
-            flex-direction: column;
-            gap: 0.40rem;
+            display: block;
             transform: scale(1.15);
             position: relative;
             top: -33px;
         }
 
-        .text-list-wrapper-youtube a {
+        .combined-text-art {
             display: block;
-            text-decoration: none;
-        }
-
-        .text-list-wrapper-youtube img {
             width: 100%;
-            max-width: 100%;
-            height: 14px;
-            object-fit: contain;
-            object-position: left;
+            height: auto;
+            pointer-events: none;
+            user-select: none;
         }
 
-        /* Individual position modifiers — YouTube list items.
-           Each row has its own hook so any item can be nudged without
-           touching the shared .text-list-wrapper-youtube rules above.
-           Default is a no-op (relative, 0/0); only override what you need. */
-        #youtube-text-1  { position: relative; top: 3px; left: 0; }
-        #youtube-text-2  { position: relative; top: 0;   left: 0; }
-        #youtube-text-3  { position: relative; top: 0;   left: 0; }
-        #youtube-text-4  { position: relative; top: 0;   left: 0; }
-        #youtube-text-5  { position: relative; top: 0;   left: 0; }
-        #youtube-text-6  { position: relative; top: 0;   left: 0; }
-        #youtube-text-7  { position: relative; top: 0;   left: 0; }
-        #youtube-text-8  { position: relative; top: 0;   left: 0; }
-        #youtube-text-9  { position: relative; top: 0;   left: 0; }
-        #youtube-text-10 { position: relative; top: 0;   left: 0; }
+        .film-text-hotspot {
+            position: absolute;
+            left: 5%;
+            width: 90%;
+            display: block;
+            z-index: 2;
+            border-radius: 0.35rem;
+            text-decoration: none;
+            -webkit-tap-highlight-color: transparent;
+        }
 
-        /* item 1's source artwork has a larger/higher numeral than items
-           2-10, so it's scaled down slightly and left-anchored to visually
-           match the rest of the column */
-        #youtube-text-1 img { transform: scale(0.95); transform-origin: left center; }
+        .film-text-hotspot:hover,
+        .film-text-hotspot:focus-visible,
+        .film-text-hotspot.active-text {
+            background: rgba(255, 210, 52, 0.02);
+            box-shadow: inset 0 0 0 1px rgba(255, 225, 120, 0.02),
+                        0 0 10px rgba(255, 210, 52, 0.04);
+            outline: none;
+        }
+
+        .text-list-wrapper-facebook .film-text-hotspot {
+            left: 9%;
+            width: 82%;
+        }
 
         /* ============================================================
            FACEBOOK TV SECTION — fully independent from the YouTube
@@ -367,48 +365,17 @@
             z-index: 40;
         }
 
-        /* mobile-inspired responsive text styling — Facebook list */
+        /* One combined Facebook title panel with an invisible link layer. */
         .text-list-wrapper-facebook {
             width: 100%;
             padding: 0 9%;
             box-sizing: border-box;
-            display: flex;
-            flex-direction: column;
-            gap: 0.4rem;
+            display: block;
             transform: scale(1.20);
             position: relative;
             top: 3px;
             margin-left: 10px;
         }
-
-        .text-list-wrapper-facebook a {
-            display: block;
-            text-decoration: none;
-        }
-
-        .text-list-wrapper-facebook img {
-            width: 100%;
-            max-width: 100%;
-            height: 14px;
-            object-fit: contain;
-            object-position: left;
-        }
-
-        /* Individual position modifiers — Facebook list items.
-           Each row has its own hook so any item can be nudged without
-           touching the shared .text-list-wrapper-facebook rules above.
-           Default is a no-op (relative, 0/0); only override what you need. */
-        #facebook-text-1 { position: relative; top: 3px; left: 0; }
-        #facebook-text-2 { position: relative; top: 0;   left: 0; }
-        #facebook-text-3 { position: relative; top: 0;   left: 0; }
-        #facebook-text-4 { position: relative; top: 0;   left: 0; }
-        #facebook-text-5 { position: relative; top: 0;   left: 0; }
-        #facebook-text-6 { position: relative; top: 0;   left: 0; }
-
-        /* item 1's source artwork has a larger/higher numeral than items
-           2-6, so it's scaled down slightly and left-anchored to visually
-           match the rest of the column */
-        #facebook-text-1 img { transform: scale(0.95); transform-origin: left center; }
 
         /* ============================================================
            SHARED — truly generic, non-layout mechanics only (animation
@@ -420,7 +387,7 @@
             color: var(--primary-gold);
             font-size: 0.95rem;
             font-weight: 700;
-            text-shadow: 0 2px 6px rgba(0,0,0,0.8);
+            text-shadow: 0 2px 6px rgba(0,0,0,0.08);
             transition: all 0.2s ease;
             text-decoration: none;
             margin-bottom: 0.25rem;
@@ -439,12 +406,6 @@
             }
         }
 
-        .active-text img {
-            filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.8));
-            transform: scale(1.03);
-            transition: all 0.3s ease;
-        }
-
     </style>
 </head>
 <body>
@@ -453,8 +414,8 @@
             <a href="/main/" class="back-link">←</a>
 
             <div class="hero-container">
-                <img src="{% static 'mobile/images/filmarchivelogo.svg' %}" alt="One Love Nation Logo" class="hero-logo">
-                <img src="{% static 'mobile/images/filmarchivetitle.svg' %}" alt="Film Archives" class="hero-title">
+                <img src="{% static 'mobile/images/filmarchivelogomobile.webp' %}" alt="One Love Nation Logo" class="hero-logo">
+                <img src="{% static 'mobile/images/filmarchivemobile.webp' %}" alt="Film Archives" class="hero-title">
             </div>
 
             <div class="archive-stage">
@@ -463,15 +424,15 @@
                 <div class="tv-section-youtube">
                     <div class="media-row-youtube">
                         <div class="tv-wrapper-youtube">
-                            <img src="{% static 'mobile/images/filmarchivegalactictv.svg' %}" alt="Galactic TV 1" class="tv-galactic-img-youtube" loading="eager" decoding="async">
+                            <img src="{% static 'mobile/images/filmarchivegalactictvmobile.webp' %}" alt="Galactic TV 1" class="tv-galactic-img-youtube" loading="eager" decoding="async">
                             <div class="tv-screen-youtube">
                             </div>
                         </div>
 
                         <div class="controls-wrapper-youtube">
-                        <img src="{% static 'mobile/images/fimarchiveyoutube.svg' %}" alt="YouTube Header" class="button-grid-header-youtube" loading="eager" decoding="async">
+                        <img src="{% static 'mobile/images/filmarchiveyoutubemobile.webp' %}" alt="YouTube Header" class="button-grid-header-youtube" loading="eager" decoding="async">
                             <div class="button-grid-youtube">
-                                <img src="{% static 'mobile/images/filmarchiveonebutton.avif' %}" class="archive-btn-youtube is-active" data-target="tv1-frame" data-video="dQw4w9WgXcQ" data-platform="youtube" data-index="1" alt="1" loading="lazy" decoding="async">
+<img src="{% static 'mobile/images/filmarchiveonebutton.avif' %}" class="archive-btn-youtube is-active" data-target="tv1-frame" data-video="dQw4w9WgXcQ" data-platform="youtube" data-index="1" alt="1" loading="lazy" decoding="async">
                                 <img src="{% static 'mobile/images/filmarchivetwobutton.avif' %}" class="archive-btn-youtube" data-target="tv1-frame" data-video="dQw4w9WgXcQ" data-platform="youtube" data-index="2" alt="2" loading="lazy" decoding="async">
                                 <img src="{% static 'mobile/images/filmarchivethreebutton.avif' %}" class="archive-btn-youtube" data-target="tv1-frame" data-video="dQw4w9WgXcQ" data-platform="youtube" data-index="3" alt="3" loading="lazy" decoding="async">
                                 <img src="{% static 'mobile/images/filmarchivefourbutton.avif' %}" class="archive-btn-youtube" data-target="tv1-frame" data-video="dQw4w9WgXcQ" data-platform="youtube" data-index="4" alt="4" loading="lazy" decoding="async">
@@ -485,18 +446,19 @@
                         </div>
                     </div>
 
-                    <!-- Individual mobile Text Elements for YouTube -->
+                    <!-- One complete YouTube text artwork; hotspots match buttons 1–10. -->
                     <div class="text-list-wrapper-youtube">
-                        <a href="#" target="_blank" id="youtube-text-1" class="stack-down hover:scale-105 transition-transform active-text" style="animation-delay: 0.2s" onclick="activateItem('youtube', 1); return false;"><img src="{% static 'mobile/images/youtube1.svg' %}" alt="YouTube 1" loading="lazy" decoding="async"></a>
-                        <a href="#" target="_blank" id="youtube-text-2" class="stack-down hover:scale-105 transition-transform" style="animation-delay: 0.2s" onclick="activateItem('youtube', 2); return false;"><img src="{% static 'mobile/images/youtube2.svg' %}" alt="YouTube 2" loading="lazy" decoding="async"></a>
-                        <a href="#" target="_blank" id="youtube-text-3" class="stack-down hover:scale-105 transition-transform" style="animation-delay: 0.3s" onclick="activateItem('youtube', 3); return false;"><img src="{% static 'mobile/images/youtube3.svg' %}" alt="YouTube 3" loading="lazy" decoding="async"></a>
-                        <a href="#" target="_blank" id="youtube-text-4" class="stack-down hover:scale-105 transition-transform" style="animation-delay: 0.4s" onclick="activateItem('youtube', 4); return false;"><img src="{% static 'mobile/images/youtube4.svg' %}" alt="YouTube 4" loading="lazy" decoding="async"></a>
-                        <a href="#" target="_blank" id="youtube-text-5" class="stack-down hover:scale-105 transition-transform" style="animation-delay: 0.5s" onclick="activateItem('youtube', 5); return false;"><img src="{% static 'mobile/images/youtube5.svg' %}" alt="YouTube 5" loading="lazy" decoding="async"></a>
-                        <a href="#" target="_blank" id="youtube-text-6" class="stack-down hover:scale-105 transition-transform" style="animation-delay: 0.6s" onclick="activateItem('youtube', 6); return false;"><img src="{% static 'mobile/images/youtube6.svg' %}" alt="YouTube 6" loading="lazy" decoding="async"></a>
-                        <a href="#" target="_blank" id="youtube-text-7" class="stack-down hover:scale-105 transition-transform" style="animation-delay: 0.7s" onclick="activateItem('youtube', 7); return false;"><img src="{% static 'mobile/images/youtube7.svg' %}" alt="YouTube 7" loading="lazy" decoding="async"></a>
-                        <a href="#" target="_blank" id="youtube-text-8" class="stack-down hover:scale-105 transition-transform" style="animation-delay: 0.8s" onclick="activateItem('youtube', 8); return false;"><img src="{% static 'mobile/images/youtube8.svg' %}" alt="YouTube 8" loading="lazy" decoding="async"></a>
-                        <a href="#" target="_blank" id="youtube-text-9" class="stack-down hover:scale-105 transition-transform" style="animation-delay: 0.9s" onclick="activateItem('youtube', 9); return false;"><img src="{% static 'mobile/images/youtube9.svg' %}" alt="YouTube 9" loading="lazy" decoding="async"></a>
-                        <a href="#" target="_blank" id="youtube-text-10" class="stack-down hover:scale-105 transition-transform" style="animation-delay: 1.0s" onclick="activateItem('youtube', 10); return false;"><img src="{% static 'mobile/images/youtube10.svg' %}" alt="YouTube 10" loading="lazy" decoding="async"></a>
+                        <img src="{% static 'mobile/images/filmstextyoutube.webp' %}" alt="YouTube film titles" class="combined-text-art" loading="lazy" decoding="async">
+                        <a href="#" id="youtube-text-1" class="film-text-hotspot active-text" style="top:0%;height:10%" aria-label="Born and Raised in the Ghetto Kibera" onclick="activateItem('youtube', 1); return false;"></a>
+                        <a href="#" id="youtube-text-2" class="film-text-hotspot" style="top:10%;height:10%" aria-label="OLN The Grand Remonstrance" onclick="activateItem('youtube', 2); return false;"></a>
+                        <a href="#" id="youtube-text-3" class="film-text-hotspot" style="top:20%;height:10%" aria-label="Too Late for the Football Heavens" onclick="activateItem('youtube', 3); return false;"></a>
+                        <a href="#" id="youtube-text-4" class="film-text-hotspot" style="top:30%;height:10%" aria-label="In Loving Memory of Jean Charles de Menezes" onclick="activateItem('youtube', 4); return false;"></a>
+                        <a href="#" id="youtube-text-5" class="film-text-hotspot" style="top:40%;height:10%" aria-label="Windrush Reggae Live at the DLWP" onclick="activateItem('youtube', 5); return false;"></a>
+                        <a href="#" id="youtube-text-6" class="film-text-hotspot" style="top:50%;height:10%" aria-label="The Hour of My Return" onclick="activateItem('youtube', 6); return false;"></a>
+                        <a href="#" id="youtube-text-7" class="film-text-hotspot" style="top:60%;height:10%" aria-label="Bridie's Imbolc Love Bomb" onclick="activateItem('youtube', 7); return false;"></a>
+                        <a href="#" id="youtube-text-8" class="film-text-hotspot" style="top:70%;height:10%" aria-label="Countdown to 2027" onclick="activateItem('youtube', 8); return false;"></a>
+                        <a href="#" id="youtube-text-9" class="film-text-hotspot" style="top:80%;height:10%" aria-label="One Love Nation" onclick="activateItem('youtube', 9); return false;"></a>
+                        <a href="#" id="youtube-text-10" class="film-text-hotspot" style="top:90%;height:10%" aria-label="Peace on Earth Why Not Today" onclick="activateItem('youtube', 10); return false;"></a>
                     </div>
                 </div>
 
@@ -504,13 +466,13 @@
                 <div class="tv-section-facebook">
                     <div class="media-row-facebook">
                         <div class="tv-wrapper-facebook">
-                            <img src="{% static 'mobile/images/filmarchivegalactictv.svg' %}" alt="Galactic TV 2" class="tv-galactic-img-facebook" loading="lazy" decoding="async">
+                            <img src="{% static 'mobile/images/filmarchivegalactictvmobile.webp' %}" alt="Galactic TV 2" class="tv-galactic-img-facebook" loading="lazy" decoding="async">
                             <div class="tv-screen-facebook">
                             </div>
                         </div>
 
                         <div class="controls-wrapper-facebook">
-                        <img src="{% static 'mobile/images/fimarchivefacebook.svg' %}" alt="Facebook Header" class="button-grid-header-facebook" loading="lazy" decoding="async">
+                        <img src="{% static 'mobile/images/filmarchivefacebookmobile.webp' %}" alt="Facebook Header" class="button-grid-header-facebook" loading="lazy" decoding="async">
                             <div class="button-grid-facebook">
                                 <img src="{% static 'mobile/images/filmarchiveonebutton.avif' %}" class="archive-btn-facebook is-active" data-target="tv2-frame" data-video="dQw4w9WgXcQ" data-platform="facebook" data-index="1" alt="FB1" loading="lazy" decoding="async">
                                 <img src="{% static 'mobile/images/filmarchivetwobutton.avif' %}" class="archive-btn-facebook" data-target="tv2-frame" data-video="dQw4w9WgXcQ" data-platform="facebook" data-index="2" alt="FB2" loading="lazy" decoding="async">
@@ -522,14 +484,15 @@
                         </div>
                     </div>
 
-                    <!-- Individual mobile Text Elements for Facebook -->
+                    <!-- One complete Facebook text artwork; hotspots match buttons 1–6. -->
                     <div class="text-list-wrapper-facebook">
-                        <a href="https://www.facebook.com/share/v/1GyjHKarY2/" target="_blank" id="facebook-text-1" class="stack-down hover:scale-105 transition-transform active-text" style="animation-delay: 0.1s" onclick="activateItem('facebook', 1);"><img src="{% static 'mobile/images/facebook1.svg' %}" alt="Facebook 1" loading="lazy" decoding="async"></a>
-                        <a href="#" target="_blank" id="facebook-text-2" class="stack-down hover:scale-105 transition-transform" style="animation-delay: 0.2s" onclick="activateItem('facebook', 2); return false;"><img src="{% static 'mobile/images/facebook2.svg' %}" alt="Facebook 2" loading="lazy" decoding="async"></a>
-                        <a href="#" target="_blank" id="facebook-text-3" class="stack-down hover:scale-105 transition-transform" style="animation-delay: 0.3s" onclick="activateItem('facebook', 3); return false;"><img src="{% static 'mobile/images/facebook3.svg' %}" alt="Facebook 3" loading="lazy" decoding="async"></a>
-                        <a href="#" target="_blank" id="facebook-text-4" class="stack-down hover:scale-105 transition-transform" style="animation-delay: 0.4s" onclick="activateItem('facebook', 4); return false;"><img src="{% static 'mobile/images/facebook4.svg' %}" alt="Facebook 4" loading="lazy" decoding="async"></a>
-                        <a href="#" target="_blank" id="facebook-text-5" class="stack-down hover:scale-105 transition-transform" style="animation-delay: 0.5s" onclick="activateItem('facebook', 5); return false;"><img src="{% static 'mobile/images/facebook5.svg' %}" alt="Facebook 5" loading="lazy" decoding="async"></a>
-                        <a href="#" target="_blank" id="facebook-text-6" class="stack-down hover:scale-105 transition-transform" style="animation-delay: 0.6s" onclick="activateItem('facebook', 6); return false;"><img src="{% static 'mobile/images/facebook6.svg' %}" alt="Facebook 6" loading="lazy" decoding="async"></a>
+                        <img src="{% static 'mobile/images/filmstextfacebook.webp' %}" alt="Facebook film titles" class="combined-text-art" loading="lazy" decoding="async">
+                        <a href="https://www.facebook.com/share/v/1GyjHKarY2/" id="facebook-text-1" class="film-text-hotspot active-text" style="top:0%;height:16.6667%" aria-label="A New Earth" onclick="activateItem('facebook', 1); return false;"></a>
+                        <a href="https://web.facebook.com/share/v/18vJkQHwNA/" id="facebook-text-2" class="film-text-hotspot" style="top:16.6667%;height:16.6667%" aria-label="Martian Transmission" onclick="activateItem('facebook', 2); return false;"></a>
+                        <a href="https://www.facebook.com/share/v/17Uw5ETVed/" id="facebook-text-3" class="film-text-hotspot" style="top:33.3334%;height:16.6667%" aria-label="Return of the King" onclick="activateItem('facebook', 3); return false;"></a>
+                        <a href="https://www.facebook.com/share/v/18yZgpKkfG/" id="facebook-text-4" class="film-text-hotspot" style="top:50%;height:16.6667%" aria-label="Granddad Speaks" onclick="activateItem('facebook', 4); return false;"></a>
+                        <a href="https://web.facebook.com/share/v/14X5v5HA3og/" id="facebook-text-5" class="film-text-hotspot" style="top:66.6667%;height:16.6667%" aria-label="The Dream of Heavenly Football" onclick="activateItem('facebook', 5); return false;"></a>
+                        <a href="https://web.facebook.com/share/v/14X5v5HA3og/" id="facebook-text-6" class="film-text-hotspot" style="top:83.3334%;height:16.6666%" aria-label="Evolution Loves Solution" onclick="activateItem('facebook', 6); return false;"></a>
                     </div>
                 </div>
 

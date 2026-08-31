@@ -29,11 +29,11 @@
   .viewport-section {
     position: relative;
     width: 100%;
-    min-height: 1450px;
+    min-height: max(100dvh, calc(100vw * 3008 / 1080));
     box-sizing: border-box;
-    background-image: url("{% static 'desktop/images/filmbackground.svg' %}");
-    background-size: cover;
-    background-position: center;
+    background-image: url("{% static 'mobile/images/shopbackgroundmobile.webp' %}");
+    background-size: 100% 100%;
+    background-position: center top;
     background-repeat: no-repeat;
     /* overflow: auto; <-- Removed to allow native body scrolling */
   }
@@ -67,11 +67,12 @@
   }
 
   .el-header {
-    left: 24%;
+    left: 18%;
     top: 1.2%;
+    transform: scale(1.30);
     width: 68%;
     height: 5%;
-    z-index: 20;
+    z-index: 1;
     filter: drop-shadow(0 0 14px rgba(255,196,0,0.45));
     animation: headerGlow 3.2s ease-in-out infinite;
   }
@@ -146,7 +147,7 @@
   /* ---- Custom Merchandise Section ---- */
   .el-customtext {
     left: 10%;
-    top: 56%;
+    top: 55.5%;
     width: 80%;
     height: 7.5%;
     z-index: 20;
@@ -155,27 +156,37 @@
   }
 
   .el-shirt {
-    left: 20%;
-    top: 59.5%;
-    width: 60%;
-    height: 18%;
+    left: 21%;
+    top: 62%;
+    width: 58%;
+    height: 17.5%;
     z-index: 18;
     filter: drop-shadow(0 10px 24px rgba(0,0,0,0.55)) drop-shadow(0 0 22px rgba(120,90,255,0.35));
     transition: transform .35s ease;
-    transform: rotate(-37deg) scale(1.23);
   }
 
-  /* ---- Footer Crest ---- */
-  .el-lionhearts {
-    left: 12.5%;
-    top: 74.5%;
-    width: 75%;
-    height: 11%;
+  .el-shirt:hover { transform: scale(1.03); }
+
+  .el-comingsoon {
+    left: 20%;
+    top: 79.5%;
+    width: 60%;
+    height: 3.8%;
+    z-index: 21;
+    filter: drop-shadow(0 0 10px rgba(255,196,0,0.42));
+  }
+
+  /* ---- Bottom brand line ---- */
+  .el-footerbrand {
+    left: 8%;
+    top: 84%;
+    width: 84%;
+    height: 7%;
     z-index: 20;
     filter: drop-shadow(0 0 10px rgba(255,255,255,0.25));
     transition: transform .3s ease;
   }
-  .el-lionhearts:hover { transform: scale(1.05); }
+  .el-footerbrand:hover { transform: scale(1.03); }
 </style>
 </head>
 <body>
@@ -188,7 +199,7 @@
 
     <!-- OLN SHOP header -->
     <div class="stage-el el-header">
-      <img src="{% static 'desktop/images/shopsheader.svg' %}" alt="OLN Shop">
+      <img src="{% static 'mobile/images/olnshopmobile.webp' %}" alt="OLN Shop">
     </div>
 
     <!-- Featured book: The Deep Shift Trilogy -->
@@ -196,7 +207,7 @@
       <img src="{% static 'desktop/images/booksdeepshifttrilogy.svg' %}" alt="The Adventures of One Love Nation — The Deep Shift Trilogy">
     </div>
     <button class="stage-el el-bigprice" onclick="alert('Added to cart ✨ — Stripe ready when you activate it')" aria-label="Buy The Deep Shift Trilogy for $7.77">
-      <img src="{% static 'desktop/images/shopdeepshiftpricetag.svg' %}" alt="Buy now $7.77">
+      <img src="{% static 'mobile/images/trilogybookbuynowmobile.webp' %}" alt="Buy now $7.77">
     </button>
 
     <!-- Mini book 1: The Grand Remonstrance -->
@@ -204,7 +215,7 @@
       <img src="{% static 'desktop/images/grandremonstrancebooks.svg' %}" alt="Book One — The Grand Remonstrance">
     </div>
     <button class="stage-el el-miniprice el-price1" onclick="alert('Added to cart ✨ — Stripe ready when you activate it')" aria-label="Buy The Grand Remonstrance for $3.33">
-      <img src="{% static 'desktop/images/shopgrandremonstrancepricetag.svg' %}" alt="Buy now $3.33">
+      <img src="{% static 'mobile/images/book1buynowmobile.webp' %}" alt="Buy now $3.33">
     </button>
 
     <!-- Mini book 2: We're Out Out -->
@@ -212,7 +223,7 @@
       <img src="{% static 'desktop/images/wereouutoutbooks.svg' %}" alt="Book Two — We're Out Out">
     </div>
     <button class="stage-el el-miniprice el-price2" onclick="alert('Added to cart ✨ — Stripe ready when you activate it')" aria-label="Buy We're Out Out for $3.33">
-      <img src="{% static 'desktop/images/shopwereoutoutprice.svg' %}" alt="Buy now $3.33">
+      <img src="{% static 'mobile/images/book2buynowmobile.webp' %}" alt="Buy now $3.33">
     </button>
 
     <!-- Mini book 3: The Absolute End of Evil -->
@@ -220,22 +231,27 @@
       <img src="{% static 'desktop/images/absoluteendofevilbooks.svg' %}" alt="The Absolute End of Evil">
     </div>
     <button class="stage-el el-miniprice el-price3" onclick="alert('Added to cart ✨ — Stripe ready when you activate it')" aria-label="Buy The Absolute End of Evil for $3.33">
-      <img src="{% static 'desktop/images/shopendofevilprice.svg' %}" alt="Buy now $3.33">
+      <img src="{% static 'mobile/images/book3buynowmobile.webp' %}" alt="Buy now $3.33">
     </button>
 
-    <!-- Custom merchandise coming soon -->
+    <!-- Custom merchandise -->
     <div class="stage-el el-customtext">
-      <img src="{% static 'desktop/images/shopcustommerch.svg' %}" alt="Custom Merchandise — Coming Soon">
+      <img src="{% static 'mobile/images/custommerchmobile.webp' %}" alt="Custom Merchandise">
     </div>
 
     <!-- Shirt mockup -->
     <div class="stage-el el-shirt">
-      <img src="{% static 'desktop/images/shopshirt.svg' %}" alt="OLN merchandise T-shirt">
+      <img src="{% static 'mobile/images/onelovenationwithlionheartmobile.webp' %}" alt="One Love Nation Lion Heart T-shirt">
     </div>
 
-    <!-- Lion hearts crest footer -->
-    <div class="stage-el el-lionhearts">
-      <img src="{% static 'desktop/images/lion&hearts.svg' %}" alt="One Love Nation crest">
+    <!-- Coming Soon is a separate supplied element. -->
+    <div class="stage-el el-comingsoon">
+      <img src="{% static 'mobile/images/comingsoonmobile.webp' %}" alt="Coming Soon">
+    </div>
+
+    <!-- One Love Nation footer wordmark -->
+    <div class="stage-el el-footerbrand">
+      <img src="{% static 'mobile/images/olnshirtmobile.webp' %}" alt="One Love Nation Lion Heart wordmark">
     </div>
 
   </section>

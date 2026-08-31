@@ -245,6 +245,7 @@
             transform: translate(-50%, -50%);
             width: var(--badge-size, 38%);
             height: auto;
+            opacity: 0 !important; /* Renders the badge completely invisible */
             aspect-ratio: 1 / 1;
             filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
             animation: bandcampPulse 2.2s ease-in-out infinite;
@@ -255,8 +256,8 @@
             transform: translate(-50%, -50%) scale(0.92);
         }
         @keyframes bandcampPulse {
-            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.88; }
-            50%      { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+            50%      { transform: translate(-50%, -50%) scale(1.1); opacity: 0; }
         }
 
         /* ====================== RESPONSIVE / HYBRID DEVICE SHIFTS ====================== */
@@ -399,7 +400,7 @@
                     <svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><rect x="20" y="18" width="7" height="24" rx="2" fill="white"/><rect x="33" y="18" width="7" height="24" rx="2" fill="white"/></svg>
                 </div>
 
-                <a class="bandcamp-hotspot" style="left:79%;top:45%;width:20%;height:52%; --badge-left:46%; --badge-top:66%; --badge-size:40%;" href="https://onelovenation.bandcamp.com/album/the-divine-magic-duo-ep" target="_blank" rel="noopener" aria-label="The Divine Magic Duo EP on Bandcamp">
+                <a class="bandcamp-hotspot" style="left:79%;top:45%;width:20%;height:52%; --badge-left:40%; --badge-top:66%; --badge-size:40%;" href="https://onelovenation.bandcamp.com/album/the-divine-magic-duo-ep" target="_blank" rel="noopener" aria-label="The Divine Magic Duo EP on Bandcamp">
                     <img class="bandcamp-badge" src="{% static 'mobile/images/bandcampplay.webp' %}" alt="Bandcamp Play Button">
                 </a>
             </div>
@@ -416,7 +417,7 @@
                     <svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><rect x="20" y="18" width="7" height="24" rx="2" fill="white"/><rect x="33" y="18" width="7" height="24" rx="2" fill="white"/></svg>
                 </div>
 
-                <a class="bandcamp-hotspot" style="left:79%;top:44%;width:20%;height:52%; --badge-left:45%; --badge-top:60%; --badge-size:40%;" href="https://onelovenation.bandcamp.com/album/the-new-earth-season" target="_blank" rel="noopener" aria-label="The New Earth Season on Bandcamp">
+                <a class="bandcamp-hotspot" style="left:79%;top:44%;width:20%;height:52%; --badge-left:40%; --badge-top:66%; --badge-size:40%;" href="https://onelovenation.bandcamp.com/track/the-new-earth-season-shakespeare-reggae-spiritual-mastermix" target="_blank" rel="noopener" aria-label="The New Earth Season on Bandcamp">
                     <img class="bandcamp-badge" src="{% static 'mobile/images/bandcampplay.webp' %}" alt="Bandcamp Play Button">
                 </a>
             </div>
@@ -436,7 +437,7 @@
                     <svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><rect x="20" y="18" width="7" height="24" rx="2" fill="white"/><rect x="33" y="18" width="7" height="24" rx="2" fill="white"/></svg>
                 </div>
 
-                <a class="bandcamp-hotspot" style="left:82%;top:38%;width:19.7%;height:60%; --badge-left:45%; --badge-top:72%; --badge-size:40%;" href="https://onelovenation.bandcamp.com/album/shakespheare-reggae" target="_blank" rel="noopener" aria-label="Shakspheare Reggae on Bandcamp">
+                <a class="bandcamp-hotspot" style="left:82%;top:38%;width:19.7%;height:60%; --badge-left:29%; --badge-top:69%; --badge-size:40%;" href="https://onelovenation.bandcamp.com/album/shakespeare-reggae-2" target="_blank" rel="noopener" aria-label="Shakspheare Reggae on Bandcamp">
                     <img class="bandcamp-badge" src="{% static 'mobile/images/bandcampplay.webp' %}" alt="Bandcamp Play Button">
                 </a>
             </div>
@@ -453,7 +454,7 @@
                     <svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><rect x="20" y="18" width="7" height="24" rx="2" fill="white"/><rect x="33" y="18" width="7" height="24" rx="2" fill="white"/></svg>
                 </div>
 
-                <a class="bandcamp-hotspot" style="left:81.2%;top:40%;width:20.9%;height:52%; --badge-left:45%; --badge-top:68%; --badge-size:40%;" href="https://onelovenation.bandcamp.com/album/song-for-david" target="_blank" rel="noopener" aria-label="Song for David on Bandcamp">
+                <a class="bandcamp-hotspot" style="left:81.2%;top:40%;width:20.9%;height:52%; --badge-left:30%; --badge-top:70%; --badge-size:40%;" href="https://onelovenation.bandcamp.com/track/song-for-david" target="_blank" rel="noopener" aria-label="Song for David on Bandcamp">
                     <img class="bandcamp-badge" src="{% static 'mobile/images/bandcampplay.webp' %}" alt="Bandcamp Play Button">
                 </a>
             </div>
@@ -473,7 +474,7 @@
                     <svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><rect x="20" y="18" width="7" height="24" rx="2" fill="white"/><rect x="33" y="18" width="7" height="24" rx="2" fill="white"/></svg>
                 </div>
 
-                <a class="bandcamp-hotspot" style="left:85.4%;top:44%;width:20.3%;height:56%; --badge-left:20%; --badge-top:59%; --badge-size:40%;" href="https://onelovenation.bandcamp.com/album/born-raised-in-the-ghetto" target="_blank" rel="noopener" aria-label="Born and Raised in the Ghetto on Bandcamp">
+                <a class="bandcamp-hotspot" style="left:85.4%;top:44%;width:20.3%;height:56%; --badge-left:10%; --badge-top:59%; --badge-size:40%;" href="https://onelovenation.bandcamp.com/album/born-raised-in-the-ghetto-ep-by-michael-mavriks-2am-jam" target="_blank" rel="noopener" aria-label="Born and Raised in the Ghetto on Bandcamp">
                     <img class="bandcamp-badge" src="{% static 'mobile/images/bandcampplay.webp' %}" alt="Bandcamp Play Button">
                 </a>
             </div>
@@ -490,7 +491,7 @@
                     <svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="30" r="27" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/><rect x="20" y="18" width="7" height="24" rx="2" fill="white"/><rect x="33" y="18" width="7" height="24" rx="2" fill="white"/></svg>
                 </div>
 
-                <a class="bandcamp-hotspot" style="left:80.2%;top:42%;width:20.9%;height:52%; --badge-left:45%; --badge-top:64%; --badge-size:40%;" href="https://onelovenation.bandcamp.com/album/ocean-of-words" target="_blank" rel="noopener" aria-label="Ocean of Words on Bandcamp">
+                <a class="bandcamp-hotspot" style="left:80.2%;top:42%;width:20.9%;height:52%; --badge-left:35%; --badge-top:64%; --badge-size:40%;" href="https://onelovenation.bandcamp.com/track/ocean-of-words" target="_blank" rel="noopener" aria-label="Ocean of Words on Bandcamp">
                     <img class="bandcamp-badge" src="{% static 'mobile/images/bandcampplay.webp' %}" alt="Bandcamp Play Button">
                 </a>
             </div>
@@ -553,3 +554,4 @@
 
 </body>
 </html>
+```[cite: 1]
