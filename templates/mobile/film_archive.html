@@ -241,6 +241,26 @@
             object-position: left;
         }
 
+        /* Individual position modifiers — YouTube list items.
+           Each row has its own hook so any item can be nudged without
+           touching the shared .text-list-wrapper-youtube rules above.
+           Default is a no-op (relative, 0/0); only override what you need. */
+        #youtube-text-1  { position: relative; top: 3px; left: 0; }
+        #youtube-text-2  { position: relative; top: 0;   left: 0; }
+        #youtube-text-3  { position: relative; top: 0;   left: 0; }
+        #youtube-text-4  { position: relative; top: 0;   left: 0; }
+        #youtube-text-5  { position: relative; top: 0;   left: 0; }
+        #youtube-text-6  { position: relative; top: 0;   left: 0; }
+        #youtube-text-7  { position: relative; top: 0;   left: 0; }
+        #youtube-text-8  { position: relative; top: 0;   left: 0; }
+        #youtube-text-9  { position: relative; top: 0;   left: 0; }
+        #youtube-text-10 { position: relative; top: 0;   left: 0; }
+
+        /* item 1's source artwork has a larger/higher numeral than items
+           2-10, so it's scaled down slightly and left-anchored to visually
+           match the rest of the column */
+        #youtube-text-1 img { transform: scale(0.95); transform-origin: left center; }
+
         /* ============================================================
            FACEBOOK TV SECTION — fully independent from the YouTube
            section and from .archive-stage (the main wrapper). Tune
@@ -373,6 +393,22 @@
             object-fit: contain;
             object-position: left;
         }
+
+        /* Individual position modifiers — Facebook list items.
+           Each row has its own hook so any item can be nudged without
+           touching the shared .text-list-wrapper-facebook rules above.
+           Default is a no-op (relative, 0/0); only override what you need. */
+        #facebook-text-1 { position: relative; top: 3px; left: 0; }
+        #facebook-text-2 { position: relative; top: 0;   left: 0; }
+        #facebook-text-3 { position: relative; top: 0;   left: 0; }
+        #facebook-text-4 { position: relative; top: 0;   left: 0; }
+        #facebook-text-5 { position: relative; top: 0;   left: 0; }
+        #facebook-text-6 { position: relative; top: 0;   left: 0; }
+
+        /* item 1's source artwork has a larger/higher numeral than items
+           2-6, so it's scaled down slightly and left-anchored to visually
+           match the rest of the column */
+        #facebook-text-1 img { transform: scale(0.95); transform-origin: left center; }
 
         /* ============================================================
            SHARED — truly generic, non-layout mechanics only (animation

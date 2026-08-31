@@ -190,29 +190,7 @@
         /* Add specific overrides or additional styling for Telly 4 here */
 
 
-        /* ---------- Back button (top-left, matches cover page position) ---------- */
-        .back-link {
-            position: fixed;
-            top: 20px;
-            left: 20px;
-            z-index: 50;
-            display: flex;
-            opacity: 0.85;
-            transition: opacity 0.3s ease, transform 0.3s ease;
-            -webkit-tap-highlight-color: transparent;
-        }
 
-        .back-link img {
-            width: 44px;
-            height: 44px;
-            display: block;
-            filter: drop-shadow(0 1px 3px rgba(0,0,0,0.8));
-        }
-
-        .back-link:hover {
-            opacity: 1;
-            transform: translateX(-4px);
-        }
 
         /* ---------- Footer / Next Page button ---------- */
         footer.next-page {
@@ -245,7 +223,6 @@
 <body>
 
     <a href="/response-to-windrush/" class="back-link" aria-label="Back">
-        <img src="{% static 'mobile/images/backbuttonresponse.svg' %}" alt="Back">
     </a>
 
     <!-- Top Hero: header pinned near the top, title below it -->

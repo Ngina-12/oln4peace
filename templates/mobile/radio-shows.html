@@ -7,7 +7,7 @@
     <title>One Love Nation • Radio Shows</title>
 
     <!-- Preload: critical above-the-fold assets needed immediately -->
-    <link rel="preload" href="{% static 'mobile/images/radioshowsbg.webp' %}" as="image">
+    <link rel="preload" href="{% static 'mobile/images/radioshowsbg2.webp' %}" as="image">
     <link rel="preload" href="{% static 'mobile/images/radioshowsheader.webp' %}" as="image">
     <link rel="preload" href="{% static 'mobile/images/radioshow1.webp' %}" as="image">
 
@@ -50,15 +50,17 @@
         .radio-page {
             position: relative;
             width: 100%;
-            min-height: 90vh;
+            height: auto;
+            min-height: 0;
             box-sizing: border-box;
             overflow-x: hidden;
+            display: flow-root;
 
-            /* Responsive tiled background */
-            background-image: url("{% static 'mobile/images/radioshowsbg1.webp' %}");
+            /* One background follows and fits the content-defined page height. */
+            background-image: url("{% static 'mobile/images/radioshowsbg2.webp' %}");
             background-attachment: scroll;
-            background-size: 100% auto;
-            background-repeat: repeat-y;
+            background-size: 100% 100%;
+            background-repeat: no-repeat;
             background-position: top center;
             background-color: #0e3d0e;
 
@@ -125,15 +127,15 @@
         }
 
         .radio-show-card {
-            width: 100%;
+            width: 80%;
             display: flex;
             justify-content: center;
             position: relative;
 
             --tx: 0px;
-            --ty: 0px;
-            --sc: 0.80;
-            transform: translate(var(--tx), var(--ty)) scale(var(--sc));
+            --mt: 0px;
+            margin-top: var(--mt);
+            transform: none;
             transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
                         background 0.3s ease,
                         border-color 0.3s ease,
@@ -144,28 +146,28 @@
         /* Hover Interaction State */
         .radio-show-card:hover {
             background: radial-gradient(ellipse at center, rgba(193, 255, 114, 0.02) 0%, rgba(10, 48, 12, 0.05) 100%);
-            transform: translate(var(--tx), var(--ty)) scale(calc(var(--sc) * 1.035));
+            transform: scale(1.035);
         }
 
         /* Active Click Animation State */
         .radio-show-card:active {
-            transform: translate(var(--tx), var(--ty)) scale(calc(var(--sc) * 0.95));
+            transform: scale(0.95);
         }
 
         /* ---------- INDIVIDUAL POD POSITION & SIZE HANDLERS ---------- */
-        .radioshow-1  { --ty: 22px; --sc: 0.8; }
-        .radioshow-2  { --ty: 2px; --sc: 0.80; }
-        .radioshow-3  { --ty: -10px; --sc: 0.80; }
-        .radioshow-4  { --ty: -25px; --sc: 0.80; }
-        .radioshow-5  { --ty: -38px; --sc: 0.80; }
-        .radioshow-6  { --ty: -51px; --sc: 0.80; }
-        .radioshow-7  { --ty: -62px; --sc: 0.80; }
-        .radioshow-8  { --ty: -74px; --sc: 0.80; }
-        .radioshow-9  { --ty: -87px; --sc: 0.80; }
-        .radioshow-10 { --ty: -100px; --sc: 0.80; }
-        .radioshow-11 { --ty: -113px; --sc: 0.80; }
-        .radioshow-12 { --ty: -124px; --sc: 0.80; }
-        .radioshow-13 { --ty: -135px; --sc: 0.80; }
+        .radioshow-1  { --mt: 22px; }
+        .radioshow-2  { --mt: -18px; }
+        .radioshow-3  { --mt: -12px; }
+        .radioshow-4  { --mt: -15px; }
+        .radioshow-5  { --mt: -13px; }
+        .radioshow-6  { --mt: -13px; }
+        .radioshow-7  { --mt: -11px; }
+        .radioshow-8  { --mt: -12px; }
+        .radioshow-9  { --mt: -13px; }
+        .radioshow-10 { --mt: -13px; }
+        .radioshow-11 { --mt: -13px; }
+        .radioshow-12 { --mt: -11px; }
+        .radioshow-13 { --mt: -11px; }
 
         .radio-show-img {
             width: 100%;
@@ -284,7 +286,7 @@
             padding-top: clamp(32px, 2vw, 34px);
             padding-bottom: 0;
             padding-inline: clamp(14px, 4vw, 36px);
-            margin-top: -195px;
+            margin-top: clamp(-28px, -4vw, -14px);
             margin-bottom: 0px;
         }
 
@@ -321,14 +323,14 @@
         }
 
         .footer-cards {
-            width: 100%;
+            width: 89%;
             max-width: 900px;
             display: flex;
-            margin-top: 25px;
+            margin-top: -22px;
             flex-wrap: nowrap;
             justify-content: center;
             gap: clamp(8px, 2.5vw, 40px);
-            transform: translate(0px, -47px) scale(0.89);
+            transform: none;
         }
 
         .footer-card-link {
@@ -347,8 +349,17 @@
             filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.35));
         }
 
-        .footer-card-respect { aspect-ratio: 280.5 / 176.25; transform: translate(9.5px, 0px) scale(0.92); }
-        .footer-card-season1 { aspect-ratio: 242.88 / 182.25; transform: translate(-9.5px, -10px) scale(0.86); }
+        .footer-card-respect {
+            width: 92%;
+            aspect-ratio: 280.5 / 176.25;
+            margin-left: 9.5px;
+        }
+        .footer-card-season1 {
+            width: 86%;
+            aspect-ratio: 242.88 / 182.25;
+            margin-left: -9.5px;
+            margin-top: -10px;
+        }
 
         @media (max-width: 420px) {
             .header-title-img   { width: 98%; }

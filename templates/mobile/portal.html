@@ -52,9 +52,9 @@
         /* Heart-lion emblem row, sits above the globe banner */
         #heartlion-img {
             position: absolute;
-            top: 14.2%;
+            top: 17.2%;
             left: 50.6%;
-            transform: translateX(-50%) scale(1.20);
+            transform: translateX(-50%) scale(1.25);
             width: 56vw;
             max-width: 280px;
             height: auto;
@@ -95,6 +95,52 @@
         #portal-in-2-btn:hover {
             transform: translateX(-50%) scale(1.10); 
             filter: drop-shadow(0 0 15px rgba(74, 222, 128, 0.6));
+        }
+
+        /* Breathing/pulse — button itself grows/shrinks with a glow, in sync
+           with the ::after halo below. Paused on hover so it doesn't fight
+           the hover transform/filter above. */
+        #portal-in-2-btn.pulse {
+            animation: portal-button-breathe 2.4s ease-in-out infinite;
+        }
+        #portal-in-2-btn.pulse:hover {
+            animation-play-state: paused;
+        }
+        @keyframes portal-button-breathe {
+            0%, 100% {
+                transform: translateX(-50%) scale(1.19);
+                filter: drop-shadow(0 0 0px rgba(74, 222, 128, 0));
+            }
+            50% {
+                transform: translateX(-50%) scale(1.28);
+                filter: drop-shadow(0 0 14px rgba(74, 222, 128, 0.65));
+            }
+        }
+
+        /* Breathing/pulse glow — added once the globe starts spinning, to
+           signal that the button is clickable. Lives on ::after (its own
+           stacking context) so it never fights the button's own hover
+           transform/filter above. */
+        #portal-in-2-btn::after {
+            content: "";
+            position: absolute;
+            inset: -14%;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(74, 222, 128, 0.55) 0%, rgba(74, 222, 128, 0) 70%);
+            opacity: 0;
+            pointer-events: none;
+            z-index: -1;
+        }
+        #portal-in-2-btn.pulse::after {
+            animation: portal-breathe 2.4s ease-in-out infinite;
+        }
+        #portal-in-2-btn.pulse:hover::after {
+            animation-play-state: paused;
+            opacity: 0;
+        }
+        @keyframes portal-breathe {
+            0%, 100% { opacity: 0; transform: scale(0.82); }
+            50% { opacity: 1; transform: scale(1.18); }
         }
 
         /* Replaced "all things" image styling */
@@ -233,6 +279,8 @@
 
     <script>
         function enterPortal() {
+            const portalBtn = document.getElementById('portal-in-2-btn');
+            if (portalBtn) portalBtn.classList.remove('pulse');
             setTimeout(() => window.location.href = "/main/", 1600);
         }
 
@@ -417,6 +465,11 @@
                 earth = new THREE.Mesh(new THREE.SphereGeometry(EARTH_RADIUS, 96, 96), earthMat);
                 earth.rotation.y = THREE.MathUtils.degToRad(975); // Africa-facing start, matches the Blender rig
                 scene.add(earth);
+
+                // Globe is now visible and spinning — start the button's
+                // pulse to cue that it's clickable.
+                const portalBtn = document.getElementById('portal-in-2-btn');
+                if (portalBtn) portalBtn.classList.add('pulse');
             };
             img.onerror = (err) => console.error('Earth texture failed to load:', err);
             img.src = "{% static 'mobile/images/globecover.jpg' %}";

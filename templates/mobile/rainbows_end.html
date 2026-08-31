@@ -165,23 +165,22 @@
             /* Background Settings */
             background-image: url('{% static "mobile/images/characterstagebg.webp" %}');
             background-repeat: no-repeat;
-            background-position: center; 
-            top: -60px;
+            background-position: center -110px;
             background-size: contain; 
         }
 
         /* Stage Rainbow spreading from beneath TV */
         .stage-rainbow-img {
             position: absolute;
-            margin-top: -80px;
-            right: -1%;
-            width: 32%;
+            margin-top: -84px;
+            right: 3%;
+            width: 23%;
             height: auto;
             aspect-ratio: 420 / 1542; /* stagerainbow.webp */
             pointer-events: none;
             user-select: none;
             z-index: 1;
-            opacity: 0.99;
+            opacity: 1;
         }
 
         /* Stage Lights & FX Layers */
@@ -192,16 +191,16 @@
         }
 
         .light-bendy {
-            top: 55%;
+            top: 49%;
             left: -9%;
             width: 40%;
             aspect-ratio: 608 / 526; /* lightbelowbendy.webp */
             z-index: 1;
-            opacity: 0.55;
+            opacity: 1;
         }
 
         .light-fairylee {
-            top: 17%;
+            top: 10%;
             right: 3%;
             width: 40%;
             aspect-ratio: 682 / 760; /* fairyleelight.webp */
@@ -210,7 +209,7 @@
         }
 
         .light-merangle {
-            bottom: 15%;
+            bottom: 26%;
             right: -18%;
             width: 70%;
             aspect-ratio: 742 / 578; /* lightbehindmerangel.webp */
@@ -219,7 +218,7 @@
         }
 
         .stage-turtle {
-            bottom: 5%;
+            bottom: 20%;
             right: -6%;
             width: 15%;
             aspect-ratio: 230 / 172; /* turtle.webp */
@@ -230,8 +229,8 @@
         .celtic-merangel-art {
             position: absolute;
             left: 22%;
-            bottom: 13%;
-            width: 40%;
+            bottom: 19%;
+            width: 42%;
             height: auto;
             aspect-ratio: 790 / 798; /* acelticmerangeltale.webp */
             z-index: 8;
@@ -258,7 +257,7 @@
         }
 
         .welcome-text-img {
-            top: 1%;
+            top: -9%;
             margin-left: -40%;
             width: 78%;
             aspect-ratio: 1272 / 488; /* welcometotext.webp */
@@ -266,7 +265,7 @@
         }
 
         .verysoon-text-img {
-            top: 11%;
+            top: 1%;
             width: 65%;
             margin-left: -54%;
             aspect-ratio: 1202 / 806; /* verysoontext.webp */
@@ -274,7 +273,7 @@
         }
 
         .toshare-text-img {
-            top: 35%;
+            top: 25%;
             width: 72%;
             margin-left: -24%;
             aspect-ratio: 1632 / 680; /* tosharetext.webp */
@@ -305,8 +304,8 @@
         /* Character Positioning Relative to Stage */
         #bendy {
             left: -5%;
-            top: 34%;
-            width: 40%;
+            top: 27%;
+            width: 42%;
             animation-delay: 0s, 0.2s;
             z-index: 10;
         }
@@ -317,7 +316,7 @@
 
         #fairylee {
             right: 16%;
-            top: 12%;
+            top: 4%;
             width: 28%;
             animation-delay: 0.4s, 0.5s;
             transform: scale(0.45);
@@ -329,11 +328,11 @@
 
         #merangle {
             right: -5%;
-            bottom: 12%;
-            width: 44%;
+            bottom: 25%;
+            width: 40%;
             animation-delay: 0.8s, 0.9s;
             z-index: 15;
-            transform: scale(1.12);
+            transform: scale(1.02);
         }
 
         #merangle img {
