@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>{{ poem.title }}</title>
 
     <!-- Global Viewer Background Preload -->
@@ -19,9 +19,23 @@
     {% endblock %}
 
     <style>
+        :root {
+            --title-top: max(6px, env(safe-area-inset-top));
+            --title-height: clamp(108px, 18dvh, 142px);
+            --title-scale: 1;
+            --poem-width: min(90vw, 700px);
+            --poem-image-width: 100%;
+            --fade-depth: 34px;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
         body, html {
-            margin: 0; padding: 0; height: 100%; width: 100%;
-            background: url('{% static "mobile/images/responseviewer.webp" %}') no-repeat center center fixed;
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            width: 100%;
+            background: url('{% static "mobile/images/responseviewer.webp" %}') no-repeat center center;
             background-size: cover;
             overflow: hidden;
         }
@@ -29,48 +43,82 @@
         .viewport-container {
             position: relative;
             width: 100%;
-            height: 100%;
-        }
-
-        .back-btn {
-            position: absolute;
-            top: 15px;
-            left: 15px;
-            z-index: 20;
-            text-decoration: none;
-            color: #000;
-            font-size: 1.5rem;
+            height: 100dvh;
+            min-height: 100vh;
+            overflow: hidden;
         }
 
         {% block poem_css %}
         .header-section {
             position: absolute;
-            top: 0;
-            left: 0;
+            top: var(--title-top);
+            left: 50%;
+            transform: translateX(-50%);
             width: 100%;
-            height: 100px; 
-            background-repeat: no-repeat;
-            background-position: center center;
-            background-size: contain;
-            z-index: 10;
+            height: var(--title-height);
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .poem-title-img {
+            display: block;
+            width: min(96vw, 760px);
+            height: 100%;
+            object-fit: contain;
+            transform: scale(var(--title-scale));
+            transform-origin: center;
+            pointer-events: none;
+        }
+
+        .header-section:focus-visible {
+            outline: 2px solid rgba(255, 215, 112, 0.9);
+            outline-offset: -5px;
+            border-radius: 10px;
         }
 
         .scroll-zone {
             position: absolute;
-            top: 100px;
+            top: calc(var(--title-top) + var(--title-height) - 8px);
+            bottom: 0;
             left: 50%;
             transform: translateX(-50%);
-            width: 85%; 
-            max-width: 700px;
-            height: calc(100vh - 100px);
+            width: var(--poem-width);
+            max-width: 100%;
             overflow-y: auto;
-            padding: 20px 0 0 30px;
+            overflow-x: hidden;
+            padding: var(--fade-depth) 0 calc(56px + env(safe-area-inset-bottom));
             scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-y: contain;
+            touch-action: pan-y;
+            scroll-padding-block: var(--fade-depth) 56px;
+            -webkit-mask-image: linear-gradient(
+                to bottom,
+                transparent 0,
+                #000 var(--fade-depth),
+                #000 calc(100% - 24px),
+                transparent 100%
+            );
+            mask-image: linear-gradient(
+                to bottom,
+                transparent 0,
+                #000 var(--fade-depth),
+                #000 calc(100% - 24px),
+                transparent 100%
+            );
         }
+
+        .scroll-zone::-webkit-scrollbar { display: none; }
             
         .poem-page-img {
-            width: 100%;
-            margin-bottom: 30px;
+            width: var(--poem-image-width);
+            max-width: 100%;
+            height: auto;
+            margin: 0 auto 26px;
             display: block;
         }
         {% endblock %}
@@ -79,12 +127,17 @@
 <body>
 
     <div class="viewport-container">
-        <a href="{% url 'response-to-windrush-index' %}" class="back-btn">← </a>
-
         {% block poem_content %}
             {% with sorted_images=poem.images.all|dictsort:"order" %}
                 {% if sorted_images %}
-                    <div class="header-section" style="background-image: url('{{ sorted_images.0.image_file.url }}');"></div>
+                    <a href="{% url 'response-to-windrush-index' %}"
+                       class="header-section"
+                       aria-label="Back to the Response to Windrush contents page"
+                       title="Back to contents">
+                        <img src="{{ sorted_images.0.image_file.url }}"
+                             alt="{{ poem.title }} — tap to return to contents"
+                             class="poem-title-img">
+                    </a>
                 {% endif %}
 
                 <div class="scroll-zone">

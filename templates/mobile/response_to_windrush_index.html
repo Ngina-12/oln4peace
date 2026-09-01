@@ -13,7 +13,7 @@
     {% endfor %}
 
     <style>
-        *, *::bef0re, *::after {
+        *, *::before, *::after {
             box-sizing: border-box;
         }
 
@@ -24,7 +24,7 @@
             height: 100%;
             /* Prevent horizontal scroll but allow vertical if image taller than screen */
             overflow-x: hidden;
-            overflow-y: hidden;
+            overflow-y: auto;
         }
 
         /* ── SKELETON ─────────────────────────────────────────────── */
