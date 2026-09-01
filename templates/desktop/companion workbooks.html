@@ -31,24 +31,35 @@
 
         :root {
             /* --- BASE SITE THEME --- */
-            --bg-color: #0b1a3a;
-            --accent-blue: #5588ff;
+            --oln-pink-bg: #e2a9f1;
+            --reader-close-color: #000066;
+            --accent-blue: #e2a9f1;
             --dashboard-bg: #000066;
-            --text-color: #e6e0ff;
-            --overlay-bg: rgba(0, 5, 15, 0.98);
+            --text-color: #000066;
+            --overlay-bg:  #000066;
             --reader-font: 'Bauhaus Light', sans-serif;
 
             
             /* Base Colors */
-            --oln-dark-blue: #0b1a3a; /* Matches the PDF background */
-            --oln-light-pink: #ffb6c1; /* Soft pink for text and boxes */
+            --oln-dark-blue: #000066; /* Matches the PDF background */
+            --oln-light-pink: #e2a9f1; /* Soft pink for text and boxes */
             
             /* Component Assignments */
-            --reader-bg: var(--oln-dark-blue);
+            --reader-bg: var(--oln-pink-bg);
             --reader-text-outside: var(--oln-light-pink);
             --reader-box-bg: var(--oln-light-pink);
             --reader-box-text: var(--oln-dark-blue);
             --reader-box-hover: #ff9cb0; /* Slightly darker pink for hover */
+
+            /* Reader Chrome (sidebar toggle, close button, scrollbars) — customizable via setReaderAccent() */
+            --sidebar-toggle-bg: var(--reader-box-bg);
+            --sidebar-toggle-arrow: var(--reader-box-text);
+            --sidebar-toggle-hover: var(--reader-box-hover);
+            --reader-close-color: var(--reader-close-color);
+            --reader-close-hover: var(--reader-box-hover);
+            --reader-scrollbar-track: rgba(0, 0, 0, 0.15);
+            --reader-scrollbar-thumb: var(--reader-box-bg);
+            --reader-scrollbar-thumb-hover: var(--reader-box-hover);
         }
 
         html, body {
@@ -507,16 +518,6 @@
             background: var(--reader-bg); display: none; z-index: 1000;
         }
 
-        /* Light Mode uses the centralized variables for easy swapping */
-        #reader-overlay.light-mode {
-            --reader-bg: #ffffff;
-            --dashboard-bg: #f0f2f5;
-            --reader-text-outside: #1a1a2e;
-            --reader-box-bg: #2e5fd4;
-            --reader-box-text: #ffffff;
-            --reader-box-hover: #1c4599;
-        }
-
         .reader-container { display: flex; height: 100%; position: relative; overflow: hidden; }
 
         .reader-dashboard {
@@ -528,18 +529,13 @@
 
         #sidebar-toggle {
             position: absolute; top: 50%; left: 200px; transform: translateY(-50%);
-            width: 18px; height: 48px; background: var(--reader-box-bg); color: var(--reader-box-text);
+            width: 18px; height: 48px; background: var(--sidebar-toggle-bg); color: var(--sidebar-toggle-arrow);
             border-radius: 0 6px 6px 0; cursor: pointer; z-index: 20;
-            display: flex; align-items: center; justify-content: center; transition: left 0.3s;
+            display: flex; align-items: center; justify-content: center;
+            transition: left 0.3s, background 0.2s, color 0.2s;
         }
         #sidebar-toggle.collapsed { left: 0; }
-
-        .theme-toggle {
-            margin-bottom: 16px; padding: 6px 10px; cursor: pointer;
-            border: 1px solid var(--reader-text-outside); color: var(--reader-text-outside);
-            text-align: center; border-radius: 4px; font-size: 0.73rem; background: transparent;
-        }
-        .theme-toggle:hover { background: rgba(255, 182, 193, 0.1); }
+        #sidebar-toggle:hover { background: var(--sidebar-toggle-hover); }
 
         #reader-title { font-size: 0.95rem; margin: 0 0 12px; color: var(--reader-text-outside); }
 
@@ -586,7 +582,34 @@
 
         .close-btn {
             position: absolute; top: 12px; right: 20px; font-size: 2.4rem;
-            cursor: pointer; color: var(--reader-text-outside); z-index: 1001;
+            cursor: pointer; color: var(--reader-close-color); z-index: 1001;
+            transition: color 0.2s, transform 0.2s;
+        }
+        .close-btn:hover { color: var(--reader-close-hover); transform: scale(1.1); }
+
+        /* Reader Scrollbars (Chrome/Edge/Safari) */
+        .reader-dashboard::-webkit-scrollbar,
+        .reader-content::-webkit-scrollbar {
+            width: 10px;
+        }
+        .reader-dashboard::-webkit-scrollbar-track,
+        .reader-content::-webkit-scrollbar-track {
+            background: var(--reader-scrollbar-track);
+        }
+        .reader-dashboard::-webkit-scrollbar-thumb,
+        .reader-content::-webkit-scrollbar-thumb {
+            background: var(--reader-scrollbar-thumb);
+            border-radius: 6px;
+        }
+        .reader-dashboard::-webkit-scrollbar-thumb:hover,
+        .reader-content::-webkit-scrollbar-thumb:hover {
+            background: var(--reader-scrollbar-thumb-hover);
+        }
+
+        /* Reader Scrollbars (Firefox) */
+        .reader-dashboard, .reader-content {
+            scrollbar-width: thin;
+            scrollbar-color: var(--reader-scrollbar-thumb) var(--reader-scrollbar-track);
         }
     </style>
 </head>
@@ -628,7 +651,7 @@
                         alt="The Grand Remonstrance Companion Workbook" 
                         class="book-cover-btn"
                         onclick="openReader(
-                            '{{ books.0.chapters.all.0.title|default:"The Grand Remonstrance"|escapejs }}',
+                            '{{ books.0.title|default:"The Grand Remonstrance"|escapejs }}',
                             '{{ books.0.reader_url|default:''|escapejs }}',
                             '{{ books.0.id|default:1 }}',
                             [
@@ -653,7 +676,7 @@
                         alt="We're Out Out Companion Workbook" 
                         class="book-cover-btn"
                         onclick="openReader(
-                            '{{ books.1.chapters.all.0.title|default:"We're Out Out"|escapejs }}',
+                            '{{ books.1.title|default:"We're Out Out"|escapejs }}',
                             '{{ books.1.reader_url|default:''|escapejs }}',
                             '{{ books.1.id|default:2 }}',
                             [
@@ -678,7 +701,7 @@
                         alt="The Absolute End of Evil Companion Workbook" 
                         class="book-cover-btn"
                         onclick="openReader(
-                            '{{ books.2.chapters.all.0.title|default:"The Absolute End of Evil"|escapejs }}',
+                            '{{ books.2.title|default:"The Absolute End of Evil"|escapejs }}',
                             '{{ books.2.reader_url|default:''|escapejs }}',
                             '{{ books.2.id|default:3 }}',
                             [
@@ -762,7 +785,6 @@
         <span class="close-btn" onclick="closeReader()">&times;</span>
         <div class="reader-container">
             <div class="reader-dashboard" id="reader-dashboard">
-                <div class="theme-toggle" id="theme-toggle-btn" onclick="toggleTheme()">☀ Light Mode</div>
                 <h2 id="reader-title">Book Title</h2>
 
                 <div id="continue-btn" onclick="continueFromLastPage()">Continue Reading</div>
@@ -791,7 +813,6 @@
         let currentPdfUrl = null;
         let currentBookTitle = null;
         let sidebarOpen = true;
-        let isLight = false;
 
         /* Sign-Up Overlay Controllers */
         function toggleSignupModal(show) {
@@ -903,12 +924,41 @@
             tab.classList.toggle('collapsed', !sidebarOpen);
         }
 
-        function toggleTheme() {
+        /**
+         * Customize the reader's "chrome" — the sidebar toggle box + arrow,
+         * the close (x) button, and every scrollbar inside the reader.
+         * Call with any subset of options; unspecified values are left as-is.
+         *
+         * Example:
+         *   setReaderAccent({
+         *       sidebarToggleBg: '#e2a9f1',
+         *       sidebarToggleArrow: '#000066',
+         *       sidebarToggleHover: '#ff9cb0',
+         *       closeBtnColor: '#e2a9f1',
+         *       closeBtnHover: '#ff9cb0',
+         *       scrollbarTrack: 'rgba(0,0,0,0.15)',
+         *       scrollbarThumb: '#e2a9f1',
+         *       scrollbarThumbHover: '#ff9cb0'
+         *   });
+         */
+        function setReaderAccent(options = {}) {
             const overlay = document.getElementById('reader-overlay');
-            const btn = document.getElementById('theme-toggle-btn');
-            isLight = !isLight;
-            overlay.classList.toggle('light-mode', isLight);
-            btn.textContent = isLight ? '☽ Dark Mode' : '☀ Light Mode';
+            if (!overlay) return;
+
+            const map = {
+                sidebarToggleBg: '--sidebar-toggle-bg',
+                sidebarToggleArrow: '--sidebar-toggle-arrow',
+                sidebarToggleHover: '--sidebar-toggle-hover',
+                closeBtnColor: '--reader-close-color',
+                closeBtnHover: '--reader-close-hover',
+                scrollbarTrack: '--reader-scrollbar-track',
+                scrollbarThumb: '--reader-scrollbar-thumb',
+                scrollbarThumbHover: '--reader-scrollbar-thumb-hover',
+            };
+
+            Object.entries(map).forEach(([key, cssVar]) => {
+                if (options[key]) overlay.style.setProperty(cssVar, options[key]);
+            });
         }
 
         function saveProgress(bookId, pageNum) {

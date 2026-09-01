@@ -8,33 +8,49 @@
     <link rel="stylesheet" href="{% static 'css/output.css' %}">
     <style>
         body {
-            background: #05070f;
             margin: 0;
+            background-image: url('{% static "mobile/images/photoviewerbg.svg" %}');
+            background-position: top center;
+            background-repeat: repeat-y; 
+            background-size: 100% auto;
+            background-attachment: scroll; 
         }
-        .slice-wrapper {
-            position: relative;
+
+        nav.back-nav {
+            position: fixed;
+            top: 24px;
+            left: 24px;
+            z-index: 50;
+        }
+
+        .egypt-page-wrap {
+            max-width: 650px;
+            margin: 0 auto;
+            padding: 14vh 6vw 10vh;
+            z-index: 50;
+        }
+
+        /* Responsive photo template frame */
+        .egypt-frame {
+            display: block;
             width: 100%;
+            padding: 0;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            margin-bottom: 6vw;
             line-height: 0;
+            transition: transform 0.25s ease, filter 0.25s ease;
         }
-        .slice-wrapper img {
+        .egypt-frame:hover,
+        .egypt-frame:focus-visible {
+            transform: translateY(-3px);
+            filter: brightness(1.08);
+        }
+        .egypt-frame img {
             width: 100%;
             height: auto;
             display: block;
-        }
-        .hotspot {
-            position: absolute;
-            left: 3%;
-            width: 94%;
-            border: 2px solid transparent;
-            border-radius: 14px;
-            cursor: pointer;
-            background: rgba(6, 214, 160, 0);
-            transition: background 0.2s ease, border-color 0.2s ease;
-        }
-        .hotspot:hover,
-        .hotspot:focus-visible {
-            background: rgba(6, 214, 160, 0.12);
-            border-color: rgba(6, 214, 160, 0.65);
         }
 
         /* Lightbox / photo view area */
@@ -109,7 +125,7 @@
             background: rgba(255,255,255,0.14);
             color: #fff;
         }
-        .close-btn svg { width: 16px; height: 16px; }
+        .close-btn webp { width: 16px; height: 16px; }
 
         /* Modern carousel container */
         .gallery-carousel {
@@ -201,63 +217,57 @@
 </head>
 <body class="text-white">
 
-    <!-- Collage sections remain unchanged -->
-    <div class="slice-wrapper">
-        <img src="{% static 'mobile/images/egypt1_part1.webp' %}" alt="Egypt gallery collage 1 of 6" loading="eager">
-        <button class="hotspot" data-location="red-sea" data-title="Red Sea"
-                style="top: 30.6%; height: 55.6%;" aria-label="View Red Sea photos"></button>
-    </div>
-    <div class="slice-wrapper">
-        <img src="{% static 'mobile/images/egypt1_part2.webp' %}" alt="Egypt gallery collage 2 of 6" loading="lazy">
-        <button class="hotspot" data-location="sahl-hasheesh" data-title="Sahl Hasheesh"
-                style="top: 11.1%; height: 83%;" aria-label="View Sahl Hasheesh photos"></button>
-    </div>
-    <div class="slice-wrapper">
-        <img src="{% static 'mobile/images/egypt1_part3.webp' %}" alt="Egypt gallery collage 3 of 6" loading="lazy">
-        <button class="hotspot" data-location="sharm-abusoma-portghalib" data-title="Sharm El Naga, Abu Soma &amp; Port Ghalib"
-                style="top: 27.1%; height: 65.9%;" aria-label="View Sharm El Naga, Abu Soma and Port Ghalib photos"></button>
-    </div>
-    <div class="slice-wrapper">
-        <img src="{% static 'mobile/images/egypt1_part4.webp' %}" alt="Egypt gallery collage 4 of 6" loading="lazy">
-        <button class="hotspot" data-location="sharm-abusoma-portghalib" data-title="Sharm El Naga, Abu Soma &amp; Port Ghalib"
-                style="top: 7.6%; height: 32.9%;" aria-label="View more Sharm/Abu Soma/Port Ghalib photos"></button>
-        <button class="hotspot" data-location="river-nile" data-title="River Nile"
-                style="top: 46.6%; height: 43.9%;" aria-label="View River Nile photos"></button>
-    </div>
-    <div class="slice-wrapper">
-        <img src="{% static 'mobile/images/egypt1_part5.webp' %}" alt="Egypt gallery collage 5 of 6" loading="lazy">
-        <button class="hotspot" data-location="luxor" data-title="Luxor"
-                style="top: 3.8%; height: 85.1%;" aria-label="View Luxor photos"></button>
-    </div>
-    <div class="slice-wrapper">
-        <img src="{% static 'mobile/images/egypt1_part6.webp' %}" alt="Egypt gallery collage 6 of 6" loading="lazy">
-        <button class="hotspot" data-location="aswan-philae" data-title="Aswan &amp; Isis Temple at Philae"
-                style="top: 14.2%; height: 72.9%;" aria-label="View Aswan and Isis Temple at Philae photos"></button>
-    </div>
+    <nav class="back-nav">
+        <a href="/photo-gallery/" class="text-yellow-300 text-lg font-bold drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">← Back</a>
+    </nav>
 
-    <!-- Collage 2 -->
-    <div class="slice-wrapper">
-        <img src="{% static 'mobile/images/egypt2_part1.webp' %}" alt="Egypt gallery collage 7 of 10" loading="lazy">
-        <button class="hotspot" data-location="aswan-philae" data-title="Aswan &amp; Isis Temple at Philae"
-                style="top: 0.5%; height: 35.7%;" aria-label="View more Aswan/Philae photos"></button>
-        <button class="hotspot" data-location="aswan-philae" data-title="Aswan &amp; Isis Temple at Philae"
-                style="top: 39.4%; height: 59.9%;" aria-label="View Isis Temple at Philae photos"></button>
-    </div>
-    <div class="slice-wrapper">
-        <img src="{% static 'mobile/images/egypt2_part2.webp' %}" alt="Egypt gallery collage 8 of 10" loading="lazy">
-        <button class="hotspot" data-location="river-nile" data-title="River Nile"
-                style="top: 8.3%; height: 91.4%;" aria-label="View more River Nile photos"></button>
-    </div>
-    <div class="slice-wrapper">
-        <img src="{% static 'mobile/images/egypt2_part3.webp' %}" alt="Egypt gallery collage 9 of 10" loading="lazy">
-        <button class="hotspot" data-location="luxor" data-title="Luxor"
-                style="top: 0%; height: 100%;" aria-label="View more Luxor photos"></button>
-    </div>
-    <div class="slice-wrapper">
-        <img src="{% static 'mobile/images/egypt2_part4.webp' %}" alt="Egypt gallery collage 10 of 10" loading="lazy">
-        <button class="hotspot" data-location="luxor" data-title="Luxor"
-                style="top: 0%; height: 63.6%;" aria-label="View Luxor market and street photos"></button>
-    </div>
+    <main class="egypt-page-wrap">
+        <button class="egypt-frame" data-location="red-sea" data-title="Red Sea" aria-label="View Red Sea photos">
+            <img src="{% static 'mobile/images/egypt1.webp' %}" alt="Red Sea" loading="eager">
+        </button>
+        <button class="egypt-frame" data-location="sahl-hasheesh" data-title="Sahl Hasheesh" aria-label="View Sahl Hasheesh photos">
+            <img src="{% static 'mobile/images/egypt2.webp' %}" alt="Sahl Hasheesh" loading="lazy">
+        </button>
+        <button class="egypt-frame" data-location="sharm-abusoma-portghalib" data-title="Sharm El Naga, Abu Soma &amp; Port Ghalib" aria-label="View Sharm El Naga photos">
+            <img src="{% static 'mobile/images/egypt3.webp' %}" alt="Sharm El Naga" loading="lazy">
+        </button>
+        <button class="egypt-frame" data-location="sharm-abusoma-portghalib" data-title="Sharm El Naga, Abu Soma &amp; Port Ghalib" aria-label="View Abu Soma photos">
+            <img src="{% static 'mobile/images/egypt4.webp' %}" alt="Abu Soma" loading="lazy">
+        </button>
+        <button class="egypt-frame" data-location="river-nile" data-title="River Nile" aria-label="View River Nile photos">
+            <img src="{% static 'mobile/images/egypt5.webp' %}" alt="River Nile" loading="lazy">
+        </button>
+        <button class="egypt-frame" data-location="luxor" data-title="Luxor" aria-label="View Luxor photos">
+            <img src="{% static 'mobile/images/egypt6.webp' %}" alt="Luxor" loading="lazy">
+        </button>
+        <button class="egypt-frame" data-location="aswan-philae" data-title="Aswan &amp; Isis Temple at Philae" aria-label="View Aswan photos">
+            <img src="{% static 'mobile/images/egypt7.webp' %}" alt="Aswan" loading="lazy">
+        </button>
+        <button class="egypt-frame" data-location="aswan-philae" data-title="Aswan &amp; Isis Temple at Philae" aria-label="View Isis Temple photos">
+            <img src="{% static 'mobile/images/egypt8.webp' %}" alt="Isis Temple at Philae" loading="lazy">
+        </button>
+        <button class="egypt-frame" data-location="aswan-philae" data-title="Aswan &amp; Isis Temple at Philae" aria-label="View Philae photos">
+            <img src="{% static 'mobile/images/egypt9.webp' %}" alt="Philae" loading="lazy">
+        </button>
+        <button class="egypt-frame" data-location="river-nile" data-title="River Nile" aria-label="View River Nile photos">
+            <img src="{% static 'mobile/images/egypt10.webp' %}" alt="River Nile" loading="lazy">
+        </button>
+        <button class="egypt-frame" data-location="luxor" data-title="Luxor" aria-label="View Luxor photos">
+            <img src="{% static 'mobile/images/egypt11.webp' %}" alt="Luxor" loading="lazy">
+        </button>
+        <button class="egypt-frame" data-location="luxor" data-title="Luxor" aria-label="View Luxor market photos">
+            <img src="{% static 'mobile/images/egypt12.webp' %}" alt="Luxor Market" loading="lazy">
+        </button>
+        <button class="egypt-frame" data-location="river-nile" data-title="River Nile" aria-label="View River Nile photos">
+            <img src="{% static 'mobile/images/egypt13.webp' %}" alt="River Nile" loading="lazy">
+        </button>
+        <button class="egypt-frame" data-location="aswan-philae" data-title="Aswan &amp; Isis Temple at Philae" aria-label="View Aswan photos">
+            <img src="{% static 'mobile/images/egypt14.webp' %}" alt="Aswan" loading="lazy">
+        </button>
+        <button class="egypt-frame" data-location="luxor" data-title="Luxor" aria-label="View Luxor street photos">
+            <img src="{% static 'mobile/images/egypt15.webp' %}" alt="Luxor Street" loading="lazy">
+        </button>
+    </main>
 
     <div id="photoViewOverlay" role="dialog" aria-modal="true" aria-label="Photo viewer">
         <div class="photo-view-inner">
@@ -267,7 +277,7 @@
                     <span id="photoViewCount" class="header-count"></span>
                 </div>
                 <button id="photoViewClose" class="close-btn" aria-label="Close">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    <webp viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></webp>
                 </button>
             </div>
 
@@ -275,7 +285,7 @@
             <div id="galleryCarousel" class="gallery-carousel">
                 <div id="carouselTrack" class="carousel-track"></div>
 
-                <!-- Sliding dot scrollbar (Instagram style) -->
+                <!-- Sliding dot scrollbar -->
                 <div id="dotsWrapper" class="dots-wrapper">
                     <div id="dotsTrack" class="dots-track"></div>
                 </div>
@@ -306,7 +316,7 @@
     let isFetchingGallery = false;
 
     const locationTitles = {};
-    document.querySelectorAll('.hotspot').forEach((h) => {
+    document.querySelectorAll('.egypt-frame').forEach((h) => {
         if (!(h.dataset.location in locationTitles)) {
             locationTitles[h.dataset.location] = h.dataset.title;
         }
@@ -455,10 +465,10 @@
         updateCarouselPosition();
     });
 
-    document.querySelectorAll('.hotspot').forEach((hotspot) => {
-        hotspot.addEventListener('click', async () => {
-            const location = hotspot.dataset.location;
-            const title = hotspot.dataset.title;
+    document.querySelectorAll('.egypt-frame').forEach((frame) => {
+        frame.addEventListener('click', async () => {
+            const location = frame.dataset.location;
+            const title = frame.dataset.title;
             openPhotoView(title);
 
             try {
