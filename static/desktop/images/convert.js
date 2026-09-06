@@ -2,11 +2,32 @@ const sharp = require('sharp');
 const path = require('path'); 
 
 // The directory where your files are located
-const BASE_DIR = 'C:\\Users\\Administrator\\oln4peace\\static\\mobile\\images';
+const BASE_DIR = 'C:\\Users\\Administrator\\oln4peace\\static\\mobile\\Merangel';
 
 // Add your specific SVG filenames to this array
 const images = [
-  'backstory7.svg',
+  'Merangel108popup.svg',
+  'androglyphcodexpopuptext.svg',
+  'kaleidoscopicfractalspopup.svg',
+  'kaleidoscopicfractalspopuptext.svg',
+  'prayer4peacewallpopuptext.svg',
+  'prayer4peacewallpopupcontainer.svg',
+  'MerangelKalyanipopupcontainer.svg',
+  'MerangelKalyanipopuptext.svg',
+  'divinemagic2settext.svg',
+  'divinemagic2setpopup.svg',
+  'miscellaneouspopuptext.svg',
+  'perfectharmonypopupcontainer.svg',
+  'perfectharmonypopuptext.svg',
+  'MerangelKalyanipopupcontainer.svg',
+  'MerangelKalyanipopuptext.svg',
+  'motherofthemosthigh.svg',
+  'utilitybluecontainer.svg',
+  'zoominspopup.svg',
+  'mdmaapopup.svg',
+  'thenewearthseasonmixpopup.svg',
+  'MerangelKalyani.svg',
+  'Merangellogo.svg',
 ];
 
 const MAX_DIMENSION = 8192;

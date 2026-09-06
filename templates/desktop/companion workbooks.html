@@ -38,8 +38,12 @@
             --text-color: #000066;
             --overlay-bg:  #000066;
             --reader-font: 'Bauhaus Light', sans-serif;
+            --sidebar-toogle-bg:   #e2a9f1; 
+            --sidebar-toggle-arrow: #000066;
+            --scroll-bar-bg:#000066;
+            --sidebar-toggle-outline: #000066;
+            --reader-close-outline: #000066;
 
-            
             /* Base Colors */
             --oln-dark-blue: #000066; /* Matches the PDF background */
             --oln-light-pink: #e2a9f1; /* Soft pink for text and boxes */
@@ -49,16 +53,18 @@
             --reader-text-outside: var(--oln-light-pink);
             --reader-box-bg: var(--oln-light-pink);
             --reader-box-text: var(--oln-dark-blue);
-            --reader-box-hover: #ff9cb0; /* Slightly darker pink for hover */
+            --reader-box-hover: #b878c8; /* Slightly darker pink for hover */
 
             /* Reader Chrome (sidebar toggle, close button, scrollbars) — customizable via setReaderAccent() */
-            --sidebar-toggle-bg: var(--reader-box-bg);
-            --sidebar-toggle-arrow: var(--reader-box-text);
+            --sidebar-toggle-bg: var(--sidebar-toogle-bg);
+            --sidebar-toggle-arrow: var(--sidebar-toggle-arrow);
             --sidebar-toggle-hover: var(--reader-box-hover);
+            --sidebar-toggle-outline: var(--sidebar-toggle-outline); /* Outline distinct from button background */
             --reader-close-color: var(--reader-close-color);
             --reader-close-hover: var(--reader-box-hover);
+            --reader-close-outline: var(--reader-close-outline);   /* Outline for close reader button */
             --reader-scrollbar-track: rgba(0, 0, 0, 0.15);
-            --reader-scrollbar-thumb: var(--reader-box-bg);
+            --reader-scrollbar-thumb: var(--scroll-bar-bg);
             --reader-scrollbar-thumb-hover: var(--reader-box-hover);
         }
 
@@ -188,7 +194,6 @@
         .book-cover-wrap.book-2 .book-cover-btn {
             width: 100%;
             transform: scale(1.09);
-
         }
 
         .book-cover-wrap.book-3 {
@@ -228,21 +233,21 @@
             transform: translate(-50%, 50px);
         }
         .book-cover-wrap:hover .popup-1 {
-            transform: translate(50%, 30px) scale(1.42);;
+            transform: translate(50%, 30px) scale(1.42);
         }
 
         .popup-2 {
             transform: translate(-50%, 40px);
         }
         .book-cover-wrap:hover .popup-2 {
-            transform: translate(-150%, 65px) scale(1.42);;
+            transform: translate(-150%, 65px) scale(1.42);
         }
 
         .popup-3 {
             transform: translate(-50%, 40px);
         }
         .book-cover-wrap:hover .popup-3 {
-            transform: translate(-150%, 55px) scale(1.42);;
+            transform: translate(-150%, 55px) scale(1.42);
         }
 
         /* Sign Up Modal Layout */
@@ -522,20 +527,28 @@
 
         .reader-dashboard {
             width: 200px; min-width: 200px; background: var(--dashboard-bg);
-            border-right: 1px solid var(--reader-box-bg); padding: 15px 10px; overflow-y: auto;
+            border-right: 1px solid var(--scroll-bar-bg); padding: 15px 10px; overflow-y: auto;
             font-size: 0.82rem; font-family: var(--reader-font); transition: all 0.3s ease;
         }
         .reader-dashboard.collapsed { width: 0; min-width: 0; padding: 0; overflow: hidden; opacity: 0; }
-
+		
         #sidebar-toggle {
             position: absolute; top: 50%; left: 200px; transform: translateY(-50%);
             width: 18px; height: 48px; background: var(--sidebar-toggle-bg); color: var(--sidebar-toggle-arrow);
             border-radius: 0 6px 6px 0; cursor: pointer; z-index: 20;
             display: flex; align-items: center; justify-content: center;
-            transition: left 0.3s, background 0.2s, color 0.2s;
+            transition: left 0.3s, background 0.2s, color 0.2s, outline 0.2s;
+            outline: 2px solid var(--sidebar-toggle-outline);
+            outline-offset: -1px;
         }
         #sidebar-toggle.collapsed { left: 0; }
         #sidebar-toggle:hover { background: var(--sidebar-toggle-hover); }
+
+        .toggle-arrow-box {
+            display: flex; align-items: center; justify-content: center;
+            width: 14px; height: 22px;
+            border: 1.5px solid var(--sidebar-toggle-outline);
+        }
 
         #reader-title { font-size: 0.95rem; margin: 0 0 12px; color: var(--reader-text-outside); }
 
@@ -581,9 +594,13 @@
         }
 
         .close-btn {
-            position: absolute; top: 12px; right: 20px; font-size: 2.4rem;
+            position: absolute; top: 12px; right: 20px; font-size: 2.2rem;
+            width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
             cursor: pointer; color: var(--reader-close-color); z-index: 1001;
-            transition: color 0.2s, transform 0.2s;
+            transition: color 0.2s, transform 0.2s, outline 0.2s;
+            outline: 2px solid var(--reader-close-outline);
+            border-radius: 50%;
+            line-height: 1;
         }
         .close-btn:hover { color: var(--reader-close-hover); transform: scale(1.1); }
 
@@ -794,9 +811,11 @@
             </div>
             
             <div id="sidebar-toggle" onclick="toggleSidebar()">
-                <svg width="8" height="14" viewBox="0 0 8 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <polyline points="6,1 1,7 6,13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
+                <span class="toggle-arrow-box">
+                    <svg width="8" height="14" viewBox="0 0 8 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <polyline points="6,1 1,7 6,13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </span>
             </div>
 
             <div class="reader-content">
@@ -928,18 +947,6 @@
          * Customize the reader's "chrome" — the sidebar toggle box + arrow,
          * the close (x) button, and every scrollbar inside the reader.
          * Call with any subset of options; unspecified values are left as-is.
-         *
-         * Example:
-         *   setReaderAccent({
-         *       sidebarToggleBg: '#e2a9f1',
-         *       sidebarToggleArrow: '#000066',
-         *       sidebarToggleHover: '#ff9cb0',
-         *       closeBtnColor: '#e2a9f1',
-         *       closeBtnHover: '#ff9cb0',
-         *       scrollbarTrack: 'rgba(0,0,0,0.15)',
-         *       scrollbarThumb: '#e2a9f1',
-         *       scrollbarThumbHover: '#ff9cb0'
-         *   });
          */
         function setReaderAccent(options = {}) {
             const overlay = document.getElementById('reader-overlay');
@@ -949,8 +956,10 @@
                 sidebarToggleBg: '--sidebar-toggle-bg',
                 sidebarToggleArrow: '--sidebar-toggle-arrow',
                 sidebarToggleHover: '--sidebar-toggle-hover',
+                sidebarToggleOutline: '--sidebar-toggle-outline',
                 closeBtnColor: '--reader-close-color',
                 closeBtnHover: '--reader-close-hover',
+                closeBtnOutline: '--reader-close-outline',
                 scrollbarTrack: '--reader-scrollbar-track',
                 scrollbarThumb: '--reader-scrollbar-thumb',
                 scrollbarThumbHover: '--reader-scrollbar-thumb-hover',

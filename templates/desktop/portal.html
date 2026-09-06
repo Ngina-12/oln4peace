@@ -57,9 +57,9 @@
         /* Globe stage */
         #globe-stage {
             position: absolute;
-            top: 1%;
-            left: 50%;
-            transform: translateX(-50%) scale(1.10);
+            top: 5.2%;
+            left: 50.2%;
+            transform: translateX(-50%) scale(1.01);
             width: 88vw;
             height: 88vw;
             max-width: 440px;
@@ -73,15 +73,18 @@
             width: 100%;
             height: 100%;
             display: block;
-            z-index: -10;
+            z-index: 1;
+            opacity: 0; /* Starts invisible so it sits "behind" the background's embedded globe */
+            transition: opacity 0.1s ease-in;
         }
 
         /* Heart-lion emblem row, sits above the globe banner */
         #heartlion-img {
             position: absolute;
-            top: 10%;
-            left: 50%;
-            transform: translateX(-50%) scale(1.33);
+            top: 18%;
+            left: 50.3%;
+            opacity: 1.01;
+            transform: translateX(-50%) scale(1.42);
             width: 22vw;
             max-width: 280px;
             height: auto;
@@ -93,9 +96,10 @@
         /* Globe banner overlay */
         #globe-wrap {
             position: absolute;
-            top: 15%;
-            left: 49%;
-            transform: translateX(-50%) scale(1.32);
+            top: 22.5%;
+            left: 50%;
+            opacity: 1.01;
+            transform: translateX(-50%) scale(1.16);
             width: 34vw;
             max-width: 630px;
             height: auto;
@@ -104,11 +108,28 @@
             filter: drop-shadow(0 6px 16px rgba(0,0,0,0.05));
         }
 
+        /* Pulse animation for Portal In 2 Button */
+        @keyframes portalPulse {
+            0% {
+                transform: translateX(-50%) scale(1);
+                filter: drop-shadow(0 0 0px rgba(74, 222, 128, 0));
+            }
+            50% {
+                transform: translateX(-50%) scale(1.08);
+                filter: drop-shadow(0 0 20px rgba(74, 222, 128, 0.8));
+            }
+            100% {
+                transform: translateX(-50%) scale(1);
+                filter: drop-shadow(0 0 0px rgba(74, 222, 128, 0));
+            }
+        }
+
         /* Portal Button */
         #portal-in-2-btn {
             position: absolute;
             top: 56.5%;
-            left: 49%;
+            left: 50.2%;
+            opacity: 1.01;
             transform: translateX(-50%);
             width: 14vw;
             max-width: 200px;
@@ -118,14 +139,17 @@
             box-shadow: none;
             border: none;
             cursor: pointer;
-            z-index: 30;
+            z-index: 15;
+            animation: portalPulse 1s ease-in-out infinite;
             transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.3s ease;
         }
         #portal-in-2-btn:hover {
+            animation-play-state: paused;
             transform: translateX(-50%) scale(1.08);
-            filter: drop-shadow(0 0 15px rgba(74, 222, 128, 0.6));
+            filter: drop-shadow(0 0 15px rgba(74, 222, 128, 0.96));
         }
         #portal-in-2-btn:active {
+            animation-play-state: paused;
             transform: translateX(-50%) scale(0.94);
             filter: drop-shadow(0 0 5px rgba(74, 222, 128, 0.4));
         }
@@ -134,7 +158,7 @@
         #all-things-img {
             position: absolute;
             top: 73.9%;
-            left: 49.4%;
+            left: 50.2%;
             transform: translateX(-50%);
             z-index: 5;
             width: 9vw;
@@ -147,9 +171,9 @@
         /* Decorative corner figures */
         #portal-bendy-img {
             position: absolute;
-            top: 69%;
+            top: 67%;
             transform: scale(0.35);
-            left: 3.5%;
+            left: 4%;
             z-index: 5;
             width: 8vw;
             max-width: 150px;
@@ -159,10 +183,10 @@
         }
         #portal-merangel-img {
             position: absolute;
-            top: 69.7%;
+            top: 69.2%;
             left: 29%;
-            z-index: 5;
-            transform: scale(0.89);
+            z-index: 10;
+            transform: scale(0.81);
             width: 7vw;
             max-width: 180px;
             height: auto;
@@ -171,10 +195,10 @@
         }
         #portal-fairylee-img {
             position: absolute;
-            top: 47.5%;
-            right: 3.5%;
+            top: 44.5%;
+            right: 11.5%;
             z-index: 5;
-            width: 4vw;
+            width: 5.5vw;
             max-width: 180px;
             height: auto;
             pointer-events: none;
@@ -187,7 +211,7 @@
             bottom: 9.5%;
             left: 51%;
             transform: translateX(-50%) scale(1.31);
-            z-index: 5;
+            z-index: 10;
             width: 76vw;
             max-width: 820px;
             height: auto;
@@ -199,7 +223,7 @@
 <body class="relative h-screen w-screen">
 
     <img id="background-image"
-         src="{% static 'desktop/images/portalbg.webp' %}"
+         src="{% static 'desktop/images/portalbgglobe.svg' %}"
          alt="Background Space Vista Matrix Image"
          width="1920" height="1080"
          fetchpriority="high"
@@ -254,7 +278,7 @@
          draggable="false">
 
     <img id="portal-fairylee-img"
-         src="{% static 'mobile/images/fairylee.svg' %}"
+         src="{% static 'desktop/images/portalfairylee.svg' %}"
          alt="Fairylee Character"
          width="180"
          draggable="false">
@@ -342,7 +366,7 @@
             if (!stage || !canvas || typeof THREE === 'undefined') return;
 
             const EARTH_RADIUS = 2;
-            const ROTATION_SPEED = 0.19; // radians/sec
+            const ROTATION_SPEED = 0.09; // radians/sec
 
             const scene = new THREE.Scene();
             const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 50);
@@ -463,49 +487,6 @@
             img.onerror = (err) => console.error('Earth texture failed to load:', err);
             img.src = "{% static 'mobile/images/globecover.jpg' %}";
 
-            const atmosphereMat = new THREE.ShaderMaterial({
-                uniforms: {
-                    glowColor: { value: new THREE.Color(0.95, 0.55, 1.0) },
-                    warmGlowColor: { value: new THREE.Color(1.0, 0.72, 0.25) },
-                    glowStrength: { value: 8.5 },
-                    warmGlowStrength: { value: 4.0 }
-                },
-                vertexShader: `
-                    varying vec3 vNormal;
-                    varying vec3 vViewDir;
-                    void main() {
-                        vNormal = normalize(normalMatrix * normal);
-                        vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
-                        vViewDir = normalize(-mvPosition.xyz);
-                        gl_Position = projectionMatrix * mvPosition;
-                    }
-                `,
-                fragmentShader: `
-                    uniform vec3 glowColor;
-                    uniform vec3 warmGlowColor;
-                    uniform float glowStrength;
-                    uniform float warmGlowStrength;
-                    varying vec3 vNormal;
-                    varying vec3 vViewDir;
-                    void main() {
-                        float cosTheta = clamp(dot(normalize(vNormal), normalize(vViewDir)), 0.0, 1.0);
-                        float f0 = 0.02;
-                        float fresnel = f0 + (1.0 - f0) * pow(1.0 - cosTheta, 5.0);
-                        float alpha = smoothstep(0.35, 1.0, fresnel);
-
-                        float bottomFactor = 1.0 - smoothstep(-1.0, 0.3, vNormal.y);
-                        vec3 color = mix(glowColor, warmGlowColor, bottomFactor);
-                        float strength = mix(glowStrength, warmGlowStrength, bottomFactor);
-
-                        gl_FragColor = vec4(color * strength, alpha);
-                    }
-                `,
-                transparent: true,
-                depthWrite: false
-            });
-            const atmosphere = new THREE.Mesh(new THREE.SphereGeometry(EARTH_RADIUS * 1.03, 96, 96), atmosphereMat);
-            scene.add(atmosphere);
-
             scene.add(new THREE.AmbientLight(0xffffff, 0.6));
             const sun = new THREE.DirectionalLight(0xffd399, 2.6);
             sun.position.set(-4, -3, 3);
@@ -534,6 +515,26 @@
         document.addEventListener("DOMContentLoaded", function () {
             if (typeof initGlobe === "function") initGlobe();
             setTimeout(registerServiceWorker, 1000);
+
+            // Fade the spinning globe in after the first pulse completion, so it seems to
+            // emerge from behind the background's embedded globe rather than jumping into place
+            const btn = document.getElementById('portal-in-2-btn');
+            const canvas = document.getElementById('globe-canvas');
+
+            if (btn && canvas) {
+                let revealed = false;
+                const revealGlobe = () => {
+                    if (revealed) return;
+                    revealed = true;
+                    canvas.style.opacity = '1';
+                };
+
+                // Triggers right as the 1st pulse iteration finishes
+                btn.addEventListener('animationiteration', revealGlobe, { once: true });
+
+                // Fallback timer (2100ms) in case tab is out of focus or keyframe iteration is delayed
+                setTimeout(revealGlobe, 2100);
+            }
         });
     </script>
 </body>
