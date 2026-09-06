@@ -39,6 +39,15 @@
             align-items: center;
             position: relative;
         }
+        
+        .header-link {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            cursor: pointer;
+            text-decoration: none;
+            outline: none;
+        }
 
         .header-graphic {
             width: 100%;
@@ -79,23 +88,21 @@
 
     <div class="page-wrapper">
         <header class="gallery-header">
-            <a href="/main/" class="back-button text-yellow-300 text-lg font-bold drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]"></a>
-            <img src="{% static 'mobile/images/photogalleryheader.webp' %}" alt="OLN Photo Gallery" class="header-graphic">
+            <a href="/main/" class="header-link" aria-label="Back to Main Page">
+                <img src="{% static 'mobile/images/photogalleryheader.webp' %}" alt="OLN Photo Gallery" class="header-graphic">
+            </a>
         </header>
 
         <main class="frames-container">
             
-            <!-- UK Frame Link -->
             <a href="/ukphotos/" class="frame-item" aria-label="View UK Photos">
                 <img src="{% static 'mobile/images/uk.webp' %}" class="w-full block" alt="UK">
             </a>
 
-            <!-- Egypt Frame Link -->
             <a href="/egyptphotos/" class="frame-item" aria-label="View Egypt Photos">
                 <img src="{% static 'mobile/images/egypt.webp' %}" class="w-full block" alt="Egypt">
             </a>
 
-            <!-- Kenya Frame Link -->
             <a href="/kenyaphotos/" class="frame-item" aria-label="View Kenya Photos">
                 <img src="{% static 'mobile/images/kenya.webp' %}" class="w-full block" alt="Kenya">
             </a>
@@ -103,5 +110,15 @@
         </main>
     </div>
 
+    <script>
+        // Push a state into the history stack so we can intercept the back button
+        window.history.pushState({ page: "gallery" }, "", window.location.href);
+        
+        // Listen for the user clicking the browser back button
+        window.addEventListener('popstate', function(event) {
+            // Force navigation strictly back to the main page, breaking any forward/back loops
+            window.location.replace('/main/');
+        });
+    </script>
 </body>
 </html>

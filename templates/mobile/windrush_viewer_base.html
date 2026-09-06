@@ -9,10 +9,11 @@
     <!-- Global Viewer Background Preload -->
     <link rel="preload" as="image" href="{% static 'mobile/images/responseviewer.webp' %}">
     
-    <!-- Override block for specific poem preloads -->
+    <!-- Preload only the title and first text panel. Loading every long poem
+         image here blocks the first readable screen on mobile connections. -->
     {% block poem_preloads %}
         {% with sorted_images=poem.images.all|dictsort:"order" %}
-            {% for img in sorted_images %}
+            {% for img in sorted_images|slice:":2" %}
                 <link rel="preload" as="image" href="{{ img.image_file.url }}">
             {% endfor %}
         {% endwith %}
@@ -23,9 +24,11 @@
             --title-top: max(6px, env(safe-area-inset-top));
             --title-height: clamp(108px, 18dvh, 142px);
             --title-scale: 1;
+            --custom-margin: 15px;
+            --content-top: clamp(76px, 12dvh, 108px);
             --poem-width: min(90vw, 700px);
             --poem-image-width: 100%;
-            --fade-depth: 34px;
+            --fade-depth: clamp(18px, 3dvh, 30px);
         }
 
         *, *::before, *::after { box-sizing: border-box; }
@@ -53,6 +56,7 @@
             position: absolute;
             top: var(--title-top);
             left: 50%;
+            margin-left: var(--custom-margin);)
             transform: translateX(-50%);
             width: 100%;
             height: var(--title-height);
@@ -82,7 +86,7 @@
 
         .scroll-zone {
             position: absolute;
-            top: calc(var(--title-top) + var(--title-height) - 8px);
+            top: calc(var(--title-top) + var(--content-top));
             bottom: 0;
             left: 50%;
             transform: translateX(-50%);
@@ -131,7 +135,7 @@
             {% with sorted_images=poem.images.all|dictsort:"order" %}
                 {% if sorted_images %}
                     <a href="{% url 'response-to-windrush-index' %}"
-                       class="header-section"
+                       class="header-section history-replace-link"
                        aria-label="Back to the Response to Windrush contents page"
                        title="Back to contents">
                         <img src="{{ sorted_images.0.image_file.url }}"
@@ -142,12 +146,39 @@
 
                 <div class="scroll-zone">
                     {% for img in sorted_images|slice:"1:" %}
-                        <img src="{{ img.image_file.url }}" alt="Page {{ forloop.counter }}" class="poem-page-img">
+                        <img src="{{ img.image_file.url }}"
+                             alt="{{ poem.title }}, page {{ forloop.counter }}"
+                             class="poem-page-img"
+                             {% if forloop.first %}loading="eager" fetchpriority="high" decoding="sync"{% else %}loading="lazy" decoding="async"{% endif %}>
                     {% endfor %}
                 </div>
             {% endwith %}
         {% endblock %}
     </div>
+
+    <script>
+        /* Return to the existing contents history entry when the poem was
+           opened from there. Direct/deep-linked poems use replace as a safe
+           fallback. This avoids two consecutive contents entries. */
+        document.addEventListener('click', function (event) {
+            var link = event.target.closest('.history-replace-link');
+            if (!link || event.defaultPrevented || event.button > 0 ||
+                event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+            event.preventDefault();
+            var destination = new URL(link.href, window.location.href);
+            var referrer = document.referrer ? new URL(document.referrer, window.location.href) : null;
+            var normalise = function (path) { return path.replace(/\/+$/, '') || '/'; };
+
+            if (referrer && referrer.origin === destination.origin &&
+                normalise(referrer.pathname) === normalise(destination.pathname) &&
+                window.history.length > 1) {
+                window.history.back();
+            } else {
+                window.location.replace(destination.href);
+            }
+        });
+    </script>
 
 </body>
 </html>

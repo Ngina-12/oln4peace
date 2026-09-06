@@ -6,9 +6,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>OLN Companion Workbooks</title>
 
-    <!-- Favicon -->
-    <link rel="icon" type="image/x-icon" href="{% static 'desktop/images/favicon.svg' %}">
-
     <!-- PDF.js Library -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
@@ -30,221 +27,268 @@
         }
 
         :root {
-            /* --- BASE SITE THEME --- */
-            --oln-pink-bg: #e2a9f1;
-            --accent-blue: #e2a9f1;
+            --bg-color: #0b1a3a;
+            --accent-blue: #5588ff;
+            --reader-close-blue: #0b1a3a;
             --dashboard-bg: #000066;
-            --text-color: #000066;
-            --overlay-bg:  #000066;
+            --page-bg: #000066;
+            --text-color: #e6e0ff;
+            --overlay-bg: rgba(0, 5, 15, 0.98);
             --reader-font: 'Bauhaus Light', sans-serif;
+            --header-font: 'Bauhaus 93 Bold', sans-serif;
 
-            
-            /* Base Colors */
-            --oln-dark-blue: #000066; /* Matches the PDF background */
-            --oln-light-pink: #e2a9f1; /* Soft pink for text and boxes */
-            
-            /* Component Assignments */
+            /* --- PDF Reader Component Colors (matches desktop version) --- */
+            --oln-pink-bg: #e2a9f1;
+            --oln-dark-blue: #000066;
+            --oln-light-pink: #e2a9f1;
             --reader-bg: var(--oln-pink-bg);
             --reader-text-outside: var(--oln-light-pink);
             --reader-box-bg: var(--oln-light-pink);
             --reader-box-text: var(--oln-dark-blue);
-            --reader-box-hover: #ff9cb0; /* Slightly darker pink for hover */
-
-            /* Reader Chrome (sidebar toggle, close button, scrollbars) — customizable via setReaderAccent() */
-            --sidebar-toggle-bg: var(--reader-box-bg);
-            --sidebar-toggle-arrow: var(--reader-box-text);
+            --reader-box-hover: #b878c8;
+            --sidebar-toggle-bg: var(--oln-pink-bg);
+            --sidebar-toggle-arrow: var(--oln-dark-blue);
             --sidebar-toggle-hover: var(--reader-box-hover);
-            --reader-close-color: var(--reader-text-outside);
+            --sidebar-toggle-outline: var(--oln-dark-blue);
+            --reader-close-color: var(--reader-close-blue);
             --reader-close-hover: var(--reader-box-hover);
+            --reader-close-outline: var(--oln-light-pink);
             --reader-scrollbar-track: rgba(0, 0, 0, 0.15);
-            --reader-scrollbar-thumb: var(--reader-box-bg);
+            --reader-scrollbar-thumb: var(--oln-dark-blue);
             --reader-scrollbar-thumb-hover: var(--reader-box-hover);
         }
 
-        html, body {
-            margin: 0;
-            padding: 0;
-            font-family: var(--reader-font);
-            background-color: var(--bg-color);
-            width: 100%;
-            min-height: 100vh;
-            overflow-x: hidden;
+        body { 
+            margin: 0; 
+            display: flex; 
+            flex-direction: column;
+            align-items: center;
+            font-family: var(--reader-font); 
+        }
+        
+        .page-container { 
+            position: relative; 
+            width: 100%; 
+            max-width: 100%; 
+            margin: 0 auto; 
+        }
+        
+        .base-design { 
+            display: block; 
+            width: 100%; 
+            height: auto; 
         }
 
-        /* Viewport section configured for laptops and desktops */
-        .viewport-section {
-            position: relative;
+        /* Hotspot Core Styles */
+        .hotspot { 
+            position: absolute; 
+            cursor: pointer; 
+            background: transparent; 
+            z-index: 10; 
+            transition: all 0.2s;
+        }
+        
+        .hotspot:hover { 
+            background: rgba(85, 136, 255, 0.3); 
+            border-color: #fff; 
+        }
+
+        /* Workbook Image Hotspots — top container (0–1660px of original) */
+        #book1 { top: 54.94%; left: 9%;    width: 21%; height: 16.48%; }
+        #book2 { top: 78.29%; left: 68.5%; width: 23%; height: 18.54%; }
+
+        /* Workbook Image Hotspots — bottom container (1660–2280px of original) */
+        #book3         { top: 8.06%;  left: 7%; width: 24%; height: 49.65%; }
+        #signup-hotspot {
+            top: 72.42%;
+            left: 7%;
+            width: 86%;
+            height: 11.03%;
+            z-index: 10;
+        }
+
+        /* --- Reader UI --- */
+        #reader-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--reader-bg); display: none; z-index: 1000;
+        }
+
+        #reader-overlay.light-mode {
+            --reader-bg: #f0f2f5;
+            --dashboard-bg: #ffffff;
+            --reader-text-outside: #1a1a2e;
+            --reader-box-bg: #e4e9f5;
+            --reader-box-text: #1a1a2e;
+            --sidebar-toggle-bg: #2e5fd4;
+            --sidebar-toggle-arrow: #ffffff;
+            --sidebar-toggle-outline: #2e5fd4;
+            --reader-close-color: #2e5fd4;
+        }
+
+        .reader-container { 
+            display: flex; 
+            height: 100%; 
+            position: relative; 
+            overflow: hidden;
+        }
+
+        .reader-dashboard {
+            width: 200px; 
+            min-width: 200px; 
+            background: var(--dashboard-bg);
+            border-right: 1px solid var(--oln-dark-blue); 
+            padding: 15px 10px; 
+            overflow-y: auto;
+            font-size: 0.82rem;
+            font-family: var(--reader-font);
+            transition: all 0.3s ease;
+        }
+        .reader-dashboard.collapsed { 
+            width: 0; 
+            min-width: 0; 
+            padding: 0; 
+            overflow: hidden; 
+            opacity: 0; 
+        }
+
+        #sidebar-toggle {
+            position: absolute; top: 50%; left: 200px; transform: translateY(-50%);
+            width: 18px; height: 48px; background: var(--sidebar-toggle-bg); color: var(--sidebar-toggle-arrow);
+            border-radius: 0 6px 6px 0; cursor: pointer; z-index: 20;
+            display: flex; align-items: center; justify-content: center;
+            transition: left 0.3s, background 0.2s, color 0.2s, outline 0.2s;
+            outline: 2px solid var(--sidebar-toggle-outline);
+            outline-offset: -1px;
+        }
+        #sidebar-toggle.collapsed { left: 0; }
+        #sidebar-toggle:hover { background: var(--sidebar-toggle-hover); }
+
+        .toggle-arrow-box {
+            display: flex; align-items: center; justify-content: center;
+            width: 14px; height: 22px;
+            border: 1.5px solid var(--sidebar-toggle-outline);
+        }
+
+        .theme-toggle {
+            margin-bottom: 16px; padding: 6px 10px; cursor: pointer;
+            border: 1px solid rgba(226, 169, 241, 0.4); color: var(--reader-text-outside);
+            text-align: center; border-radius: 4px; font-size: 0.73rem;
+            background: transparent;
+        }
+        .theme-toggle:hover { background: rgba(226, 169, 241, 0.1); }
+
+        #reader-title { font-size: 0.95rem; margin: 0 0 12px; color: var(--reader-text-outside); }
+
+        .chapter-label { 
+            font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em; 
+            text-transform: uppercase; color: var(--reader-text-outside); margin: 18px 0 8px 4px; 
+        }
+
+        .chapter-link {
+            padding: 9px 8px; margin: 4px 0; background: var(--reader-box-bg);
+            color: var(--reader-box-text);
+            cursor: pointer; border-radius: 4px; transition: all 0.2s;
+        }
+        .chapter-link:hover { background: var(--reader-box-hover); color: var(--reader-box-text); }
+        .chapter-link strong { font-size: 0.82rem; display: block; color: var(--reader-box-text); }
+        .chapter-link small { font-size: 0.7rem; opacity: 0.8; display: block; margin-top: 3px; color: var(--reader-box-text); }
+
+        #continue-btn {
+            background: var(--reader-box-bg);
+            color: var(--reader-box-text);
+            padding: 10px 12px;
+            border-radius: 5px;
+            text-align: center;
+            margin-bottom: 15px;
+            cursor: pointer;
+            font-weight: 600;
+            display: none;
+        }
+        #continue-btn:hover { background: var(--reader-box-hover); }
+
+        .reader-content { 
+            flex: 1; 
+            min-width: 0;
+            overflow-y: auto; 
+            background: transparent;
+            display: flex;
+            justify-content: center;
+            font-family: var(--reader-font);
+        }
+
+        #pdf-pages {
             width: 100%;
-            height: 100vh;
+            max-width: 800px;
+            padding: 10px;
+            margin: 0;
+            box-sizing: border-box;
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
             align-items: center;
-            padding: 2vh 0;
-            box-sizing: border-box;
-            background-image: url("{% static 'desktop/images/cwbackground.avif' %}");
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
         }
 
-        /* Header & Footer SVG Styling */
-        .page-header-svg {
+        .pdf-page-wrapper {
             width: 100%;
-            transform: scale(1.70);
-            max-width: 700px;
-            height: 35vh;
-            margin-top: -76px;
-            margin-left: 30px;
-            object-fit: fill;
-            pointer-events: auto;
-            z-index: 10;
-        }
-
-        .page-footer-svg {
-            width: 100%;
-            max-width: 1600px;
-            height: 16vh;
-            object-fit: contain;
-            cursor: pointer;
-            pointer-events: auto;
-            z-index: 10;
-            margin-bottom: 10px;
-            margin-left: -148px;
-            transform: scale(1.09);
-            transition: transform 0.2s ease, filter 0.2s ease;
-        }
-
-        .page-footer-svg:hover {
-            transform: scale(1.02);
-            filter: drop-shadow(0 0 12px rgba(85, 136, 255, 0.6));
-        }
-
-        /* Bottom-Right Favicon Display */
-        .footer-favicon {
-            position: absolute;
-            bottom: 60px;
-            right: 145px;
-            width: 65px;
-            height: 65px;
-            z-index: 20;
-            transform: scale(1.75);
-            cursor: pointer;
-            object-fit: contain;
-            filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.6));
-            transition: transform 0.3s ease, filter 0.3s ease;
-        }
-
-        .footer-favicon:hover {
-            transform: scale(1.12);
-            filter: drop-shadow(0 0 16px rgba(85, 136, 255, 0.8));
-        }
-
-        /* Responsive Flexbox Container for Book Covers */
-        .books-flex-container {
             display: flex;
-            justify-content: center;
+            flex-direction: column;
             align-items: center;
-            gap: 5.5rem;
-            margin-top: -90px;
-            width: 90%;
-            max-width: 1400px;
-            z-index: 10;
-            flex-wrap: wrap;
+            margin: 0 0 2px 0; /* Space between pages */
+            padding: 0;
+            background: transparent;
         }
 
-        .book-cover-wrap {
-            position: relative;
-            width: 270px;
-            max-width: 28%;
-            display: flex;
-            justify-content: center;
+        .pdf-page-wrapper:last-child {
+            margin-bottom: 0;
         }
 
-        .book-cover-btn {
-            width: 100%;
+        /* Updated to create definite page borders */
+        .pdf-canvas {
+            display: block;
+            max-width: 100%;
             height: auto;
-            cursor: pointer;
-            object-fit: contain;
-            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.3s ease;
-            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.6));
+            border: 5px solid rgba(85, 136, 255, 0.03); /* Subtle accent border */
+            border-radius: 4px;
+            box-shadow: 0 1px 12px rgba(0, 0, 0, 0.05); /* Deep shadow to pop off background */
+            background-color: var(--bg-color); /* Prevents transparent bleed, keeps white text visible */
         }
 
-        /* INDIVIDUAL BOOK COVER POSITION & SIZE HANDLERS */
-        .book-cover-wrap.book-1 {
-            top: 0%;
-            left: -3.5%;
+        .close-btn {
+            position: absolute; top: 12px; right: 20px; font-size: 2.2rem;
+            width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; color: var(--reader-close-color); z-index: 1001;
+            transition: color 0.2s, transform 0.2s, outline 0.2s;
+            outline: 2px solid var(--reader-close-outline);
+            border-radius: 50%;
+            line-height: 1;
         }
-        .book-cover-wrap.book-1 .book-cover-btn {
-            width: 100%;
-            transform: scale(1.09);
+        .close-btn:hover { color: var(--reader-close-hover); transform: scale(1.1); }
+
+        /* Reader Scrollbars (Chrome/Edge/Safari) */
+        .reader-dashboard::-webkit-scrollbar,
+        .reader-content::-webkit-scrollbar {
+            width: 10px;
+        }
+        .reader-dashboard::-webkit-scrollbar-track,
+        .reader-content::-webkit-scrollbar-track {
+            background: var(--reader-scrollbar-track);
+        }
+        .reader-dashboard::-webkit-scrollbar-thumb,
+        .reader-content::-webkit-scrollbar-thumb {
+            background: var(--reader-scrollbar-thumb);
+            border-radius: 6px;
+        }
+        .reader-dashboard::-webkit-scrollbar-thumb:hover,
+        .reader-content::-webkit-scrollbar-thumb:hover {
+            background: var(--reader-scrollbar-thumb-hover);
         }
 
-        .book-cover-wrap.book-2 {
-            top: 0;
-            left: 0;
-        }
-        .book-cover-wrap.book-2 .book-cover-btn {
-            width: 100%;
-            transform: scale(1.09);
-
+        /* Reader Scrollbars (Firefox) */
+        .reader-dashboard, .reader-content {
+            scrollbar-width: thin;
+            scrollbar-color: var(--reader-scrollbar-thumb) var(--reader-scrollbar-track);
         }
 
-        .book-cover-wrap.book-3 {
-            top: 0;
-            left: 3.5%;
-        }
-        .book-cover-wrap.book-3 .book-cover-btn {
-            width: 100%;
-            transform: scale(1.09);
-        }
-
-        .book-cover-btn:hover {
-            transform: translateY(-10px) scale(1.04);
-            filter: drop-shadow(0 15px 30px rgba(85, 136, 255, 0.5));
-        }
-
-        /* Base Pop-up illustration styling */
-        .book-cover-popup {
-            position: absolute;
-            bottom: 12%;
-            left: 50%;
-            width: 155%;
-            max-width: 640px;
-            pointer-events: none;
-            opacity: 0;
-            z-index: 30;
-            filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.55));
-            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
-        }
-
-        .book-cover-wrap:hover .book-cover-popup {
-            opacity: 1;
-        }
-
-        /* CUSTOM POPUP POSITIONS */
-        .popup-1 {
-            transform: translate(-50%, 50px);
-        }
-        .book-cover-wrap:hover .popup-1 {
-            transform: translate(50%, 30px) scale(1.42);;
-        }
-
-        .popup-2 {
-            transform: translate(-50%, 40px);
-        }
-        .book-cover-wrap:hover .popup-2 {
-            transform: translate(-150%, 65px) scale(1.42);;
-        }
-
-        .popup-3 {
-            transform: translate(-50%, 40px);
-        }
-        .book-cover-wrap:hover .popup-3 {
-            transform: translate(-150%, 55px) scale(1.42);;
-        }
-
-        /* Sign Up Modal Layout */
+        /* --- Sign Up Modal Layout --- */
         #signup-modal-overlay {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
@@ -303,6 +347,7 @@
             animation: modalSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
+        /* Decorative corner accent */
         .signup-modal::before {
             content: '';
             position: absolute;
@@ -313,7 +358,6 @@
             border-radius: 20px 0 0 0;
             pointer-events: none;
         }
-
         .signup-modal::after {
             content: '';
             position: absolute;
@@ -338,7 +382,10 @@
             animation: pulseGlow 3s ease-in-out infinite;
         }
 
-        .signup-modal-icon svg { width: 24px; height: 24px; }
+        .signup-modal-icon svg {
+            width: 24px;
+            height: 24px;
+        }
 
         .signup-modal h2 {
             color: #ffffff;
@@ -402,13 +449,20 @@
             letter-spacing: 0.01em;
         }
 
-        .signup-modal input[type="email"]::placeholder { color: rgba(180, 200, 255, 0.3); }
+        .signup-modal input[type="email"]::placeholder {
+            color: rgba(180, 200, 255, 0.3);
+        }
 
         .signup-modal input[type="email"]:focus {
             outline: none;
             border-color: rgba(85, 136, 255, 0.7);
             background: rgba(85, 136, 255, 0.06);
             box-shadow: 0 0 0 4px rgba(85, 136, 255, 0.1);
+        }
+
+        .signup-modal input[type="email"]:focus ~ .input-icon,
+        .signup-modal .input-wrapper:focus-within .input-icon {
+            color: var(--accent-blue);
         }
 
         .signup-modal input[type="email"].input-error {
@@ -431,9 +485,15 @@
             font-size: 0.78rem;
             margin-top: 7px;
             padding-left: 4px;
+            letter-spacing: 0.01em;
         }
-
-        .email-error-msg.visible { display: flex; animation: overlayFadeIn 0.2s ease; }
+        .email-error-msg.visible {
+            display: flex;
+            animation: overlayFadeIn 0.2s ease;
+        }
+        .email-error-msg svg {
+            flex-shrink: 0;
+        }
 
         .signup-modal .submit-btn {
             width: 100%;
@@ -452,6 +512,18 @@
             text-transform: uppercase;
             margin-top: 8px;
             box-shadow: 0 4px 24px rgba(85, 136, 255, 0.35);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .signup-modal .submit-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.12) 50%, transparent 100%);
+            background-size: 200% auto;
+            opacity: 0;
+            transition: opacity 0.2s;
         }
 
         .signup-modal .submit-btn:hover {
@@ -460,10 +532,21 @@
             box-shadow: 0 8px 32px rgba(85, 136, 255, 0.5);
         }
 
+        .signup-modal .submit-btn:hover::before {
+            opacity: 1;
+            animation: shimmer 1.2s linear infinite;
+        }
+
+        .signup-modal .submit-btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 12px rgba(85, 136, 255, 0.3);
+        }
+
         .signup-modal .modal-footer-note {
             margin-top: 18px;
             font-size: 0.72rem;
             color: rgba(140, 165, 210, 0.45);
+            letter-spacing: 0.02em;
         }
 
         .signup-close {
@@ -479,12 +562,16 @@
             color: rgba(85, 136, 255, 0.6);
             border: 1px solid rgba(85, 136, 255, 0.2);
             border-radius: 8px;
+            line-height: 1;
             font-size: 1.2rem;
-            transition: color 0.2s, background 0.2s;
+            transition: color 0.2s, background 0.2s, border-color 0.2s;
             background: transparent;
         }
-
-        .signup-close:hover { color: #fff; background: rgba(85, 136, 255, 0.15); }
+        .signup-close:hover {
+            color: #fff;
+            background: rgba(85, 136, 255, 0.15);
+            border-color: rgba(85, 136, 255, 0.5);
+        }
 
         /* Alert Status Display */
         .messages-container {
@@ -510,109 +597,58 @@
         .alert-message.success { background: #10b981; }
         .alert-message.warning { background: #f59e0b; }
         .alert-message.error   { background: #ef4444; }
-
-        /* PDF Reader UI */
-        #reader-overlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: var(--reader-bg); display: none; z-index: 1000;
-        }
-
-        .reader-container { display: flex; height: 100%; position: relative; overflow: hidden; }
-
-        .reader-dashboard {
-            width: 200px; min-width: 200px; background: var(--dashboard-bg);
-            border-right: 1px solid var(--reader-box-bg); padding: 15px 10px; overflow-y: auto;
-            font-size: 0.82rem; font-family: var(--reader-font); transition: all 0.3s ease;
-        }
-        .reader-dashboard.collapsed { width: 0; min-width: 0; padding: 0; overflow: hidden; opacity: 0; }
-
-        #sidebar-toggle {
-            position: absolute; top: 50%; left: 200px; transform: translateY(-50%);
-            width: 18px; height: 48px; background: var(--sidebar-toggle-bg); color: var(--sidebar-toggle-arrow);
-            border-radius: 0 6px 6px 0; cursor: pointer; z-index: 20;
-            display: flex; align-items: center; justify-content: center;
-            transition: left 0.3s, background 0.2s, color 0.2s;
-        }
-        #sidebar-toggle.collapsed { left: 0; }
-        #sidebar-toggle:hover { background: var(--sidebar-toggle-hover); }
-
-        #reader-title { font-size: 0.95rem; margin: 0 0 12px; color: var(--reader-text-outside); }
-
-        .chapter-label { 
-            font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em; 
-            text-transform: uppercase; color: var(--reader-text-outside); margin: 18px 0 8px 4px; 
-        }
-
-        .chapter-link {
-            padding: 9px 8px; margin: 4px 0; background: var(--reader-box-bg);
-            color: var(--reader-box-text); cursor: pointer; border-radius: 4px; transition: all 0.2s;
-        }
-        .chapter-link:hover { background: var(--reader-box-hover); color: var(--reader-box-text); }
-        .chapter-link strong { font-size: 0.82rem; display: block; color: var(--reader-box-text); }
-        .chapter-link small { font-size: 0.7rem; opacity: 0.8; display: block; margin-top: 3px; color: var(--reader-box-text); }
-
-        #continue-btn {
-            background: var(--reader-box-bg); color: var(--reader-box-text); padding: 10px 12px;
-            border-radius: 5px; text-align: center; margin-bottom: 15px;
-            cursor: pointer; font-weight: 600; display: none;
-        }
-        #continue-btn:hover { background: var(--reader-box-hover); }
-
-        .reader-content { 
-            flex: 1; min-width: 0; overflow-y: auto; background: transparent;
-            display: flex; justify-content: center; font-family: var(--reader-font);
-        }
-
-        #pdf-pages {
-            width: 100%; max-width: 800px; padding: 10px; margin: 0;
-            box-sizing: border-box; display: flex; flex-direction: column; align-items: center;
-        }
-
-        .pdf-page-wrapper {
-            width: 100%; display: flex; flex-direction: column; align-items: center;
-            margin-bottom: 4px; padding: 0; background: transparent;
-        }
-
-        .pdf-canvas {
-            display: block; max-width: 100%; height: auto;
-            border: 5px solid rgba(85, 136, 255, 0.03); border-radius: 4px;
-            box-shadow: 0 1px 12px rgba(0, 0, 0, 0.05); background-color: var(--bg-color);
-        }
-
-        .close-btn {
-            position: absolute; top: 12px; right: 20px; font-size: 2.4rem;
-            cursor: pointer; color: var(--reader-close-color); z-index: 1001;
-            transition: color 0.2s, transform 0.2s;
-        }
-        .close-btn:hover { color: var(--reader-close-hover); transform: scale(1.1); }
-
-        /* Reader Scrollbars (Chrome/Edge/Safari) */
-        .reader-dashboard::-webkit-scrollbar,
-        .reader-content::-webkit-scrollbar {
-            width: 10px;
-        }
-        .reader-dashboard::-webkit-scrollbar-track,
-        .reader-content::-webkit-scrollbar-track {
-            background: var(--reader-scrollbar-track);
-        }
-        .reader-dashboard::-webkit-scrollbar-thumb,
-        .reader-content::-webkit-scrollbar-thumb {
-            background: var(--reader-scrollbar-thumb);
-            border-radius: 6px;
-        }
-        .reader-dashboard::-webkit-scrollbar-thumb:hover,
-        .reader-content::-webkit-scrollbar-thumb:hover {
-            background: var(--reader-scrollbar-thumb-hover);
-        }
-
-        /* Reader Scrollbars (Firefox) */
-        .reader-dashboard, .reader-content {
-            scrollbar-width: thin;
-            scrollbar-color: var(--reader-scrollbar-thumb) var(--reader-scrollbar-track);
-        }
     </style>
 </head>
 <body>
+
+    <div class="page-container">
+        <img src="{% static 'mobile/images/companionworkbooks_top.webp' %}" alt="Workbooks" class="base-design" loading="eager" fetchpriority="high">
+        {% for workbook in companion_workbooks|slice:":2" %}
+        <div id="book{{ forloop.counter }}" class="hotspot"
+             onclick="openReader(
+                '{{ workbook.chapters.all.0.title|escapejs }}',
+                '{{ workbook.reader_url|default:''|escapejs }}',
+                '{{ workbook.id|default:0 }}',
+                [
+                    {% for chapter in workbook.chapters.all %}
+                    {
+                        id: '{{ chapter.id|default:0 }}',
+                        title: '{{ chapter.title|escapejs }}',
+                        header: '{{ chapter.header|default:chapter.title|escapejs }}',
+                        start: {{ chapter.start_page|default:1 }},
+                        end: {{ chapter.end_page|default:1 }}
+                    }{% if not forloop.last %},{% endif %}
+                    {% endfor %}
+                ]
+             )">
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="page-container">
+        <img src="{% static 'mobile/images/companionworkbooks_bottom.webp' %}" alt="" class="base-design" loading="lazy">
+        {% for workbook in companion_workbooks|slice:"2:3" %}
+        <div id="book3" class="hotspot"
+             onclick="openReader(
+                '{{ workbook.chapters.all.0.title|escapejs }}',
+                '{{ workbook.reader_url|default:''|escapejs }}',
+                '{{ workbook.id|default:0 }}',
+                [
+                    {% for chapter in workbook.chapters.all %}
+                    {
+                        id: '{{ chapter.id|default:0 }}',
+                        title: '{{ chapter.title|escapejs }}',
+                        header: '{{ chapter.header|default:chapter.title|escapejs }}',
+                        start: {{ chapter.start_page|default:1 }},
+                        end: {{ chapter.end_page|default:1 }}
+                    }{% if not forloop.last %},{% endif %}
+                    {% endfor %}
+                ]
+             )">
+        </div>
+        {% endfor %}
+        <div id="signup-hotspot" class="hotspot" onclick="toggleSignupModal(true)"></div>
+    </div>
 
     {% if messages %}
     <div class="messages-container" id="msg-wrapper">
@@ -624,114 +660,6 @@
     </div>
     {% endif %}
 
-    <!-- Main Viewport Layout -->
-    <section class="viewport-section">
-
-        <!-- Page Header -->
-        <img 
-            src="{% static 'desktop/images/companionworkbooksheader.svg' %}" 
-            alt="Companion Workbooks Header" 
-            class="page-header-svg"
-        >
-
-        <!-- Responsive Flexbox Book Cover Buttons -->
-        <div class="books-flex-container">
-            {% with companion_workbooks|slice:":3" as books %}
-                <!-- Book 1: The Grand Remonstrance -->
-                <div class="book-cover-wrap book-1">
-                    <img
-                        src="{% static 'desktop/images/TheGrandRemonstrancepopup.svg' %}"
-                        alt=""
-                        class="book-cover-popup popup-1"
-                        aria-hidden="true"
-                    >
-                    <img 
-                        src="{% static 'desktop/images/TheGrandRemonstrance.svg' %}" 
-                        alt="The Grand Remonstrance Companion Workbook" 
-                        class="book-cover-btn"
-                        onclick="openReader(
-                            '{{ books.0.chapters.all.0.title|default:"The Grand Remonstrance"|escapejs }}',
-                            '{{ books.0.reader_url|default:''|escapejs }}',
-                            '{{ books.0.id|default:1 }}',
-                            [
-                                {% for chapter in books.0.chapters.all %}
-                                { id: '{{ chapter.id }}', title: '{{ chapter.title|escapejs }}', start: {{ chapter.start_page|default:1 }}, end: {{ chapter.end_page|default:1 }} }{% if not forloop.last %},{% endif %}
-                                {% endfor %}
-                            ]
-                        )"
-                    >
-                </div>
-
-                <!-- Book 2: Were Out Out -->
-                <div class="book-cover-wrap book-2">
-                    <img
-                        src="{% static 'desktop/images/TheAbsoluteEndofEvilpopup.svg' %}"
-                        alt=""
-                        class="book-cover-popup popup-2"
-                        aria-hidden="true"
-                    >
-                    <img 
-                        src="{% static 'desktop/images/WereOutOut.svg' %}" 
-                        alt="We're Out Out Companion Workbook" 
-                        class="book-cover-btn"
-                        onclick="openReader(
-                            '{{ books.1.chapters.all.0.title|default:"We're Out Out"|escapejs }}',
-                            '{{ books.1.reader_url|default:''|escapejs }}',
-                            '{{ books.1.id|default:2 }}',
-                            [
-                                {% for chapter in books.1.chapters.all %}
-                                { id: '{{ chapter.id }}', title: '{{ chapter.title|escapejs }}', start: {{ chapter.start_page|default:1 }}, end: {{ chapter.end_page|default:1 }} }{% if not forloop.last %},{% endif %}
-                                {% endfor %}
-                            ]
-                        )"
-                    >
-                </div>
-
-                <!-- Book 3: The Absolute End of Evil -->
-                <div class="book-cover-wrap book-3">
-                    <img
-                        src="{% static 'desktop/images/WereOutOutpopup.svg' %}"
-                        alt=""
-                        class="book-cover-popup popup-3"
-                        aria-hidden="true"
-                    >
-                    <img 
-                        src="{% static 'desktop/images/TheAbsoluteEndofEvil.svg' %}" 
-                        alt="The Absolute End of Evil Companion Workbook" 
-                        class="book-cover-btn"
-                        onclick="openReader(
-                            '{{ books.2.chapters.all.0.title|default:"The Absolute End of Evil"|escapejs }}',
-                            '{{ books.2.reader_url|default:''|escapejs }}',
-                            '{{ books.2.id|default:3 }}',
-                            [
-                                {% for chapter in books.2.chapters.all %}
-                                { id: '{{ chapter.id }}', title: '{{ chapter.title|escapejs }}', start: {{ chapter.start_page|default:1 }}, end: {{ chapter.end_page|default:1 }} }{% if not forloop.last %},{% endif %}
-                                {% endfor %}
-                            ]
-                        )"
-                    >
-                </div>
-            {% endwith %}
-        </div>
-
-        <!-- Page Footer (Click opens sign up modal) -->
-        <img 
-            src="{% static 'desktop/images/companionworkbooksfooter.svg' %}" 
-            alt="Sign up to our mailing list for free PDFs" 
-            class="page-footer-svg"
-            onclick="toggleSignupModal(true)"
-        >
-
-        <!-- Favicon Icon positioned at Bottom Right next to Footer -->
-        <img 
-            src="{% static 'desktop/images/favicon.svg' %}" 
-            alt="OLN Favicon" 
-            class="footer-favicon"
-            onclick="toggleSignupModal(true)"
-        >
-    </section>
-
-    <!-- Sign-Up Modal -->
     <div id="signup-modal-overlay" onclick="handleOutsideClick(event)">
         <div class="signup-modal">
             <span class="signup-close" onclick="toggleSignupModal(false)" title="Close">&times;</span>
@@ -775,15 +703,15 @@
                 <button type="submit" class="submit-btn" id="signup-submit-btn">Send My Free Books</button>
             </form>
 
-            <p class="modal-footer-note">Unsubscribe at any time.</p>
+            <p class="modal-footer-note"> Unsubscribe at any time.</p>
         </div>
     </div>
 
-    <!-- PDF Reader View Overlay -->
     <div id="reader-overlay">
         <span class="close-btn" onclick="closeReader()">&times;</span>
         <div class="reader-container">
             <div class="reader-dashboard" id="reader-dashboard">
+                <div class="theme-toggle" id="theme-toggle-btn" onclick="toggleTheme()">☀ Light Mode</div>
                 <h2 id="reader-title">Book Title</h2>
 
                 <div id="continue-btn" onclick="continueFromLastPage()">Continue Reading</div>
@@ -793,9 +721,11 @@
             </div>
             
             <div id="sidebar-toggle" onclick="toggleSidebar()">
-                <svg width="8" height="14" viewBox="0 0 8 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <polyline points="6,1 1,7 6,13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
+                <span class="toggle-arrow-box">
+                    <svg width="8" height="14" viewBox="0 0 8 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <polyline points="6,1 1,7 6,13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </span>
             </div>
 
             <div class="reader-content">
@@ -805,6 +735,7 @@
     </div>
 
     <script>
+    (function() {
         pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
         let currentPdf = null;
@@ -812,6 +743,7 @@
         let currentPdfUrl = null;
         let currentBookTitle = null;
         let sidebarOpen = true;
+        let isLight = false;
 
         /* Sign-Up Overlay Controllers */
         function toggleSignupModal(show) {
@@ -844,6 +776,8 @@
             if (input) {
                 input.classList.add('input-error');
                 input.classList.remove('input-valid');
+                void input.offsetWidth;
+                input.classList.add('input-error');
             }
             if (errText) errText.textContent = msg || 'Please enter a valid email address.';
             if (errEl) errEl.classList.add('visible');
@@ -852,7 +786,9 @@
         function clearEmailError() {
             const input = document.querySelector('.signup-modal input[type="email"]');
             const errEl = document.getElementById('email-error');
-            if (input) input.classList.remove('input-error');
+            if (input) {
+                input.classList.remove('input-error');
+            }
             if (errEl) errEl.classList.remove('visible');
         }
 
@@ -923,41 +859,12 @@
             tab.classList.toggle('collapsed', !sidebarOpen);
         }
 
-        /**
-         * Customize the reader's "chrome" — the sidebar toggle box + arrow,
-         * the close (x) button, and every scrollbar inside the reader.
-         * Call with any subset of options; unspecified values are left as-is.
-         *
-         * Example:
-         *   setReaderAccent({
-         *       sidebarToggleBg: '#e2a9f1',
-         *       sidebarToggleArrow: '#000066',
-         *       sidebarToggleHover: '#ff9cb0',
-         *       closeBtnColor: '#e2a9f1',
-         *       closeBtnHover: '#ff9cb0',
-         *       scrollbarTrack: 'rgba(0,0,0,0.15)',
-         *       scrollbarThumb: '#e2a9f1',
-         *       scrollbarThumbHover: '#ff9cb0'
-         *   });
-         */
-        function setReaderAccent(options = {}) {
+        function toggleTheme() {
             const overlay = document.getElementById('reader-overlay');
-            if (!overlay) return;
-
-            const map = {
-                sidebarToggleBg: '--sidebar-toggle-bg',
-                sidebarToggleArrow: '--sidebar-toggle-arrow',
-                sidebarToggleHover: '--sidebar-toggle-hover',
-                closeBtnColor: '--reader-close-color',
-                closeBtnHover: '--reader-close-hover',
-                scrollbarTrack: '--reader-scrollbar-track',
-                scrollbarThumb: '--reader-scrollbar-thumb',
-                scrollbarThumbHover: '--reader-scrollbar-thumb-hover',
-            };
-
-            Object.entries(map).forEach(([key, cssVar]) => {
-                if (options[key]) overlay.style.setProperty(cssVar, options[key]);
-            });
+            const btn = document.getElementById('theme-toggle-btn');
+            isLight = !isLight;
+            overlay.classList.toggle('light-mode', isLight);
+            btn.textContent = isLight ? '☽ Dark Mode' : '☀ Light Mode';
         }
 
         function saveProgress(bookId, pageNum) {
@@ -983,6 +890,7 @@
                 }
 
                 pagesContainer.innerHTML = '';
+
                 const actualEnd = Math.min(endPage, currentPdf.numPages);
 
                 for (let i = startPage; i <= actualEnd; i++) {
@@ -1002,11 +910,16 @@
                     pageDiv.appendChild(canvas);
                     pagesContainer.appendChild(pageDiv);
 
-                    await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+                    const renderContext = {
+                        canvasContext: ctx,
+                        viewport: viewport
+                    };
+                    
+                    await page.render(renderContext).promise;
                 }
             } catch (err) {
                 console.error(err);
-                pagesContainer.innerHTML = `<p style="color:red; text-align:center; padding:100px;">Failed to load chapter. Check console logs.</p>`;
+                pagesContainer.innerHTML = `<p style="color:red; text-align:center; padding:100px;">Failed to load chapter. Check your console logs.</p>`;
             }
         }
 
@@ -1016,10 +929,10 @@
         }
 
         async function openReader(title, pdfUrl, bookId, chapters) {
-            console.log("Book cover clicked! Title:", title, "| URL:", pdfUrl, "| ID:", bookId);
+            console.log("Hotspot clicked! Title:", title, "| URL:", pdfUrl, "| ID:", bookId);
             
             if (!pdfUrl) {
-                alert("No PDF URL assigned for '" + title + "'. Ensure the document URL is passed correctly from your view.");
+                alert("No PDF file URL found for '" + title + "'. Check your database to ensure the file is uploaded.");
                 return;
             }
 
@@ -1045,11 +958,19 @@
                         const div = document.createElement('div');
                         div.className = 'chapter-link';
                         
-                        const safeTitle = (ch.title && ch.title !== 'undefined' && ch.title.trim() !== '') ? ch.title : `Chapter ${idx + 1}`;
-                        div.innerHTML = `<strong>${idx + 1}. ${safeTitle}</strong>`;
+                        // FIX: Added safe fallbacks for missing titles so it doesn't print "undefined"
+                        const safeTitle = (ch.title && ch.title !== 'undefined' && ch.title.trim() !== '') ? ch.title : (ch.header || `Chapter ${idx + 1}`);
+                        const safeHeader = (ch.header && ch.header !== 'undefined' && ch.header.trim() !== '') ? ch.header : '';
+                        
+                        // Only add the sub-header text block if there is a distinct header to show
+                        const subHeaderText = (safeHeader && safeHeader !== safeTitle) ? `<small>${safeHeader}</small>` : '';
+
+                        div.innerHTML = `
+                            <strong>${idx + 1}. ${safeTitle}</strong>
+                            ${subHeaderText}`;
                             
                         div.onclick = () => {
-                            loadChapterPages(ch.start, ch.end, ch.title, title);
+                            loadChapterPages(ch.start, ch.end, ch.header || ch.title, title);
                             saveProgress(bookId, ch.start);
                             document.getElementById('continue-btn').style.display = 'none';
                         };
@@ -1064,8 +985,8 @@
                 document.getElementById('reader-overlay').style.display = 'block';
                 document.body.style.overflow = 'hidden';
             } catch (err) {
-                console.error("Error launching reader overlay:", err);
-                alert("Something broke while loading the reader. Check console for details.");
+                console.error("Error setting up the reader overlay:", err);
+                alert("Something broke while loading the reader. Check your browser's Developer Console (F12) for details.");
             }
         }
 
@@ -1075,6 +996,21 @@
             document.getElementById('continue-btn').style.display = 'none';
             document.body.style.overflow = 'auto';
         }
+
+        // Inline onclick="..." attributes in this template resolve against
+        // `window`, but functios declared inside this IIFE are private to
+        // it — so expose only the handful this page's markup actually calls.
+        // Reassigning these on every execution is safe (function properties
+        // on window just get overwritten), unlike the old top-level
+        // let/const declarations that collided across re-executions.
+        window.openReader = openReader;
+        window.closeReader = closeReader;
+        window.toggleSignupModal = toggleSignupModal;
+        window.handleOutsideClick = handleOutsideClick;
+        window.toggleTheme = toggleTheme;
+        window.continueFromLastPage = continueFromLastPage;
+        window.toggleSidebar = toggleSidebar;
+    })();
     </script>
 </body>
 </html>

@@ -1,0 +1,292 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Response to Windrush • YouTube Poems</title>
+    
+    <!-- Prefetch the background image -->
+    <link rel="prefetch" href="{% static 'mobile/images/responseyoutubebackground.avif' %}" as="image">
+
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/output.css' %}">
+    <style>
+        :root {
+            --gold: #f0c14b;
+            --gold-deep: #d4a437;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+        }
+
+        body {
+            position: relative;
+            min-height: 100svh;
+            width: 100%;
+            background: url('{% static "mobile/images/responseyoutubebackground.avif" %}') top center / cover no-repeat;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+        }
+
+        /* ---------- Top Hero ---------- */
+        .hero {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: clamp(4px, 1.1dvh, 12px);
+        }
+
+        .hero__header {
+            width: min(94vw, 540px);
+            height: auto;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .hero__title {
+            width: min(72vw, 410px);
+            max-width: 420px;
+            height: auto;
+            display: block;
+            margin: clamp(-16px, -1.5dvh, -6px) auto 0;
+        }
+
+        .hero__collection {
+            width: 65vw;
+            max-width: 300px;
+            height: auto;
+            display: block;
+            margin-top: 2dvh;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+        }
+
+        /* ---------- 2x2 Telly Flex Container ---------- */
+        .telly-flex {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            column-gap: clamp(18px, 7vw, 44px);
+            row-gap: clamp(38px, 7dvh, 74px);
+            width: min(88vw, 520px);
+            max-width: 500px;
+            margin: clamp(18px, 3dvh, 34px) auto 0;
+        }
+
+        .telly-group {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .telly-group__inner {
+            position: relative;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .telly-card__frame {
+            width: 100%;
+            height: auto;
+            display: block;
+            filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.5));
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .telly-card__label {
+            width: 88%;
+            height: auto;
+            display: block;
+            margin-top: 1.5dvh;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+        }
+
+        .telly-group:hover .telly-card__frame,
+        .telly-group:focus .telly-card__frame {
+            transform: scale(1.08) !important;
+        }
+
+        /* ---------- Global Telly Animations ---------- */
+        @keyframes popOut {
+            0% { transform: scale(0.6) translateY(30px); opacity: 0; }
+            50% { transform: scale(1.15) translateY(-10px); }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(-3deg); }
+            50% { transform: rotate(3deg); }
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.3) rotate(-15deg); opacity: 0; }
+            60% { transform: scale(1.1) rotate(8deg); }
+            100% { transform: scale(1) rotate(0); opacity: 1; }
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { filter: drop-shadow(0 8px 16px rgba(240, 193, 75, 0.4)); }
+            50% { filter: drop-shadow(0 8px 24px rgba(240, 193, 75, 0.8)); }
+        }
+
+        /* =========================================
+           TELLY 1: RESPONSE TO WINDRUSH
+           ========================================= */
+        .telly-1 .telly-card__frame {
+            animation: popOut 0.9s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+            animation-delay: 300ms;
+        }
+        
+        /* Add specific overrides or additional styling for Telly 1 here */
+
+
+        /* =========================================
+           TELLY 2: ONE LOVE NATION
+           ========================================= */
+        .telly-2 .telly-card__frame {
+            animation: wiggle 0.8s ease-in-out 3 alternate, glowPulse 2.5s ease-in-out infinite;
+            animation-delay: 600ms, 1200ms;
+        }
+
+        /* Add specific overrides or additional styling for Telly 2 here */
+
+
+        /* =========================================
+           TELLY 3: THE NEW EARTH SEASON
+           ========================================= */
+        .telly-3 .telly-card__frame {
+            animation: bounceIn 1.1s cubic-bezier(0.68, -0.55, 0.265, 1.55) both;
+            animation-delay: 900ms;
+        }
+
+        /* Add specific overrides or additional styling for Telly 3 here */
+
+
+        /* =========================================
+           TELLY 4: BRIDIE'S LOVE BOMB
+           ========================================= */
+        .telly-4 .telly-card__frame {
+            animation: popOut 1s ease-out both, glowPulse 3s ease-in-out infinite;
+            animation-delay: 400ms, 1400ms;
+        }
+
+        /* Add specific overrides or additional styling for Telly 4 here */
+
+
+
+
+        /* ---------- Footer / Next Page button ---------- */
+        footer.next-page {
+            width: min(100%, 600px);
+            margin-top: auto;
+            padding: clamp(22px, 4dvh, 42px) max(18px, 5vw) max(10px, env(safe-area-inset-bottom));
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+        }
+
+        .next-page-link {
+            display: block;
+            opacity: 0.85;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .next-page-link img {
+            width: clamp(48px, 12vw, 72px);
+            height: auto;
+            display: block;
+            filter: drop-shadow(0 1px 3px rgba(0,0,0,0.6));
+        }
+
+        .next-page-link:hover {
+            opacity: 1;
+            transform: translateX(4px);
+        }
+
+        .next-page-link:focus-visible,
+        .telly-group:focus-visible {
+            outline: 2px solid rgba(255, 222, 127, 0.95);
+            outline-offset: 5px;
+            border-radius: 8px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .telly-card__frame,
+            .next-page-link {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Hero: header pinned near the top, title below it -->
+    <section class="hero">
+        <img class="hero__header" src="{% static 'mobile/images/responseyoutubeheader.svg' %}" alt="">
+        <img class="hero__title" src="{% static 'mobile/images/spokenword.svg' %}" alt="Response to Windrush">
+        
+    </section>
+
+    <!-- 2x2 Flex-based Telly Groups -->
+    <div class="telly-flex">
+        
+        <!-- TELLY 1 -->
+        <a class="telly-group telly-1" href="https://youtu.be/75mgJwgGEDE?si=4YPQnjJGbc3WSRtc" target="_blank" rel="noopener noreferrer" aria-label="Response to Windrush">
+            <div class="telly-group__inner">
+                <img class="telly-card__frame" src="{% static 'mobile/images/responsetowindrushyoutubetelly.webp' %}" alt="Response to Windrush" width="828" height="654" loading="eager" fetchpriority="high" decoding="async">
+                <img class="telly-card__label" src="{% static 'mobile/images/responsetowindrushyoutubetellytitle.svg' %}" alt="Response to Windrush" loading="lazy">
+            </div>
+        </a>
+
+        <!-- TELLY 2 -->
+        <a class="telly-group telly-2" href="https://youtu.be/Ri4nYAgZPE8?si=u9S73Vujnckdu3Iy" target="_blank" rel="noopener noreferrer" aria-label="One Love Nation">
+            <div class="telly-group__inner">
+                <img class="telly-card__frame" src="{% static 'mobile/images/onelovenationyoutubetelly.webp' %}" alt="One Love Nation" width="976" height="636" loading="eager" fetchpriority="high" decoding="async">
+                <img class="telly-card__label" src="{% static 'mobile/images/onelovenationyoutubetellytitle.svg' %}" alt="One Love Nation" loading="lazy">
+            </div>
+        </a>
+
+        <!-- TELLY 3 -->
+        <a class="telly-group telly-3" href="https://youtu.be/DBJS2Fyl9Do?si=MHDb8XV78H9dcLRD" target="_blank" rel="noopener noreferrer" aria-label="The New Earth Season">
+            <div class="telly-group__inner">
+                <img class="telly-card__frame" src="{% static 'mobile/images/thenewearthsseasonyoutubetelly.webp' %}" alt="The New Earth Season" width="828" height="714" loading="lazy" decoding="async">
+                <img class="telly-card__label" src="{% static 'mobile/images/thenewearthsseasonyoutubetellytitle.svg' %}" alt="The New Earth Season" loading="lazy">
+            </div>
+        </a>
+
+        <!-- TELLY 4 -->
+        <a class="telly-group telly-4" href="https://youtu.be/_xGwRhsj5Rw?si=zyU4PdRvtstKFnY4" target="_blank" rel="noopener noreferrer" aria-label="Bridie's Love Bomb">
+            <div class="telly-group__inner">
+                <img class="telly-card__frame" src="{% static 'mobile/images/bridieslovebombyoutubetelly.webp' %}" alt="Bridie's Love Bomb" width="862" height="646" loading="lazy" decoding="async">
+                <img class="telly-card__label" src="{% static 'mobile/images/bridieslovebombyoutubetellytitle.svg' %}" alt="Bridie's Love Bomb" loading="lazy">
+            </div>
+        </a>
+
+    </div>
+
+    <!-- Next Page Button -->
+    <footer class="next-page">
+        <a href="/response-to-windrush-index/" class="next-page-link" aria-label="Next Page">
+            <img src="{% static 'mobile/images/nextpage.svg' %}" alt="Next Page">
+        </a>
+    </footer>
+
+</body>
+</html>

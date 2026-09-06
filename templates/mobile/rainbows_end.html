@@ -8,7 +8,6 @@
     
     <!-- Preload links for backgrounds with high priority -->
     <link rel="preload" as="image" href="{% static 'mobile/images/rainbowsendbg.webp' %}" fetchpriority="high">
-    <link rel="preload" as="image" href="{% static 'mobile/images/characterstagebg.webp' %}" fetchpriority="high">
 
     <link rel="stylesheet" href="{% static 'css/output.css' %}">
     <style>
@@ -163,7 +162,7 @@
             margin: 0 auto;
             
             /* Background Settings */
-            background-image: url('{% static "mobile/images/characterstagebg.webp" %}');
+            background-image: url('{% static "mobile/images/characterstagebg.avif" %}');
             background-repeat: no-repeat;
             background-position: center -110px;
             background-size: contain; 
@@ -228,9 +227,9 @@
         /* Celtic Merangel's Tale Artwork beside Merangel */
         .celtic-merangel-art {
             position: absolute;
-            left: 22%;
-            bottom: 19%;
-            width: 42%;
+            left: 26%;
+            bottom: 21%;
+            width: 39%;
             height: auto;
             aspect-ratio: 790 / 798; /* acelticmerangeltale.webp */
             z-index: 8;
@@ -355,10 +354,10 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 1.5rem 1rem 2.5rem;
-            gap: 1.25rem;
+            padding: 1.5rem 1rem 1.5rem;
+            gap: 0.4rem;
             z-index: 10;
-            margin-top: -25%;
+            margin-top: -200px;
         }
 
         .footer-text-img {
@@ -366,7 +365,8 @@
             height: auto;
             aspect-ratio: 1702 / 536; /* rainbowsendfootertext.webp */
             display: block;
-            margin-top: -32%;
+            margin-top: 19%;
+            margin-bottom: -10px;
             left: 18px;
             transform: scale(2.30);
         }
@@ -391,31 +391,28 @@
         .footer-img.item-1 {
             width: 60%;
             aspect-ratio: 690 / 438; /* footer1.webp */
-            margin-top: -20%;
             transform: scale(1.35);
             position: relative;
             right: 74px; 
-            top: 39px;
+            top: 18px;
         }
 
         .footer-img.item-2 {
             width: 35%;
             aspect-ratio: 284 / 426; /* footer2.webp */
-            margin-top: -20%;
             transform: scale(1.10);
             position: relative;
             right: 41px; 
-            top: 35px;
+            top: 15px;
         }
 
         .footer-img.item-3 {
             width: 50%;
             aspect-ratio: 556 / 432; /* footer3.webp */
-            margin-top: -10%;
             transform: scale(1.29);
             position: relative;
             right: 7px; 
-            top: 33px;
+            top: 22px;
         }
 
         /* ============ POPUP MODAL ============ */

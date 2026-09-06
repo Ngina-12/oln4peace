@@ -24,17 +24,19 @@
         html, body {
             margin: 0;
             padding: 0;
+            min-height: 100%;
         }
 
         body {
             position: relative;
-            min-height: 100dvh;
+            min-height: 100svh;
             width: 100%;
-            background: url('{% static "mobile/images/responseyoutubebackground.avif" %}') center center / cover no-repeat;
+            background: url('{% static "mobile/images/responseyoutubebackground.avif" %}') top center / cover no-repeat;
             display: flex;
             flex-direction: column;
             align-items: center;
             overflow-x: hidden;
+            padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
         }
 
         /* ---------- Top Hero ---------- */
@@ -43,25 +45,22 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding-top: 2dvh;
+            padding-top: clamp(4px, 1.1dvh, 12px);
         }
 
         .hero__header {
-            width: 62vw;
-            max-width: 340px;
+            width: min(94vw, 540px);
             height: auto;
             display: block;
-            transform: scale(1.15);
-            margin-top: -19px;
-            margin-left: -45px;
+            margin: 0 auto;
         }
 
         .hero__title {
-            width: 78vw;
+            width: min(72vw, 410px);
             max-width: 420px;
             height: auto;
             display: block;
-            margin-top: 0.5dvh;
+            margin: clamp(-16px, -1.5dvh, -6px) auto 0;
         }
 
         .hero__collection {
@@ -75,18 +74,17 @@
 
         /* ---------- 2x2 Telly Flex Container ---------- */
         .telly-flex {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between; /* Distribute items evenly to the edges */
-            align-content: flex-start;
-            row-gap: 5dvh; /* Vertical gap between the two rows */
-            width: 88vw; /* Width of the grid container */
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            column-gap: clamp(18px, 7vw, 44px);
+            row-gap: clamp(38px, 7dvh, 74px);
+            width: min(88vw, 520px);
             max-width: 500px;
-            margin: 4dvh auto 0;
+            margin: clamp(18px, 3dvh, 34px) auto 0;
         }
 
         .telly-group {
-            width: 46%; /* Forces exactly two items per row with space in between */
+            width: 100%;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -194,8 +192,12 @@
 
         /* ---------- Footer / Next Page button ---------- */
         footer.next-page {
+            width: min(100%, 600px);
             margin-top: auto;
-            padding: 4dvh 0 1dvh;
+            padding: clamp(22px, 4dvh, 42px) max(18px, 5vw) max(10px, env(safe-area-inset-bottom));
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
         }
 
         .next-page-link {
@@ -206,9 +208,7 @@
         }
 
         .next-page-link img {
-            width: 130px;
-            margin-left: 280px;
-            max-width: 25vw;
+            width: clamp(48px, 12vw, 72px);
             height: auto;
             display: block;
             filter: drop-shadow(0 1px 3px rgba(0,0,0,0.6));
@@ -218,12 +218,24 @@
             opacity: 1;
             transform: translateX(4px);
         }
+
+        .next-page-link:focus-visible,
+        .telly-group:focus-visible {
+            outline: 2px solid rgba(255, 222, 127, 0.95);
+            outline-offset: 5px;
+            border-radius: 8px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .telly-card__frame,
+            .next-page-link {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
     </style>
 </head>
 <body>
-
-    <a href="/response-to-windrush/" class="back-link" aria-label="Back">
-    </a>
 
     <!-- Top Hero: header pinned near the top, title below it -->
     <section class="hero">
@@ -238,7 +250,7 @@
         <!-- TELLY 1 -->
         <a class="telly-group telly-1" href="https://youtu.be/75mgJwgGEDE?si=4YPQnjJGbc3WSRtc" target="_blank" rel="noopener noreferrer" aria-label="Response to Windrush">
             <div class="telly-group__inner">
-                <img class="telly-card__frame" src="{% static 'mobile/images/responsetowindrushyoutubetelly.webp' %}" alt="Response to Windrush" loading="lazy">
+                <img class="telly-card__frame" src="{% static 'mobile/images/responsetowindrushyoutubetelly.webp' %}" alt="Response to Windrush" width="828" height="654" loading="eager" fetchpriority="high" decoding="async">
                 <img class="telly-card__label" src="{% static 'mobile/images/responsetowindrushyoutubetellytitle.svg' %}" alt="Response to Windrush" loading="lazy">
             </div>
         </a>
@@ -246,7 +258,7 @@
         <!-- TELLY 2 -->
         <a class="telly-group telly-2" href="https://youtu.be/Ri4nYAgZPE8?si=u9S73Vujnckdu3Iy" target="_blank" rel="noopener noreferrer" aria-label="One Love Nation">
             <div class="telly-group__inner">
-                <img class="telly-card__frame" src="{% static 'mobile/images/onelovenationyoutubetelly.webp' %}" alt="One Love Nation" loading="lazy">
+                <img class="telly-card__frame" src="{% static 'mobile/images/onelovenationyoutubetelly.webp' %}" alt="One Love Nation" width="976" height="636" loading="eager" fetchpriority="high" decoding="async">
                 <img class="telly-card__label" src="{% static 'mobile/images/onelovenationyoutubetellytitle.svg' %}" alt="One Love Nation" loading="lazy">
             </div>
         </a>
@@ -254,7 +266,7 @@
         <!-- TELLY 3 -->
         <a class="telly-group telly-3" href="https://youtu.be/DBJS2Fyl9Do?si=MHDb8XV78H9dcLRD" target="_blank" rel="noopener noreferrer" aria-label="The New Earth Season">
             <div class="telly-group__inner">
-                <img class="telly-card__frame" src="{% static 'mobile/images/thenewearthsseasonyoutubetelly.webp' %}" alt="The New Earth Season" loading="lazy">
+                <img class="telly-card__frame" src="{% static 'mobile/images/thenewearthsseasonyoutubetelly.webp' %}" alt="The New Earth Season" width="828" height="714" loading="lazy" decoding="async">
                 <img class="telly-card__label" src="{% static 'mobile/images/thenewearthsseasonyoutubetellytitle.svg' %}" alt="The New Earth Season" loading="lazy">
             </div>
         </a>
@@ -262,7 +274,7 @@
         <!-- TELLY 4 -->
         <a class="telly-group telly-4" href="https://youtu.be/_xGwRhsj5Rw?si=zyU4PdRvtstKFnY4" target="_blank" rel="noopener noreferrer" aria-label="Bridie's Love Bomb">
             <div class="telly-group__inner">
-                <img class="telly-card__frame" src="{% static 'mobile/images/bridieslovebombyoutubetelly.webp' %}" alt="Bridie's Love Bomb" loading="lazy">
+                <img class="telly-card__frame" src="{% static 'mobile/images/bridieslovebombyoutubetelly.webp' %}" alt="Bridie's Love Bomb" width="862" height="646" loading="lazy" decoding="async">
                 <img class="telly-card__label" src="{% static 'mobile/images/bridieslovebombyoutubetellytitle.svg' %}" alt="Bridie's Love Bomb" loading="lazy">
             </div>
         </a>

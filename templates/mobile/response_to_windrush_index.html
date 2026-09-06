@@ -7,11 +7,6 @@
     <title>Response to Windrush Index</title>
     <link rel="stylesheet" href="{% static 'css/output.css' %}">
     
-    <!-- Prerender the viewer pages linked to the hotspots -->
-    {% for poem in poems %}
-        <link rel="prerender" href="{% url 'windrush_viewer' poem.slug %}">
-    {% endfor %}
-
     <style>
         *, *::before, *::after {
             box-sizing: border-box;
@@ -153,6 +148,16 @@
             outline-offset: 2px;
             border-radius: 4px;
         }
+
+        /* The Response to Windrush title is baked into the contents artwork.
+           This dedicated hotspot returns to the book-cover page. */
+        .cover-hotspot {
+            top: 1.5%;
+            left: 7%;
+            width: 86%;
+            height: 18%;
+            min-height: 44px;
+        }
     </style>
 </head>
 <body>
@@ -192,9 +197,16 @@
          loading="lazy"
          decoding="async">
 
+    <a href="/response-to-windrush/"
+       class="hotspot cover-hotspot history-replace-link"
+       aria-label="Back to the Response to Windrush book cover"
+       title="Back to the book cover"></a>
+
     {% for poem in poems %}
         <a href="{% url 'windrush_viewer' poem.slug %}"
            class="hotspot"
+           aria-label="Open {{ poem.title }}"
+           title="{{ poem.title }}"
            style="top: {{ poem.top_coord }}%;
                   left: {{ poem.left_coord }}%;
                   width: {{ poem.width }}%;
@@ -212,11 +224,17 @@
         var topImg   = document.getElementById('bg-top-img');
 
         function hideSkeleton() {
+            if (!skeleton) return;
             skeleton.classList.add('hidden');
             // Remove from DOM after transition so it doesn't block taps
             skeleton.addEventListener('transitionend', function () {
-                skeleton.remove();
+                if (skeleton && skeleton.isConnected) skeleton.remove();
             }, { once: true });
+
+            // Reduced-motion modes may not emit transitionend.
+            setTimeout(function () {
+                if (skeleton && skeleton.isConnected) skeleton.remove();
+            }, 550);
         }
 
         if (topImg.complete && topImg.naturalWidth > 0) {
@@ -225,7 +243,18 @@
             topImg.addEventListener('load',  hideSkeleton, { once: true });
             topImg.addEventListener('error', hideSkeleton, { once: true });
         }
+
+        window.addEventListener('pageshow', hideSkeleton, { once: true });
     })();
+
+    document.addEventListener('click', function (event) {
+        var link = event.target.closest('.history-replace-link');
+        if (!link || event.defaultPrevented || event.button > 0 ||
+            event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+        event.preventDefault();
+        window.location.replace(link.href);
+    });
 </script>
 
 </body>

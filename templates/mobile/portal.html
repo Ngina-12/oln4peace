@@ -53,8 +53,9 @@
         #heartlion-img {
             position: absolute;
             top: 22.2%;
+            opacity: 1;
             left: 50%;
-            transform: translateX(-50%) scale(1.20);
+            transform: translateX(-50%) scale(1.16);
             width: 54vw;
             max-width: 280px;
             height: auto;
@@ -67,6 +68,7 @@
         #globe-wrap {
             position: absolute;
             top: 25%;
+            opacity: 1;
             left: 50%;
             transform: translateX(-50%) scale(1.0);
             width: 87vw;
@@ -82,6 +84,7 @@
             position: absolute;
             top: 58.9%;
             left: 52%;
+            opacity: 1;
             transform: translateX(-50%) scale(1.0);
             width: 39vw;
             max-width: 200px;
@@ -127,7 +130,7 @@
             inset: -14%;
             border-radius: 50%;
             background: radial-gradient(circle, rgba(74, 222, 128, 0.55) 0%, rgba(74, 222, 128, 0) 70%);
-            opacity: 0;
+            opacity: 1;
             pointer-events: none;
             z-index: -1;
         }
@@ -147,6 +150,7 @@
         #all-things-img {
             position: absolute;
             top: 79%;
+            opacity: 1;
             left: 52%;
             transform: translateX(-50%);
             z-index: 5;
@@ -159,6 +163,7 @@
         #portal-bendy-img {
             position: absolute;
             top: 60%;
+            opacity: 1;
             left: 6%;
             transform: translateX(-50%);
             z-index: 5;
@@ -171,6 +176,7 @@
         #portal-merangel-img {
             position: absolute;
             top: 72%;
+            opacity: 1;
             left: 79%;
             transform: translateX(-50%);
             z-index: 5;
@@ -184,6 +190,7 @@
             position: absolute;
             top: 18%;
             right: -2%;
+            opacity: 1;
             transform: translateX(-50%);
             z-index: 5;
             width: 8vw;
@@ -198,6 +205,7 @@
             position: absolute;
             bottom: 6%; 
             left: 50%;
+            opacity: 1;
             transform: translateX(-50%) scale(1.18);
             z-index: 5;
             width: 80vw; /* Scales with the screen width */
@@ -339,7 +347,7 @@
             if (!stage || !canvas || typeof THREE === 'undefined') return;
 
             const EARTH_RADIUS = 2;
-            const ROTATION_SPEED = 0.19; // radians/sec
+            const ROTATION_SPEED = 0.10; // radians/sec
 
             const scene = new THREE.Scene();
             const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 50);
@@ -473,51 +481,6 @@
             };
             img.onerror = (err) => console.error('Earth texture failed to load:', err);
             img.src = "{% static 'mobile/images/globecover.jpg' %}";
-
-            /* --- Atmosphere glow shell: Fresnel rim-light, matches the Blender node setup --- */
-            const atmosphereMat = new THREE.ShaderMaterial({
-                uniforms: {
-                    glowColor: { value: new THREE.Color(0.95, 0.55, 1.0) },
-                    warmGlowColor: { value: new THREE.Color(1.0, 0.72, 0.25) },
-                    glowStrength: { value: 8.5 },
-                    warmGlowStrength: { value: 4.0 }
-                },
-                vertexShader: `
-                    varying vec3 vNormal;
-                    varying vec3 vViewDir;
-                    void main() {
-                        vNormal = normalize(normalMatrix * normal);
-                        vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
-                        vViewDir = normalize(-mvPosition.xyz);
-                        gl_Position = projectionMatrix * mvPosition;
-                    }
-                `,
-                fragmentShader: `
-                    uniform vec3 glowColor;
-                    uniform vec3 warmGlowColor;
-                    uniform float glowStrength;
-                    uniform float warmGlowStrength;
-                    varying vec3 vNormal;
-                    varying vec3 vViewDir;
-                    void main() {
-                        float cosTheta = clamp(dot(normalize(vNormal), normalize(vViewDir)), 0.0, 1.0);
-                        float f0 = 0.02; // Schlick approximation of Blender's Fresnel node, IOR 1.33
-                        float fresnel = f0 + (1.0 - f0) * pow(1.0 - cosTheta, 5.0);
-                        float alpha = smoothstep(0.35, 1.0, fresnel);
-
-                        // Bias the glow color/strength toward warm gold on the lower hemisphere
-                        float bottomFactor = 1.0 - smoothstep(-1.0, 0.3, vNormal.y);
-                        vec3 color = mix(glowColor, warmGlowColor, bottomFactor);
-                        float strength = mix(glowStrength, warmGlowStrength, bottomFactor);
-
-                        gl_FragColor = vec4(color * strength, alpha);
-                    }
-                `,
-                transparent: true,
-                depthWrite: false
-            });
-            const atmosphere = new THREE.Mesh(new THREE.SphereGeometry(EARTH_RADIUS * 1.03, 96, 96), atmosphereMat);
-            scene.add(atmosphere);
 
             /* Lights, boosted from the old 0.08 values — a PBR metal/clearcoat
                material needs real intensity to read as anything but black */

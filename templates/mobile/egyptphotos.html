@@ -9,7 +9,7 @@
     <style>
         body {
             margin: 0;
-            background-image: url('{% static "mobile/images/photoviewerbg.svg" %}');
+            background-image: url('{% static "mobile/images/photogallerybg.webp" %}');
             background-position: top center;
             background-repeat: repeat-y; 
             background-size: 100% auto;
@@ -26,7 +26,7 @@
         .egypt-page-wrap {
             max-width: 650px;
             margin: 0 auto;
-            padding: 14vh 6vw 10vh;
+            padding: 1vh 6vw 10vh;
             z-index: 50;
         }
 
@@ -51,6 +51,47 @@
             width: 100%;
             height: auto;
             display: block;
+        }
+
+        /* Location heading graphics — shared base, independent per-heading rules below */
+        .egypt-heading {
+            display: block;
+            height: auto;
+        }
+
+        .heading-red-sea {
+            width: 68%;
+            margin: 1vw auto 3vw;
+        }
+
+        .heading-sahl-hasheesh {
+            width: 58%;
+            margin: 0 auto 3vw;
+        }
+
+        .heading-sharm {
+            width: 100%;
+            margin: 0 auto 3vw;
+        }
+
+        .heading-river-nile {
+            width: 52%;
+            margin: 0 auto 3vw;
+        }
+
+        .heading-luxor-1 {
+            width: 44%;
+            margin: 0 auto 3vw;
+        }
+
+        .heading-aswan {
+            width: 60%;
+            margin: 0 auto 3vw;
+        }
+
+        .heading-luxor-2 {
+            width: 34%;
+            margin: 0 auto 3vw;
         }
 
         /* Lightbox / photo view area */
@@ -218,43 +259,53 @@
 <body class="text-white">
 
     <nav class="back-nav">
-        <a href="/photo-gallery/" class="text-yellow-300 text-lg font-bold drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">← Back</a>
+        <a href="/photo-gallery/" class="text-purple-800 text-lg font-bold drop-shadow-[0_2px_4px_rgba(128, 0, 128, 1)]">← </a>
     </nav>
 
     <main class="egypt-page-wrap">
+        <img class="egypt-heading heading-red-sea" src="{% static 'mobile/images/redseaphotogalery.webp' %}" alt="Red Sea">
         <button class="egypt-frame" data-location="red-sea" data-title="Red Sea" aria-label="View Red Sea photos">
             <img src="{% static 'mobile/images/egypt1.webp' %}" alt="Red Sea" loading="eager">
         </button>
+        <img class="egypt-heading heading-sahl-hasheesh" src="{% static 'mobile/images/sahlhasheeshegypt.webp' %}" alt="Sahl Hasheesh">
         <button class="egypt-frame" data-location="sahl-hasheesh" data-title="Sahl Hasheesh" aria-label="View Sahl Hasheesh photos">
             <img src="{% static 'mobile/images/egypt2.webp' %}" alt="Sahl Hasheesh" loading="lazy">
         </button>
         <button class="egypt-frame" data-location="sharm-abusoma-portghalib" data-title="Sharm El Naga, Abu Soma &amp; Port Ghalib" aria-label="View Sharm El Naga photos">
             <img src="{% static 'mobile/images/egypt3.webp' %}" alt="Sharm El Naga" loading="lazy">
         </button>
+        <img class="egypt-heading heading-sharm" src="{% static 'mobile/images/sharmelnagagypt.webp' %}" alt="Sharm El Naga, Abu Soma &amp; Port Ghalib">
         <button class="egypt-frame" data-location="sharm-abusoma-portghalib" data-title="Sharm El Naga, Abu Soma &amp; Port Ghalib" aria-label="View Abu Soma photos">
             <img src="{% static 'mobile/images/egypt4.webp' %}" alt="Abu Soma" loading="lazy">
         </button>
         <button class="egypt-frame" data-location="river-nile" data-title="River Nile" aria-label="View River Nile photos">
             <img src="{% static 'mobile/images/egypt5.webp' %}" alt="River Nile" loading="lazy">
         </button>
+        <img class="egypt-heading heading-river-nile" src="{% static 'mobile/images/rivernileegypt.webp' %}" alt="River Nile">
         <button class="egypt-frame" data-location="luxor" data-title="Luxor" aria-label="View Luxor photos">
             <img src="{% static 'mobile/images/egypt6.webp' %}" alt="Luxor" loading="lazy">
         </button>
+        <img class="egypt-heading heading-luxor-1" src="{% static 'mobile/images/luxoregypt.webp' %}" alt="Luxor">
+
         <button class="egypt-frame" data-location="aswan-philae" data-title="Aswan &amp; Isis Temple at Philae" aria-label="View Aswan photos">
             <img src="{% static 'mobile/images/egypt7.webp' %}" alt="Aswan" loading="lazy">
         </button>
+        <img class="egypt-heading heading-aswan" src="{% static 'mobile/images/aswan.webp' %}" alt="Aswan &amp; Isis Temple at Philae">
         <button class="egypt-frame" data-location="aswan-philae" data-title="Aswan &amp; Isis Temple at Philae" aria-label="View Isis Temple photos">
             <img src="{% static 'mobile/images/egypt8.webp' %}" alt="Isis Temple at Philae" loading="lazy">
         </button>
+        <img class="egypt-heading heading-aswan" src="{% static 'mobile/images/isistempleatphilaeegypt.webp' %}" alt="Aswan &amp; Isis Temple at Philae">
         <button class="egypt-frame" data-location="aswan-philae" data-title="Aswan &amp; Isis Temple at Philae" aria-label="View Philae photos">
             <img src="{% static 'mobile/images/egypt9.webp' %}" alt="Philae" loading="lazy">
         </button>
         <button class="egypt-frame" data-location="river-nile" data-title="River Nile" aria-label="View River Nile photos">
             <img src="{% static 'mobile/images/egypt10.webp' %}" alt="River Nile" loading="lazy">
         </button>
+        <img class="egypt-heading heading-luxor-2" src="{% static 'mobile/images/rivernile.webp' %}" alt="Luxor">
         <button class="egypt-frame" data-location="luxor" data-title="Luxor" aria-label="View Luxor photos">
             <img src="{% static 'mobile/images/egypt11.webp' %}" alt="Luxor" loading="lazy">
         </button>
+        <img class="egypt-heading heading-luxor-2" src="{% static 'mobile/images/luxor.webp' %}" alt="Luxor">
         <button class="egypt-frame" data-location="luxor" data-title="Luxor" aria-label="View Luxor market photos">
             <img src="{% static 'mobile/images/egypt12.webp' %}" alt="Luxor Market" loading="lazy">
         </button>
