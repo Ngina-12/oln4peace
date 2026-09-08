@@ -32,17 +32,19 @@
         :root {
             /* --- BASE SITE THEME --- */
             --oln-pink-bg: #e2a9f1;
-            --reader-close-color: #000066;
             --accent-blue: #e2a9f1;
             --dashboard-bg: #000066;
             --text-color: #000066;
-            --overlay-bg:  #000066;
+            --overlay-bg: #000066;
             --reader-font: 'Bauhaus Light', sans-serif;
-            --sidebar-toogle-bg:   #e2a9f1; 
-            --sidebar-toggle-arrow: #000066;
-            --scroll-bar-bg:#000066;
-            --sidebar-toggle-outline: #000066;
-            --reader-close-outline: #000066;
+            --scroll-bar-bg: #000066;
+
+            /* Base Theme Values */
+            --base-sidebar-toggle-bg: #e2a9f1; 
+            --base-sidebar-toggle-arrow: #000066;
+            --base-sidebar-toggle-outline: #000066;
+            --base-reader-close-color: #000066;
+            --base-reader-close-outline: #000066;
 
             /* Base Colors */
             --oln-dark-blue: #000066; /* Matches the PDF background */
@@ -56,13 +58,13 @@
             --reader-box-hover: #b878c8; /* Slightly darker pink for hover */
 
             /* Reader Chrome (sidebar toggle, close button, scrollbars) — customizable via setReaderAccent() */
-            --sidebar-toggle-bg: var(--sidebar-toogle-bg);
-            --sidebar-toggle-arrow: var(--sidebar-toggle-arrow);
+            --sidebar-toggle-bg: var(--base-sidebar-toggle-bg);
+            --sidebar-toggle-arrow: var(--base-sidebar-toggle-arrow);
             --sidebar-toggle-hover: var(--reader-box-hover);
-            --sidebar-toggle-outline: var(--sidebar-toggle-outline); /* Outline distinct from button background */
-            --reader-close-color: var(--reader-close-color);
+            --sidebar-toggle-outline: var(--base-sidebar-toggle-outline);
+            --reader-close-color: var(--base-reader-close-color);
             --reader-close-hover: var(--reader-box-hover);
-            --reader-close-outline: var(--reader-close-outline);   /* Outline for close reader button */
+            --reader-close-outline: var(--base-reader-close-outline);
             --reader-scrollbar-track: rgba(0, 0, 0, 0.15);
             --reader-scrollbar-thumb: var(--scroll-bar-bg);
             --reader-scrollbar-thumb-hover: var(--reader-box-hover);
@@ -594,11 +596,11 @@
         }
 
         .close-btn {
-            position: absolute; top: 12px; right: 20px; font-size: 2.2rem;
-            width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
+            position: absolute; top: 12px; right: 20px; font-size: 1.2rem;
+            width: 35px; height: 35px; display: flex; align-items: center; justify-content: center;
             cursor: pointer; color: var(--reader-close-color); z-index: 1001;
-            transition: color 0.2s, transform 0.2s, outline 0.2s;
-            outline: 2px solid var(--reader-close-outline);
+            transition: color 0.2s, transform 0.2s, border-color 0.2s;
+            border: 2px solid var(--reader-close-outline);
             border-radius: 50%;
             line-height: 1;
         }
@@ -1037,6 +1039,7 @@
                 currentBookId = bookId;
                 currentPdfUrl = pdfUrl;
                 currentBookTitle = title;
+                currentPdf = null; // force reload — otherwise loadChapterPages() reuses the previous book's PDF.js document
                 document.getElementById('reader-title').innerText = title;
 
                 const savedPage = getProgress(bookId);
