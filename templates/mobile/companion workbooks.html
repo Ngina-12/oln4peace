@@ -30,17 +30,26 @@
             --bg-color: #0b1a3a;
             --accent-blue: #5588ff;
             --reader-close-blue: #0b1a3a;
-            --dashboard-bg: #000066;
-            --page-bg: #000066;
             --text-color: #e6e0ff;
             --overlay-bg: rgba(0, 5, 15, 0.98);
             --reader-font: 'Bauhaus Light', sans-serif;
             --header-font: 'Bauhaus 93 Bold', sans-serif;
+        }
 
-            /* --- PDF Reader Component Colors (matches desktop version) --- */
+        /* --- PDF Reader Component Colors ---
+           Declared on #reader-overlay itself (not :root) so that the
+           .light-mode override below — applied to this same element —
+           can actually recompute these on the fly. If these lived on
+           :root, they'd be resolved once using :root's own (never-
+           toggled) --oln-* values and just inherit down unchanged,
+           making .light-mode's overrides invisible. */
+        #reader-overlay {
             --oln-pink-bg: #e2a9f1;
             --oln-dark-blue: #000066;
             --oln-light-pink: #e2a9f1;
+            --oln-accent-rgb: 226, 169, 241; /* RGB channels of --oln-pink-bg/light-pink, for rgba() use */
+            --dashboard-bg: var(--oln-dark-blue);
+            --page-bg: var(--oln-dark-blue);
             --reader-bg: var(--oln-pink-bg);
             --reader-text-outside: var(--oln-light-pink);
             --reader-box-bg: var(--oln-light-pink);
@@ -114,15 +123,15 @@
         }
 
         #reader-overlay.light-mode {
-            --reader-bg: #f0f2f5;
-            --dashboard-bg: #ffffff;
-            --reader-text-outside: #1a1a2e;
-            --reader-box-bg: #e4e9f5;
-            --reader-box-text: #1a1a2e;
-            --sidebar-toggle-bg: #2e5fd4;
-            --sidebar-toggle-arrow: #ffffff;
-            --sidebar-toggle-outline: #2e5fd4;
-            --reader-close-color: #2e5fd4;
+            /* Swap the two brand colors: everywhere #000066 was used now
+               shows #e2a9f1, and everywhere #e2a9f1 was used now shows
+               #000066. All the reader's derived colors (sidebar, chapter
+               boxes, toggle, scrollbars) reference these two, so they flip
+               automatically — nothing else needs to be listed here. */
+            --oln-dark-blue: #e2a9f1;
+            --oln-pink-bg: #000066;
+            --oln-light-pink: #000066;
+            --oln-accent-rgb: 0, 0, 102;
         }
 
         .reader-container { 
@@ -171,11 +180,11 @@
 
         .theme-toggle {
             margin-bottom: 16px; padding: 6px 10px; cursor: pointer;
-            border: 1px solid rgba(226, 169, 241, 0.4); color: var(--reader-text-outside);
+            border: 1px solid rgba(var(--oln-accent-rgb), 0.4); color: var(--reader-text-outside);
             text-align: center; border-radius: 4px; font-size: 0.73rem;
             background: transparent;
         }
-        .theme-toggle:hover { background: rgba(226, 169, 241, 0.1); }
+        .theme-toggle:hover { background: rgba(var(--oln-accent-rgb), 0.1); }
 
         #reader-title { font-size: 0.95rem; margin: 0 0 12px; color: var(--reader-text-outside); }
 

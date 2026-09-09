@@ -31,43 +31,58 @@
 
         :root {
             /* --- BASE SITE THEME --- */
-            --oln-pink-bg: #e2a9f1;
             --accent-blue: #e2a9f1;
-            --dashboard-bg: #000066;
             --text-color: #000066;
             --overlay-bg: #000066;
             --reader-font: 'Bauhaus Light', sans-serif;
-            --scroll-bar-bg: #000066;
+        }
 
-            /* Base Theme Values */
-            --base-sidebar-toggle-bg: #e2a9f1; 
-            --base-sidebar-toggle-arrow: #000066;
-            --base-sidebar-toggle-outline: #000066;
-            --base-reader-close-color: #000066;
-            --base-reader-close-outline: #000066;
-
-            /* Base Colors */
+        /* --- PDF Reader Component Colors ---
+           Declared on #reader-overlay itself (not :root) so that the
+           .light-mode override below — applied to this same element —
+           can actually recompute these live. If these lived on :root,
+           they'd be resolved once using :root's own (never-toggled)
+           --oln-* values and just inherit down unchanged, making
+           .light-mode's overrides invisible. */
+        #reader-overlay {
+            /* Base Colors — the two brand colors everything else derives from */
+            --oln-pink-bg: #e2a9f1;
             --oln-dark-blue: #000066; /* Matches the PDF background */
             --oln-light-pink: #e2a9f1; /* Soft pink for text and boxes */
-            
+            --oln-accent-rgb: 226, 169, 241; /* RGB channels of the pink, for rgba() use */
+
+            --dashboard-bg: var(--oln-dark-blue);
+            --scroll-bar-bg: var(--oln-dark-blue);
+
             /* Component Assignments */
             --reader-bg: var(--oln-pink-bg);
             --reader-text-outside: var(--oln-light-pink);
             --reader-box-bg: var(--oln-light-pink);
             --reader-box-text: var(--oln-dark-blue);
-            --reader-box-hover: #b878c8; /* Slightly darker pink for hover */
+            --reader-box-hover: #b878c8; /* Slightly darker pink for hover — stays constant across modes */
 
             /* Reader Chrome (sidebar toggle, close button, scrollbars) — customizable via setReaderAccent() */
-            --sidebar-toggle-bg: var(--base-sidebar-toggle-bg);
-            --sidebar-toggle-arrow: var(--base-sidebar-toggle-arrow);
+            --sidebar-toggle-bg: var(--oln-pink-bg);
+            --sidebar-toggle-arrow: var(--oln-dark-blue);
             --sidebar-toggle-hover: var(--reader-box-hover);
-            --sidebar-toggle-outline: var(--base-sidebar-toggle-outline);
-            --reader-close-color: var(--base-reader-close-color);
+            --sidebar-toggle-outline: var(--oln-dark-blue);
+            --reader-close-color: var(--oln-dark-blue);
             --reader-close-hover: var(--reader-box-hover);
-            --reader-close-outline: var(--base-reader-close-outline);
+            --reader-close-outline: var(--oln-dark-blue);
             --reader-scrollbar-track: rgba(0, 0, 0, 0.15);
             --reader-scrollbar-thumb: var(--scroll-bar-bg);
             --reader-scrollbar-thumb-hover: var(--reader-box-hover);
+        }
+
+        #reader-overlay.light-mode {
+            /* Swap the two brand colors: everywhere #000066 was used now
+               shows #e2a9f1, and everywhere #e2a9f1 was used now shows
+               #000066. Every derived color above references these, so
+               they all flip automatically — nothing else needs restating. */
+            --oln-dark-blue: #e2a9f1;
+            --oln-pink-bg: #000066;
+            --oln-light-pink: #000066;
+            --oln-accent-rgb: 0, 0, 102;
         }
 
         html, body {
@@ -552,6 +567,14 @@
             border: 1.5px solid var(--sidebar-toggle-outline);
         }
 
+        .theme-toggle {
+            margin-bottom: 16px; padding: 6px 10px; cursor: pointer;
+            border: 1px solid rgba(var(--oln-accent-rgb), 0.4); color: var(--reader-text-outside);
+            text-align: center; border-radius: 4px; font-size: 0.73rem;
+            background: transparent;
+        }
+        .theme-toggle:hover { background: rgba(var(--oln-accent-rgb), 0.1); }
+
         #reader-title { font-size: 0.95rem; margin: 0 0 12px; color: var(--reader-text-outside); }
 
         .chapter-label { 
@@ -804,6 +827,7 @@
         <span class="close-btn" onclick="closeReader()">&times;</span>
         <div class="reader-container">
             <div class="reader-dashboard" id="reader-dashboard">
+                <div class="theme-toggle" id="theme-toggle-btn" onclick="toggleTheme()">☀ Light Mode</div>
                 <h2 id="reader-title">Book Title</h2>
 
                 <div id="continue-btn" onclick="continueFromLastPage()">Continue Reading</div>
@@ -834,6 +858,15 @@
         let currentPdfUrl = null;
         let currentBookTitle = null;
         let sidebarOpen = true;
+        let isLight = false;
+
+        function toggleTheme() {
+            const overlay = document.getElementById('reader-overlay');
+            const btn = document.getElementById('theme-toggle-btn');
+            isLight = !isLight;
+            overlay.classList.toggle('light-mode', isLight);
+            btn.textContent = isLight ? '☽ Dark Mode' : '☀ Light Mode';
+        }
 
         /* Sign-Up Overlay Controllers */
         function toggleSignupModal(show) {
