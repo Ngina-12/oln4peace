@@ -5,6 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>OLN Film Archives • One Love Nation</title>
+    
+    <!-- Preload Background Image -->
+    <link rel="preload" href="{% static 'mobile/images/filmarchivebackground.avif' %}" as="image">
+    
     <link rel="stylesheet" href="{% static 'css/output.css' %}">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
@@ -414,8 +418,8 @@
             <a href="/main/" class="back-link">←</a>
 
             <div class="hero-container">
-                <img src="{% static 'mobile/images/filmarchivelogomobile.webp' %}" alt="One Love Nation Logo" class="hero-logo">
-                <img src="{% static 'mobile/images/filmarchivemobile.webp' %}" alt="Film Archives" class="hero-title">
+                <img src="{% static 'mobile/images/filmarchivelogomobile.webp' %}" alt="One Love Nation Logo" class="hero-logo" loading="eager" decoding="async">
+                <img src="{% static 'mobile/images/filmarchivemobile.webp' %}" alt="Film Archives" class="hero-title" loading="eager" decoding="async">
             </div>
 
             <div class="archive-stage">
@@ -432,33 +436,33 @@
                         <div class="controls-wrapper-youtube">
                         <img src="{% static 'mobile/images/filmarchiveyoutubemobile.webp' %}" alt="YouTube Header" class="button-grid-header-youtube" loading="eager" decoding="async">
                             <div class="button-grid-youtube">
-<img src="{% static 'mobile/images/filmarchiveonebutton.avif' %}" class="archive-btn-youtube is-active" data-target="tv1-frame" data-video="dQw4w9WgXcQ" data-platform="youtube" data-index="1" alt="1" loading="lazy" decoding="async">
-                                <img src="{% static 'mobile/images/filmarchivetwobutton.avif' %}" class="archive-btn-youtube" data-target="tv1-frame" data-video="dQw4w9WgXcQ" data-platform="youtube" data-index="2" alt="2" loading="lazy" decoding="async">
-                                <img src="{% static 'mobile/images/filmarchivethreebutton.avif' %}" class="archive-btn-youtube" data-target="tv1-frame" data-video="dQw4w9WgXcQ" data-platform="youtube" data-index="3" alt="3" loading="lazy" decoding="async">
-                                <img src="{% static 'mobile/images/filmarchivefourbutton.avif' %}" class="archive-btn-youtube" data-target="tv1-frame" data-video="dQw4w9WgXcQ" data-platform="youtube" data-index="4" alt="4" loading="lazy" decoding="async">
-                                <img src="{% static 'mobile/images/filmarchivefivebutton.avif' %}" class="archive-btn-youtube" data-target="tv1-frame" data-video="dQw4w9WgXcQ" data-platform="youtube" data-index="5" alt="5" loading="lazy" decoding="async">
-                                <img src="{% static 'mobile/images/filmarchivesixbutton.avif' %}" class="archive-btn-youtube" data-target="tv1-frame" data-video="dQw4w9WgXcQ" data-platform="youtube" data-index="6" alt="6" loading="lazy" decoding="async">
-                                <img src="{% static 'mobile/images/filmarchivesevenbutton.avif' %}" class="archive-btn-youtube" data-target="tv1-frame" data-video="dQw4w9WgXcQ" data-platform="youtube" data-index="7" alt="7" loading="lazy" decoding="async">
-                                <img src="{% static 'mobile/images/filmarchiveeightbutton.avif' %}" class="archive-btn-youtube" data-target="tv1-frame" data-video="dQw4w9WgXcQ" data-platform="youtube" data-index="8" alt="8" loading="lazy" decoding="async">
-                                <img src="{% static 'mobile/images/filmarchiveninebutton.avif' %}" class="archive-btn-youtube" data-target="tv1-frame" data-video="dQw4w9WgXcQ" data-platform="youtube" data-index="9" alt="9" loading="lazy" decoding="async">
-                                <img src="{% static 'mobile/images/filmarchivetenbutton.avif' %}" class="archive-btn-youtube" data-target="tv1-frame" data-video="dQw4w9WgXcQ" data-platform="youtube" data-index="10" alt="10" loading="lazy" decoding="async">
+                                <img src="{% static 'mobile/images/filmarchiveonebutton.avif' %}" class="archive-btn-youtube is-active" data-target="tv1-frame" data-video="dQw4w9WgXcQ" data-platform="youtube" data-index="1" alt="1" loading="eager" decoding="async">
+                                <img src="{% static 'mobile/images/filmarchivetwobutton.avif' %}" class="archive-btn-youtube" data-target="tv1-frame" data-video="dQw4w9WgXcQ" data-platform="youtube" data-index="2" alt="2" loading="eager" decoding="async">
+                                <img src="{% static 'mobile/images/filmarchivethreebutton.avif' %}" class="archive-btn-youtube" data-target="tv1-frame" data-video="dQw4w9WgXcQ" data-platform="youtube" data-index="3" alt="3" loading="eager" decoding="async">
+                                <img src="{% static 'mobile/images/filmarchivefourbutton.avif' %}" class="archive-btn-youtube" data-target="tv1-frame" data-video="dQw4w9WgXcQ" data-platform="youtube" data-index="4" alt="4" loading="eager" decoding="async">
+                                <img src="{% static 'mobile/images/filmarchivefivebutton.avif' %}" class="archive-btn-youtube" data-target="tv1-frame" data-video="dQw4w9WgXcQ" data-platform="youtube" data-index="5" alt="5" loading="eager" decoding="async">
+                                <img src="{% static 'mobile/images/filmarchivesixbutton.avif' %}" class="archive-btn-youtube" data-target="tv1-frame" data-video="dQw4w9WgXcQ" data-platform="youtube" data-index="6" alt="6" loading="eager" decoding="async">
+                                <img src="{% static 'mobile/images/filmarchivesevenbutton.avif' %}" class="archive-btn-youtube" data-target="tv1-frame" data-video="dQw4w9WgXcQ" data-platform="youtube" data-index="7" alt="7" loading="eager" decoding="async">
+                                <img src="{% static 'mobile/images/filmarchiveeightbutton.avif' %}" class="archive-btn-youtube" data-target="tv1-frame" data-video="dQw4w9WgXcQ" data-platform="youtube" data-index="8" alt="8" loading="eager" decoding="async">
+                                <img src="{% static 'mobile/images/filmarchiveninebutton.avif' %}" class="archive-btn-youtube" data-target="tv1-frame" data-video="dQw4w9WgXcQ" data-platform="youtube" data-index="9" alt="9" loading="eager" decoding="async">
+                                <img src="{% static 'mobile/images/filmarchivetenbutton.avif' %}" class="archive-btn-youtube" data-target="tv1-frame" data-video="dQw4w9WgXcQ" data-platform="youtube" data-index="10" alt="10" loading="eager" decoding="async">
                             </div>
                         </div>
                     </div>
 
                     <!-- One complete YouTube text artwork; hotspots match buttons 1–10. -->
                     <div class="text-list-wrapper-youtube">
-                        <img src="{% static 'mobile/images/filmstextyoutube.webp' %}" alt="YouTube film titles" class="combined-text-art" loading="lazy" decoding="async">
-                        <a href="#" id="youtube-text-1" class="film-text-hotspot active-text" style="top:0%;height:10%" aria-label="Born and Raised in the Ghetto Kibera" onclick="activateItem('youtube', 1); return false;"></a>
-                        <a href="#" id="youtube-text-2" class="film-text-hotspot" style="top:10%;height:10%" aria-label="OLN The Grand Remonstrance" onclick="activateItem('youtube', 2); return false;"></a>
-                        <a href="#" id="youtube-text-3" class="film-text-hotspot" style="top:20%;height:10%" aria-label="Too Late for the Football Heavens" onclick="activateItem('youtube', 3); return false;"></a>
-                        <a href="#" id="youtube-text-4" class="film-text-hotspot" style="top:30%;height:10%" aria-label="In Loving Memory of Jean Charles de Menezes" onclick="activateItem('youtube', 4); return false;"></a>
-                        <a href="#" id="youtube-text-5" class="film-text-hotspot" style="top:40%;height:10%" aria-label="Windrush Reggae Live at the DLWP" onclick="activateItem('youtube', 5); return false;"></a>
-                        <a href="#" id="youtube-text-6" class="film-text-hotspot" style="top:50%;height:10%" aria-label="The Hour of My Return" onclick="activateItem('youtube', 6); return false;"></a>
-                        <a href="#" id="youtube-text-7" class="film-text-hotspot" style="top:60%;height:10%" aria-label="Bridie's Imbolc Love Bomb" onclick="activateItem('youtube', 7); return false;"></a>
-                        <a href="#" id="youtube-text-8" class="film-text-hotspot" style="top:70%;height:10%" aria-label="Countdown to 2027" onclick="activateItem('youtube', 8); return false;"></a>
-                        <a href="#" id="youtube-text-9" class="film-text-hotspot" style="top:80%;height:10%" aria-label="One Love Nation" onclick="activateItem('youtube', 9); return false;"></a>
-                        <a href="#" id="youtube-text-10" class="film-text-hotspot" style="top:90%;height:10%" aria-label="Peace on Earth Why Not Today" onclick="activateItem('youtube', 10); return false;"></a>
+                        <img src="{% static 'mobile/images/filmstextyoutube.webp' %}" alt="YouTube film titles" class="combined-text-art" loading="eager" decoding="async">
+                        <a href="https://youtu.be/cOVhV82Mg8w?si=1_S2kcH0cwbaXfHV" id="youtube-text-1" class="film-text-hotspot active-text" style="top:0%;height:10%" aria-label="Born and Raised in the Ghetto Kibera" onclick="activateItem('youtube', 1); return false;"></a>
+                        <a href="https://youtu.be/IGSxW25BLHY?si=ebhdS4wyADbQIicM" id="youtube-text-2" class="film-text-hotspot" style="top:10%;height:10%" aria-label="OLN The Grand Remonstrance" onclick="activateItem('youtube', 2); return false;"></a>
+                        <a href="https://youtu.be/WgVt9h5ys7w?si=Z34rSDOSvqyfnrhL" id="youtube-text-3" class="film-text-hotspot" style="top:20%;height:10%" aria-label="Too Late for the Football Heavens" onclick="activateItem('youtube', 3); return false;"></a>
+                        <a href="https://youtu.be/1m_cLjB1wVc?si=fWdmy9_bP_smM9Fc" id="youtube-text-4" class="film-text-hotspot" style="top:30%;height:10%" aria-label="In Loving Memory of Jean Charles de Menezes" onclick="activateItem('youtube', 4); return false;"></a>
+                        <a href="https://youtu.be/EY93g_5-jJk?si=ZHuXLWlGS-bFeZ5-" id="youtube-text-5" class="film-text-hotspot" style="top:40%;height:10%" aria-label="Windrush Reggae Live at the DLWP" onclick="activateItem('youtube', 5); return false;"></a>
+                        <a href="https://youtu.be/Adj-iiJM0t8?si=NXOiAqGlyecGfO-d" id="youtube-text-6" class="film-text-hotspot" style="top:50%;height:10%" aria-label="The Hour of My Return" onclick="activateItem('youtube', 6); return false;"></a>
+                        <a href="https://youtu.be/_xGwRhsj5Rw?si=ZI0LoPWoTSOm2nEu" id="youtube-text-7" class="film-text-hotspot" style="top:60%;height:10%" aria-label="Bridie's Imbolc Love Bomb" onclick="activateItem('youtube', 7); return false;"></a>
+                        <a href="https://youtu.be/lcfGBLbS5nY?si=8I8J9ewZZ1X6FZee" id="youtube-text-8" class="film-text-hotspot" style="top:70%;height:10%" aria-label="Countdown to 2027" onclick="activateItem('youtube', 8); return false;"></a>
+                        <a href="https://youtu.be/Ri4nYAgZPE8?si=MVDEDKNFsvIFy_So" id="youtube-text-9" class="film-text-hotspot" style="top:80%;height:10%" aria-label="One Love Nation" onclick="activateItem('youtube', 9); return false;"></a>
+                        <a href="https://youtu.be/AyzdU34cGK0?si=ci6Y0QElG6J9HhTf" id="youtube-text-10" class="film-text-hotspot" style="top:90%;height:10%" aria-label="Peace on Earth Why Not Today" onclick="activateItem('youtube', 10); return false;"></a>
                     </div>
                 </div>
 
@@ -519,7 +523,8 @@
                 const platform = btn.dataset.platform;
                 const index = btn.dataset.index;
                 if (platform && index) {
-                    activateItem(platform, index, false);
+                    // Pass 'true' to trigger the navigation window.open on click
+                    activateItem(platform, index, true);
                 }
             });
         });

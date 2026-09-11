@@ -9,6 +9,7 @@ from main.views import (
     books_page,
     community_page,
     companion_workbooks_page,
+    create_checkout_session,
     device_test,
     egypt_photos_page,
     film_archives_page,
@@ -19,6 +20,8 @@ from main.views import (
     maintenance_page,
     merangel_art_page,
     music_page,
+    payment_cancelled_page,
+    payment_success_page,
     photo_gallery_page,
     portal,
     radio_page,
@@ -29,6 +32,7 @@ from main.views import (
     service_worker,
     shop_page,
     signed_pdf_url,
+    stripe_webhook,
     uk_photos_page,
     unsubscribe_page,
     windrush_index_view,
@@ -45,6 +49,12 @@ urlpatterns = [
     path('companion-workbooks/', companion_workbooks_page, name='companion_workbooks'),
     path('shop/', shop_page, name='shop'),
     path('community/', community_page, name='community'),
+
+    # ---- Stripe payments ----
+    path('create-checkout-session/<int:product_id>/', create_checkout_session, name='create_checkout_session'),
+    path('payment-success/', payment_success_page, name='payment_success'),
+    path('payment-cancelled/', payment_cancelled_page, name='payment_cancelled'),
+    path('stripe-webhook/', stripe_webhook, name='stripe_webhook'),
 
     path('backstory/', backstory_page, name='backstory'),
     path('response-to-windrush/', response_to_windrush_page, name='response-to-windrush'),

@@ -5,6 +5,7 @@ from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
+from django.views.decorators.csrf import csrf_exempt
 from django_ratelimit.core import is_ratelimited
 from django_ratelimit.decorators import ratelimit
 from django.core.cache import cache
@@ -23,6 +24,9 @@ from .models import (
 )
 
 import resend
+import stripe
+
+stripe.api_key = settings.STRIPE_SECRET_KEY
 
 # ====================== PROXY-SAFE IP DETECTION ======================
 def get_client_ip(group, request):
@@ -227,6 +231,66 @@ def companion_workbooks_page(request):
 @ratelimit(key=get_client_ip, rate='70/m', block=True)
 def shop_page(request):
     return render_hybrid(request, 'shop.html', {'products': Product.objects.all()})
+
+# ====================== STRIPE PAYMENTS ======================
+@ratelimit(key=get_client_ip, rate='20/m', block=True)
+def create_checkout_session(request, product_id):
+    if request.method != 'POST':
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+
+    product = get_object_or_404(Product, id=product_id)
+
+    try:
+        checkout_session = stripe.checkout.Session.create(
+            payment_method_types=['card'],
+            line_items=[{
+                'price_data': {
+                    'currency': 'usd',
+                    'product_data': {
+                        'name': product.name,
+                    },
+                    # NOTE: assumes Product.price is a Decimal/number in whole
+                    # dollars — adjust this conversion if your Product model
+                    # stores price differently (e.g. already in cents).
+                    'unit_amount': int(product.price * 100),
+                },
+                'quantity': 1,
+            }],
+            mode='payment',
+            success_url=request.build_absolute_uri('/payment-success/') + '?session_id={CHECKOUT_SESSION_ID}',
+            cancel_url=request.build_absolute_uri('/payment-cancelled/'),
+        )
+    except Exception as e:  # noqa: BLE001 -- external Stripe API boundary; surface a clean error to the client
+        return JsonResponse({'error': str(e)}, status=400)
+
+    return JsonResponse({'id': checkout_session.id, 'url': checkout_session.url})
+
+def payment_success_page(request):
+    session_id = request.GET.get('session_id')
+    return render_hybrid(request, 'payment_success.html', {'session_id': session_id})
+
+def payment_cancelled_page(request):
+    return render_hybrid(request, 'payment_cancelled.html')
+
+@csrf_exempt
+def stripe_webhook(request):
+    payload = request.body
+    sig_header = request.META.get('HTTP_STRIPE_SIGNATURE')
+
+    try:
+        event = stripe.Webhook.construct_event(
+            payload, sig_header, settings.STRIPE_WEBHOOK_SECRET
+        )
+    except (ValueError, stripe.error.SignatureVerificationError):
+        return HttpResponse(status=400)
+
+    if event['type'] == 'checkout.session.completed':
+        session = event['data']['object']
+        # TODO: mark the order fulfilled / send a confirmation email using
+        # session details (session['customer_email'], session['id'], etc.)
+        print(f"✅ Stripe checkout completed: {session.get('id')}")
+
+    return HttpResponse(status=200)
 
 @ratelimit(key=get_client_ip, rate='100/m', block=True)
 def community_page(request):

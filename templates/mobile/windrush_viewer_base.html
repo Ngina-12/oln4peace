@@ -29,6 +29,8 @@
             --poem-width: min(90vw, 700px);
             --poem-image-width: 100%;
             --fade-depth: clamp(18px, 3dvh, 30px);
+            --bottom-stanza-space: clamp(100px, 16dvh, 160px);
+}
         }
 
         *, *::before, *::after { box-sizing: border-box; }
@@ -94,7 +96,7 @@
             max-width: 100%;
             overflow-y: auto;
             overflow-x: hidden;
-            padding: var(--fade-depth) 0 calc(56px + env(safe-area-inset-bottom));
+            padding: var(--fade-depth) 0 calc(var(--bottom-stanza-space) + env(safe-area-inset-bottom));
             scrollbar-width: none;
             -webkit-overflow-scrolling: touch;
             overscroll-behavior-y: contain;
@@ -125,6 +127,9 @@
             margin: 0 auto 26px;
             display: block;
         }
+         .poem-page-img:last-child {
+             margin-bottom: 0;
+         }
         {% endblock %}
     </style>
 </head>

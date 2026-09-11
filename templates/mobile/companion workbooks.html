@@ -29,7 +29,7 @@
         :root {
             --bg-color: #0b1a3a;
             --accent-blue: #5588ff;
-            --reader-close-blue: #0b1a3a;
+            --reader-close-pink: #e2a9f1;
             --text-color: #e6e0ff;
             --overlay-bg: rgba(0, 5, 15, 0.98);
             --reader-font: 'Bauhaus Light', sans-serif;
@@ -59,7 +59,7 @@
             --sidebar-toggle-arrow: var(--oln-dark-blue);
             --sidebar-toggle-hover: var(--reader-box-hover);
             --sidebar-toggle-outline: var(--oln-dark-blue);
-            --reader-close-color: var(--reader-close-blue);
+            --reader-close-color: var(--reader-close-pink);
             --reader-close-hover: var(--reader-box-hover);
             --reader-close-outline: var(--oln-light-pink);
             --reader-scrollbar-track: rgba(0, 0, 0, 0.15);
@@ -194,7 +194,7 @@
         }
 
         .chapter-link {
-            padding: 9px 8px; margin: 4px 0; background: var(--reader-box-bg);
+            padding: 1px 3px; margin: 3px 0; background: var(--reader-box-bg);
             color: var(--reader-box-text);
             cursor: pointer; border-radius: 4px; transition: all 0.2s;
         }
@@ -262,9 +262,9 @@
         }
 
         .close-btn {
-            position: absolute; top: 12px; right: 20px; font-size: 2.2rem;
-            width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
-            cursor: pointer; color: var(--reader-close-color); z-index: 1001;
+            position: absolute; top: 12px; right: 20px; font-size: 0.52rem;
+            width: 20px; height: 20px; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; color: var(--reader-close-pink); z-index: 1001;
             transition: color 0.2s, transform 0.2s, outline 0.2s;
             outline: 2px solid var(--reader-close-outline);
             border-radius: 50%;
@@ -721,7 +721,6 @@
         <div class="reader-container">
             <div class="reader-dashboard" id="reader-dashboard">
                 <div class="theme-toggle" id="theme-toggle-btn" onclick="toggleTheme()">☀ Light Mode</div>
-                <h2 id="reader-title">Book Title</h2>
 
                 <div id="continue-btn" onclick="continueFromLastPage()">Continue Reading</div>
 
@@ -949,7 +948,6 @@
                 currentBookId = bookId;
                 currentPdfUrl = pdfUrl;
                 currentBookTitle = title;
-                document.getElementById('reader-title').innerText = title;
 
                 const savedPage = getProgress(bookId);
                 const continueBtn = document.getElementById('continue-btn');

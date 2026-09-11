@@ -191,9 +191,11 @@ else:
 # ==================================================================
 CSP_DEFAULT_SRC = ("'self'",)
 CSP_STYLE_SRC = ("'self'", "'unsafe-inline'", 'https://fonts.googleapis.com')
-CSP_SCRIPT_SRC = ("'self'",)
+CSP_SCRIPT_SRC = ("'self'", 'https://js.stripe.com')
 CSP_FONT_SRC = ("'self'", 'https://fonts.gstatic.com')
 CSP_IMG_SRC = ("'self'", 'data:', 'https://res.cloudinary.com')
+CSP_FRAME_SRC = ("'self'", 'https://js.stripe.com', 'https://hooks.stripe.com')
+CSP_CONNECT_SRC = ("'self'", 'https://api.stripe.com')
 
 CSP_REPORT_ONLY = True
 
@@ -213,6 +215,11 @@ if not DEBUG:
 # ====================== EMAIL CONFIGURATION ======================
 RESEND_API_KEY = os.environ.get('RESEND_API_KEY')
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+
+# ====================== STRIPE CONFIGURATION ======================
+STRIPE_PUBLIC_KEY = os.environ.get('STRIPE_PUBLIC_KEY')
+STRIPE_SECRET_KEY = os.environ.get('STRIPE_SECRET_KEY')
+STRIPE_WEBHOOK_SECRET = os.environ.get('STRIPE_WEBHOOK_SECRET')
     
 # ====================== LOGGING CONFIGURATION ======================
 LOGGING = {
