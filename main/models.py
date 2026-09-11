@@ -175,6 +175,12 @@ class Product(models.Model):
     description = models.TextField()
     price = models.DecimalField(max_digits=10, decimal_places=2)
     image = models.ImageField(upload_to='products/')
+    pdf_file = models.FileField(
+        upload_to='product_pdfs/',
+        blank=True,
+        null=True,
+        help_text="The digital file emailed to the buyer after a successful purchase."
+    )
 
     def save(self, *args, **kwargs):
         if not self.slug:
@@ -182,6 +188,22 @@ class Product(models.Model):
         super().save(*args, **kwargs)
 
     def __str__(self): return self.name
+
+
+class Order(models.Model):
+    product = models.ForeignKey(Product, on_delete=models.PROTECT, related_name='orders')
+    email = models.EmailField()
+    stripe_session_id = models.CharField(max_length=255, unique=True)
+    amount_paid = models.DecimalField(max_digits=10, decimal_places=2)
+    created_at = models.DateTimeField(auto_now_add=True)
+    email_sent = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name_plural = "Orders"
+
+    def __str__(self):
+        return f"{self.product.name} — {self.email} ({self.created_at:%Y-%m-%d})"
 
 class Film(models.Model):
     title = models.CharField(max_length=200, db_index=True)

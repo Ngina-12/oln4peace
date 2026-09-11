@@ -5,6 +5,7 @@ from .models import (
     EmailSignup, Poem, PoemImage,
     GalleryLocation, EgyptGalleryPhoto, UKGalleryPhoto, KenyaGalleryPhoto,
 )
+from .models import Order
 
 class ChapterInline(admin.TabularInline):
     model = Chapter
@@ -118,3 +119,9 @@ class GalleryPhotoAdmin(admin.ModelAdmin):
     list_editable = ('order',)
     search_fields = ('title', 'description')
     ordering = ('category', 'location', 'order', 'id')
+
+@admin.register(Order)
+class OrderAdmin(admin.ModelAdmin):
+    list_display = ('product', 'email', 'amount_paid', 'email_sent', 'created_at')
+    list_filter = ('email_sent', 'product')
+    readonly_fields = ('stripe_session_id',)

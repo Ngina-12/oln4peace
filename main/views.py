@@ -10,6 +10,7 @@ from django_ratelimit.core import is_ratelimited
 from django_ratelimit.decorators import ratelimit
 from django.core.cache import cache
 from django.template.exceptions import TemplateDoesNotExist
+from django.middleware.csrf import get_token
 from .forms import EmailSignupForm
 from .models import (
     Audio,
@@ -18,6 +19,7 @@ from .models import (
     Film,
     GalleryPhoto,
     MusicTrack,
+    Order,
     Poem,
     Product,
     Workbook,
@@ -134,6 +136,55 @@ def send_welcome_email(email: str, request=None):
         print(f"❌ Failed to send email to {email}: {e}")
         return False
 
+# ====================== PURCHASE FULFILLMENT EMAIL ======================
+def send_purchase_email(order: 'Order') -> bool:
+    """
+    Emails the buyer their purchased digital file as an attachment.
+    Called once from the Stripe webhook after a completed checkout.
+    """
+    if not settings.RESEND_API_KEY:
+        print("Warning: RESEND_API_KEY not set. Purchase email not sent.")
+        return False
+
+    product = order.product
+
+    if not product.pdf_file:
+        print(f"⚠️ No pdf_file set on product '{product.name}' — order #{order.id} not emailed.")
+        return False
+
+    try:
+        resend.api_key = settings.RESEND_API_KEY
+
+        with product.pdf_file.open('rb') as f:
+            file_bytes = f.read()
+
+        attachment = {
+            "filename": f"{product.slug or product.name}.pdf",
+            "content": list(file_bytes),
+        }
+
+        html_content = f"""
+        <div style="font-family: sans-serif; padding: 20px; color: #111; max-width: 600px; margin: 0 auto; border: 1px solid #e0e0e0; border-radius: 8px;">
+            <h2 style="color: #5588ff; margin-top: 0;">Thank You for Your Purchase!</h2>
+            <p>Your copy of <strong>{product.name}</strong> is attached to this email.</p>
+            <p>We hope you enjoy it — thank you for supporting One Love Nation.</p>
+        </div>
+        """
+
+        params = {
+            "from": "One Love Nation <guides@oln4Peace.org>",
+            "to": order.email,
+            "subject": f"Your purchase: {product.name}",
+            "html": html_content,
+            "attachments": [attachment],
+        }
+
+        resend.Emails.send(params)
+        return True
+    except Exception as e:  # noqa: BLE001 -- external Resend API boundary; must not crash the webhook
+        print(f"❌ Failed to send purchase email for order #{order.id}: {e}")
+        return False
+
 # ====================== VIEWS ======================
 
 @ratelimit(key=get_client_ip, rate='50/m', block=True)
@@ -230,8 +281,14 @@ def companion_workbooks_page(request):
 
 @ratelimit(key=get_client_ip, rate='70/m', block=True)
 def shop_page(request):
-    return render_hybrid(request, 'shop.html', {'products': Product.objects.all()})
-
+    get_token(request)  # forces the csrftoken cookie onto this page (no <form> here otherwise)
+    by_slug = {p.slug: p for p in Product.objects.all()}
+    return render_hybrid(request, 'shop.html', {
+        'trilogy_product': by_slug.get('the-deep-shift-trilogy'),
+        'book1_product': by_slug.get('the-grand-remonstrance'),
+        'book2_product': by_slug.get('we-are-out-out'),
+        'book3_product': by_slug.get('the-absolute-end-of-evil'),
+    })
 # ====================== STRIPE PAYMENTS ======================
 @ratelimit(key=get_client_ip, rate='20/m', block=True)
 def create_checkout_session(request, product_id):
@@ -259,6 +316,7 @@ def create_checkout_session(request, product_id):
             mode='payment',
             success_url=request.build_absolute_uri('/payment-success/') + '?session_id={CHECKOUT_SESSION_ID}',
             cancel_url=request.build_absolute_uri('/payment-cancelled/'),
+            metadata={'product_id': str(product.id)},
         )
     except Exception as e:  # noqa: BLE001 -- external Stripe API boundary; surface a clean error to the client
         return JsonResponse({'error': str(e)}, status=400)
@@ -286,9 +344,33 @@ def stripe_webhook(request):
 
     if event['type'] == 'checkout.session.completed':
         session = event['data']['object']
-        # TODO: mark the order fulfilled / send a confirmation email using
-        # session details (session['customer_email'], session['id'], etc.)
-        print(f"✅ Stripe checkout completed: {session.get('id')}")
+
+        product_id = session.get('metadata', {}).get('product_id')
+        customer_email = (session.get('customer_details') or {}).get('email')
+        amount_total = session.get('amount_total')  # in cents
+
+        if product_id and customer_email:
+            product = Product.objects.filter(id=product_id).first()
+            if product:
+                # get_or_create keyed on the session id makes this idempotent —
+                # Stripe can and does retry webhook deliveries.
+                order, created = Order.objects.get_or_create(
+                    stripe_session_id=session['id'],
+                    defaults={
+                        'product': product,
+                        'email': customer_email,
+                        'amount_paid': (amount_total or 0) / 100,
+                    },
+                )
+                if created:
+                    email_sent = send_purchase_email(order)
+                    order.email_sent = email_sent
+                    order.save(update_fields=['email_sent'])
+                    print(f"✅ Order #{order.id} created for {customer_email} — email_sent={email_sent}")
+            else:
+                print(f"⚠️ Stripe webhook: no Product found for id={product_id}")
+        else:
+            print(f"⚠️ Stripe webhook: missing product_id or customer email on session {session.get('id')}")
 
     return HttpResponse(status=200)
 
