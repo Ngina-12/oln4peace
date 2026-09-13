@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+Disallow: /{{ admin_url }}/
+Disallow: /admin/
+Disallow: /api/
+Disallow: /create-checkout-session/
+Disallow: /stripe-webhook/
+Disallow: /payment-success/
+Disallow: /payment-cancelled/
+Disallow: /unsubscribe/
+Disallow: /device-test/
+Disallow: /maintenance/
+
+Sitemap: https://oln4peace.org/sitemap.xml
