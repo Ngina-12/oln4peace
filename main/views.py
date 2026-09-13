@@ -11,6 +11,7 @@ from django_ratelimit.decorators import ratelimit
 from django.core.cache import cache
 from django.template.exceptions import TemplateDoesNotExist
 from django.middleware.csrf import get_token
+from django.urls import reverse
 from .forms import EmailSignupForm
 from .models import (
     Audio,
@@ -104,8 +105,14 @@ def send_welcome_email(email: str, request=None):
             links_html = "<li>No workbooks available at this moment. Please check back soon!</li>"
 
         uidb64 = urlsafe_base64_encode(force_bytes(email))
-        domain = request.build_absolute_uri('/')[:-1] if request else "https://oln4peace.org"
-        unsubscribe_url = f"{domain}/unsubscribe/{uidb64}/"
+        
+        if request:
+            unsubscribe_url = request.build_absolute_uri(reverse('unsubscribe', kwargs={'uidb64': uidb64}))
+            workbooks_url = request.build_absolute_uri(reverse('companion_workbooks'))
+        else:
+            domain = "https://oln4peace.org"
+            unsubscribe_url = f"{domain}/unsubscribe/{uidb64}/"
+            workbooks_url = f"{domain}/companion-workbooks"
 
         html_content = f"""
         <div style="font-family: sans-serif; padding: 20px; color: #111; max-width: 600px; margin: 0 auto; border: 1px solid #e0e0e0; border-radius: 8px;">
@@ -115,7 +122,7 @@ def send_welcome_email(email: str, request=None):
             <ul style="padding-left: 20px; line-height: 1.8;">
                 {links_html}
             </ul>
-            <p>You can also access your workbooks through the online reading engine on the <a href="https://oln4peace.org/companion-workbooks" style="color:#5588ff;">Companion Workbooks</a> page.</p>
+            <p>You can also access your workbooks through the online reading engine on the <a href="{workbooks_url}" style="color:#5588ff;">Companion Workbooks</a> page.</p>
             <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
             <p style="text-align: center; margin: 0;">
                 <a href="{unsubscribe_url}" style="font-size: 0.85em; color: #999; text-decoration: none;">Unsubscribe from these emails</a>
@@ -314,8 +321,8 @@ def create_checkout_session(request, product_id):
                 'quantity': 1,
             }],
             mode='payment',
-            success_url=request.build_absolute_uri('/payment-success/') + '?session_id={CHECKOUT_SESSION_ID}',
-            cancel_url=request.build_absolute_uri('/payment-cancelled/'),
+            success_url=request.build_absolute_uri(reverse('payment_success')) + '?session_id={CHECKOUT_SESSION_ID}',
+            cancel_url=request.build_absolute_uri(reverse('payment_cancelled')),
             metadata={'product_id': str(product.id)},
         )
     except Exception as e:  # noqa: BLE001 -- external Stripe API boundary; surface a clean error to the client

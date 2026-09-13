@@ -310,7 +310,7 @@
 
             <div class="gems-parent-container">
                 <div class="gem-child" style="--gem-top: -7px; --gem-left: -1px;">
-                    <a href="{% url 'backstory' %}" id="gem-backstory" class="gem-btn" title="OLN Backstory" aria-label="Navigate to OLN Backstory archives">
+                    <a href="{% url 'oln-backstory' %}" id="gem-backstory" class="gem-btn" title="OLN Backstory" aria-label="Navigate to OLN Backstory archives">
                         <img src="{% static 'mobile/images/backstorygem.webp' %}" loading="lazy" alt="Backstory Gem" style="--gem-scale: 1.03;">
                     </a>
                 </div>
@@ -430,9 +430,6 @@
             musicControl.classList.remove('hidden');
             clearFade();
 
-            // Restart from the top every time this page shows (fresh load, refresh,
-            // or a back/forward-cache restore). This only seeks the existing element —
-            // it never touches src or calls load(), so it can't trigger a new request.
             music.currentTime = 0;
 
             const muted = isMutedByUser();

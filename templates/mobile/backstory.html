@@ -69,7 +69,6 @@
             pointer-events: none;
         }
 
-        /* Skeleton outline of backstory page 1 */
         .skeleton-wrap {
             width: 100%;
             max-width: 480px;
@@ -154,65 +153,67 @@
     <div id="page-content">
     
     <div class="long-page-container">
-          <img id="hero-image" src="{% static 'mobile/images/backstory1_top.webp' %}" alt="OLN Backstory" class="long-svg-bg" loading="eager" fetchpriority="high">
-          <img src="{% static 'mobile/images/backstory1_bottom.webp' %}" alt="" class="long-svg-bg" loading="lazy">
-    <div class="hotspot-container">
-        <a href="/main/" class="hotspot" style="top: 0.5%; left: 2.5%; width: 10%; height: 3%; border-radius: 100%;"></a>
+        <img id="hero-image" src="{% static 'mobile/images/backstory1_top.webp' %}" alt="OLN Backstory" class="long-svg-bg" loading="eager" fetchpriority="high">
+        <img src="{% static 'mobile/images/backstory1_bottom.webp' %}" alt="" class="long-svg-bg" loading="lazy">
+        <div class="hotspot-container">
+            <a href="{% url 'main' %}" class="hotspot" style="top: 0.5%; left: 2.5%; width: 10%; height: 3%; border-radius: 100%;"></a>
+        </div>
     </div>
-</div>
+
     <div class="long-page-container">
         <img src="{% static 'mobile/images/backstory2_1.webp' %}" alt="OLN Page 2" class="long-svg-bg" loading="lazy">
         <img src="{% static 'mobile/images/backstory2_2.webp' %}" alt="" class="long-svg-bg" loading="lazy">
         <img src="{% static 'mobile/images/backstory2_3.webp' %}" alt="" class="long-svg-bg" loading="lazy">
-     <div class="hotspot-container">
-        <a href="https://youtu.be/AyzdU34cGK0?si=OCEyYPDRI22IACzo" target="_blank" class="hotspot" style="top: 17.5%; left: 13%; width: 74%; height: 11.5%;"></a>
-        <a href="/response-to-windrush/" class="hotspot" style="top: 57%; left: 7%; width: 33%; height: 9%;"></a>
-        <a href="https://youtu.be/DBJS2Fyl9Do?si=0h4fQ8Xwb5Q6lYPK" target="_blank" class="hotspot" style="top: 71%; left: 15%; width: 72%; height: 9.5%;"></a>
+        <div class="hotspot-container">
+            <a href="https://youtu.be/AyzdU34cGK0?si=OCEyYPDRI22IACzo" target="_blank" class="hotspot" style="top: 17.5%; left: 13%; width: 74%; height: 11.5%;"></a>
+            <a href="{% url 'response-to-windrush' %}" class="hotspot" style="top: 57%; left: 7%; width: 33%; height: 9%;"></a>
+            <a href="https://youtu.be/DBJS2Fyl9Do?si=0h4fQ8Xwb5Q6lYPK" target="_blank" class="hotspot" style="top: 71%; left: 15%; width: 72%; height: 9.5%;"></a>
+        </div>
     </div>
-</div>
 
-     <div class="long-page-container">
-         <img src="{% static 'mobile/images/backstory3_1.webp' %}" alt="OLN Page 3" class="long-svg-bg" loading="lazy">
-         <img src="{% static 'mobile/images/backstory3_2.webp' %}" alt="" class="long-svg-bg" loading="lazy">
-         <img src="{% static 'mobile/images/backstory3_3.webp' %}" alt="" class="long-svg-bg" loading="lazy">
-    <div class="hotspot-container">
-        <a href="https://youtu.be/EY93g_5-jJk?si=3qTJinWkADkMvKKo" target="_blank" class="hotspot" style="top: 1%; left: 13%; width: 74%; height: 10.5%;"></a>
-        <a href="https://web.facebook.com/share/v/1Difc65M5d/" target="_blank" class="hotspot" style="top: 30%; left: 13%; width: 74%; height: 10%;"></a>
-        <a href="https://web.facebook.com/share/p/19RcGRbzYs/" target="_blank" class="hotspot" style="top: 50%; left: 13%; width: 74%; height: 10%;"></a>
-        <a href="https://share.google/u350jK8aftrQ0UctP" target="_blank" class="hotspot" style="top: 66%; left: 2%; width: 44%; height: 9.5%;"></a>
-        <a href="https://www.facebook.com/share/v/18piPZYPoq/" target="_blank" class="hotspot" style="top: 76.5%; left: 13%; width: 74%; height: 10%;"></a>
-    </div>
-</div>
     <div class="long-page-container">
-    <img src="{% static 'mobile/images/backstory4_1.webp' %}" alt="OLN Page 4" class="long-svg-bg" loading="lazy">
-    <img src="{% static 'mobile/images/backstory4_2.webp' %}" alt="" class="long-svg-bg" loading="lazy">
-    <img src="{% static 'mobile/images/backstory4_3.webp' %}" alt="" class="long-svg-bg" loading="lazy">
-    <div class="hotspot-container">
-        <a href="https://youtu.be/_xGwRhsj5Rw" target="_blank" class="hotspot" style="top: 9%; left: 15%; width: 70%; height: 9%;"></a>
-        <a href="https://youtu.be/Adj-iiJM0t8" target="_blank" class="hotspot" style="top: 83%; left: 15%; width: 69%; height: 9%;"></a>
+        <img src="{% static 'mobile/images/backstory3_1.webp' %}" alt="OLN Page 3" class="long-svg-bg" loading="lazy">
+        <img src="{% static 'mobile/images/backstory3_2.webp' %}" alt="" class="long-svg-bg" loading="lazy">
+        <img src="{% static 'mobile/images/backstory3_3.webp' %}" alt="" class="long-svg-bg" loading="lazy">
+        <div class="hotspot-container">
+            <a href="https://youtu.be/EY93g_5-jJk?si=3qTJinWkADkMvKKo" target="_blank" class="hotspot" style="top: 1%; left: 13%; width: 74%; height: 10.5%;"></a>
+            <a href="https://web.facebook.com/share/v/1Difc65M5d/" target="_blank" class="hotspot" style="top: 30%; left: 13%; width: 74%; height: 10%;"></a>
+            <a href="https://web.facebook.com/share/p/19RcGRbzYs/" target="_blank" class="hotspot" style="top: 50%; left: 13%; width: 74%; height: 10%;"></a>
+            <a href="https://share.google/u350jK8aftrQ0UctP" target="_blank" class="hotspot" style="top: 66%; left: 2%; width: 44%; height: 9.5%;"></a>
+            <a href="https://www.facebook.com/share/v/18piPZYPoq/" target="_blank" class="hotspot" style="top: 76.5%; left: 13%; width: 74%; height: 10%;"></a>
+        </div>
     </div>
-</div>
 
-<div class="long-page-container">
-    <img src="{% static 'mobile/images/backstory5_1.webp' %}" alt="OLN Page 5" class="long-svg-bg" loading="lazy">
-    <img src="{% static 'mobile/images/backstory5_2.webp' %}" alt="" class="long-svg-bg" loading="lazy">
-    <img src="{% static 'mobile/images/backstory5_3.webp' %}" alt="" class="long-svg-bg" loading="lazy">
-    <div class="hotspot-container">
-        <a href="https://youtu.be/IGSxW25BLHY" target="_blank" class="hotspot" style="top: 12%; left: 15%; width: 70%; height: 9%;"></a>
-        <a href="https://www.instagram.com/tv/CsrPr0Ngl-C/" target="_blank" class="hotspot" style="top: 36%; left: 15%; width: 70%; height: 9%;"></a>
-        <a href="https://share.google/aErBE0xOEcZnoiAjF" target="_blank" class="hotspot" style="top: 61%; left: 15%; width: 22%; height: 10%; transform: rotate(69deg)"></a>
-        <a href="/radio-shows/" target="_blank" class="hotspot" style="top: 80%; left: 15%; width: 70%; height: 11%;"></a>
+    <div class="long-page-container">
+        <img src="{% static 'mobile/images/backstory4_1.webp' %}" alt="OLN Page 4" class="long-svg-bg" loading="lazy">
+        <img src="{% static 'mobile/images/backstory4_2.webp' %}" alt="" class="long-svg-bg" loading="lazy">
+        <img src="{% static 'mobile/images/backstory4_3.webp' %}" alt="" class="long-svg-bg" loading="lazy">
+        <div class="hotspot-container">
+            <a href="https://youtu.be/_xGwRhsj5Rw" target="_blank" class="hotspot" style="top: 9%; left: 15%; width: 70%; height: 9%;"></a>
+            <a href="https://youtu.be/Adj-iiJM0t8" target="_blank" class="hotspot" style="top: 83%; left: 15%; width: 69%; height: 9%;"></a>
+        </div>
     </div>
-</div>
 
-<div class="long-page-container">
-    <img src="{% static 'mobile/images/backstory6_1.webp' %}" alt="OLN Page 6" class="long-svg-bg" loading="lazy">
-    <img src="{% static 'mobile/images/backstory6_2.webp' %}" alt="" class="long-svg-bg" loading="lazy">
-    <img src="{% static 'mobile/images/backstory6_3.webp' %}" alt="" class="long-svg-bg" loading="lazy">
-    <div class="hotspot-container">
-        <!-- TODO: hotspots -->
+    <div class="long-page-container">
+        <img src="{% static 'mobile/images/backstory5_1.webp' %}" alt="OLN Page 5" class="long-svg-bg" loading="lazy">
+        <img src="{% static 'mobile/images/backstory5_2.webp' %}" alt="" class="long-svg-bg" loading="lazy">
+        <img src="{% static 'mobile/images/backstory5_3.webp' %}" alt="" class="long-svg-bg" loading="lazy">
+        <div class="hotspot-container">
+            <a href="https://youtu.be/IGSxW25BLHY" target="_blank" class="hotspot" style="top: 12%; left: 15%; width: 70%; height: 9%;"></a>
+            <a href="https://www.instagram.com/tv/CsrPr0Ngl-C/" target="_blank" class="hotspot" style="top: 36%; left: 15%; width: 70%; height: 9%;"></a>
+            <a href="https://share.google/aErBE0xOEcZnoiAjF" target="_blank" class="hotspot" style="top: 61%; left: 15%; width: 22%; height: 10%; transform: rotate(69deg)"></a>
+            <a href="{% url 'radio-shows' %}" target="_blank" class="hotspot" style="top: 80%; left: 15%; width: 70%; height: 11%;"></a>
+        </div>
     </div>
-</div>
+
+    <div class="long-page-container">
+        <img src="{% static 'mobile/images/backstory6_1.webp' %}" alt="OLN Page 6" class="long-svg-bg" loading="lazy">
+        <img src="{% static 'mobile/images/backstory6_2.webp' %}" alt="" class="long-svg-bg" loading="lazy">
+        <img src="{% static 'mobile/images/backstory6_3.webp' %}" alt="" class="long-svg-bg" loading="lazy">
+        <div class="hotspot-container">
+            <!-- TODO: hotspots -->
+        </div>
+    </div>
 
     <div class="long-page-container">
         <img src="{% static 'mobile/images/backstory7_1.webp' %}" alt="OLN Page 7" class="long-svg-bg" loading="lazy">
@@ -229,8 +230,6 @@
     </div>
 
     <script>
-        // Hide the skeleton as soon as the hero image (backstory1 top) is actually painted,
-        // rather than waiting on the full window load event.
         (function () {
             const screen = document.getElementById('loading-screen');
             const hero = document.getElementById('hero-image');
@@ -244,13 +243,10 @@
                 reveal();
             } else {
                 hero.addEventListener('load', reveal, { once: true });
-                // fallback in case the image errors or stalls
                 window.addEventListener('load', reveal, { once: true });
             }
         })();
 
-        // Register the service worker so backstory images are cached after first load
-        // and served instantly from cache on eery subsequent visit.
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register("{% static 'sw.js' %}").catch((err) => {

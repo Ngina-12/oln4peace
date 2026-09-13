@@ -292,7 +292,7 @@
         function enterPortal() {
             const portalBtn = document.getElementById('portal-in-2-btn');
             if (portalBtn) portalBtn.classList.remove('pulse');
-            setTimeout(() => window.location.href = "/main/", 1600);
+            setTimeout(() => window.location.href = "{% url 'main' %}", 1600);
         }
 
         function registerServiceWorker() {
@@ -316,10 +316,13 @@
 
         function triggerSequentialPrefetch(activeWorker) {
             const orderedUrls = [
-                "/main/",
-                "{% url 'backstory' %}",
+                "{% url 'main' %}",
+                "{% url 'oln-backstory' %}",
                 "{% url 'books' %}",
+                "{% url 'companion_workbooks' %}",
+                "{% url 'film_archives' %}",
                 "{% url 'music' %}",
+                "{% url 'photo_gallery' %}",
                 "{% url 'response-to-windrush' %}",
                 "{% url 'merangel_art' %}",
                 "{% url 'shop' %}",
@@ -338,12 +341,7 @@
             });
         }
 
-        /* ---------- Three.js spinning globe ----------
-           Reconstructs the Blender "Earth_Gold_Ocean" node graph in JS,
-           since glTF export can't carry a Mix Shader between two BSDFs —
-           the .glb only ever contained a flattened, broken fallback.
-           Source texture is the same equirectangular map the Blender
-           script points EARTH_TEXTURE at. */
+        /* ---------- Three.js spinning globe ---------- */
         function initGlobe() {
             const stage = document.getElementById('globe-stage');
             const canvas = document.getElementById('globe-canvas');
@@ -372,9 +370,6 @@
             resize();
             window.addEventListener('resize', resize);
 
-            /* --- Rebuild the land/ocean split from the raw texture ---
-               Mirrors the Blender node chain: mask = smoothstep(blue - red),
-               gold multiply-tint on land, blue multiply-tint on ocean. */
             function smoothstep(edge0, edge1, x) {
                 const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
                 return t * t * (3 - 2 * t);
@@ -394,7 +389,6 @@
                 const cctx = colorCanvas.getContext('2d');
                 const colorOut = cctx.createImageData(w, h);
 
-                // Packed data map: R = clearcoat, G = roughness, B = metalness
                 const ormCanvas = document.createElement('canvas');
                 ormCanvas.width = w; ormCanvas.height = h;
                 const octx = ormCanvas.getContext('2d');
@@ -406,10 +400,8 @@
                 for (let i = 0; i < src.length; i += 4) {
                     const r = src[i] / 255, g = src[i + 1] / 255, b = src[i + 2] / 255;
 
-                    // 0 = land (gold), 1 = ocean (blue) — same as the Blender mask_ramp
                     const mask = smoothstep(0.08, 0.22, b - r);
 
-                    // Gold branch: multiply-blend @ 0.97 fac, then sat 1.35 / value 1.15 boost
                     let gr = r * 0.03 + (r * GOLD[0]) * 0.97;
                     let gg = g * 0.03 + (g * GOLD[1]) * 0.97;
                     let gb = b * 0.03 + (b * GOLD[2]) * 0.97;
@@ -418,7 +410,6 @@
                     gg = (gLum + (gg - gLum) * 1.35) * 1.15;
                     gb = (gLum + (gb - gLum) * 1.35) * 1.15;
 
-                    // Ocean branch: multiply-blend @ 0.6 fac
                     const or_ = r * 0.4 + (r * OCEAN[0]) * 0.6;
                     const og_ = g * 0.4 + (g * OCEAN[1]) * 0.6;
                     const ob_ = b * 0.4 + (b * OCEAN[2]) * 0.6;
@@ -432,8 +423,6 @@
                     colorOut.data[i + 2] = Math.round(Math.min(1, Math.max(0, fb)) * 255);
                     colorOut.data[i + 3] = 255;
 
-                    // Land: clearcoat 1.0, roughness .15, metalness scaled to .6 (no env map
-                    // to reflect, so full 1.0 metallic would read as near-black — see notes below)
                     const clearcoat = 1.0 * (1 - mask) + 0.3 * mask;
                     const roughness = 0.15 * (1 - mask) + 0.12 * mask;
                     const metalness = 0.6 * (1 - mask) + 0.0 * mask;
@@ -474,19 +463,15 @@
                 });
 
                 earth = new THREE.Mesh(new THREE.SphereGeometry(EARTH_RADIUS, 96, 96), earthMat);
-                earth.rotation.y = THREE.MathUtils.degToRad(975); // Africa-facing start, matches the Blender rig
+                earth.rotation.y = THREE.MathUtils.degToRad(975);
                 scene.add(earth);
 
-                // Globe is now visible and spinning — start the button's
-                // pulse to cue that it's clickable.
                 const portalBtn = document.getElementById('portal-in-2-btn');
                 if (portalBtn) portalBtn.classList.add('pulse');
             };
             img.onerror = (err) => console.error('Earth texture failed to load:', err);
             img.src = "{% static 'mobile/images/globecover.jpg' %}";
 
-            /* Lights, boosted from the old 0.08 values — a PBR metal/clearcoat
-               material needs real intensity to read as anything but black */
             scene.add(new THREE.AmbientLight(0xffffff, 0.6));
             const sun = new THREE.DirectionalLight(0xffd399, 2.6);
             sun.position.set(-4, -3, 3);
@@ -501,7 +486,6 @@
             underGlow.position.set(0, -6.2, 1.2);
             scene.add(underGlow);
 
-            /* Spin while the portal is visible */
             let last = performance.now();
             let animationId = null;
             let running = true;
