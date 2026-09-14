@@ -948,7 +948,7 @@
                 currentBookId = bookId;
                 currentPdfUrl = pdfUrl;
                 currentBookTitle = title;
-
+                currentPdf = null;
                 const savedPage = getProgress(bookId);
                 const continueBtn = document.getElementById('continue-btn');
                 continueBtn.style.display = savedPage > 1 ? 'block' : 'none';
