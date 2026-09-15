@@ -32,12 +32,12 @@
         /* Globe stage */
         #globe-stage {
             position: absolute;
-            top: 16%;
+            top: calc(15.5% + var(--portal-cluster-shift, 0%));
             left: 50%;
             opacity: 1;
-            transform: translateX(-50%) scale(1.0);
-            width: 60vw;
-            height: 60vw;
+            transform: translateX(-50%) scale(1.04);
+            width: 59vw;
+            height: 59vw;
             max-width: 360px;
             max-height: 360px;
             z-index: -3;
@@ -55,11 +55,11 @@
         /* Heart-lion emblem row, sits above the globe banner */
         #heartlion-img {
             position: absolute;
-            top: 19%;
+            top: calc(19.5% + var(--portal-cluster-shift, 0%));
             opacity: 1;
             left: 50%;
             transform: translateX(-50%) scale(1.0);
-            width: 50vw;
+            width: 46vw;
             max-width: 280px;
             height: auto;
             z-index: 2;
@@ -70,11 +70,11 @@
         /* Globe banner overlay */
         #globe-wrap {
             position: absolute;
-            top: 21.8%;
+            top: calc(21.8% + var(--portal-cluster-shift, 0%));
             opacity: 1;
-            left: 50%;
-            transform: translateX(-50%) scale(1.05);
-            width: 69vw;
+            left: 49%;
+            transform: translateX(-50%) scale(1.09);
+            width: 67vw;
             max-width: 630px;
             height: auto;
             z-index: 1;
@@ -88,8 +88,8 @@
             top: 52.9%;
             left: 51%;
             opacity: 1;
-            transform: translateX(-50%) scale(0.85);
-            width: 28vw;
+            transform: translateX(-50%) scale(1.35);
+            width: 31vw;
             max-width: 200px;
             height: auto;
             aspect-ratio: 234 / 156;
@@ -107,18 +107,18 @@
            with the ::after halo below. Paused on hover so it doesn't fight
            the hover transform/filter above. */
         #portal-in-2-btn.pulse {
-            animation: portal-button-breathe 1.74s ease-in-out infinite;
+            animation: portal-button-breathe 3.14s ease-in-out infinite;
         }
         #portal-in-2-btn.pulse:hover {
             animation-play-state: paused;
         }
         @keyframes portal-button-breathe {
             0%, 100% {
-                transform: translateX(-50%) scale(1.05);
+                transform: translateX(-50%) scale(1.35);
                 filter: drop-shadow(0 0 0px rgba(74, 222, 128, 0));
             }
             50% {
-                transform: translateX(-50%) scale(1.10);
+                transform: translateX(-50%) scale(1.05);
                 filter: drop-shadow(0 0 14px rgba(74, 222, 128, 0.65));
             }
         }
@@ -132,7 +132,7 @@
             position: absolute;
             inset: -14%;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(74, 222, 128, 0.55) 0%, rgba(74, 222, 128, 0) 70%);
+            background: radial-gradient(circle, rgba(74, 222, 128, 1.55) 0%, rgba(74, 222, 128, 0) 70%);
             opacity: 1;
             pointer-events: none;
             z-index: -1;
@@ -463,7 +463,7 @@
                 });
 
                 earth = new THREE.Mesh(new THREE.SphereGeometry(EARTH_RADIUS, 96, 96), earthMat);
-                earth.rotation.y = THREE.MathUtils.degToRad(975);
+                earth.rotation.y = THREE.MathUtils.degToRad(985);
                 scene.add(earth);
 
                 const portalBtn = document.getElementById('portal-in-2-btn');
@@ -515,8 +515,58 @@
             animationId = requestAnimationFrame(animate);
         }
 
+        /* ---------- Keep the globe cluster aligned with the painted
+           still-globe inside the background image ----------
+           #background-image uses object-fit:cover, which crops from
+           the top/bottom instead of the sides once the viewport is
+           wider (relative to its height) than the background art's
+           own ratio. That shifts the painted still-globe up relative
+           to the viewport, but #globe-stage/#heartlion-img/#globe-wrap
+           are pinned at fixed top percentages and don't follow. This
+           computes the actual on-screen position of the still-globe's
+           row in the source image and turns the difference from the
+           authored 15.5% into a shared shift applied to all three via
+           the --portal-cluster-shift custom property. */
+        const GLOBE_STAGE_ANCHOR = 0.155; // matches #globe-stage's authored top: 15.5%
+
+        function alignPortalCluster() {
+            const bg = document.getElementById('background-image');
+            if (!bg) return;
+
+            const imgW = bg.naturalWidth || bg.width || 1080;
+            const imgH = bg.naturalHeight || bg.height || 1920;
+            const rect = document.body.getBoundingClientRect();
+            const cw = rect.width;
+            const ch = rect.height;
+            if (!cw || !ch) return;
+
+            const scale = Math.max(cw / imgW, ch / imgH);
+            const renderedH = imgH * scale;
+            const cropY = (renderedH - ch) / 2; // 0 when cover crops the sides instead
+
+            const idealTopPx = GLOBE_STAGE_ANCHOR * renderedH - cropY;
+            const idealTopPercent = (idealTopPx / ch) * 100;
+            const shift = idealTopPercent - (GLOBE_STAGE_ANCHOR * 100);
+
+            document.documentElement.style.setProperty('--portal-cluster-shift', shift + '%');
+        }
+
+        function initPortalClusterAlignment() {
+            const bg = document.getElementById('background-image');
+            if (!bg) return;
+
+            if (bg.complete) {
+                alignPortalCluster();
+            } else {
+                bg.addEventListener('load', alignPortalCluster, { once: true });
+            }
+            window.addEventListener('resize', alignPortalCluster);
+            window.addEventListener('orientationchange', alignPortalCluster);
+        }
+
 document.addEventListener("DOMContentLoaded", function () {
     if (typeof initGlobe === "function") initGlobe();
+    initPortalClusterAlignment();
     setTimeout(registerServiceWorker, 1000);
 });    </script>
 </body>
