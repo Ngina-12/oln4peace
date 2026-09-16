@@ -7,7 +7,7 @@
     document.addEventListener('DOMContentLoaded', function() {
         
         // Reusable Cloudinary Widget Function
-        function attachCloudinaryWidget(inputId, buttonText, allowedFormats, resourceType) {
+        function attachCloudinaryWidget(inputId, buttonText, allowedFormats, resourceType, folderName) {
             const inputField = document.getElementById(inputId);
             if (!inputField) return;
 
@@ -28,14 +28,16 @@
             inputField.parentNode.insertBefore(btn, inputField.nextSibling);
 
             var widget = cloudinary.createUploadWidget({
-                cloudName: 'dj1zgtypu',          // <-- REPLACE THIS
-                uploadPreset: 'django_direct_uploads', // <-- Matches your unsigned preset
+                cloudName: 'dj1zgtypu',
+                uploadPreset: 'django_direct_uploads',
+                folder: folderName,
                 multiple: false,
                 clientAllowedFormats: allowedFormats,
                 resourceType: resourceType
             }, (error, result) => {
                 if (!error && result && result.event === "success") {
                     inputField.value = result.info.public_id;
+                    alert(buttonText + ' complete! Click Save at the bottom of the page.');
                 }
             });
 
@@ -46,10 +48,10 @@
         }
 
         // Attach to the Product's 'pdf_file' field
-        attachCloudinaryWidget('id_pdf_file', 'Upload PDF Direct', ['pdf'], 'raw');
+        attachCloudinaryWidget('id_pdf_file', 'Upload PDF Direct', ['pdf'], 'raw', 'product_pdfs');
         
         // Attach to the Product's 'image' field
-        attachCloudinaryWidget('id_image', 'Upload Image Direct', ['png', 'jpg', 'jpeg', 'webp'], 'image');
+        attachCloudinaryWidget('id_image', 'Upload Image Direct', ['png', 'jpg', 'jpeg', 'webp'], 'image', 'products');
     });
 </script>
 {% endblock %}
