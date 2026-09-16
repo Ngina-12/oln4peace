@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django import forms
 from .models import (
     Audio, Workbook, Product,
     Book, GalleryPhoto, Film, MusicTrack, Chapter,
@@ -12,10 +13,47 @@ class ChapterInline(admin.TabularInline):
     extra = 1
     fields = ('title', 'header', 'pages', 'start_page', 'end_page', 'order')
 
+# 1. Custom form to swap the file input for a text input
+class WorkbookAdminForm(forms.ModelForm):
+    pdf_file = forms.CharField(
+        required=False, 
+        help_text="Click the button to upload directly to Cloudinary."
+    )
+
+    class Meta:
+        model = Workbook
+        fields = '__all__'
+
+# 2. Upgraded WorkbookAdmin using the custom form and template
 @admin.register(Workbook)
 class WorkbookAdmin(admin.ModelAdmin):
+    form = WorkbookAdminForm
     inlines = [ChapterInline]
     list_display = ('title',)
+    change_form_template = 'admin/workbook_change_form.html'
+
+# 3. Custom form for Products
+class ProductAdminForm(forms.ModelForm):
+    pdf_file = forms.CharField(
+        required=False, 
+        help_text="Click the button to upload directly to Cloudinary."
+    )
+    image = forms.CharField(
+        required=False, 
+        help_text="Click the button to upload directly to Cloudinary."
+    )
+
+    class Meta:
+        model = Product
+        fields = '__all__'
+
+# 4. Upgraded ProductAdmin
+@admin.register(Product)
+class ProductAdmin(admin.ModelAdmin):
+    form = ProductAdminForm
+    list_display = ('name', 'price')
+    change_form_template = 'admin/product_change_form.html'
+
 
 # Customizing the layout for Email Signups in the dashboard
 @admin.register(EmailSignup)
@@ -33,8 +71,8 @@ class PoemAdmin(admin.ModelAdmin):
     inlines = [PoemImageInline]
     prepopulated_fields = {'slug': ('title',)}    
     list_display = ('title', 'top_coord', 'left_coord', 'width', 'height')
+
 admin.site.register(Audio)
-admin.site.register(Product)
 admin.site.register(Book)
 admin.site.register(Film)
 admin.site.register(MusicTrack)
