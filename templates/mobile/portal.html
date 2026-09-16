@@ -9,7 +9,7 @@
 
 
     <!-- 1. Background Image Preload (Highest Priority) -->
-    <link rel="preload" href="{% static 'mobile/images/stillportalbg.webp' %}" as="image" type="image/webp" fetchpriority="high">
+    <link rel="preload" href="{% static 'mobile/images/portalbg.svg' %}" as="image" type="image/webp" fetchpriority="high">
     
     <!-- 2. Secondary Asset Preloads -->
     <link rel="preload" href="{% static 'mobile/images/globebanner.svg' %}" as="image">
@@ -32,10 +32,10 @@
         /* Globe stage */
         #globe-stage {
             position: absolute;
-            top: calc(15.5% + var(--portal-cluster-shift, 0%));
+            top: calc(16.3% + var(--portal-cluster-shift, 0%));
             left: 50%;
             opacity: 1;
-            transform: translateX(-50%) scale(1.04);
+            transform: translateX(-50%) scale(1.05);
             width: 59vw;
             height: 59vw;
             max-width: 360px;
@@ -55,10 +55,10 @@
         /* Heart-lion emblem row, sits above the globe banner */
         #heartlion-img {
             position: absolute;
-            top: calc(19.5% + var(--portal-cluster-shift, 0%));
+            top: calc(20.3% + var(--portal-cluster-shift, 0%));
             opacity: 1;
             left: 50%;
-            transform: translateX(-50%) scale(1.0);
+            transform: translateX(-50%) scale(1.03);
             width: 46vw;
             max-width: 280px;
             height: auto;
@@ -70,10 +70,10 @@
         /* Globe banner overlay */
         #globe-wrap {
             position: absolute;
-            top: calc(21.8% + var(--portal-cluster-shift, 0%));
+            top: calc(22.4% + var(--portal-cluster-shift, 0%));
             opacity: 1;
-            left: 49%;
-            transform: translateX(-50%) scale(1.09);
+            left: 49.5%;
+            transform: translateX(-50%) scale(1.01);
             width: 67vw;
             max-width: 630px;
             height: auto;
@@ -85,10 +85,10 @@
         /* Portal Button with removed shadow box & new hover animation */
         #portal-in-2-btn {
             position: absolute;
-            top: 52.9%;
-            left: 51%;
+            top: 53.5%;
+            left: 50%;
             opacity: 1;
-            transform: translateX(-50%) scale(1.35);
+            transform: translateX(-50%) scale(1.20);
             width: 31vw;
             max-width: 200px;
             height: auto;
@@ -166,8 +166,8 @@
         #portal-bendy-img {
             position: absolute;
             top: 71%;
-            opacity: 0.001;
-            left: 9%;
+            opacity: 1;
+            left: 10%;
             transform: translateX(-50%);
             z-index: 5;
             width: 7vw;
@@ -180,8 +180,8 @@
             position: absolute;
             top: 65%;
             opacity: 1;
-            left: 50%;
-            transform: translateX(-50%);
+            left: 49.5%;
+            transform: translateX(-50%) scale(0.94);
             z-index: 5;
             width: 20vw;
             max-width: 180px;
@@ -192,8 +192,8 @@
         #portal-fairylee-img {
             position: absolute;
             top: 25%;
-            right: 1%;
-            opacity: 0.01;
+            right: 3%;
+            opacity: 1;
             transform: translateX(-50%);
             z-index: 5;
             width: 8vw;
@@ -222,7 +222,7 @@
 <body class="relative h-screen w-screen">
 
     <img id="background-image"
-         src="{% static 'mobile/images/stillportalbg.webp' %}"
+         src="{% static 'mobile/portalbg.svg' %}"
          alt="Background Space Vista Matrix Image"
          width="1080" height="1920"
          fetchpriority="high"

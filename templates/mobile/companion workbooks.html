@@ -29,109 +29,197 @@
         :root {
             --bg-color: #0b1a3a;
             --accent-blue: #5588ff;
-            --reader-close-pink: #e2a9f1;
             --text-color: #e6e0ff;
             --overlay-bg: rgba(0, 5, 15, 0.98);
             --reader-font: 'Bauhaus Light', sans-serif;
             --header-font: 'Bauhaus 93 Bold', sans-serif;
         }
-
         /* --- PDF Reader Component Colors ---
            Declared on #reader-overlay itself (not :root) so that the
-           .light-mode override below — applied to this same element —
-           can actually recompute these on the fly. If these lived on
-           :root, they'd be resolved once using :root's own (never-
-           toggled) --oln-* values and just inherit down unchanged,
-           making .light-mode's overrides invisible. */
+           .light-mode / .theme-bookN overrides below — applied to this
+           same element — can actually recompute them.
+           Every reader component now owns ONE variable, set to a literal
+           color (no shared 2-color derivation). Editing --reader-box-bg
+           no longer touches --sidebar-toggle-bg, --dashboard-bg, etc. —
+           each line below can be changed on its own.
+           To add another book:
+             1. Duplicate this whole block as
+                #reader-overlay.theme-book<N> { ... } and give every
+                variable that book's DARK-mode color.
+             2. Duplicate the .light-mode block right after it as
+                #reader-overlay.theme-book<N>.light-mode { ... } and give
+                every variable that book's LIGHT-mode color.
+             3. The combined selector (id + theme class + .light-mode)
+                is more specific than either half alone, so it correctly
+                wins over both the generic .light-mode block and the
+                book's own dark-mode block whenever both classes are on
+                the element at once.
+           book1 needs no theme class — this is #reader-overlay's own
+           default (its dark-mode) below. */
         #reader-overlay {
-            --oln-pink-bg: #e2a9f1;
-            --oln-dark-blue: #000066;
-            --oln-light-pink: #e2a9f1;
-            --oln-accent-rgb: 226, 169, 241; /* RGB channels of --oln-pink-bg/light-pink, for rgba() use */
-            --dashboard-bg: var(--oln-dark-blue);
-            --page-bg: var(--oln-dark-blue);
-            --reader-bg: var(--oln-pink-bg);
-            --reader-text-outside: var(--oln-light-pink);
-            --reader-box-bg: var(--oln-light-pink);
-            --reader-box-text: var(--oln-dark-blue);
+            /* Overlay backdrop + dashboard sidebar */
+            --reader-bg: #e2a9f1;
+            --dashboard-bg: #000066;
+            --dashboard-border: #000066;
+            /* Sidebar collapse/expand tab */
+            --sidebar-toggle-bg: #e2a9f1;
+            --sidebar-toggle-arrow: #000066;
+            --sidebar-toggle-outline: #000066;
+            --sidebar-toggle-hover: #b878c8;
+            /* Light/Dark Mode button */
+            --theme-toggle-text: #e2a9f1;
+            --theme-toggle-border-rgb: 226, 169, 241;
+            --theme-toggle-hover-rgb: 226, 169, 241;
+            /* Title + "Chapters" label sitting on the dashboard bg */
+            --reader-text-outside: #e2a9f1;
+            /* Chapter links + Continue Reading button */
+            --reader-box-bg: #e2a9f1;
+            --reader-box-text: #000066;
             --reader-box-hover: #b878c8;
-            --sidebar-toggle-bg: var(--oln-pink-bg);
-            --sidebar-toggle-arrow: var(--oln-dark-blue);
-            --sidebar-toggle-hover: var(--reader-box-hover);
-            --sidebar-toggle-outline: var(--oln-dark-blue);
-            --reader-close-color: var(--reader-close-pink);
-            --reader-close-hover: var(--reader-box-hover);
-            --reader-close-outline: var(--oln-light-pink);
+            /* Close (×) button */
+            --reader-close-color: #e2a9f1;
+            --reader-close-hover: #b878c8;
+            --reader-close-outline: #e2a9f1;
+            /* Reader scrollbars */
             --reader-scrollbar-track: rgba(0, 0, 0, 0.15);
-            --reader-scrollbar-thumb: var(--oln-dark-blue);
-            --reader-scrollbar-thumb-hover: var(--reader-box-hover);
+            --reader-scrollbar-thumb: #000066;
+            --reader-scrollbar-thumb-hover: #b878c8;
+            /* PDF page canvas frame */
+            --pdf-canvas-border: #b878c8;
+            --pdf-canvas-bg: #0b1a3a;
         }
-
-        body { 
-            margin: 0; 
-            display: flex; 
-            flex-direction: column;
-            align-items: center;
-            font-family: var(--reader-font); 
+        #reader-overlay.light-mode {
+            --reader-bg: #000066;
+            --dashboard-bg: #e2a9f1;
+            --dashboard-border: #e2a9f1;
+            --sidebar-toggle-bg: #000066;
+            --sidebar-toggle-arrow: #e2a9f1;
+            --sidebar-toggle-outline: #e2a9f1;
+            --sidebar-toggle-hover: #b878c8;
+            --theme-toggle-text: #000066;
+            --theme-toggle-border-rgb: 0, 0, 102;
+            --theme-toggle-hover-rgb: 0, 0, 102;
+            --reader-text-outside: #000066;
+            --reader-box-bg: #000066;
+            --reader-box-text: #e2a9f1;
+            --reader-box-hover: #b878c8;
+            --reader-close-color: #000066;
+            --reader-close-hover: #b878c8;
+            --reader-close-outline: #000066;
+            --reader-scrollbar-track: rgba(0, 0, 0, 0.15);
+            --reader-scrollbar-thumb: #e2a9f1;
+            --reader-scrollbar-thumb-hover: #b878c8;
+            --pdf-canvas-border: #b878c8;
+            --pdf-canvas-bg: #0b1a3a;
         }
-        
-        .page-container { 
-            position: relative; 
-            width: 100%; 
-            max-width: 100%; 
-            margin: 0 auto; 
+        /* --- Per-book color themes ---
+           Every variable is restated here on its own line for book2 and
+           book3 — nothing derives from another line, so any single value
+           can be swapped without side effects. These are PLACEHOLDER
+           palettes (green for book2, gray for book3) just so every
+           component already renders a distinct color per book; replace
+           the hex values with the real per-book palettes whenever ready. */
+        #reader-overlay.theme-book2 {
+            --reader-bg: #66FF99;              /* PLACEHOLDER */
+            --dashboard-bg: #000066;           /* PLACEHOLDER */
+            --dashboard-border: #003319;       /* PLACEHOLDER */
+            --sidebar-toggle-bg: #66FF99;      /* PLACEHOLDER */
+            --sidebar-toggle-arrow: #003319;   /* PLACEHOLDER */
+            --sidebar-toggle-outline: #003319; /* PLACEHOLDER */
+            --sidebar-toggle-hover: #33cc77;   /* PLACEHOLDER */
+            --theme-toggle-text: #66FF99;              /* PLACEHOLDER */
+            --theme-toggle-border-rgb: 102, 255, 153;  /* PLACEHOLDER */
+            --theme-toggle-hover-rgb: 102, 255, 153;   /* PLACEHOLDER */
+            --reader-text-outside: #66FF99;    /* PLACEHOLDER */
+            --reader-box-bg: #66FF99;          /* PLACEHOLDER */
+            --reader-box-text: #003319;        /* PLACEHOLDER */
+            --reader-box-hover: #33cc77;       /* PLACEHOLDER */
+            --reader-close-color: #66FF99;     /* PLACEHOLDER */
+            --reader-close-hover: #33cc77;     /* PLACEHOLDER */
+            --reader-close-outline: #66FF99;   /* PLACEHOLDER */
+            --reader-scrollbar-track: rgba(0, 0, 0, 0.15);
+            --reader-scrollbar-thumb: #003319;        /* PLACEHOLDER */
+            --reader-scrollbar-thumb-hover: #33cc77;  /* PLACEHOLDER */
+            --pdf-canvas-border: #33cc77;       /* PLACEHOLDER */
+            --pdf-canvas-bg: #0b1a3a;
         }
-        
-        .base-design { 
-            display: block; 
-            width: 100%; 
-            height: auto; 
+        #reader-overlay.theme-book2.light-mode {
+            --reader-bg: #000066;              /* PLACEHOLDER */
+            --dashboard-bg: #66FF99;           /* PLACEHOLDER */
+            --dashboard-border: #66FF99;       /* PLACEHOLDER */
+            --sidebar-toggle-bg: #000066;      /* PLACEHOLDER */
+            --sidebar-toggle-arrow: #66FF99;   /* PLACEHOLDER */
+            --sidebar-toggle-outline: #66FF99; /* PLACEHOLDER */
+            --sidebar-toggle-hover: #33cc77;   /* PLACEHOLDER */
+            --theme-toggle-text: #003319;      /* PLACEHOLDER */
+            --theme-toggle-border-rgb: 0, 51, 25;  /* PLACEHOLDER */
+            --theme-toggle-hover-rgb: 0, 51, 25;   /* PLACEHOLDER */
+            --reader-text-outside: #003319;    /* PLACEHOLDER */
+            --reader-box-bg: #000066;          /* PLACEHOLDER */
+            --reader-box-text: #66FF99;        /* PLACEHOLDER */
+            --reader-box-hover: #33cc77;       /* PLACEHOLDER */
+            --reader-close-color: #66FF99;     /* PLACEHOLDER */
+            --reader-close-hover: #33cc77;     /* PLACEHOLDER */
+            --reader-close-outline: #66FF99;   /* PLACEHOLDER */
+            --reader-scrollbar-track: rgba(0, 0, 0, 0.15);
+            --reader-scrollbar-thumb: #66FF99;        /* PLACEHOLDER */
+            --reader-scrollbar-thumb-hover: #33cc77;  /* PLACEHOLDER */
+            --pdf-canvas-border: #33cc77;       /* PLACEHOLDER */
+            --pdf-canvas-bg: #0b1a3a;
         }
-
-        /* Hotspot Core Styles */
-        .hotspot { 
-            position: absolute; 
-            cursor: pointer; 
-            background: transparent; 
-            z-index: 10; 
-            transition: all 0.2s;
+        #reader-overlay.theme-book3 {
+            --reader-bg: #e0e0e0;              /* PLACEHOLDER */
+            --dashboard-bg: #2b2b2b;           /* PLACEHOLDER */
+            --dashboard-border: #2b2b2b;       /* PLACEHOLDER */
+            --sidebar-toggle-bg: #e0e0e0;      /* PLACEHOLDER */
+            --sidebar-toggle-arrow: #2b2b2b;   /* PLACEHOLDER */
+            --sidebar-toggle-outline: #2b2b2b; /* PLACEHOLDER */
+            --sidebar-toggle-hover: #a8a8a8;   /* PLACEHOLDER */
+            --theme-toggle-text: #e0e0e0;              /* PLACEHOLDER */
+            --theme-toggle-border-rgb: 224, 224, 224;  /* PLACEHOLDER */
+            --theme-toggle-hover-rgb: 224, 224, 224;   /* PLACEHOLDER */
+            --reader-text-outside: #e0e0e0;    /* PLACEHOLDER */
+            --reader-box-bg: #e0e0e0;          /* PLACEHOLDER */
+            --reader-box-text: #2b2b2b;        /* PLACEHOLDER */
+            --reader-box-hover: #a8a8a8;       /* PLACEHOLDER */
+            --reader-close-color: #e0e0e0;     /* PLACEHOLDER */
+            --reader-close-hover: #a8a8a8;     /* PLACEHOLDER */
+            --reader-close-outline: #e0e0e0;   /* PLACEHOLDER */
+            --reader-scrollbar-track: rgba(0, 0, 0, 0.15);
+            --reader-scrollbar-thumb: #2b2b2b;        /* PLACEHOLDER */
+            --reader-scrollbar-thumb-hover: #a8a8a8;  /* PLACEHOLDER */
+            --pdf-canvas-border: #a8a8a8;       /* PLACEHOLDER */
+            --pdf-canvas-bg: #0b1a3a;
         }
-        
-        .hotspot:hover { 
-            background: rgba(85, 136, 255, 0.3); 
-            border-color: #fff; 
-        }
-
-        /* Workbook Image Hotspots — top container (0–1660px of original) */
-        #book1 { top: 54.94%; left: 9%;    width: 21%; height: 16.48%; }
-        #book2 { top: 78.29%; left: 68.5%; width: 23%; height: 18.54%; }
-
-        /* Workbook Image Hotspots — bottom container (1660–2280px of original) */
-        #book3         { top: 8.06%;  left: 7%; width: 24%; height: 49.65%; }
-        #signup-hotspot {
-            top: 72.42%;
-            left: 7%;
-            width: 86%;
-            height: 11.03%;
-            z-index: 10;
+        #reader-overlay.theme-book3.light-mode {
+            --reader-bg: #2b2b2b;              /* PLACEHOLDER */
+            --dashboard-bg: #e0e0e0;           /* PLACEHOLDER */
+            --dashboard-border: #e0e0e0;       /* PLACEHOLDER */
+            --sidebar-toggle-bg: #2b2b2b;      /* PLACEHOLDER */
+            --sidebar-toggle-arrow: #e0e0e0;   /* PLACEHOLDER */
+            --sidebar-toggle-outline: #e0e0e0; /* PLACEHOLDER */
+            --sidebar-toggle-hover: #a8a8a8;   /* PLACEHOLDER */
+            --theme-toggle-text: #2b2b2b;      /* PLACEHOLDER */
+            --theme-toggle-border-rgb: 43, 43, 43;  /* PLACEHOLDER */
+            --theme-toggle-hover-rgb: 43, 43, 43;   /* PLACEHOLDER */
+            --reader-text-outside: #2b2b2b;    /* PLACEHOLDER */
+            --reader-box-bg: #2b2b2b;          /* PLACEHOLDER */
+            --reader-box-text: #e0e0e0;        /* PLACEHOLDER */
+            --reader-box-hover: #a8a8a8;       /* PLACEHOLDER */
+            --reader-close-color: #2b2b2b;     /* PLACEHOLDER */
+            --reader-close-hover: #a8a8a8;     /* PLACEHOLDER */
+            --reader-close-outline: #2b2b2b;   /* PLACEHOLDER */
+            --reader-scrollbar-track: rgba(0, 0, 0, 0.15);
+            --reader-scrollbar-thumb: #e0e0e0;        /* PLACEHOLDER */
+            --reader-scrollbar-thumb-hover: #a8a8a8;  /* PLACEHOLDER */
+            --pdf-canvas-border: #a8a8a8;       /* PLACEHOLDER */
+            --pdf-canvas-bg: #0b1a3a;
         }
 
         /* --- Reader UI --- */
         #reader-overlay {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: var(--reader-bg); display: none; z-index: 1000;
-        }
-
-        #reader-overlay.light-mode {
-            /* Swap the two brand colors: everywhere #000066 was used now
-               shows #e2a9f1, and everywhere #e2a9f1 was used now shows
-               #000066. All the reader's derived colors (sidebar, chapter
-               boxes, toggle, scrollbars) reference these two, so they flip
-               automatically — nothing else needs to be listed here. */
-            --oln-dark-blue: #e2a9f1;
-            --oln-pink-bg: #000066;
-            --oln-light-pink: #000066;
-            --oln-accent-rgb: 0, 0, 102;
         }
 
         .reader-container { 
@@ -145,7 +233,7 @@
             width: 200px; 
             min-width: 200px; 
             background: var(--dashboard-bg);
-            border-right: 1px solid var(--oln-dark-blue); 
+            border-right: 1px solid var(--dashboard-border); 
             padding: 15px 10px; 
             overflow-y: auto;
             font-size: 0.82rem;
@@ -180,11 +268,11 @@
 
         .theme-toggle {
             margin-bottom: 16px; padding: 6px 10px; cursor: pointer;
-            border: 1px solid rgba(var(--oln-accent-rgb), 0.4); color: var(--reader-text-outside);
+            border: 1px solid rgba(var(--theme-toggle-border-rgb), 0.4); color: var(--theme-toggle-text);
             text-align: center; border-radius: 4px; font-size: 0.73rem;
             background: transparent;
         }
-        .theme-toggle:hover { background: rgba(var(--oln-accent-rgb), 0.1); }
+        .theme-toggle:hover { background: rgba(var(--theme-toggle-hover-rgb), 0.1); }
 
         #reader-title { font-size: 0.95rem; margin: 0 0 12px; color: var(--reader-text-outside); }
 
@@ -255,16 +343,16 @@
             display: block;
             max-width: 100%;
             height: auto;
-            border: 5px solid var(--reader-box-hover); /* Subtle accent border */
+            border: 5px solid var(--pdf-canvas-border); /* Subtle accent border */
             border-radius: 4px;
             box-shadow: 0 1px 12px rgba(0, 0, 0, 0.05); /* Deep shadow to pop off background */
-            background-color: var(--bg-color); /* Prevents transparent bleed, keeps white text visible */
+            background-color: var(--pdf-canvas-bg); /* Prevents transparent bleed, keeps white text visible */
         }
 
         .close-btn {
             position: absolute; top: 12px; right: 20px; font-size: 0.52rem;
             width: 20px; height: 20px; display: flex; align-items: center; justify-content: center;
-            cursor: pointer; color: var(--reader-close-pink); z-index: 1001;
+            cursor: pointer; color: var(--reader-close-color); z-index: 1001;
             transition: color 0.2s, transform 0.2s, outline 0.2s;
             outline: 2px solid var(--reader-close-outline);
             border-radius: 50%;
@@ -606,6 +694,35 @@
         .alert-message.success { background: #10b981; }
         .alert-message.warning { background: #f59e0b; }
         .alert-message.error   { background: #ef4444; }
+
+        /* --- Hotspot click-map system ---
+           Each .page-container wraps one full-width background image
+           (.base-design) plus invisible, absolutely-positioned .hotspot
+           divs that sit on top of it. Percentages are relative to that
+           container, so they scale with the image at any screen width.
+           These were eyeballed from your screenshots — nudge the
+           top/left/width/height on #book1/#book2/#book3/#signup-hotspot
+           in DevTools until each box hugs its cover art exactly, then
+           send me the final numbers if you want them locked in here. */
+        .page-container {
+            position: relative;
+            width: 100%;
+            line-height: 0; /* kills the inline-image gap between the two stacked containers */
+        }
+        .base-design {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+        .hotspot {
+            position: absolute;
+            cursor: pointer;
+            background: rgba(255, 0, 0, 0.003); 
+        }
+        #book1 { top: 53%; left: 8%; width: 22%; height: 20%; }
+        #book2 { top: 77%; left: 67%; width: 26%; height: 23%; }
+        #book3 { top: 70%; left: 3%; width: 33%; height: 54%; }
+        #signup-hotspot { top: 71%; left: 0%; width: 100%; height: 17%; }
     </style>
 </head>
 <body>
@@ -628,7 +745,8 @@
                         end: {{ chapter.end_page|default:1 }}
                     }{% if not forloop.last %},{% endif %}
                     {% endfor %}
-                ]
+                ],
+                'theme-book{{ forloop.counter }}'
              )">
         </div>
         {% endfor %}
@@ -652,7 +770,8 @@
                         end: {{ chapter.end_page|default:1 }}
                     }{% if not forloop.last %},{% endif %}
                     {% endfor %}
-                ]
+                ],
+                'theme-book3'
              )">
         </div>
         {% endfor %}
@@ -936,8 +1055,8 @@
             if (savedPage > 1) loadChapterPages(savedPage, 999, null, currentBookTitle);
         }
 
-        async function openReader(title, pdfUrl, bookId, chapters) {
-            console.log("Hotspot clicked! Title:", title, "| URL:", pdfUrl, "| ID:", bookId);
+        async function openReader(title, pdfUrl, bookId, chapters, themeKey) {
+            console.log("Hotspot clicked! Title:", title, "| URL:", pdfUrl, "| ID:", bookId, "| Theme:", themeKey);
             
             if (!pdfUrl) {
                 alert("No PDF file URL found for '" + title + "'. Check your database to ensure the file is uploaded.");
@@ -949,6 +1068,14 @@
                 currentPdfUrl = pdfUrl;
                 currentBookTitle = title;
                 currentPdf = null;
+
+                // Swap the reader's color theme to match this book. Only
+                // one theme-bookN class (or none, for book1's default) is
+                // ever active at a time; .light-mode keeps working on top
+                // of whichever one is set.
+                const overlay = document.getElementById('reader-overlay');
+                overlay.classList.remove('theme-book2', 'theme-book3');
+                if (themeKey) overlay.classList.add(themeKey);
                 const savedPage = getProgress(bookId);
                 const continueBtn = document.getElementById('continue-btn');
                 continueBtn.style.display = savedPage > 1 ? 'block' : 'none';
