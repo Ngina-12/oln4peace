@@ -9,11 +9,41 @@
     <style>
         body {
             margin: 0;
-            background-image: url('{% static "mobile/images/photogallerybg.webp" %}');
-            background-position: top center;
-            background-repeat: repeat-y; 
-            background-size: 100% auto;
-            background-attachment: scroll; 
+            background-color: #02040a;
+            position: relative;
+        }
+
+        /* Dynamic Flowing Background Elements */
+        #flowingBgWrapper {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%; 
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        #flowingBgContainer {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+
+        .bg-tile {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* Prevents hairline gaps caused by subpixel rendering */
+        .bg-tile + .bg-tile {
+            margin-top: -1px; 
+        }
+
+        .bg-tile.flipped {
+            transform: scaleY(-1);
         }
 
         nav.back-nav {
@@ -166,7 +196,7 @@
             background: rgba(255,255,255,0.14);
             color: #fff;
         }
-        .close-btn webp { width: 16px; height: 16px; }
+        .close-btn svg { width: 16px; height: 16px; }
 
         /* Modern carousel container */
         .gallery-carousel {
@@ -258,8 +288,12 @@
 </head>
 <body class="text-white">
 
+    <div id="flowingBgWrapper" aria-hidden="true">
+        <div id="flowingBgContainer"></div>
+    </div>
+
     <nav class="back-nav">
-        <a href="/photo-gallery/" class="text-purple-800 text-lg font-bold drop-shadow-[0_2px_4px_rgba(128, 0, 128, 1)]">← </a>
+        <a href="/oln-photo-gallery/" class="text-purple-800 text-lg font-bold drop-shadow-[0_2px_4px_rgba(128, 0, 128, 1)]">← </a>
     </nav>
 
     <main class="egypt-page-wrap">
@@ -328,7 +362,7 @@
                     <span id="photoViewCount" class="header-count"></span>
                 </div>
                 <button id="photoViewClose" class="close-btn" aria-label="Close">
-                    <webp viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></webp>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                 </button>
             </div>
 
@@ -561,6 +595,61 @@
             }
         });
     });
+
+    // --- Dynamic Flowing Mirrored Background ---
+    function updateFlowingBackground() {
+        const wrapper = document.getElementById('flowingBgWrapper');
+        const container = document.getElementById('flowingBgContainer');
+        if (!wrapper || !container) return;
+
+        // Temporarily hide wrapper to measure true document scroll height
+        wrapper.style.display = 'none';
+        const docHeight = document.documentElement.scrollHeight;
+        wrapper.style.display = 'block';
+        wrapper.style.height = `${docHeight}px`;
+
+        const bgUrl = '{% static "mobile/images/photogallerybg.webp" %}';
+
+        if (container.children.length === 0) {
+            const img = new Image();
+            img.src = bgUrl;
+            img.className = 'bg-tile';
+            img.alt = '';
+            img.setAttribute('role', 'presentation');
+            img.onload = () => {
+                container.appendChild(img);
+                const tileHeight = img.getBoundingClientRect().height;
+                if (tileHeight > 0) fillTiles(docHeight, tileHeight);
+            };
+        } else {
+            const tileHeight = container.children[0].getBoundingClientRect().height;
+            if (tileHeight > 0) fillTiles(docHeight, tileHeight);
+        }
+
+        function fillTiles(targetHeight, tileHeight) {
+            const requiredTiles = Math.ceil(targetHeight / tileHeight);
+            const currentTiles = container.children.length;
+
+            for (let i = currentTiles; i < requiredTiles; i++) {
+                const nextImg = container.children[0].cloneNode();
+                // Flip every alternating image to maintain edge flow
+                if (i % 2 !== 0) {
+                    nextImg.classList.add('flipped');
+                }
+                container.appendChild(nextImg);
+            }
+        }
+    }
+
+    // Initialize and track layout resizes
+    window.addEventListener('load', updateFlowingBackground);
+    window.addEventListener('resize', updateFlowingBackground);
+    
+    // Automatically re-tile if the main gallery element changes size
+    const mainEl = document.querySelector('main.egypt-page-wrap');
+    if (mainEl && window.ResizeObserver) {
+        new ResizeObserver(() => updateFlowingBackground()).observe(mainEl);
+    }
 </script>
 </body>
 </html>
