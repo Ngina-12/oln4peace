@@ -91,7 +91,7 @@ def send_welcome_email(email: str, request=None):
 
     try:
         resend.api_key = settings.RESEND_API_KEY
-        workbooks = Workbook.objects.all()[:3]
+        workbooks = Workbook.objects.order_by('id')[:3]
         
         links_html = ""
         for wb in workbooks:
@@ -282,7 +282,7 @@ def companion_workbooks_page(request):
         form = EmailSignupForm()
 
     return render_hybrid(request, 'companion workbooks.html', {
-        'companion_workbooks': Workbook.objects.all(),
+        'companion_workbooks': Workbook.objects.order_by('id'),
         'form': form
     })
 

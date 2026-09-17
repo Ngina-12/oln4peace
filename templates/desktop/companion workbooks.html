@@ -72,6 +72,16 @@
             --reader-scrollbar-track: rgba(0, 0, 0, 0.15);
             --reader-scrollbar-thumb: var(--scroll-bar-bg);
             --reader-scrollbar-thumb-hover: var(--reader-box-hover);
+
+            /* Theme-toggle button + PDF canvas frame — previously
+               hardcoded to --oln-accent-rgb / a fixed rgba border, now
+               their own variables so the per-book themes below can
+               override them independently, matching the mobile reader. */
+            --theme-toggle-text: var(--reader-text-outside);
+            --theme-toggle-border-rgb: var(--oln-accent-rgb);
+            --theme-toggle-hover-rgb: var(--oln-accent-rgb);
+            --pdf-canvas-border: rgba(85, 136, 255, 0.03);
+            --pdf-canvas-bg: var(--bg-color);
         }
 
         #reader-overlay.light-mode {
@@ -83,6 +93,110 @@
             --oln-pink-bg: #000066;
             --oln-light-pink: #000066;
             --oln-accent-rgb: 0, 0, 102;
+        }
+
+        /* --- Per-book color themes ---
+           Mirrors the mobile reader's theme-bookN system: every variable
+           is restated on its own line for book2 and book3 — nothing
+           derives from another line, so any single value can be swapped
+           without side effects. Book 1 needs no theme class — the block
+           above is its (book1) default. Values here are copied directly
+           from the mobile companion reader so both surfaces match. */
+        #reader-overlay.theme-book2 {
+            --reader-bg: #66FF99;
+            --dashboard-bg: #000066;
+            --scroll-bar-bg: #003319;
+            --sidebar-toggle-bg: #66FF99;
+            --sidebar-toggle-arrow: #003319;
+            --sidebar-toggle-outline: #000066;
+            --sidebar-toggle-hover: #33cc77;
+            --theme-toggle-text: #66FF99;
+            --theme-toggle-border-rgb: 102, 255, 153;
+            --theme-toggle-hover-rgb: 102, 255, 153;
+            --reader-text-outside: #66FF99;
+            --reader-box-bg: #66FF99;
+            --reader-box-text: #003319;
+            --reader-box-hover: #33cc77;
+            --reader-close-color: #000066;
+            --reader-close-hover: #33cc77;
+            --reader-close-outline: #000066;
+            --reader-scrollbar-track: rgba(0, 0, 0, 0.15);
+            --reader-scrollbar-thumb: #003319;
+            --reader-scrollbar-thumb-hover: #33cc77;
+            --pdf-canvas-border: #33cc77;
+            --pdf-canvas-bg: #0b1a3a;
+        }
+        #reader-overlay.theme-book2.light-mode {
+            --reader-bg: #000066;
+            --dashboard-bg: #66FF99;
+            --scroll-bar-bg: #66FF99;
+            --sidebar-toggle-bg: #000066;
+            --sidebar-toggle-arrow: #66FF99;
+            --sidebar-toggle-outline: #66FF99;
+            --sidebar-toggle-hover: #33cc77;
+            --theme-toggle-text: #003319;
+            --theme-toggle-border-rgb: 0, 51, 25;
+            --theme-toggle-hover-rgb: 0, 51, 25;
+            --reader-text-outside: #003319;
+            --reader-box-bg: #000066;
+            --reader-box-text: #66FF99;
+            --reader-box-hover: #33cc77;
+            --reader-close-color: #66FF99;
+            --reader-close-hover: #33cc77;
+            --reader-close-outline: #66FF99;
+            --reader-scrollbar-track: rgba(0, 0, 0, 0.15);
+            --reader-scrollbar-thumb: #66FF99;
+            --reader-scrollbar-thumb-hover: #33cc77;
+            --pdf-canvas-border: #33cc77;
+            --pdf-canvas-bg: #0b1a3a;
+        }
+        #reader-overlay.theme-book3 {
+            --reader-bg: #e0e0e0;
+            --dashboard-bg: #2b2b2b;
+            --scroll-bar-bg: #2b2b2b;
+            --sidebar-toggle-bg: #e0e0e0;
+            --sidebar-toggle-arrow: #2b2b2b;
+            --sidebar-toggle-outline: #2b2b2b;
+            --sidebar-toggle-hover: #a8a8a8;
+            --theme-toggle-text: #e0e0e0;
+            --theme-toggle-border-rgb: 224, 224, 224;
+            --theme-toggle-hover-rgb: 224, 224, 224;
+            --reader-text-outside: #e0e0e0;
+            --reader-box-bg: #e0e0e0;
+            --reader-box-text: #2b2b2b;
+            --reader-box-hover: #a8a8a8;
+            --reader-close-color: #e0e0e0;
+            --reader-close-hover: #a8a8a8;
+            --reader-close-outline: #e0e0e0;
+            --reader-scrollbar-track: rgba(0, 0, 0, 0.15);
+            --reader-scrollbar-thumb: #2b2b2b;
+            --reader-scrollbar-thumb-hover: #a8a8a8;
+            --pdf-canvas-border: #a8a8a8;
+            --pdf-canvas-bg: #0b1a3a;
+        }
+        #reader-overlay.theme-book3.light-mode {
+            --reader-bg: #2b2b2b;
+            --dashboard-bg: #e0e0e0;
+            --scroll-bar-bg: #e0e0e0;
+            --sidebar-toggle-bg: #2b2b2b;
+            --sidebar-toggle-arrow: #e0e0e0;
+            --sidebar-toggle-outline: #e0e0e0;
+            --sidebar-toggle-hover: #a8a8a8;
+            --theme-toggle-text: #2b2b2b;
+            --theme-toggle-border-rgb: 43, 43, 43;
+            --theme-toggle-hover-rgb: 43, 43, 43;
+            --reader-text-outside: #2b2b2b;
+            --reader-box-bg: #2b2b2b;
+            --reader-box-text: #e0e0e0;
+            --reader-box-hover: #a8a8a8;
+            --reader-close-color: #2b2b2b;
+            --reader-close-hover: #a8a8a8;
+            --reader-close-outline: #2b2b2b;
+            --reader-scrollbar-track: rgba(0, 0, 0, 0.15);
+            --reader-scrollbar-thumb: #e0e0e0;
+            --reader-scrollbar-thumb-hover: #a8a8a8;
+            --pdf-canvas-border: #a8a8a8;
+            --pdf-canvas-bg: #0b1a3a;
         }
 
         html, body {
@@ -569,11 +683,11 @@
 
         .theme-toggle {
             margin-bottom: 16px; padding: 6px 10px; cursor: pointer;
-            border: 1px solid rgba(var(--oln-accent-rgb), 0.4); color: var(--reader-text-outside);
+            border: 1px solid rgba(var(--theme-toggle-border-rgb), 0.4); color: var(--theme-toggle-text);
             text-align: center; border-radius: 4px; font-size: 0.73rem;
             background: transparent;
         }
-        .theme-toggle:hover { background: rgba(var(--oln-accent-rgb), 0.1); }
+        .theme-toggle:hover { background: rgba(var(--theme-toggle-hover-rgb), 0.1); }
 
         #reader-title { font-size: 0.95rem; margin: 0 0 12px; color: var(--reader-text-outside); }
 
@@ -614,8 +728,8 @@
 
         .pdf-canvas {
             display: block; max-width: 100%; height: auto;
-            border: 5px solid rgba(85, 136, 255, 0.03); border-radius: 4px;
-            box-shadow: 0 1px 12px rgba(0, 0, 0, 0.05); background-color: var(--bg-color);
+            border: 5px solid var(--pdf-canvas-border); border-radius: 4px;
+            box-shadow: 0 1px 12px rgba(0, 0, 0, 0.05); background-color: var(--pdf-canvas-bg);
         }
 
         .close-btn {
@@ -700,7 +814,8 @@
                                 {% for chapter in books.0.chapters.all %}
                                 { id: '{{ chapter.id }}', title: '{{ chapter.title|escapejs }}', start: {{ chapter.start_page|default:1 }}, end: {{ chapter.end_page|default:1 }} }{% if not forloop.last %},{% endif %}
                                 {% endfor %}
-                            ]
+                            ],
+                            ''
                         )"
                     >
                 </div>
@@ -725,7 +840,8 @@
                                 {% for chapter in books.1.chapters.all %}
                                 { id: '{{ chapter.id }}', title: '{{ chapter.title|escapejs }}', start: {{ chapter.start_page|default:1 }}, end: {{ chapter.end_page|default:1 }} }{% if not forloop.last %},{% endif %}
                                 {% endfor %}
-                            ]
+                            ],
+                            'theme-book2'
                         )"
                     >
                 </div>
@@ -750,7 +866,8 @@
                                 {% for chapter in books.2.chapters.all %}
                                 { id: '{{ chapter.id }}', title: '{{ chapter.title|escapejs }}', start: {{ chapter.start_page|default:1 }}, end: {{ chapter.end_page|default:1 }} }{% if not forloop.last %},{% endif %}
                                 {% endfor %}
-                            ]
+                            ],
+                            'theme-book3'
                         )"
                     >
                 </div>
@@ -1060,8 +1177,8 @@
             if (savedPage > 1) loadChapterPages(savedPage, 999, null, currentBookTitle);
         }
 
-        async function openReader(title, pdfUrl, bookId, chapters) {
-            console.log("Book cover clicked! Title:", title, "| URL:", pdfUrl, "| ID:", bookId);
+        async function openReader(title, pdfUrl, bookId, chapters, themeKey) {
+            console.log("Book cover clicked! Title:", title, "| URL:", pdfUrl, "| ID:", bookId, "| Theme:", themeKey);
             
             if (!pdfUrl) {
                 alert("No PDF URL assigned for '" + title + "'. Ensure the document URL is passed correctly from your view.");
@@ -1074,6 +1191,14 @@
                 currentBookTitle = title;
                 currentPdf = null; // force reload — otherwise loadChapterPages() reuses the previous book's PDF.js document
                 document.getElementById('reader-title').innerText = title;
+
+                // Swap the reader's color theme to match this book. Only
+                // one theme-bookN class (or none, for book1's default) is
+                // ever active at a time; .light-mode keeps working on top
+                // of whichever one is set.
+                const overlay = document.getElementById('reader-overlay');
+                overlay.classList.remove('theme-book2', 'theme-book3');
+                if (themeKey) overlay.classList.add(themeKey);
 
                 const savedPage = getProgress(bookId);
                 const continueBtn = document.getElementById('continue-btn');

@@ -7,7 +7,7 @@
     <title>Rainbow's End • One Love Nation</title>
     
     <!-- Preload links for backgrounds with high priority -->
-    <link rel="preload" as="image" href="{% static 'mobile/images/rainbowsendbg.webp' %}" fetchpriority="high">
+    <link rel="preload" as="image" href="{% static 'mobile/images/RainbowsEndbackground.webp' %}" fetchpriority="high">
 
     <link rel="stylesheet" href="{% static 'css/output.css' %}">
     <style>
@@ -55,7 +55,7 @@
         .page-wrapper {
             width: 100%;
             min-height: 100dvh;
-            background: url('{% static "mobile/images/rainbowsendbg.webp" %}') center top / cover no-repeat scroll;
+            background: url('{% static "mobile/images/RainbowsEndbackground.webp" %}') center top / cover no-repeat scroll;
             overflow-x: hidden;
             position: relative;
             transform: translateZ(0);
@@ -162,10 +162,6 @@
             margin: 0 auto;
             
             /* Background Settings */
-            background-image: url('{% static "mobile/images/characterstagebg.avif" %}');
-            background-repeat: no-repeat;
-            background-position: center -210px;
-            background-size: contain; 
         }
 
         /* Stage Rainbow spreading from beneath TV */

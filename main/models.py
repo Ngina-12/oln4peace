@@ -75,6 +75,9 @@ class Workbook(models.Model):
     pdf_file = models.FileField(upload_to='workbooks/')
     cover_image = models.ImageField(upload_to='covers/', blank=True)
 
+    class Meta:
+        ordering = ['id']
+
     def get_signed_url(self):
         """
         Generates a temporary, signed URL for the PDF file.
@@ -166,6 +169,10 @@ class Chapter(models.Model):
     start_page = models.PositiveIntegerField(default=1, verbose_name="Start Page")
     end_page = models.PositiveIntegerField(default=1, verbose_name="End Page")
     order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ['order', 'id']
+
     def __str__(self): return f"{self.workbook.title} - {self.title}"
 
 

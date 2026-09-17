@@ -6,7 +6,7 @@ const BASE_DIR = 'C:\\Users\\Administrator\\oln4peace\\static\\mobile';
 
 // Add your specific SVG filenames to this array
 const images = [
-  'fairyleepopup.svg',
+  'miscellaneous.svg',
 ];
 
 const MAX_DIMENSION = 8192;
