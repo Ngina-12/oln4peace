@@ -8,6 +8,8 @@
 
     <!-- 1. Background Image Preload (Highest Priority) -->
     <link rel="preload" href="{% static 'desktop/images/portalbg.webp' %}" as="image" fetchpriority="high">
+    <link rel="preload" href="{% static 'desktop/images/stillglobe.svg' %}" as="image" fetchpriority="high">
+    <link rel="preload" href="{% static 'desktop/images/lightring.webp' %}" as="image" fetchpriority="high">
 
     <!-- 2. Secondary Asset Preloads -->
     <link rel="preload" href="{% static 'desktop/images/globebanner.svg' %}" as="image">
@@ -67,15 +69,42 @@
             z-index: -3;
             pointer-events: none;
         }
+        /* Golden rim glow — sits behind both globes, sized a little past their
+           edge so it reads as a corona/halo rather than a flat backdrop */
+        #light-ring-img {
+            position: absolute;
+            top: 51%;
+            left: 49%;
+            transform: translate(-50%, -50%) scale(1.18);
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            z-index: 1;
+            pointer-events: none;
+        }
+        /* Static globe — shown on load, quietly faded out once the spinning
+           globe (same size, same position) is ready to take its place */
+        #still-globe-img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            z-index: 2;
+            opacity: 1;
+            transition: opacity 4.8s ease-in-out;
+            transform: scale(0.87);
+            pointer-events: none;
+        }
         canvas#globe-canvas {
             position: absolute;
             inset: 0;
             width: 100%;
             height: 100%;
             display: block;
-            z-index: 1;
-            opacity: 0; /* Starts invisible so it sits "behind" the background's embedded globe */
-            transition: opacity 0.1s ease-in;
+            z-index: 2;
+            opacity: 0; /* Fades in as #still-globe-img fades out, so the swap reads as one globe, not a jump cut */
+            transition: opacity 0.8s ease-in-out;
         }
 
         /* Heart-lion emblem row, sits above the globe banner */
@@ -223,8 +252,8 @@
 <body class="relative h-screen w-screen">
 
     <img id="background-image"
-         src="{% static 'desktop/images/portalbgglobe.svg' %}"
-         alt="Background Space Vista Matrix Image"
+         src="{% static 'desktop/images/portalbg.webp' %}"
+         alt="oln4Peace"
          width="1920" height="1080"
          fetchpriority="high"
          decoding="sync">
@@ -232,6 +261,14 @@
     <div class="pond"></div>
 
     <div id="globe-stage">
+        <img id="light-ring-img"
+             src="{% static 'desktop/images/lightring.webp' %}"
+             alt=""
+             draggable="false">
+        <img id="still-globe-img"
+             src="{% static 'desktop/stillglobe.svg' %}"
+             alt="Earth"
+             draggable="false">
         <canvas id="globe-canvas"></canvas>
     </div>
 
@@ -516,10 +553,12 @@
             if (typeof initGlobe === "function") initGlobe();
             setTimeout(registerServiceWorker, 1000);
 
-            // Fade the spinning globe in after the first pulse completion, so it seems to
-            // emerge from behind the background's embedded globe rather than jumping into place
+            // Fade the spinning globe in (and the static globe out) after the first pulse
+            // completion, so the swap reads as one globe quietly coming to life rather
+            // than a jump cut between two separate images.
             const btn = document.getElementById('portal-in-2-btn');
             const canvas = document.getElementById('globe-canvas');
+            const stillGlobe = document.getElementById('still-globe-img');
 
             if (btn && canvas) {
                 let revealed = false;
@@ -527,6 +566,7 @@
                     if (revealed) return;
                     revealed = true;
                     canvas.style.opacity = '1';
+                    if (stillGlobe) stillGlobe.style.opacity = '0';
                 };
 
                 // Triggers right as the 1st pulse iteration finishes
