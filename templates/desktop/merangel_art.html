@@ -184,15 +184,21 @@
 
         .merangel-popup .popup-close {
             position: absolute;
-            top: -1rem;
-            right: -1rem;
+            top: 0.5rem;
+            right: 0.5rem;
+            width: 2.25rem;
+            height: 2.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             color: white;
-            font-size: 2rem;
+            font-size: 1.5rem;
             line-height: 1;
             cursor: pointer;
-            background: none;
+            background: rgba(0, 0, 0, 0.55);
             border: none;
-            z-index: 10;
+            border-radius: 50%;
+            z-index: 20;
         }
 
         /* Hide scrollbars for popups globally but maintain functionality */
@@ -607,12 +613,20 @@
             const popup = document.getElementById(id);
             if (!popup) return;
             
+            closeAllPopups();
+            
             const inner = popup.querySelector('.popup-inner');
             calculateTransformOrigin(triggerEl, inner);
             
             // Force reflow so the new animation origin applies immediately
             void popup.offsetWidth;
             popup.classList.add('open');
+        }
+
+        function closeAllPopups() {
+            document.querySelectorAll('.merangel-popup.open').forEach(function (p) {
+                p.classList.remove('open');
+            });
         }
 
         function closePopup(id) {
@@ -696,9 +710,12 @@
                 }
             }
             
+            closeAllPopups();
+            
             const inner = popup.querySelector('.popup-inner');
             calculateTransformOrigin(triggerEl, inner);
             
+            track.scrollLeft = 0;
             void popup.offsetWidth; // Force Reflow
             popup.classList.add('open');
         }
@@ -746,32 +763,48 @@
             }
         }
 
-        // Run once images have had a chance to load (so offsetHeight is real),
-        // and again on resize since the layout uses fixed-px top offsets.
         window.addEventListener('load', fitCanvasToContent);
         let fitResizeTimer = null;
         window.addEventListener('resize', function () {
             clearTimeout(fitResizeTimer);
             fitResizeTimer = setTimeout(fitCanvasToContent, 150);
         });
-        // Also run shortly after the sequential loader starts, in case
-        // 'load' already fired before this script executed.
         setTimeout(fitCanvasToContent, 500);
 
-        // Global listeners for standard closing logic 
+        // Moves the open slider by one slide in the given direction (-1 = prev, 1 = next)
+        function moveSlide(direction) {
+            const track = document.getElementById('slider-track');
+            if (!track) return;
+            const slideWidth = track.clientWidth;
+            track.scrollBy({ left: direction * slideWidth, behavior: 'smooth' });
+        }
+
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape') {
-                document.querySelectorAll('.merangel-popup.open').forEach(function (p) {
-                    p.classList.remove('open');
-                });
+                closeAllPopups();
+                return;
+            }
+
+            const sliderPopup = document.getElementById('slider-popup');
+            if (!sliderPopup || !sliderPopup.classList.contains('open')) return;
+
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+                e.preventDefault();
+                moveSlide(1);
+            } else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+                e.preventDefault();
+                moveSlide(-1);
             }
         });
         
-        // Close modal when clicking directly onto its background backdrop
+        // Close a popup when clicking anywhere outside its art piece
         document.addEventListener('click', function(e) {
-            if (e.target.classList.contains('merangel-popup')) {
-                e.target.classList.remove('open');
-            }
+            document.querySelectorAll('.merangel-popup.open').forEach(function (popup) {
+                const inner = popup.querySelector('.popup-inner');
+                if (inner && !inner.contains(e.target)) {
+                    popup.classList.remove('open');
+                }
+            });
         });
     </script>
 </body>
