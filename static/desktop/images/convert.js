@@ -2,11 +2,60 @@ const sharp = require('sharp');
 const path = require('path'); 
 
 // The directory where your files are located
-const BASE_DIR = 'C:\\Users\\Administrator\\oln4peace\\static\\mobile';
+const BASE_DIR = 'C:\\Users\\Administrator\\oln4peace\\static\\mobile\\images';
 
 // Add your specific SVG filenames to this array
 const images = [
-  'entroducingtext2.svg',
+  'uk1.svg',
+  'uk2.svg',
+  'uk3.svg',
+  'uk4.svg',
+  'uk5.svg',
+  'uk6.svg',
+  'uk7.svg',
+  'uk8.svg',
+  'uk9.svg',
+  'uk10.svg',
+  'uk11.svg',
+  'uk12.svg',
+  'uk13.svg',
+  'uk14.svg',
+  'uk15.svg',
+  'uk16.svg',
+  'uk17.svg',
+  'uk18.svg',
+  'uk19.svg',
+  'uk20.svg',
+  'uk21.svg',
+  'uk23.svg',
+  'uk22.svg',
+  'kenya1.svg',
+  'kenya2.svg',
+  'kenya3.svg',
+  'kenya4.svg',
+  'kenya5.svg',
+  'kenya6.svg',
+  'kenya7.svg',
+  'kenya8.svg',
+  'kenya9.svg',
+  'kenya10.svg',
+  'kenya11.svg',
+  'kenya12.svg',
+  'kenya13.svg',
+  'kenya14.svg',
+  'kenya15.svg',
+  'kenya16.svg',
+  'kenya17.svg',
+  'kenya18.svg',
+  'kenya19.svg',
+  'kenya20.svg',
+  'kenya21.svg',
+  'kenya22.svg',
+  'kenya23.svg',
+  'kenya24.svg',
+  'kenya25.svg',
+  'kenya26.svg',
+
 ];
 
 const MAX_DIMENSION = 8192;
