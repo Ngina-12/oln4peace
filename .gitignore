@@ -8,3 +8,4 @@ media/
 *.mp4 
 *.pdf
 staticfiles/
+convert.js

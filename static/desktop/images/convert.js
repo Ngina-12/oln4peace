@@ -2,13 +2,11 @@ const sharp = require('sharp');
 const path = require('path'); 
 
 // The directory where your files are located
-const BASE_DIR = 'C:\\Users\\Administrator\\oln4peace\\static\\desktop';
+const BASE_DIR = 'C:\\Users\\Administrator\\oln4peace\\static\\mobile';
 
 // Add your specific SVG filenames to this array
 const images = [
-  'stillglobe.svg',
-  'portalbg.svg',
-  'lightring.svg',
+  'entroducingtext2.svg',
 ];
 
 const MAX_DIMENSION = 8192;

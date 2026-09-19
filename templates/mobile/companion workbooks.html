@@ -730,7 +730,7 @@
     <div class="page-container">
         <img src="{% static 'mobile/images/companionworkbooks_top.webp' %}" alt="Workbooks" class="base-design" loading="eager" fetchpriority="high">
         {% for workbook in companion_workbooks|slice:":2" %}
-        <div id="book{{ forloop.counter }}" class="hotspot"
+        <div id="book{{ forloop.counter }}" class="hotspot" data-pdf-url="{{ workbook.reader_url|default:'' }}"
              onclick="openReader(
                 '{{ workbook.chapters.all.0.title|escapejs }}',
                 '{{ workbook.reader_url|default:''|escapejs }}',
@@ -755,7 +755,7 @@
     <div class="page-container">
         <img src="{% static 'mobile/images/companionworkbooks_bottom.webp' %}" alt="" class="base-design" loading="lazy">
         {% for workbook in companion_workbooks|slice:"2:3" %}
-        <div id="book3" class="hotspot"
+        <div id="book3" class="hotspot" data-pdf-url="{{ workbook.reader_url|default:'' }}"
              onclick="openReader(
                 '{{ workbook.chapters.all.0.title|escapejs }}',
                 '{{ workbook.reader_url|default:''|escapejs }}',
@@ -865,7 +865,10 @@
     (function() {
         pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
-        let currentPdf = null;
+        const pdfCache = new Map();        // url -> Promise<PDFDocumentProxy>
+        const prerenderCache = new Map();  // "url|start|end" -> { node, promise, cancelled }
+        const PRERENDER_LIMIT = 2;         // canvases are heavy; keep only a couple of chapters
+        let loadToken = 0;                 // bumps on every chapter load/close; stale loads bail out
         let currentBookId = null;
         let currentPdfUrl = null;
         let currentBookTitle = null;
@@ -1002,49 +1005,99 @@
             return parseInt(localStorage.getItem(`progress_${bookId}`)) || 1;
         }
 
+        /* One shared download per PDF, started early and reused by everything. */
+        function getPdf(url) {
+            if (!pdfCache.has(url)) {
+                const p = pdfjsLib.getDocument({
+                    url: url,
+                    disableRange: true,
+                    disableStream: true,
+                    disableAutoFetch: true,
+                }).promise;
+                p.catch(() => pdfCache.delete(url)); // allow a retry after a failed download
+                pdfCache.set(url, p);
+            }
+            return pdfCache.get(url);
+        }
+
+        /* Renders pages into `target`. Stops quietly if isStale() turns true. */
+        async function renderPagesInto(pdf, startPage, endPage, target, isStale) {
+            const actualEnd = Math.min(endPage, pdf.numPages);
+
+            for (let i = startPage; i <= actualEnd; i++) {
+                const page = await pdf.getPage(i);
+                if (isStale()) return false;
+                const viewport = page.getViewport({ scale: 1.5 });
+
+                const pageDiv = document.createElement('div');
+                pageDiv.id = `page-${i}`;
+                pageDiv.className = 'pdf-page-wrapper';
+
+                const canvas = document.createElement('canvas');
+                canvas.className = 'pdf-canvas';
+                const ctx = canvas.getContext('2d');
+                canvas.height = viewport.height;
+                canvas.width = viewport.width;
+
+                pageDiv.appendChild(canvas);
+                target.appendChild(pageDiv);
+
+                await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+                if (isStale()) return false;
+            }
+            return true;
+        }
+
+        /* Speculatively renders a chapter into a detached node so a later click is instant. */
+        function prerenderChapter(url, start, end) {
+            if (!url) return;
+            const key = `${url}|${start}|${end}`;
+            if (prerenderCache.has(key)) return;
+
+            const entry = { node: document.createElement('div'), cancelled: false };
+            entry.promise = getPdf(url)
+                .then(pdf => renderPagesInto(pdf, start, end, entry.node, () => entry.cancelled))
+                .catch(() => false);
+            prerenderCache.set(key, entry);
+
+            while (prerenderCache.size > PRERENDER_LIMIT) {
+                const oldest = prerenderCache.keys().next().value;
+                prerenderCache.get(oldest).cancelled = true;
+                prerenderCache.delete(oldest);
+            }
+        }
+
         async function loadChapterPages(startPage, endPage, chapterHeader, workbookTitle) {
+            // Any earlier load still in flight becomes stale and stops touching the DOM.
+            const token = ++loadToken;
+            const isStale = () => token !== loadToken;
+            const url = currentPdfUrl;
+
             const pagesContainer = document.getElementById('pdf-pages');
             pagesContainer.innerHTML = '<p style="text-align:center; padding:100px; color:#888;">Loading chapter...</p>';
 
             try {
-                if (!currentPdf) {
-                    currentPdf = await pdfjsLib.getDocument({
-                        url: currentPdfUrl,
-                        disableRange: true,
-                        disableStream: true,
-                        disableAutoFetch: true,
-                    }).promise;
+                // Use the speculatively prerendered chapter if there is one.
+                const key = `${url}|${startPage}|${endPage}`;
+                const cached = prerenderCache.get(key);
+                if (cached) {
+                    prerenderCache.delete(key);
+                    const ok = await cached.promise;
+                    if (isStale()) return;
+                    if (ok) {
+                        pagesContainer.innerHTML = '';
+                        pagesContainer.append(...cached.node.childNodes);
+                        return;
+                    }
                 }
+
+                const pdf = await getPdf(url);
+                if (isStale()) return;
 
                 pagesContainer.innerHTML = '';
-
-                const actualEnd = Math.min(endPage, currentPdf.numPages);
-
-                for (let i = startPage; i <= actualEnd; i++) {
-                    const page = await currentPdf.getPage(i);
-                    const viewport = page.getViewport({ scale: 1.5 });
-
-                    const pageDiv = document.createElement('div');
-                    pageDiv.id = `page-${i}`;
-                    pageDiv.className = 'pdf-page-wrapper';
-
-                    const canvas = document.createElement('canvas');
-                    canvas.className = 'pdf-canvas';
-                    const ctx = canvas.getContext('2d');
-                    canvas.height = viewport.height;
-                    canvas.width = viewport.width;
-
-                    pageDiv.appendChild(canvas);
-                    pagesContainer.appendChild(pageDiv);
-
-                    const renderContext = {
-                        canvasContext: ctx,
-                        viewport: viewport
-                    };
-                    
-                    await page.render(renderContext).promise;
-                }
+                await renderPagesInto(pdf, startPage, endPage, pagesContainer, isStale);
             } catch (err) {
+                if (isStale()) return;
                 console.error(err);
                 pagesContainer.innerHTML = `<p style="color:red; text-align:center; padding:100px;">Failed to load chapter. Check your console logs.</p>`;
             }
@@ -1067,7 +1120,6 @@
                 currentBookId = bookId;
                 currentPdfUrl = pdfUrl;
                 currentBookTitle = title;
-                currentPdf = null;
 
                 // Swap the reader's color theme to match this book. Only
                 // one theme-bookN class (or none, for book1's default) is
@@ -1103,6 +1155,11 @@
                             <strong>${idx + 1}. ${safeTitle}</strong>
                             ${subHeaderText}`;
                             
+                        // Speculatively prerender this chapter as the user reaches for it.
+                        const warm = () => prerenderChapter(pdfUrl, ch.start, ch.end);
+                        div.addEventListener('pointerenter', warm);
+                        div.addEventListener('touchstart', warm, { passive: true });
+
                         div.onclick = () => {
                             loadChapterPages(ch.start, ch.end, ch.header || ch.title, title);
                             saveProgress(bookId, ch.start);
@@ -1125,6 +1182,9 @@
         }
 
         function closeReader() {
+            loadToken++;
+            prerenderCache.forEach(e => { e.cancelled = true; });
+            prerenderCache.clear();
             document.getElementById('reader-overlay').style.display = 'none';
             document.getElementById('pdf-pages').innerHTML = '';
             document.getElementById('continue-btn').style.display = 'none';
@@ -1137,6 +1197,33 @@
         // Reassigning these on every execution is safe (function properties
         // on window just get overwritten), unlike the old top-level
         // let/const declarations that collided across re-executions.
+        /* Background PDF download after the page has loaded, one file at a time so a
+           slow connection isn't saturated. Hovering/touching a book bumps it to the front. */
+        function initPdfPreload() {
+            const hotspots = Array.from(document.querySelectorAll('.hotspot[data-pdf-url]'))
+                .filter(el => el.dataset.pdfUrl);
+
+            hotspots.forEach(el => {
+                const warm = () => getPdf(el.dataset.pdfUrl).catch(() => {});
+                el.addEventListener('pointerenter', warm);
+                el.addEventListener('touchstart', warm, { passive: true });
+            });
+
+            const conn = navigator.connection;
+            if (conn && conn.saveData) return; // respect Data Saver: only download on intent
+
+            const run = async () => {
+                for (const el of hotspots) {
+                    try { await getPdf(el.dataset.pdfUrl); } catch (e) { /* retried on open */ }
+                }
+            };
+            if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 3000 });
+            else setTimeout(run, 1500);
+        }
+
+        if (document.readyState === 'complete') initPdfPreload();
+        else window.addEventListener('load', initPdfPreload);
+
         window.openReader = openReader;
         window.closeReader = closeReader;
         window.toggleSignupModal = toggleSignupModal;
