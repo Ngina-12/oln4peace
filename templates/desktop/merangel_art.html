@@ -466,7 +466,11 @@
 
             <!-- 28. unnamed -->
             <div id="art-28" class="art-piece flex justify-center">
-                <img data-src="{% static 'desktop/images/unnamed.svg' %}" alt="unnamed" class="max-w-full h-auto object-contain hover:scale-105">
+                <img data-src="{% static 'desktop/images/unnamed.svg' %}" alt="unnamed" 
+                     class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
+                     onmouseenter="handleSliderHoverOpen('art-28', this)" 
+                     onmouseleave="handleHoverClose('slider-popup')">
+
             </div>
 
             <!-- 29. zealous -->
@@ -674,6 +678,7 @@
         registerArtSlides('art-22', ['Kaleidoscopic(1).webp','Kaleidoscopic(2).webp','Kaleidoscopic(3).webp','Kaleidoscopic(4).webp','Kaleidoscopic(5).webp','Kaleidoscopic(6).webp','Kaleidoscopic(7).webp','Kaleidoscopic(8).webp','Kaleidoscopic(9).webp','Kaleidoscopic(10).webp','Kaleidoscopic(11).webp','Kaleidoscopic(12).webp','Kaleidoscopic(13).webp','Kaleidoscopic(14).webp','Kaleidoscopic(15).webp','Kaleidoscopic(16).webp','Kaleidoscopic(17).webp','Kaleidoscopic(18).webp','Kaleidoscopic(19).webp','Kaleidoscopic(20).webp','Kaleidoscopic(21).webp','Kaleidoscopic(22).webp','Kaleidoscopic(23).webp','Kaleidoscopic(24).webp','Kaleidoscopic(25).webp','Kaleidoscopic(26).webp','Kaleidoscopic(27).webp','Kaleidoscopic(28).webp','Kaleidoscopic(29).webp','Kaleidoscopic(30).webp','Kaleidoscopic(31).webp','Kaleidoscopic(32).webp','Kaleidoscopic(33).webp','Kaleidoscopic(34).webp','Kaleidoscopic(35).webp','Kaleidoscopic(36).webp','Kaleidoscopic(37).webp']);
         registerArtSlides('art-24', ['prayer4peacewall(1).webp','prayer4peacewall(2).webp','prayer4peacewall(3).webp','prayer4peacewall(4).webp','prayer4peacewall(5).webp','prayer4peacewall(6).webp','prayer4peacewall(7).webp','prayer4peacewall(8).webp','prayer4peacewall(9).webp','prayer4peacewall(10).webp','prayer4peacewall(11).webp','prayer4peacewall(12).webp','prayer4peacewall(13).webp','prayer4peacewall(14).webp','prayer4peacewall(15).webp','prayer4peacewall(16).webp','prayer4peacewall(17).webp','prayer4peacewall(18).webp','prayer4peacewall(19).webp','prayer4peacewall(20).webp','prayer4peacewall(21).webp']);
         registerArtSlides('art-26', ['androglyph(1).webp', 'androglyph(2).webp', 'androglyph(3).webp']);
+        registerArtSlides('art-28', ['miscellaneous(0).webp','miscellaneous(1).webp', 'miscellaneous(2).webp', 'miscellaneous(3).webp', 'miscellaneous(4).webp', 'miscellaneous(5).webp', 'miscellaneous(6).webp', 'miscellaneous(7).webp', 'miscellaneous(8).webp', 'miscellaneous(9).webp', 'miscellaneous(12).webp', 'miscellaneous(10).webp', 'miscellaneous(11).webp',]);
 
         function openArtSlider(artId, triggerEl) {
             let popup = document.getElementById('slider-popup');
