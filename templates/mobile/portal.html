@@ -5,20 +5,26 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>OLN4PEACE • Portal</title>
+    <link rel="preload" href="{% static 'mobile/images/portalbg.avif' %}" as="image" type="image/webp" fetchpriority="high">
     <meta name="description" content="OLN4PEACE">
 
-
-    <!-- 1. Background Image Preload (Highest Priority) -->
-    <link rel="preload" href="{% static 'mobile/images/portalbg.webp' %}" as="image" type="image/webp" fetchpriority="high">
-    
-    <!-- 2. Secondary Asset Preloads -->
-    <link rel="preload" href="{% static 'mobile/images/globebanner.svg' %}" as="image">
+    <link rel="preload" href="{% static 'mobile/images/globebanner.webp' %}" as="image">
     <link rel="preload" href="{% static 'mobile/images/portalin2.webp' %}" as="image" type="image/webp">
+    <link rel="preload" href="{% static 'mobile/images/globecover_color.webp' %}" as="image" type="image/webp" crossorigin="anonymous">
+    <link rel="preload" href="{% static 'mobile/images/globecover_orm.webp' %}" as="image" type="image/webp" crossorigin="anonymous">
 
-    <link rel="stylesheet" href="{% static 'css/output.css' %}">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js" ></script>
+    <!-- 3. Deferred Non-Blocking Stylesheets -->
+    <link rel="stylesheet" href="{% static 'css/global.css' %}" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="{% static 'css/output.css' %}" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="{% static 'css/mobile.css' %}" media="print" onload="this.media='all'">
+    <noscript>
+        <link rel="stylesheet" href="{% static 'css/global.css' %}">
+        <link rel="stylesheet" href="{% static 'css/output.css' %}">
+        <link rel="stylesheet" href="{% static 'css/mobile.css' %}">
+    </noscript>
 
-    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js" defer></script>
+
     <style>
         body {
             overflow: hidden; margin: 0; padding: 0; background: #000;
@@ -49,7 +55,7 @@
             width: 100%;
             height: 100%;
             display: block;
-		    z-index: -10;
+            z-index: -10;
         }
 
         /* Heart-lion emblem row, sits above the globe banner */
@@ -103,9 +109,6 @@
             filter: drop-shadow(0 0 15px rgba(74, 222, 128, 0.6));
         }
 
-        /* Breathing/pulse — button itself grows/shrinks with a glow, in sync
-           with the ::after halo below. Paused on hover so it doesn't fight
-           the hover transform/filter above. */
         #portal-in-2-btn.pulse {
             animation: portal-button-breathe 3.14s ease-in-out infinite;
         }
@@ -123,10 +126,6 @@
             }
         }
 
-        /* Breathing/pulse glow — added once the globe starts spinning, to
-           signal that the button is clickable. Lives on ::after (its own
-           stacking context) so it never fights the button's own hover
-           transform/filter above. */
         #portal-in-2-btn::after {
             content: "";
             position: absolute;
@@ -203,16 +202,16 @@
             filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
         }
 
-       /* Unified portal footer */
-         #portal-footer {
+        /* Unified portal footer */
+        #portal-footer {
             position: absolute;
             bottom: 8.5%; 
             left: 50%;
             opacity: 0.01;
             transform: translateX(-50%) scale(1.10);
             z-index: 5;
-            width: 80vw; /* Scales with the screen width */
-            max-width: 420px; /* Prevents it from getting too large on tablets/desktop */
+            width: 80vw;
+            max-width: 420px;
             height: auto;
             pointer-events: none;
             filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
@@ -222,7 +221,7 @@
 <body class="relative h-screen w-screen">
 
     <img id="background-image"
-         src="{% static 'mobile/images/portalbg.webp' %}"
+         src="{% static 'mobile/images/portalbg.avif' %}"
          alt="Background Space Vista Matrix Image"
          width="1080" height="1920"
          fetchpriority="high"
@@ -233,13 +232,13 @@
     </div>
 
     <img id="heartlion-img"
-         src="{% static 'mobile/images/heartlion.png' %}"
+         src="{% static 'mobile/images/heartlion.avif' %}"
          alt="Heart and lion emblem"
          width="280"
          draggable="false">
 
     <img id="globe-wrap"
-         src="{% static 'mobile/images/globebanner.svg' %}"
+         src="{% static 'mobile/images/globebanner.webp' %}"
          alt="OLN4PEACE emblem"
          width="630"
          draggable="false">
@@ -256,37 +255,51 @@
              draggable="false">
     </button>
 
+    <template>
     <img id="all-things-img" 
          src="{% static 'mobile/images/allthings2.webp' %}" 
          alt="all things"
          width="180" 
+         fetchpriority="low"
+         decoding="async"
          draggable="false">
+    </template>
 
     <img id="portal-bendy-img" 
-         src="{% static 'mobile/images/Bendy.svg' %}" 
+         src="{% static 'mobile/images/Bendy.webp' %}" 
          alt="Bendy Bhakti Yogi"
          width="180" 
+         fetchpriority="low"
+         decoding="async"
          draggable="false">
 
     <img id="portal-merangel-img" 
-         src="{% static 'mobile/Merangel/merangelportal.svg' %}" 
+         src="{% static 'mobile/images/merangelportal.webp' %}" 
          alt="Merangel 108"
          width="180" 
+         fetchpriority="low"
+         decoding="async"
          draggable="false">
 
     <img id="portal-fairylee-img" 
-         src="{% static 'mobile/images/fairylee.svg' %}" 
+         src="{% static 'mobile/images/fairylee.webp' %}" 
          alt="Rasta Fairy Lee"
          width="180" 
+         fetchpriority="low"
+         decoding="async"
          draggable="false">
 
+    <template>
     <div id="onelovenation-brand">
         <img id="portal-footer" 
              src="{% static 'mobile/images/portalfooter.webp' %}" 
              alt="One Love Nation"
              width="420" 
+             fetchpriority="low"
+             decoding="async"
              draggable="false">
     </div>
+    </template>
 
     <script>
         function enterPortal() {
@@ -330,9 +343,8 @@
                 "{% url 'radio-shows' %}",
 
                 "{% static 'mobile/images/OLN HOMEPAGE.webp' %}",
-                "{% static 'mobile/images/mobilestillglobe.webp' %}",
                 "{% static 'mobile/images/globecover.jpg' %}",
-                "{% static 'mobile/portalbg.webp' %}",
+                "{% static 'mobile/images/portalbg.avif' %}",
             ];
 
             activeWorker.postMessage({
@@ -370,86 +382,19 @@
             resize();
             window.addEventListener('resize', resize);
 
-            function smoothstep(edge0, edge1, x) {
-                const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
-                return t * t * (3 - 2 * t);
-            }
-
-            function buildEarthMaps(img) {
-                const w = img.naturalWidth, h = img.naturalHeight;
-
-                const srcCanvas = document.createElement('canvas');
-                srcCanvas.width = w; srcCanvas.height = h;
-                const sctx = srcCanvas.getContext('2d');
-                sctx.drawImage(img, 0, 0, w, h);
-                const src = sctx.getImageData(0, 0, w, h).data;
-
-                const colorCanvas = document.createElement('canvas');
-                colorCanvas.width = w; colorCanvas.height = h;
-                const cctx = colorCanvas.getContext('2d');
-                const colorOut = cctx.createImageData(w, h);
-
-                const ormCanvas = document.createElement('canvas');
-                ormCanvas.width = w; ormCanvas.height = h;
-                const octx = ormCanvas.getContext('2d');
-                const ormOut = octx.createImageData(w, h);
-
-                const GOLD = [1.0, 0.76, 0.12];
-                const OCEAN = [0.51, 0.55, 0.54];
-
-                for (let i = 0; i < src.length; i += 4) {
-                    const r = src[i] / 255, g = src[i + 1] / 255, b = src[i + 2] / 255;
-
-                    const mask = smoothstep(0.08, 0.22, b - r);
-
-                    let gr = r * 0.03 + (r * GOLD[0]) * 0.97;
-                    let gg = g * 0.03 + (g * GOLD[1]) * 0.97;
-                    let gb = b * 0.03 + (b * GOLD[2]) * 0.97;
-                    const gLum = (Math.max(gr, gg, gb) + Math.min(gr, gg, gb)) / 2;
-                    gr = (gLum + (gr - gLum) * 1.35) * 1.15;
-                    gg = (gLum + (gg - gLum) * 1.35) * 1.15;
-                    gb = (gLum + (gb - gLum) * 1.35) * 1.15;
-
-                    const or_ = r * 0.4 + (r * OCEAN[0]) * 0.6;
-                    const og_ = g * 0.4 + (g * OCEAN[1]) * 0.6;
-                    const ob_ = b * 0.4 + (b * OCEAN[2]) * 0.6;
-
-                    const fr = gr * (1 - mask) + or_ * mask;
-                    const fg = gg * (1 - mask) + og_ * mask;
-                    const fb = gb * (1 - mask) + ob_ * mask;
-
-                    colorOut.data[i]     = Math.round(Math.min(1, Math.max(0, fr)) * 255);
-                    colorOut.data[i + 1] = Math.round(Math.min(1, Math.max(0, fg)) * 255);
-                    colorOut.data[i + 2] = Math.round(Math.min(1, Math.max(0, fb)) * 255);
-                    colorOut.data[i + 3] = 255;
-
-                    const clearcoat = 1.0 * (1 - mask) + 0.3 * mask;
-                    const roughness = 0.15 * (1 - mask) + 0.12 * mask;
-                    const metalness = 0.6 * (1 - mask) + 0.0 * mask;
-
-                    ormOut.data[i]     = Math.round(clearcoat * 255);
-                    ormOut.data[i + 1] = Math.round(roughness * 255);
-                    ormOut.data[i + 2] = Math.round(metalness * 255);
-                    ormOut.data[i + 3] = 255;
-                }
-
-                cctx.putImageData(colorOut, 0, 0);
-                octx.putImageData(ormOut, 0, 0);
-                return { colorCanvas, ormCanvas };
-            }
-
             let earth = null;
 
-            const img = new Image();
-            img.crossOrigin = 'anonymous';
-            img.onload = () => {
-                const { colorCanvas, ormCanvas } = buildEarthMaps(img);
+            // Textures are pre-baked offline by bake_globe_textures.py (no per-pixel work in the browser)
+            const loader = new THREE.TextureLoader();
+            loader.setCrossOrigin('anonymous');
+            const loadTex = url => new Promise((resolve, reject) => loader.load(url, resolve, undefined, reject));
 
-                const colorTex = new THREE.CanvasTexture(colorCanvas);
+            Promise.all([
+                loadTex("{% static 'mobile/images/globecover_color.webp' %}"),
+                loadTex("{% static 'mobile/images/globecover_orm.webp' %}")
+            ]).then(([colorTex, ormTex]) => {
                 colorTex.encoding = THREE.sRGBEncoding;
                 colorTex.anisotropy = 8;
-
-                const ormTex = new THREE.CanvasTexture(ormCanvas);
 
                 const earthMat = new THREE.MeshPhysicalMaterial({
                     map: colorTex,
@@ -468,9 +413,7 @@
 
                 const portalBtn = document.getElementById('portal-in-2-btn');
                 if (portalBtn) portalBtn.classList.add('pulse');
-            };
-            img.onerror = (err) => console.error('Earth texture failed to load:', err);
-            img.src = "{% static 'mobile/images/globecover.jpg' %}";
+            }).catch(err => console.error('Earth texture failed to load:', err));
 
             scene.add(new THREE.AmbientLight(0xffffff, 0.6));
             const sun = new THREE.DirectionalLight(0xffd399, 2.6);
@@ -515,19 +458,7 @@
             animationId = requestAnimationFrame(animate);
         }
 
-        /* ---------- Keep the globe cluster aligned with the painted
-           still-globe inside the background image ----------
-           #background-image uses object-fit:cover, which crops from
-           the top/bottom instead of the sides once the viewport is
-           wider (relative to its height) than the background art's
-           own ratio. That shifts the painted still-globe up relative
-           to the viewport, but #globe-stage/#heartlion-img/#globe-wrap
-           are pinned at fixed top percentages and don't follow. This
-           computes the actual on-screen position of the still-globe's
-           row in the source image and turns the difference from the
-           authored 15.5% into a shared shift applied to all three via
-           the --portal-cluster-shift custom property. */
-        const GLOBE_STAGE_ANCHOR = 0.155; // matches #globe-stage's authored top: 15.5%
+        const GLOBE_STAGE_ANCHOR = 0.155;
 
         function alignPortalCluster() {
             const bg = document.getElementById('background-image');
@@ -542,7 +473,7 @@
 
             const scale = Math.max(cw / imgW, ch / imgH);
             const renderedH = imgH * scale;
-            const cropY = (renderedH - ch) / 2; // 0 when cover crops the sides instead
+            const cropY = (renderedH - ch) / 2;
 
             const idealTopPx = GLOBE_STAGE_ANCHOR * renderedH - cropY;
             const idealTopPercent = (idealTopPx / ch) * 100;
@@ -564,10 +495,11 @@
             window.addEventListener('orientationchange', alignPortalCluster);
         }
 
-document.addEventListener("DOMContentLoaded", function () {
-    if (typeof initGlobe === "function") initGlobe();
-    initPortalClusterAlignment();
-    setTimeout(registerServiceWorker, 1000);
-});    </script>
+        document.addEventListener("DOMContentLoaded", function () {
+            if (typeof initGlobe === "function") initGlobe();
+            initPortalClusterAlignment();
+            setTimeout(registerServiceWorker, 1000);
+        });
+    </script>
 </body>
 </html>
