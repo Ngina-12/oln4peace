@@ -3,7 +3,7 @@ const CACHE_NAME = 'oln-unified-v2';
 // 1. Critical assets needed to make the Portal screen load instantly on repeat visits
 const PORTAL_STATIC_ASSETS = [
     '/',
-    '/static/mobile/images/portalbackground.avif', 
+    '/static/mobile/images/portalbg.webp', 
     'https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js' 
 ];
 
@@ -67,7 +67,7 @@ self.addEventListener('fetch', (event) => {
     const isDocument =
         event.request.destination === 'document' ||
         url.pathname === '/music/' ||
-        url.pathname === '/main/'; 
+        url.pathname === '/homepage/'; 
 
     if (isDocument) {
         event.respondWith(
