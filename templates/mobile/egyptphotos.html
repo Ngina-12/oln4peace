@@ -70,6 +70,7 @@
             cursor: pointer;
             margin-bottom: 6vw;
             line-height: 0;
+            overflow: visible;
             transition: transform 0.25s ease, filter 0.25s ease;
         }
         .egypt-frame:hover,
@@ -309,7 +310,7 @@
             <img src="{% static 'mobile/images/egypt3.webp' %}" alt="Sharm El Naga" loading="lazy">
         </button>
         <img class="egypt-heading heading-sharm" src="{% static 'mobile/images/sharmelnagagypt.webp' %}" alt="Sharm El Naga, Abu Soma &amp; Port Ghalib">
-        <button class="egypt-frame" data-location="sharm-abusoma-portghalib" data-title="Sharm El Naga, Abu Soma &amp; Port Ghalib" aria-label="View Abu Soma photos">
+        <button class="egypt-frame" data-location="sharm-abusoma-portghalib2" data-title="Sharm El Naga, Abu Soma &amp; Port Ghalib" aria-label="View Abu Soma photos">
             <img src="{% static 'mobile/images/egypt4.webp' %}" alt="Abu Soma" loading="lazy">
         </button>
         <button class="egypt-frame" data-location="river-nile" data-title="River Nile" aria-label="View River Nile photos">
@@ -325,31 +326,31 @@
             <img src="{% static 'mobile/images/egypt7.webp' %}" alt="Aswan" loading="lazy">
         </button>
         <img class="egypt-heading heading-aswan" src="{% static 'mobile/images/aswan.webp' %}" alt="Aswan &amp; Isis Temple at Philae">
-        <button class="egypt-frame" data-location="aswan-philae" data-title="Aswan &amp; Isis Temple at Philae" aria-label="View Isis Temple photos">
+        <button class="egypt-frame" data-location="aswan-philae2" data-title="Aswan &amp; Isis Temple at Philae" aria-label="View Isis Temple photos">
             <img src="{% static 'mobile/images/egypt8.webp' %}" alt="Isis Temple at Philae" loading="lazy">
         </button>
         <img class="egypt-heading heading-aswan" src="{% static 'mobile/images/isistempleatphilaeegypt.webp' %}" alt="Aswan &amp; Isis Temple at Philae">
-        <button class="egypt-frame" data-location="aswan-philae" data-title="Aswan &amp; Isis Temple at Philae" aria-label="View Philae photos">
+        <button class="egypt-frame" data-location="aswan-philae3" data-title="Aswan &amp; Isis Temple at Philae" aria-label="View Philae photos">
             <img src="{% static 'mobile/images/egypt9.webp' %}" alt="Philae" loading="lazy">
         </button>
-        <button class="egypt-frame" data-location="river-nile" data-title="River Nile" aria-label="View River Nile photos">
+        <button class="egypt-frame" data-location="river-nile2" data-title="River Nile" aria-label="View River Nile photos">
             <img src="{% static 'mobile/images/egypt10.webp' %}" alt="River Nile" loading="lazy">
         </button>
         <img class="egypt-heading heading-luxor-2" src="{% static 'mobile/images/rivernile.webp' %}" alt="Luxor">
-        <button class="egypt-frame" data-location="luxor" data-title="Luxor" aria-label="View Luxor photos">
+        <button class="egypt-frame" data-location="luxor2" data-title="Luxor" aria-label="View Luxor photos">
             <img src="{% static 'mobile/images/egypt11.webp' %}" alt="Luxor" loading="lazy">
         </button>
         <img class="egypt-heading heading-luxor-2" src="{% static 'mobile/images/luxor.webp' %}" alt="Luxor">
-        <button class="egypt-frame" data-location="luxor" data-title="Luxor" aria-label="View Luxor market photos">
+        <button class="egypt-frame" data-location="luxor3" data-title="Luxor" aria-label="View Luxor market photos">
             <img src="{% static 'mobile/images/egypt12.webp' %}" alt="Luxor Market" loading="lazy">
         </button>
-        <button class="egypt-frame" data-location="river-nile" data-title="River Nile" aria-label="View River Nile photos">
+        <button class="egypt-frame" data-location="river-nile3" data-title="River Nile" aria-label="View River Nile photos">
             <img src="{% static 'mobile/images/egypt13.webp' %}" alt="River Nile" loading="lazy">
         </button>
-        <button class="egypt-frame" data-location="aswan-philae" data-title="Aswan &amp; Isis Temple at Philae" aria-label="View Aswan photos">
+        <button class="egypt-frame" data-location="aswan-philae4" data-title="Aswan &amp; Isis Temple at Philae" aria-label="View Aswan photos">
             <img src="{% static 'mobile/images/egypt14.webp' %}" alt="Aswan" loading="lazy">
         </button>
-        <button class="egypt-frame" data-location="luxor" data-title="Luxor" aria-label="View Luxor street photos">
+        <button class="egypt-frame" data-location="luxor4" data-title="Luxor" aria-label="View Luxor street photos">
             <img src="{% static 'mobile/images/egypt15.webp' %}" alt="Luxor Street" loading="lazy">
         </button>
     </main>
@@ -641,6 +642,13 @@
         }
     }
 
+    document.querySelectorAll('.egypt-frame img').forEach(img => {
+        if (img.complete) {
+             updateFlowingBackground();
+        } else {
+             img.addEventListener('load', updateFlowingBackground);
+         }
+    });
     // Initialize and track layout resizes
     window.addEventListener('load', updateFlowingBackground);
     window.addEventListener('resize', updateFlowingBackground);

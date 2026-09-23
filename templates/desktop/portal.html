@@ -12,8 +12,8 @@
     <link rel="preload" href="{% static 'desktop/images/lightring.webp' %}" as="image" fetchpriority="high">
 
     <!-- 2. Secondary Asset Preloads -->
-    <link rel="preload" href="{% static 'desktop/images/globebanner.svg' %}" as="image">
-    <link rel="preload" href="{% static 'desktop/images/portalin2.svg' %}" as="image">
+    <link rel="preload" href="{% static 'mobile/images/globebanner.webp' %}" as="image">
+    <link rel="preload" href="{% static 'mobile/images/portalin2.webp' %}" as="image">
     <link rel="preload" href="{% static 'desktop/images/portalonelovenation.svg' %}" as="image">
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
@@ -273,13 +273,13 @@
     </div>
 
     <img id="heartlion-img"
-         src="{% static 'desktop/images/lion&hearts.svg' %}"
+         src="{% static 'mobile/images/heartlion.avif' %}"
          alt="Heart and lion emblem"
          width="280"
          draggable="false">
 
     <img id="globe-wrap"
-         src="{% static 'desktop/images/globebanner.svg' %}"
+         src="{% static 'mobile/images/globebanner.webp' %}"
          alt="OLN4PEACE emblem"
          width="630"
          draggable="false">
@@ -289,7 +289,7 @@
             onclick="enterPortal()"
             aria-label="Portal in 2 seconds"
             class="cursor-pointer outline-none appearance-none focus:ring-2 focus:ring-emerald-400/50">
-        <img src="{% static 'desktop/images/portalin2.svg' %}"
+        <img src="{% static 'mobile/images/portalin2.webp' %}"
              alt="Portal in 2"
              width="234" height="156"
              class="w-full h-full object-contain pointer-events-none select-none"
