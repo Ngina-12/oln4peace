@@ -8,7 +8,7 @@
 
     <style>
         :root {
-            --lightbox-arrow: #fde047;
+            --lightbox-arrow: #0000667;
             --accent-glow: rgba(253, 224, 71, 0.5);
         }
 
@@ -107,6 +107,7 @@
             width: 100%;
             max-width: 380px;
             transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
         }
 
         .frame-card > .frame-img {
@@ -125,77 +126,6 @@
 
         .frame-card:hover {
             z-index: 5;
-        }
-
-        /* Hotspots */
-        .hotspot-container {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-        }
-
-        .hotspot {
-            position: absolute;
-            object-fit: cover;
-            cursor: pointer;
-            pointer-events: auto;
-            transition: transform 0.25s ease, box-shadow 0.25s ease;
-            transform-origin: center center;
-        }
-
-        .hotspot:hover {
-            transform: scale(1.06);
-            z-index: 10;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
-        }
-
-        .hotspot-circle {
-            border-radius: 50%;
-        }
-
-        /* UK & Kenya positioning */
-        .frame-card[data-country="uk"] .hotspot-1 {
-            top: 15%; left: -3%; width: 56%; height: 52%; transform: scale(0.60);
-        }
-        .frame-card[data-country="kenya"] .hotspot-1 {
-            top: 15%; left: 5%; width: 30%; height: 47%; transform: scale(0.85);
-        }
-        .frame-card[data-country="uk"] .hotspot-2 {
-            top: 21%; left: 38%; width: 64%; height: 39%; transform: scale(0.76);
-        }
-        .frame-card[data-country="kenya"] .hotspot-2 {
-            top: 15%; left: 30%; width: 75%; height: 39%; transform: scale(0.76);
-        }
-        .frame-card[data-country="uk"] .hotspot-3 {
-            top: 63%; left: 5%; width: 56%; height: 33%; transform: scale(0.86);
-        }
-        .frame-card[data-country="kenya"] .hotspot-3 {
-            top: 56%; left: 2%; width: 59%; height: 39%; transform: scale(0.76);
-        }
-        .frame-card[data-country="uk"] .hotspot-4 {
-            top: 57%; left: 60%; width: 28%; height: 40%; transform: scale(0.86);
-        }
-        .frame-card[data-country="kenya"] .hotspot-4 {
-            top: 57%; left: 60%; width: 29%; height: 38%; transform: scale(0.96);
-        }
-
-        /* Egypt positioning */
-        .frame-card[data-country="egypt"] .hotspot-1 {
-            top: 22%; left: 9%; width: 31%; height: 25%;
-        }
-        .frame-card[data-country="egypt"] .hotspot-2 {
-            top: 19%; left: 56%; width: 32%; height: 33%;
-        }
-        .frame-card[data-country="egypt"] .hotspot-3 {
-            top: 54%; left: 8%; width: 25%; height: 36%;
-        }
-        .frame-card[data-country="egypt"] .hotspot-4 {
-            top: 55%; left: 38%; width: 26%; height: 35%;
-        }
-        .frame-card[data-country="egypt"] .hotspot-5 {
-            top: 58%; left: 70%; width: 24%; height: 30%;
         }
 
         /* Lightbox Overlay Wrapper */
@@ -232,7 +162,6 @@
             overflow: hidden;
             box-sizing: border-box;
             border-radius: 10px;
-            /* Center the active image inside the panel itself, not the viewport */
             display: flex;
             align-items: center;
             justify-content: center;
@@ -310,8 +239,6 @@
             filter: drop-shadow(0 15px 30px var(--accent-glow));
         }
 
-
-
         .lightbox-close {
             position: absolute;
             top: 2rem;
@@ -353,37 +280,18 @@
         <section class="gallery-frames">
 
             <!-- UK Frame -->
-            <div class="frame-card" data-country="uk">
-                <img class="frame-img" src="{% static 'desktop/images/ukframe.svg' %}" alt="UK Frame">
-                <div class="hotspot-container">
-                    <img class="hotspot hotspot-1" src="{% static 'desktop/images/uk1.svg' %}" alt="UK photo 1" onclick="openLightbox(0, 'uk')">
-                    <img class="hotspot hotspot-2" src="{% static 'desktop/images/uk2.svg' %}" alt="UK photo 2" onclick="openLightbox(1, 'uk')">
-                    <img class="hotspot hotspot-3" src="{% static 'desktop/images/uk3.svg' %}" alt="UK photo 3" onclick="openLightbox(2, 'uk')">
-                    <img class="hotspot hotspot-4" src="{% static 'desktop/images/uk4.svg' %}" alt="UK photo 4" onclick="openLightbox(3, 'uk')">
-                </div>
+            <div class="frame-card" data-country="uk" onclick="openLightbox(0, 'uk')">
+                <img class="frame-img" src="{% static 'desktop/images/ukframe.webp' %}" alt="UK Frame">
             </div>
 
             <!-- Egypt Frame (Middle Frame) -->
-            <div class="frame-card" data-country="egypt">
-                <img class="frame-img" src="{% static 'desktop/images/egyptframe.svg' %}" alt="Egypt Frame">
-                <div class="hotspot-container">
-                    <img class="hotspot hotspot-1" src="{% static 'desktop/images/egypt1.svg' %}" alt="Egypt photo 1" onclick="openLightbox(0, 'egypt')">
-                    <img class="hotspot hotspot-2" src="{% static 'desktop/images/egypt2.svg' %}" alt="Egypt photo 2" onclick="openLightbox(1, 'egypt')">
-                    <img class="hotspot hotspot-3" src="{% static 'desktop/images/egypt3.svg' %}" alt="Egypt photo 3" onclick="openLightbox(2, 'egypt')">
-                    <img class="hotspot hotspot-4" src="{% static 'desktop/images/egypt4.svg' %}" alt="Egypt photo 4" onclick="openLightbox(3, 'egypt')">
-                    <img class="hotspot hotspot-5" src="{% static 'desktop/images/egypt5.svg' %}" alt="Egypt photo 5" onclick="openLightbox(4, 'egypt')">
-                </div>
+            <div class="frame-card" data-country="egypt" onclick="openLightbox(0, 'egypt')">
+                <img class="frame-img" src="{% static 'desktop/images/egyptframe.webp' %}" alt="Egypt Frame">
             </div>
 
             <!-- Kenya Frame -->
-            <div class="frame-card" data-country="kenya">
-                <img class="frame-img" src="{% static 'desktop/images/kenyaframe.svg' %}" alt="Kenya Frame">
-                <div class="hotspot-container">
-                    <img class="hotspot hotspot-1" src="{% static 'desktop/images/kenya1.svg' %}" alt="Kenya photo 1" onclick="openLightbox(0, 'kenya')">
-                    <img class="hotspot hotspot-2" src="{% static 'desktop/images/kenya2.svg' %}" alt="Kenya photo 2" onclick="openLightbox(1, 'kenya')">
-                    <img class="hotspot hotspot-3" src="{% static 'desktop/images/kenya3.svg' %}" alt="Kenya photo 3" onclick="openLightbox(2, 'kenya')">
-                    <img class="hotspot hotspot-4" src="{% static 'desktop/images/kenya4.svg' %}" alt="Kenya photo 4" onclick="openLightbox(3, 'kenya')">
-                </div>
+            <div class="frame-card" data-country="kenya" onclick="openLightbox(0, 'kenya')">
+                <img class="frame-img" src="{% static 'desktop/images/kenyaframe.webp' %}" alt="Kenya Frame">
             </div>
 
         </section>
@@ -425,21 +333,9 @@
         let currentActiveGallery = [];
         let currentIndex = 0;
         let isAnimating = false;
-
-        let middleFramePreviousTranslate = 'left';
-
-        function toggleMiddleFrameTranslate() {
-            const middleFrame = document.querySelector('.frame-card[data-country="egypt"]');
-            if (!middleFrame) return;
-
-            if (middleFramePreviousTranslate === 'left') {
-                middleFrame.style.transform = 'translateX(40px)';
-                middleFramePreviousTranslate = 'right';
-            } else {
-                middleFrame.style.transform = 'translateX(-40px)';
-                middleFramePreviousTranslate = 'left';
-            }
-        }
+        
+        // Track the translation state for the Egypt lightbox
+        let egyptLightboxToggle = 'left';
 
         function openLightbox(index, category) {
             if (isAnimating) return;
@@ -466,10 +362,21 @@
             const startScale = parseFloat(computedStyle.getPropertyValue('--bg-start-scale')) || 1.05;
             const finalScale = parseFloat(computedStyle.getPropertyValue('--bg-final-scale')) || 1.00;
             const finalInset = parseFloat(computedStyle.getPropertyValue('--bg-final-inset')) || 0;
-            const translateX = computedStyle.getPropertyValue('--bg-translate-x').trim() || '0px';
+            let translateX = computedStyle.getPropertyValue('--bg-translate-x').trim() || '0px';
             const translateY = computedStyle.getPropertyValue('--bg-translate-y').trim() || '0px';
             const clipX = parseFloat(computedStyle.getPropertyValue('--bg-clip-x')) || 0;
             const clipY = parseFloat(computedStyle.getPropertyValue('--bg-clip-y')) || 0;
+
+            // Alternate translation applied to the lightbox panel instead of the frame
+            if (category === 'egypt') {
+                if (egyptLightboxToggle === 'left') {
+                    translateX = `calc(${translateX} + 40px)`;
+                    egyptLightboxToggle = 'right';
+                } else {
+                    translateX = `calc(${translateX} - 40px)`;
+                    egyptLightboxToggle = 'left';
+                }
+            }
 
             const startRect = frameCard.getBoundingClientRect();
             const gridRect = framesGrid.getBoundingClientRect();
@@ -492,10 +399,6 @@
             lbBg.style.transform = `translate(0px, 0px) scale(${startScale})`;
             lbBg.style.borderRadius = '20px';
             lbBg.style.opacity = '1';
-
-            if (category === 'egypt') {
-                toggleMiddleFrameTranslate();
-            }
 
             // Force reflow
             void lbBg.offsetWidth;

@@ -464,7 +464,7 @@
     <div class="desktop-wrapper">
         <!-- Top-Left Favicon Back Link -->
         <div class="favicon-back-section">
-            <a href="javascript:history.back()" aria-label="Go Back">
+            <a href="/" onclick="window.location.href = '/'; return false;" aria-label="Go Back to Portal">
                 <img src="{% static 'desktop/images/favicon.svg' %}" class="favicon-back-img" alt="Back" loading="eager">
             </a>
         </div>
@@ -489,55 +489,55 @@
                     </a>
                 </div>
 
-                <div class="gem-child" style="--gem-top: -43px; --gem-left: 0px; --gem-scale: 0.35;">
+                <div class="gem-child" style="--gem-top: -47px; --gem-left: 0px; --gem-scale: 0.35;">
                     <a href="{% url 'response-to-windrush' %}" id="gem-response" class="gem-btn" title="Response to Windrush" aria-label="Navigate to Response to Windrush section">
                         <img src="{% static 'desktop/images/responsegem.webp' %}" loading="eager" alt="Response to Windrush Gem">
                     </a>
                 </div>
 
-                <div class="gem-child" style="--gem-top: -47px; --gem-left: 0px; --gem-scale: 0.35;">
+                <div class="gem-child" style="--gem-top: -52px; --gem-left: 0px; --gem-scale: 0.35;">
                     <a href="{% url 'radio-shows' %}" id="gem-radio" class="gem-btn" title="OLN Radio Shows" aria-label="Navigate to OLN Radio Shows hub">
                         <img src="{% static 'desktop/images/radioshowsgem.webp' %}" loading="eager" alt="Radio Shows Gem" >
                     </a>
                 </div>
 
-                <div class="gem-child" style="--gem-top: -55px; --gem-left: 0px; --gem-scale: 0.35;">
+                <div class="gem-child" style="--gem-top: -60px; --gem-left: 0px; --gem-scale: 0.35;">
                     <a href="{% url 'books' %}" id="gem-books" class="gem-btn" title="OLN Books" aria-label="Navigate to OLN Books marketplace">
                         <img src="{% static 'desktop/images/booksgem.webp' %}" loading="eager" alt="Books Gem" >
                     </a>
                 </div>
 
-                <div class="gem-child" style="--gem-top: -65px; --gem-left: 0px; --gem-scale: 0.35;">
+                <div class="gem-child" style="--gem-top: -69px; --gem-left: 0px; --gem-scale: 0.35;">
                     <a href="{% url 'companion_workbooks' %}" id="gem-workbooks" class="gem-btn" title="OLN Companion Workbooks" aria-label="Navigate to OLN Companion Workbooks gallery">
                         <img src="{% static 'desktop/images/companionworkbooksgem.webp' %}" loading="eager" alt="Workbooks Gem">
                     </a>
                 </div>
 
-                <div class="gem-child" style="--gem-top: -70px; --gem-left: 0px; --gem-scale: 0.35;">
+                <div class="gem-child" style="--gem-top: -76px; --gem-left: 0px; --gem-scale: 0.35;">
                     <a href="{% url 'film_archives' %}" id="gem-film" class="gem-btn" title="OLN Film Archives" aria-label="Navigate to OLN Film Archives streaming center">
                         <img src="{% static 'desktop/images/filmgem.webp' %}" loading="eager" alt="Film Archives Gem">
                     </a>
                 </div>
 
-                <div class="gem-child" style="--gem-top: -75px; --gem-left: 0px; --gem-scale: 0.35;">
+                <div class="gem-child" style="--gem-top: -82px; --gem-left: 0px; --gem-scale: 0.35;">
                     <a href="{% url 'music' %}" id="gem-music" class="gem-btn" title="OLN Music" aria-label="Navigate to OLN Music streaming portfolio">
                         <img src="{% static 'desktop/images/musicgem.webp' %}" loading="eager" alt="Music Gem">
                     </a>
                 </div>
 
-                <div class="gem-child" style="--gem-top: -82px; --gem-left: 0px; --gem-scale: 0.35;">
+                <div class="gem-child" style="--gem-top: -89px; --gem-left: 0px; --gem-scale: 0.35;">
                     <a href="{% url 'photo_gallery' %}" id="gem-gallery" class="gem-btn" title="OLN Photo Gallery" aria-label="Navigate to OLN Photo Gallery collections">
                         <img src="{% static 'desktop/images/photogallerygem.webp' %}" loading="eager" alt="Photo Gallery Gem">
                     </a>
                 </div>
 
-                <div class="gem-child" style="--gem-top: -90px; --gem-left: 0px; --gem-scale: 0.35;">
+                <div class="gem-child" style="--gem-top: -95px; --gem-left: 0px; --gem-scale: 0.35;">
                     <a href="{% url 'merangel_art' %}" id="gem-merangles" class="gem-btn" title="Merangel's Art Gallery" aria-label="Navigate to Merangel's Art Gallery selection">
                         <img src="{% static 'desktop/images/merangelgem.webp' %}" loading="eager" alt="Merangel's Art Gallery Gem">
                     </a>
                 </div>
 
-                <div class="gem-child" style="--gem-top: -101px; --gem-left: 0px; --gem-scale: 0.35;">
+                <div class="gem-child" style="--gem-top: -105px; --gem-left: 0px; --gem-scale: 0.35;">
                     <a href="{% url 'rainbows_end' %}" id="gem-rainbow" class="gem-btn" title="Rainbow's End" aria-label="Navigate to Rainbow's End gateway">
                         <img src="{% static 'desktop/images/rainbowsendgem.webp' %}" loading="eager" alt="Rainbow's End Gem">
                     </a>
@@ -839,6 +839,17 @@
                 a.addEventListener('mouseenter', function () {
                     anticipate(a.getAttribute('href'));
                 }, { once: true });
+            });
+        })();
+    </script>
+    <!-- Back navigation: browser back button also returns to the portal -->
+    <script>
+        (function () {
+            // Insert a guard history entry so the browser back button lands on popstate
+            // (on this page) instead of leaving to whatever page came before.
+            history.pushState({ portalGuard: true }, '', location.href);
+            window.addEventListener('popstate', function () {
+                window.location.href = '/';
             });
         })();
     </script>

@@ -9,11 +9,45 @@
     <style>
         body {
             background-color: #051a05; 
-            background-image: url("{% static 'desktop/images/radioshowsbackground.webp' %}");
+            position: relative;
             margin: 0;
             padding: 0;
             overflow-x: hidden;
             font-family: sans-serif;
+        }
+
+        /* --- Two overlapping background sections ---
+           Section 1 runs from the page top to where Show Twelve starts;
+           section 2 is a second copy of the background from just above
+           that point to the page bottom. Its top edge fades in over the
+           overlap, so the two images blend instead of leaving a seam.
+           The split is measured by JS (below); the % values are fallbacks. */
+        .bg-stack {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+            --split: 60%;
+            --fade: 220px;
+        }
+        .bg-top, .bg-bottom {
+            position: absolute;
+            left: 0; right: 0;
+            background-image: url("{% static 'desktop/images/radioshowsbackground.webp' %}");
+            background-size: cover;
+            background-position: center top;
+            background-repeat: no-repeat;
+        }
+        .bg-top {
+            top: 0;
+            height: var(--split);
+        }
+        .bg-bottom {
+            top: calc(var(--split) - var(--fade));
+            bottom: 0;
+            -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fade));
+            mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fade));
         }
 
         .page-container {
@@ -210,6 +244,11 @@
     </style>
 </head>
 <body>
+
+<div class="bg-stack" id="bgStack" aria-hidden="true">
+    <div class="bg-top"></div>
+    <div class="bg-bottom"></div>
+</div>
 
 <div class="page-container" id="mainContainer">
 
@@ -560,6 +599,22 @@ window.addEventListener('resize', () => {
 });
 
 document.addEventListener('DOMContentLoaded', initUI);
+</script>
+<script>
+/* Position the two background sections: split at the top of Show Twelve. */
+(function () {
+    function placeBackgrounds() {
+        const stack = document.getElementById('bgStack');
+        const pods = document.querySelectorAll('.show-pod');
+        const show12 = pods[11];
+        if (!stack || !show12) return;
+        const split = show12.getBoundingClientRect().top + window.scrollY;
+        stack.style.setProperty('--split', Math.round(split) + 'px');
+    }
+    window.addEventListener('load', placeBackgrounds);
+    window.addEventListener('resize', placeBackgrounds);
+    document.addEventListener('DOMContentLoaded', placeBackgrounds);
+})();
 </script>
 </body>
 </html>

@@ -98,7 +98,9 @@
   .el-bigbook:hover { transform: translateY(-6px) scale(1.02); }
 
   .el-bigprice {
-    left: 4.5%;
+    /* Anchored to the big book's left edge (both scale with vh), so the
+       button no longer drifts into the book at taller viewports. */
+    left: calc(22.1% - 35.5vh);
     top: 49.5%;
     width: 10%;
     transform: scale(1.50);

@@ -260,11 +260,15 @@
 
         /* Bottom-Right Favicon Display */
         .footer-favicon {
+            /* Sized/positioned in vh from the page's horizontal center so it
+               scales together with the footer SVG (whose text width is
+               driven by its 16vh height). Fixed px/right offsets made them
+               collide at larger viewport heights (e.g. fullscreen). */
             position: absolute;
-            bottom: 60px;
-            right: 145px;
-            width: 65px;
-            height: 65px;
+            bottom: 8.8vh;
+            left: calc(50% + min(69.6vh, 43vw));
+            width: 9.55vh;
+            height: 9.55vh;
             z-index: 20;
             transform: scale(1.75);
             cursor: pointer;
