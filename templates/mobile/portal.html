@@ -5,10 +5,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>OLN4PEACE • Portal</title>
-    <link rel="preload" href="{% static 'mobile/images/portalbg.avif' %}" as="image" type="image/webp" fetchpriority="high">
+    <link rel="preload" href="{% static 'mobile/images/portalbg.webp' %}" as="image" type="image/webp" fetchpriority="high">
     <meta name="description" content="OLN4PEACE">
 
     <link rel="preload" href="{% static 'mobile/images/globebanner.webp' %}" as="image">
+    <link rel="preload" href="{% static 'desktop/images/stillglobe.webp' %}" as="image" fetchpriority="high">
     <link rel="preload" href="{% static 'mobile/images/portalin2.webp' %}" as="image" type="image/webp">
     <link rel="preload" href="{% static 'mobile/images/globecover_color.webp' %}" as="image" type="image/webp" crossorigin="anonymous">
     <link rel="preload" href="{% static 'mobile/images/globecover_orm.webp' %}" as="image" type="image/webp" crossorigin="anonymous">
@@ -38,10 +39,10 @@
         /* Globe stage */
         #globe-stage {
             position: absolute;
-            top: calc(16.3% + var(--portal-cluster-shift, 0%));
+            top: calc(16.1% + var(--portal-cluster-shift, 0%));
             left: 50%;
             opacity: 1;
-            transform: translateX(-50%) scale(1.05);
+            transform: translateX(-50%) scale(1.03);
             width: 59vw;
             height: 59vw;
             max-width: 360px;
@@ -55,7 +56,32 @@
             width: 100%;
             height: 100%;
             display: block;
-            z-index: -10;
+            z-index: 2;
+            opacity: 0;
+            transition: opacity 1.4s ease-in-out;
+        }
+        canvas#globe-canvas.show {
+            opacity: 1;
+        }
+
+        /* Static globe — its own settings, independent of the spinning canvas.
+           Shown immediately on load, sitting behind the canvas, then quietly
+           eased out once the spinning globe is ready and the portal button
+           starts pulsing. */
+        #still-globe-img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            z-index: 1;
+            transform: scale(0.90);
+            opacity: 1;
+            transition: opacity 1.4s ease-in-out;
+            pointer-events: none;
+        }
+        #still-globe-img.hide {
+            opacity: 0;
         }
 
         /* Heart-lion emblem row, sits above the globe banner */
@@ -221,13 +247,17 @@
 <body class="relative h-screen w-screen">
 
     <img id="background-image"
-         src="{% static 'mobile/images/portalbg.avif' %}"
+         src="{% static 'mobile/images/portalbg.webp' %}"
          alt="Background Space Vista Matrix Image"
          width="1080" height="1920"
          fetchpriority="high"
          decoding="sync">
 
     <div id="globe-stage">
+        <img id="still-globe-img"
+             src="{% static 'desktop/images/stillglobe.webp' %}"
+             alt="Earth"
+             draggable="false">
         <canvas id="globe-canvas"></canvas>
     </div>
 
@@ -282,7 +312,7 @@
          draggable="false">
 
     <img id="portal-fairylee-img" 
-         src="{% static 'mobile/images/fairylee.webp' %}" 
+         src="{% static 'desktop/images/portalfairylee.svg' %}" 
          alt="Rasta Fairy Lee"
          width="180" 
          fetchpriority="low"
@@ -344,7 +374,8 @@
 
                 "{% static 'mobile/images/OLN HOMEPAGE.webp' %}",
                 "{% static 'mobile/images/globecover.jpg' %}",
-                "{% static 'mobile/images/portalbg.avif' %}",
+                "{% static 'desktop/images/stillglobe.webp' %}",
+                "{% static 'mobile/images/portalbg.webp' %}",
             ];
 
             activeWorker.postMessage({
@@ -357,6 +388,7 @@
         function initGlobe() {
             const stage = document.getElementById('globe-stage');
             const canvas = document.getElementById('globe-canvas');
+            const stillGlobe = document.getElementById('still-globe-img');
             if (!stage || !canvas || typeof THREE === 'undefined') return;
 
             const EARTH_RADIUS = 2;
@@ -413,6 +445,8 @@
 
                 const portalBtn = document.getElementById('portal-in-2-btn');
                 if (portalBtn) portalBtn.classList.add('pulse');
+                if (stillGlobe) stillGlobe.classList.add('hide');
+                canvas.classList.add('show');
             }).catch(err => console.error('Earth texture failed to load:', err));
 
             scene.add(new THREE.AmbientLight(0xffffff, 0.6));

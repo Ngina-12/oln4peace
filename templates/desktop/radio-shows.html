@@ -165,8 +165,15 @@
         }
 
         /* Footer text placed to the right of illumini3 */
-        .illumini-3 { width: 35%; height: auto; }
-        .footer-text { width: 55%; height: auto; }
+        .illumini-3 { width: 32%; height: auto; position: relative; left:-10px; }
+        .footer-text {
+            width: 45%;
+            height: auto;
+            position: relative;
+            left: 20px;   /* + moves right, - moves left */
+            top: -20px;    /* + moves down,  - moves up   */
+            transform: scale(1.50);
+        }
 
         /* Adjusted audio hotspot to map locally to each individual pod */
         .audio-hotspot {
