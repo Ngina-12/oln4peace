@@ -274,13 +274,11 @@
             <!-- HEADER SECTION COMPONENTS (INDEPENDENTLY POSITIONED) -->
             <img id="Merangel108-btn" src="{% static 'desktop/images/merangel108icon.svg' %}" alt="108 button" 
                  class="h-auto object-contain cursor-pointer hover:scale-105 transition-transform" 
-                 onmouseenter="handleHoverOpen('Merangel108-popup', this)" 
-                 onmouseleave="handleHoverClose('Merangel108-popup')">
+                 onclick="event.stopPropagation(); openPopup('Merangel108-popup', this)">
 
             <img id="kalyani-overlay" src="{% static 'desktop/images/MerangelKalyani.svg' %}" alt="Kalyani" 
                  class="h-auto object-contain cursor-pointer hover:scale-105 transition-transform" 
-                 onmouseenter="handleHoverOpen('kalyani-popup', this)" 
-                 onmouseleave="handleHoverClose('kalyani-popup')">
+                 onclick="event.stopPropagation(); openPopup('kalyani-popup', this)">
 
             <div id="merangel-header-text" class="positioned-asset flex justify-start">
                 <img data-src="{% static 'desktop/images/merangelheadertext.svg' %}" alt="merangelheadertext" class="max-w-full h-auto object-contain">
@@ -296,16 +294,14 @@
             <div id="art-0" class="art-piece flex justify-center">
                 <img data-src="{% static 'desktop/images/perfectharmonyart.svg' %}" alt="perfectharmonyart" 
                      class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300 cursor-pointer" 
-                     onmouseenter="handleHoverOpen('perfectharmony-popup', this)" 
-                     onmouseleave="handleHoverClose('perfectharmony-popup')">
+                     onclick="event.stopPropagation(); openPopup('perfectharmony-popup', this)">
             </div>
 
             <!-- 1. divinemagic2set -->
             <div id="art-1" class="art-piece flex justify-center">
                 <img data-src="{% static 'desktop/images/divinemagic2set.svg' %}" alt="divinemagic2set" 
                      class="max-w-full h-auto object-contain hover:scale-105 transition-transform cursor-pointer" 
-                     onmouseenter="handleHoverOpen('divinemagic2set-popup', this)" 
-                     onmouseleave="handleHoverClose('divinemagic2set-popup')">
+                     onclick="event.stopPropagation(); openPopup('divinemagic2set-popup', this)">
             </div>
 
             <!-- 2. flehing4dream -->
@@ -315,14 +311,16 @@
                 </a>
             </div>
 
-            <!-- 3. kleeoflife -->
+            <!-- 3. kissoflife -->
             <div id="art-3" class="art-piece flex justify-center">
+                <a href="https://youtu.be/lKj8h7UChy4?si=4vOWUN_bS6injeta" target="_blank" rel="noopener noreferrer">
                 <img data-src="{% static 'desktop/images/kleeoflifeart.svg' %}" alt="kleeoflifeart" class="max-w-full h-auto object-contain hover:scale-105">
+                </a>
             </div>
 
             <!-- 4. gday mate -->
             <div id="art-4" class="art-piece flex justify-center">
-                <a href="https://youtu.be/XPuzI5iYH48" target="_blank" rel="noopener noreferrer">
+                <a href="https://youtu.be/yAOeNY7To4c?si=wRvr4Zfv1NZdJvhS" target="_blank" rel="noopener noreferrer">
                 <img data-src="{% static 'desktop/images/spiritualbillionare.svg' %}" alt="gdaymate" class="max-w-full h-auto object-contain hover:scale-105">
                 </a>
             </div>
@@ -356,17 +354,14 @@
 
             <!-- 10. divine grace -->
             <div id="art-10" class="art-piece flex justify-center">
-                <a href="https://youtu.be/lKj8h7UChy4?si=4vOWUN_bS6injeta" target="_blank" rel="noopener noreferrer">
                 <img data-src="{% static 'desktop/images/divinegrace.svg' %}" alt="divine grace" class="max-w-full h-auto object-contain hover:scale-105">
-                </a>
             </div>
 
             <!-- 15. mdmaa -->
             <div id="art-15" class="art-piece flex justify-center">
                 <img data-src="{% static 'desktop/images/mdmaa.svg' %}" alt="mdmaa" 
                      class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
-                     onmouseenter="handleHoverOpen('mdmaa-popup', this)" 
-                     onmouseleave="handleHoverClose('mdmaa-popup')">
+                     onclick="event.stopPropagation(); openPopup('mdmaa-popup', this)">
             </div>
 
             <!-- 16. the mother painting -->
@@ -380,96 +375,84 @@
             <div id="art-17" class="art-piece flex justify-center">
                 <img data-src="{% static 'desktop/images/zoomins.svg' %}" alt="zoom ins" 
                      class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
-                     onmouseenter="handleHoverOpen('zoomins-popup', this)" 
-                     onmouseleave="handleHoverClose('zoomins-popup')">
+                     onclick="event.stopPropagation(); openPopup('zoomins-popup', this)">
             </div>
 
             <!-- 18. street corner general -->
             <div id="art-18" class="art-piece flex justify-center">
                 <img data-src="{% static 'desktop/images/streetcornergeneral.svg' %}" alt="street corner general" 
                      class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
-                     onmouseenter="handleSliderHoverOpen('art-18', this)" 
-                     onmouseleave="handleHoverClose('slider-popup')">
+                     onclick="event.stopPropagation(); openArtSlider('art-18', this)">
             </div>
 
             <!-- 19. oln music release -->
             <div id="art-19" class="art-piece flex justify-center">
                 <img data-src="{% static 'desktop/images/olnmusicrelease.svg' %}" alt="oln music release" 
                      class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
-                     onmouseenter="handleHoverOpen('olnmusicrelease-popup', this)" 
-                     onmouseleave="handleHoverClose('olnmusicrelease-popup')">
+                     onclick="event.stopPropagation(); openPopup('olnmusicrelease-popup', this)">
             </div>
 
             <!-- 20. the new earth season mix -->
             <div id="art-20" class="art-piece flex justify-center">
                 <img data-src="{% static 'desktop/images/thenewearthseasonmix.svg' %}" alt="the new earth season mix" 
                      class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
-                     onmouseenter="handleSliderHoverOpen('art-20', this)" 
-                     onmouseleave="handleHoverClose('slider-popup')">
+                     onclick="event.stopPropagation(); openArtSlider('art-20', this)">
             </div>
 
             <!-- 21. kaleidoscopic fractals -->
             <div id="art-21" class="art-piece flex justify-center">
                 <img data-src="{% static 'desktop/images/kaleidoscopicfractals.svg' %}" alt="kaleidoscopic fractals" 
                      class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
-                     onmouseenter="handleHoverOpen('kaleidoscopicfractals-popup', this)" 
-                     onmouseleave="handleHoverClose('kaleidoscopicfractals-popup')">
+                     onclick="event.stopPropagation(); openPopup('kaleidoscopicfractals-popup', this)">
             </div>
 
             <!-- 22. mother of the most high -->
             <div id="art-22" class="art-piece flex justify-center">
                 <img data-src="{% static 'desktop/images/motherofthemosthigh.svg' %}" alt="mother of the most high" 
                      class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
-                     onmouseenter="handleSliderHoverOpen('art-22', this)" 
-                     onmouseleave="handleHoverClose('slider-popup')">
+                     onclick="event.stopPropagation(); openArtSlider('art-22', this)">
             </div>
 
             <!-- 23. prayer 4 peace wall -->
             <div id="art-23" class="art-piece flex justify-center">
                 <img data-src="{% static 'desktop/images/prayer4peacewall.svg' %}" alt="prayer 4 peace wall" 
                      class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
-                     onmouseenter="handleHoverOpen('prayer4peace-popup', this)" 
-                     onmouseleave="handleHoverClose('prayer4peace-popup')">
+                     onclick="event.stopPropagation(); openPopup('prayer4peace-popup', this)">
             </div>
 
             <!-- 24. loka samasta sukhino bhavantu -->
             <div id="art-24" class="art-piece flex justify-center">
                 <img data-src="{% static 'desktop/images/lokasamastasukhinobhavantu.svg' %}" alt="loka samasta sukhino bhavantu" 
                      class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
-                     onmouseenter="handleSliderHoverOpen('art-24', this)" 
-                     onmouseleave="handleHoverClose('slider-popup')">
+                     onclick="event.stopPropagation(); openArtSlider('art-24', this)">
             </div>
 
             <!-- 25. androglyph codex -->
             <div id="art-25" class="art-piece flex justify-center">
                 <img data-src="{% static 'mobile/Merangel/androglyphcodex.webp' %}" alt="androglyph codex" 
                      class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
-                     onmouseenter="handleHoverOpen('androglyphcodex-popup', this)" 
-                     onmouseleave="handleHoverClose('androglyphcodex-popup')">
+                     onclick="event.stopPropagation(); openPopup('androglyphcodex-popup', this)">
             </div>
 
             <!-- 26. cosmic totem -->
             <div id="art-26" class="art-piece flex justify-center">
                 <img data-src="{% static 'desktop/images/cosmictotem.svg' %}" alt="cosmic totem" 
                      class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
-                     onmouseenter="handleSliderHoverOpen('art-26', this)" 
-                     onmouseleave="handleHoverClose('slider-popup')">
+                     onclick="event.stopPropagation(); openArtSlider('art-26', this)">
             </div>
 
             <!-- 27. miscellaneous -->
             <div id="art-27" class="art-piece flex justify-center">
                 <img data-src="{% static 'desktop/images/miscellaneous.svg' %}" alt="miscellaneous" 
                      class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
-                     onmouseenter="handleHoverOpen('miscellaneous-popup', this)" 
-                     onmouseleave="handleHoverClose('miscellaneous-popup')">
+                     onclick="event.stopPropagation(); openPopup('miscellaneous-popup', this)">
             </div>
 
             <!-- 28. unnamed -->
             <div id="art-28" class="art-piece flex justify-center">
                 <img data-src="{% static 'desktop/images/unnamed.svg' %}" alt="unnamed" 
                      class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
-                     onmouseenter="handleSliderHoverOpen('art-28', this)" 
-                     onmouseleave="handleHoverClose('slider-popup')">
+                     onclick="event.stopPropagation(); openArtSlider('art-28', this)">
 
             </div>
 
@@ -676,7 +659,7 @@
         registerArtSlides('art-18', ['Zoomins(1).webp', 'Zoomins(2).webp', 'Zoomins(3).webp','Zoomins(4).webp','Zoomins(5).webp','Zoomins(6).webp','Zoomins(7).webp','Zoomins(8).webp','Zoomins(9).webp','Zoomins(10).webp','Zoomins(11).webp','Zoomins(12).webp','Zoomins(13).webp','Zoomins(14).webp','Zoomins(15).webp']);
         registerArtSlides('art-20', ['olnmusicrelease(1).webp','olnmusicrelease(2).webp','olnmusicrelease(3).webp','olnmusicrelease(4).webp','olnmusicrelease(5).webp','olnmusicrelease(6).webp','olnmusicrelease(7).webp','olnmusicrelease(8).webp','olnmusicrelease(9).webp','olnmusicrelease(10).webp','olnmusicrelease(11).webp','olnmusicrelease(12).webp','olnmusicrelease(13).webp','olnmusicrelease(14).webp','olnmusicrelease(15).webp',]);
         registerArtSlides('art-22', ['Kaleidoscopic(1).webp','Kaleidoscopic(2).webp','Kaleidoscopic(3).webp','Kaleidoscopic(4).webp','Kaleidoscopic(5).webp','Kaleidoscopic(6).webp','Kaleidoscopic(7).webp','Kaleidoscopic(8).webp','Kaleidoscopic(9).webp','Kaleidoscopic(10).webp','Kaleidoscopic(11).webp','Kaleidoscopic(12).webp','Kaleidoscopic(13).webp','Kaleidoscopic(14).webp','Kaleidoscopic(15).webp','Kaleidoscopic(16).webp','Kaleidoscopic(17).webp','Kaleidoscopic(18).webp','Kaleidoscopic(19).webp','Kaleidoscopic(20).webp','Kaleidoscopic(21).webp','Kaleidoscopic(22).webp','Kaleidoscopic(23).webp','Kaleidoscopic(24).webp','Kaleidoscopic(25).webp','Kaleidoscopic(26).webp','Kaleidoscopic(27).webp','Kaleidoscopic(28).webp','Kaleidoscopic(29).webp','Kaleidoscopic(30).webp','Kaleidoscopic(31).webp','Kaleidoscopic(32).webp','Kaleidoscopic(33).webp','Kaleidoscopic(34).webp','Kaleidoscopic(35).webp','Kaleidoscopic(36).webp','Kaleidoscopic(37).webp']);
-        registerArtSlides('art-24', ['prayer4peacewall(1).webp','prayer4peacewall(2).webp','prayer4peacewall(3).webp','prayer4peacewall(4).webp','prayer4peacewall(5).webp','prayer4peacewall(6).webp','prayer4peacewall(7).webp','prayer4peacewall(8).webp','prayer4peacewall(9).webp','prayer4peacewall(10).webp','prayer4peacewall(11).webp','prayer4peacewall(12).webp','prayer4peacewall(13).webp','prayer4peacewall(14).webp','prayer4peacewall(15).webp','prayer4peacewall(16).webp','prayer4peacewall(17).webp','prayer4peacewall(18).webp','prayer4peacewall(19).webp','prayer4peacewall(20).webp','prayer4peacewall(21).webp']);
+        registerArtSlides('art-24', ['prayer4peacewall(1).webp','prayer4peacewall(2).webp','prayer4peacewall(3).webp','prayer4peacewall(4).webp','prayer4peacewall(5).webp','prayer4peacewall(6).webp','prayer4peacewall(7).webp','prayer4peacewall(8).webp','prayer4peacewall(9).webp','prayer4peacewall(10).webp','prayer4peacewall(11).webp','prayer4peacewall(12).webp','prayer4peacewall(13).webp','prayer4peacewall(14).webp','prayer4peacewall(16).webp','prayer4peacewall(17).webp','prayer4peacewall(18).webp','prayer4peacewall(19).webp','prayer4peacewall(20).webp','prayer4peacewall(22).webp']);
         registerArtSlides('art-26', ['androglyph(1).webp', 'androglyph(2).webp', 'androglyph(3).webp']);
         registerArtSlides('art-28', ['miscellaneous(0).webp','miscellaneous(1).webp', 'miscellaneous(2).webp', 'miscellaneous(3).webp', 'miscellaneous(4).webp', 'miscellaneous(5).webp', 'miscellaneous(6).webp', 'miscellaneous(7).webp', 'miscellaneous(8).webp', 'miscellaneous(9).webp', 'miscellaneous(12).webp', 'miscellaneous(10).webp', 'miscellaneous(11).webp',]);
 

@@ -8,7 +8,7 @@
 
     <style>
         :root {
-            --lightbox-arrow: #0000667;
+            --lightbox-arrow: #000000;
             --accent-glow: rgba(253, 224, 71, 0.5);
         }
 
@@ -260,10 +260,11 @@
             border: none;
             cursor: pointer;
             user-select: none;
+            pointer-events: auto;
         }
 
-        .lightbox-arrow.prev { left: 2.5rem; }
-        .lightbox-arrow.next { right: 2.5rem; }
+        .lightbox-arrow.prev { left: 1rem; }
+        .lightbox-arrow.next { right: 1rem; }
     </style>
 </head>
 <body class="gallery-page">
@@ -303,23 +304,23 @@
         <!-- Expanding Panel z-indexed over frames area -->
         <div id="lightbox-bg-expand">
             <img id="lightbox-img" src="" alt="Lightbox Preview">
+            <button class="lightbox-arrow prev" onclick="event.stopPropagation(); changeImage(-1)">&#10094;</button>
+            <button class="lightbox-arrow next" onclick="event.stopPropagation(); changeImage(1)">&#10095;</button>
         </div>
 
         <button class="lightbox-close">&times;</button>
-        <button class="lightbox-arrow prev" onclick="event.stopPropagation(); changeImage(-1)">&#10094;</button>
-        <button class="lightbox-arrow next" onclick="event.stopPropagation(); changeImage(1)">&#10095;</button>
     </div>
 
     <!-- Script Handling Lightbox & Translations -->
     <script>
         const STATIC_DESKTOP_BASE = "{% static 'desktop/' %}";
-        const gallerySizes = { uk: 22, egypt: 15, kenya: 19 };
+        const gallerySizes = { uk: 23, egypt: 15, kenya: 28 };
 
         function buildGallery(country) {
             const count = gallerySizes[country] || 0;
             const urls = [];
             for (let n = 1; n <= count; n++) {
-                urls.push(`${STATIC_DESKTOP_BASE}images/photo gallery/${country}/${n}.svg`);
+                urls.push(`${STATIC_DESKTOP_BASE}images/photo gallery/${country}/${n}.webp`);
             }
             return urls;
         }
