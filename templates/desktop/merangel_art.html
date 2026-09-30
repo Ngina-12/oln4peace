@@ -7,8 +7,8 @@
     <title>OLN Merangel Art • One Love Nation</title>
 
     <!-- Preloading background and primary headers -->
-    <link rel="preload" as="image" href="{% static 'desktop/images/merangel108icon.svg' %}">
-    <link rel="preload" as="image" href="{% static 'desktop/images/merangelbackground.webp' %}" fetchpriority="high">
+     <link rel="preload" as="image" href="{% static 'desktop/images/merangelbackground.webp' %}" fetchpriority="high">
+    <link rel="preload" as="image" href="{% static 'mobile/Merangel/Merangellogo.webp' %}">
     
     <style>
         body { 
@@ -69,13 +69,13 @@
            SPLIT CSS: HEADER SECTION COMPONENTS
            ------------------------------------------------------------ */
         #Merangel108-btn { 
-            --top: 30px; 
+            --top: 35px; 
             --left: 43%; 
-            --w: 520px; 
+            --w: 500px; 
             --x: 0px; 
             --y: 0px; 
             --z: 5; 
-            --transform: scale(1.42);
+            --transform: scale(1.40);
 
         }
 
@@ -90,7 +90,7 @@
         }
 
         #merangel-header-text { 
-            --top: 170px; 
+            --top: 180px; 
             --left: 32%; 
             --w: 100%; 
             --x: 0px; 
@@ -117,8 +117,8 @@
            ------------------------------------------------------------ */
         #art-0        { --top: 10px;   --left: 1%;   --w: 30%;  --x: -10px; --y: 5px; --z: 1; --transform: scale(1.15); }  /* perfect harmony */
         #art-1        { --top: 575px;  --left: 79%;  --w: 19%;  --x: 17px;   --y: 23px;   --z: 1;--transform: scale(1.05);  }  /* divinemagic2set */
-        #art-2        { --top: 249px;  --left: 76%;  --w: 26.7%;  --x: 18px;   --y: 49px;   --z: 1; --transform: scale(1.25);}  /* fishing4dreams */
-        #art-3        { --top: 290px;  --left: 30%;  --w: 20%;  --x: 0.6px;   --y: 3.5px;   --z: 1;--transform: scale(1.05); }  /* kiss of life */
+        #art-2        { --top: 249px;  --left: 76%;  --w: 26.7%;  --x: 14px;   --y: 49px;   --z: 1; --transform: scale(1.25);}  /* fishing4dreams */
+        #art-3        { --top: 290px;  --left: 30%;  --w: 20%;  --x: 0.6px;   --y: -15.5px;   --z: 1;--transform: scale(0.80); }  /* kiss of life */
         #art-4        { --top: 480px;  --left: 30%;  --w: 20%;  --x: -4px;   --y: 2px;   --z: 1; --transform: scale(0.65); }  /* spiritual billionare */
         #art-5        { --top: 480px;  --left: 45%;  --w: 20%;  --x: 4px;   --y: 2px;   --z: 1; --transform: scale(0.65); }  /* granddad */
         #art-6        { --top: 290px;  --left: 45%;  --w: 20%;  --x: 0px;   --y: -15px;   --z: 1; --transform: scale(0.65); }  /* eve */
@@ -162,6 +162,10 @@
             pointer-events: auto;
             background: rgba(0, 0, 0, 0.75);
         }
+
+        /* Hover-opened text popups: backdrop lets the mouse through so the trigger stays hoverable */
+        .merangel-popup.hover-mode.open { pointer-events: none; }
+        .merangel-popup.hover-mode.open .popup-inner { pointer-events: auto; }
 
         .merangel-popup .popup-inner {
             --tx: 0px;
@@ -273,12 +277,12 @@
 
             <!-- HEADER SECTION COMPONENTS (INDEPENDENTLY POSITIONED) -->
             <img id="Merangel108-btn" src="{% static 'desktop/images/merangel108icon.svg' %}" alt="108 button" 
-                 class="h-auto object-contain cursor-pointer hover:scale-105 transition-transform" 
-                 onclick="event.stopPropagation(); openPopup('Merangel108-popup', this)">
+                 class="h-auto object-contain cursor-pointer" 
+                 onmouseenter="hoverOpenPopup('Merangel108-popup', this)" onmouseleave="hoverLeaveTrigger('Merangel108-popup')" onclick="event.stopPropagation(); clickOpenPopup('Merangel108-popup', this)">
 
             <img id="kalyani-overlay" src="{% static 'desktop/images/MerangelKalyani.svg' %}" alt="Kalyani" 
-                 class="h-auto object-contain cursor-pointer hover:scale-105 transition-transform" 
-                 onclick="event.stopPropagation(); openPopup('kalyani-popup', this)">
+                 class="h-auto object-contain cursor-pointer" 
+                 onmouseenter="hoverOpenPopup('kalyani-popup', this)" onmouseleave="hoverLeaveTrigger('kalyani-popup')" onclick="event.stopPropagation(); clickOpenPopup('kalyani-popup', this)">
 
             <div id="merangel-header-text" class="positioned-asset flex justify-start">
                 <img data-src="{% static 'desktop/images/merangelheadertext.svg' %}" alt="merangelheadertext" class="max-w-full h-auto object-contain">
@@ -294,14 +298,14 @@
             <div id="art-0" class="art-piece flex justify-center">
                 <img data-src="{% static 'desktop/images/perfectharmonyart.svg' %}" alt="perfectharmonyart" 
                      class="max-w-full h-auto object-contain hover:scale-105 transition-transform duration-300 cursor-pointer" 
-                     onclick="event.stopPropagation(); openPopup('perfectharmony-popup', this)">
+                     onmouseenter="hoverOpenPopup('perfectharmony-popup', this)" onmouseleave="hoverLeaveTrigger('perfectharmony-popup')" onclick="event.stopPropagation(); clickOpenPopup('perfectharmony-popup', this)">
             </div>
 
             <!-- 1. divinemagic2set -->
             <div id="art-1" class="art-piece flex justify-center">
                 <img data-src="{% static 'desktop/images/divinemagic2set.svg' %}" alt="divinemagic2set" 
                      class="max-w-full h-auto object-contain hover:scale-105 transition-transform cursor-pointer" 
-                     onclick="event.stopPropagation(); openPopup('divinemagic2set-popup', this)">
+                     onmouseenter="hoverOpenPopup('divinemagic2set-popup', this)" onmouseleave="hoverLeaveTrigger('divinemagic2set-popup')" onclick="event.stopPropagation(); clickOpenPopup('divinemagic2set-popup', this)">
             </div>
 
             <!-- 2. flehing4dream -->
@@ -314,7 +318,7 @@
             <!-- 3. kissoflife -->
             <div id="art-3" class="art-piece flex justify-center">
                 <a href="https://youtu.be/lKj8h7UChy4?si=4vOWUN_bS6injeta" target="_blank" rel="noopener noreferrer">
-                <img data-src="{% static 'desktop/images/kleeoflifeart.svg' %}" alt="kleeoflifeart" class="max-w-full h-auto object-contain hover:scale-105">
+                <img data-src="{% static 'mobile/Merangel/kissoflife.webp' %}" alt="kleeoflifeart" class="max-w-full h-auto object-contain hover:scale-105">
                 </a>
             </div>
 
@@ -361,7 +365,7 @@
             <div id="art-15" class="art-piece flex justify-center">
                 <img data-src="{% static 'desktop/images/mdmaa.svg' %}" alt="mdmaa" 
                      class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
-                     onclick="event.stopPropagation(); openPopup('mdmaa-popup', this)">
+                     onmouseenter="hoverOpenPopup('mdmaa-popup', this)" onmouseleave="hoverLeaveTrigger('mdmaa-popup')" onclick="event.stopPropagation(); clickOpenPopup('mdmaa-popup', this)">
             </div>
 
             <!-- 16. the mother painting -->
@@ -375,7 +379,7 @@
             <div id="art-17" class="art-piece flex justify-center">
                 <img data-src="{% static 'desktop/images/zoomins.svg' %}" alt="zoom ins" 
                      class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
-                     onclick="event.stopPropagation(); openPopup('zoomins-popup', this)">
+                     onmouseenter="hoverOpenPopup('zoomins-popup', this)" onmouseleave="hoverLeaveTrigger('zoomins-popup')" onclick="event.stopPropagation(); clickOpenPopup('zoomins-popup', this)">
             </div>
 
             <!-- 18. street corner general -->
@@ -389,7 +393,7 @@
             <div id="art-19" class="art-piece flex justify-center">
                 <img data-src="{% static 'desktop/images/olnmusicrelease.svg' %}" alt="oln music release" 
                      class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
-                     onclick="event.stopPropagation(); openPopup('olnmusicrelease-popup', this)">
+                     onmouseenter="hoverOpenPopup('olnmusicrelease-popup', this)" onmouseleave="hoverLeaveTrigger('olnmusicrelease-popup')" onclick="event.stopPropagation(); clickOpenPopup('olnmusicrelease-popup', this)">
             </div>
 
             <!-- 20. the new earth season mix -->
@@ -403,7 +407,7 @@
             <div id="art-21" class="art-piece flex justify-center">
                 <img data-src="{% static 'desktop/images/kaleidoscopicfractals.svg' %}" alt="kaleidoscopic fractals" 
                      class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
-                     onclick="event.stopPropagation(); openPopup('kaleidoscopicfractals-popup', this)">
+                     onmouseenter="hoverOpenPopup('kaleidoscopicfractals-popup', this)" onmouseleave="hoverLeaveTrigger('kaleidoscopicfractals-popup')" onclick="event.stopPropagation(); clickOpenPopup('kaleidoscopicfractals-popup', this)">
             </div>
 
             <!-- 22. mother of the most high -->
@@ -417,7 +421,7 @@
             <div id="art-23" class="art-piece flex justify-center">
                 <img data-src="{% static 'desktop/images/prayer4peacewall.svg' %}" alt="prayer 4 peace wall" 
                      class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
-                     onclick="event.stopPropagation(); openPopup('prayer4peace-popup', this)">
+                     onmouseenter="hoverOpenPopup('prayer4peace-popup', this)" onmouseleave="hoverLeaveTrigger('prayer4peace-popup')" onclick="event.stopPropagation(); clickOpenPopup('prayer4peace-popup', this)">
             </div>
 
             <!-- 24. loka samasta sukhino bhavantu -->
@@ -431,7 +435,7 @@
             <div id="art-25" class="art-piece flex justify-center">
                 <img data-src="{% static 'mobile/Merangel/androglyphcodex.webp' %}" alt="androglyph codex" 
                      class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
-                     onclick="event.stopPropagation(); openPopup('androglyphcodex-popup', this)">
+                     onmouseenter="hoverOpenPopup('androglyphcodex-popup', this)" onmouseleave="hoverLeaveTrigger('androglyphcodex-popup')" onclick="event.stopPropagation(); clickOpenPopup('androglyphcodex-popup', this)">
             </div>
 
             <!-- 26. cosmic totem -->
@@ -445,7 +449,7 @@
             <div id="art-27" class="art-piece flex justify-center">
                 <img data-src="{% static 'desktop/images/miscellaneous.svg' %}" alt="miscellaneous" 
                      class="max-w-full h-auto object-contain hover:scale-105 cursor-pointer" 
-                     onclick="event.stopPropagation(); openPopup('miscellaneous-popup', this)">
+                     onmouseenter="hoverOpenPopup('miscellaneous-popup', this)" onmouseleave="hoverLeaveTrigger('miscellaneous-popup')" onclick="event.stopPropagation(); clickOpenPopup('miscellaneous-popup', this)">
             </div>
 
             <!-- 28. unnamed -->
@@ -596,12 +600,13 @@
             popupInner.style.setProperty('--ty', `${ty}px`);
         }
 
-        function openPopup(id, triggerEl) {
+        function openPopup(id, triggerEl, viaHover) {
             const popup = document.getElementById(id);
             if (!popup) return;
             
             closeAllPopups();
             
+            popup.classList.toggle('hover-mode', !!viaHover);
             const inner = popup.querySelector('.popup-inner');
             calculateTransformOrigin(triggerEl, inner);
             
@@ -622,6 +627,45 @@
                 popup.classList.remove('open');
             }
         }
+
+        // Text popups: open on hover, close shortly after the pointer leaves both trigger and popup.
+        // (Click still opens them, as a fallback for touch screens.)
+        let hoverCloseTimer = null;
+
+        function hoverOpenPopup(id, triggerEl) {
+            clearTimeout(hoverCloseTimer);
+            clearTimeout(hoverTimer);
+            const popup = document.getElementById(id);
+            if (popup && popup.classList.contains('open')) return;
+            hoverTimer = setTimeout(() => openPopup(id, triggerEl, true), 200);
+        }
+
+        function scheduleHoverClose(id) {
+            const popup = document.getElementById(id);
+            if (!popup || !popup.classList.contains('hover-mode')) return;
+            clearTimeout(hoverCloseTimer);
+            hoverCloseTimer = setTimeout(() => closePopup(id), 400);
+        }
+
+        function hoverLeaveTrigger(id) {
+            clearTimeout(hoverTimer);
+            scheduleHoverClose(id);
+        }
+
+        function clickOpenPopup(id, triggerEl) {
+            clearTimeout(hoverTimer);
+            clearTimeout(hoverCloseTimer);
+            const popup = document.getElementById(id);
+            if (popup && popup.classList.contains('open')) return;
+            openPopup(id, triggerEl);
+        }
+
+        document.querySelectorAll('.merangel-popup').forEach(function (popup) {
+            const inner = popup.querySelector('.popup-inner');
+            if (!inner) return;
+            inner.addEventListener('mouseenter', function () { clearTimeout(hoverCloseTimer); });
+            inner.addEventListener('mouseleave', function () { scheduleHoverClose(popup.id); });
+        });
 
         function handleHoverOpen(id, triggerEl) {
             clearTimeout(hoverTimer);

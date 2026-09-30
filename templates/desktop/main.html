@@ -46,10 +46,8 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            width: 100vw;
-            height: 57.85vw; /* Maintains strict 16:9 aspect ratio (9 / 16 = 56.25%) */
-            max-height: 100vh;
-            max-width: 207.78vh; 
+            width: max(100vw, calc(100vh * 1.77778));
+            height: max(100vh, calc(100vw * 0.5625));
             overflow: hidden;
             /* Stay hidden until every asset inside has finished loading, then fade in as one piece */
             opacity: 0;
@@ -118,7 +116,7 @@
         /* Top-Left Favicon Back Button */
         .favicon-back-section {
             position: absolute;
-            top: 2%;
+            top: 7%;
             left: 4%;
             z-index: 50;
             width: 4%;
@@ -142,7 +140,7 @@
         /* Top Centered Page Header (oln4PEACE logo) */
         .top-header-section {
             position: absolute;
-            top: -1%;
+            top: 7%;
             left: 56.3%;
             transform: translateX(-50%);
             z-index: 40;
@@ -161,7 +159,7 @@
         /* Left-Aligned Congratulations Main Title */
         .main-title-section {
             position: absolute;
-            top: 20.5%;
+            top: 24.5%;
             left: 3.31%;
             z-index: 20;
             width: 85%;
@@ -178,7 +176,7 @@
         /* Left Margin Portal Gems Navigation */
         .gems-section-left {
             position: relative;
-            top: 33%;
+            top: 35%;
             left: -4.5%;
             z-index: 20;
             width: 58%;
@@ -202,7 +200,7 @@
             gap: 0.15rem;
             position: relative;
             width: 90%;
-            margin-left: 6%;
+            margin-left: 8%;
         }
 
         /* Individual gem buttons — same technique as the mobile version:
@@ -275,7 +273,7 @@
         /* Deep Shift Trilogy Text */
         .deep-shift-section {
             position: absolute;
-            top: 35.7%;
+            top: 38.7%;
             left: 35.3%;
             transform: translateX(-50%);
             z-index: 20;
@@ -293,7 +291,7 @@
         /* Listen Now Text */
         .listen-now-section {
             position: absolute;
-            top: 63.5%;
+            top: 61.2%;
             left: 12.1%;
             transform: translateY(-50%);
             z-index: 20;
@@ -306,13 +304,13 @@
             transform: scale(1.10); 
             height: auto;
             display: block;
-            margin-top: -4.9vw; 
+            margin-top: -7.66%; 
         }
 
         /* Center Shop Gem */
         .shop-gem-section {
             position: absolute;
-            top: 64%;
+            top: 60%;
             left: 39.7%;
             transform: translate(-50%, -50%);
             z-index: 20;
@@ -336,7 +334,7 @@
         /* Right Side Frames: YouTube & Photo Frame */
         .youtube-section-right {
             position: absolute;
-            top: 27%;
+            top: 31%;
             right: -0.5%;
             width: 50%;
             max-width: 560px;
@@ -345,9 +343,9 @@
 
         .youtube-frame-img {
             position: absolute;
-            top: 5%;
+            top: 9%;
             left: 15%; 
-            width: 68%;
+            width: 67%;
             height: auto;
             display: block;
             transition: transform 0.2s ease, filter 0.2s ease;
@@ -361,9 +359,9 @@
 
         .youtube-text-img {
             position: absolute;
-            margin-top: 36.3%;
+            margin-top: 34.3%;
             left: 12%; 
-            width: 77%;
+            width: 70%;
             height: auto;
             display: block;
             transform: scale(1.10);
@@ -371,7 +369,7 @@
 
         .image-section-right {
             position: absolute;
-            top: 73.0%;
+            top: 70.0%;
             right: 17%;
             width: 54%;
             max-width: 340px;
@@ -389,19 +387,19 @@
         }
 
         .image-text-img {
-            width: 48%;
+            width: 46%;
             height: auto;
             display: block;
             transform: translateX(85%); 
-            margin-top: -60%; 
-            margin-left: 94%;
+            margin-top: -59%; 
+            margin-left: 75%;
         }
 
         /* Bottom Free Companion Workbook Text Banner */
         .bottom-text-section {
             position: absolute;
-            bottom: 3%;
-            left: 21.5%;
+            bottom: 9%;
+            left: 23.5%;
             transform: translateX(-50%);
             z-index: 20;
             text-align: center;
@@ -420,15 +418,15 @@
         /* Bottom-most Right Built By Button */
         .built-by-section {
             position: absolute;
-            bottom: -1%;
+            bottom: 6%;
             right: 5.2%;
             z-index: 20;
             width: 3.6%; 
-            max-width: 75px;
+            max-width: 70px;
         }
 
         .built-by-img {
-            width: 100%; 
+            width: 85%; 
             height: auto;
             display: block;
             transition: transform 0.2s ease;
