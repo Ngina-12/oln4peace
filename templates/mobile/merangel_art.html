@@ -116,7 +116,7 @@
             opacity: 1.001;
             min-height: 100dvh;
             background-image: url('{% static 'mobile/images/merangelbg.webp' %}');
-            background-position: top center;
+            background-position:top center;
             background-size: 100% auto;
             background-repeat: repeat-y;
             background-attachment: scroll;
@@ -805,30 +805,6 @@
     </div>
 
     <script>
-        // ============================================================
-        // STAGED LOADING
-        // Section 1 (logo -> art-0) keeps real src attributes, so the
-        // browser requests it immediately at parse time with full
-        // network priority. Every art piece in sections 2-5, and every
-        // popup image, was switched to data-src in the markup so it
-        // issues NO request until JS assigns it here.
-        //
-        // Order of operations:
-        //   1. loadSectionsSequentially() walks .art-section 2-5 in
-        //      order, waiting for each section's images to finish
-        //      before starting the next — so art pieces load in
-        //      reading order instead of all 29 competing for
-        //      bandwidth with section 1 and each other at once.
-        //   2. Once all art sections are loaded, prefetchPopupImages()
-        //      quietly loads every popup image in the background
-        //      (low fetch priority, yielding to idle time) so it's
-        //      already cached by the time someone opens one.
-        //   3. openPopup()/openMerangel108Popup() force-load any of
-        //      their own images that haven't loaded yet, so clicking
-        //      early (before the background prefetch reaches that
-        //      popup) still works instantly — it just fetches on
-        //      demand instead of waiting its turn in the queue.
-        // ============================================================
         function loadImage(img) {
             return new Promise((resolve) => {
                 if (!img.dataset.src) { resolve(); return; }
@@ -1036,7 +1012,7 @@
         // filenames inside static/mobile/Merangel/slides/
         addArt22Slides(['Kaleidoscopic(1).webp','Kaleidoscopic(2).webp','Kaleidoscopic(3).webp','Kaleidoscopic(4).webp','Kaleidoscopic(5).webp','Kaleidoscopic(6).webp','Kaleidoscopic(7).webp','Kaleidoscopic(8).webp','Kaleidoscopic(9).webp','Kaleidoscopic(10).webp','Kaleidoscopic(11).webp','Kaleidoscopic(12).webp','Kaleidoscopic(13).webp','Kaleidoscopic(14).webp','Kaleidoscopic(15).webp','Kaleidoscopic(16).webp','Kaleidoscopic(17).webp','Kaleidoscopic(18).webp','Kaleidoscopic(19).webp','Kaleidoscopic(20).webp','Kaleidoscopic(21).webp','Kaleidoscopic(22).webp','Kaleidoscopic(23).webp','Kaleidoscopic(24).webp','Kaleidoscopic(25).webp','Kaleidoscopic(26).webp','Kaleidoscopic(27).webp','Kaleidoscopic(28).webp','Kaleidoscopic(29).webp','Kaleidoscopic(30).webp','Kaleidoscopic(31).webp','Kaleidoscopic(32).webp','Kaleidoscopic(33).webp','Kaleidoscopic(34).webp','Kaleidoscopic(35).webp','Kaleidoscopic(36).webp','Kaleidoscopic(37).webp',]);
         addArt24Slides(['prayer4peacewall(1).webp','prayer4peacewall(2).webp','prayer4peacewall(3).webp','prayer4peacewall(4).webp','prayer4peacewall(5).webp','prayer4peacewall(6).webp','prayer4peacewall(7).webp','prayer4peacewall(8).webp','prayer4peacewall(9).webp','prayer4peacewall(10).webp','prayer4peacewall(11).webp','prayer4peacewall(12).webp','prayer4peacewall(13).webp','prayer4peacewall(14).webp','prayer4peacewall(16).webp','prayer4peacewall(17).webp','prayer4peacewall(19).webp','prayer4peacewall(20).webp',]);
-        addArt26Slides(['androglyph(1).webp', 'androglyph(2).webp', 'androglyph(3).webp', 'androglyph(4).webp',]);
+        addArt26Slides(['androglyph(0).webp','androglyph(1).webp', 'androglyph(2).webp', 'androglyph(3).webp', 'androglyph(4).webp','androglyph(5).webp']);
         addArt28Slides(['miscellaneous(0).webp','miscellaneous(1).webp', 'miscellaneous(2).webp', 'miscellaneous(3).webp', 'miscellaneous(4).webp', 'miscellaneous(5).webp', 'miscellaneous(6).webp', 'miscellaneous(7).webp', 'miscellaneous(8).webp', 'miscellaneous(9).webp', 'miscellaneous(12).webp', 'miscellaneous(10).webp', 'miscellaneous(11).webp',]);
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape') {

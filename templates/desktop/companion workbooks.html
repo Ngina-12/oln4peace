@@ -1221,7 +1221,7 @@
                         div.className = 'chapter-link';
                         
                         const safeTitle = (ch.title && ch.title !== 'undefined' && ch.title.trim() !== '') ? ch.title : `Chapter ${idx + 1}`;
-                        div.innerHTML = `<strong>${idx + 1}. ${safeTitle}</strong>`;
+                        div.innerHTML = `<strong>${safeTitle}</strong>`;
                             
                         div.onclick = () => {
                             loadChapterPages(ch.start, ch.end, ch.title, title);

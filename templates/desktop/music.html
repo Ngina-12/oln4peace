@@ -22,17 +22,13 @@
             position: relative;
             width: 100%;
             min-height: 100vh;
-
-            /* ---- full-viewport background SVG ---- */
             background-image: url('{% static "desktop/images/musicbg.webp" %}');
             background-size: cover;
             background-position: center top;
             background-repeat: no-repeat;
-            background-color: #1a0033; /* fallback while the WebP loads */
-
+            background-color: #1a0033;
             display: flex;
             flex-direction: column;
-
             font-family: 'ITC Bauhaus Light', sans-serif;
             color: #3b1360;
             line-height: 1.4;
@@ -44,7 +40,8 @@
             position: relative;
             width: 100%;
             flex: 1 1 auto;
-            min-height: 56vh;
+            height: 67dvh; 
+            overflow: hidden; 
         }
 
         .hero-area img {
@@ -55,42 +52,33 @@
             user-select: none;
         }
 
-        /* Header — " music library" — centered */
         .header-text {
-            top: 8%;
-            left: 50%;
-            transform: translateX(-50%) scale(1.20);
-            width: min(36vw, 650px);
+            top: 1%;
+            left: 46%;
+            transform: translateX(-50%);
+            width: clamp(290px, 43vw, 750px);
             z-index: 3;
         }
 
-        /* Left surrounding text — Scherzando  */
         .surround-text-left {
-            top: 12%;
-            left: 4.3%;
-            width: min(35vw, 350px);
-            transform: scale(1.25);
+            top: 4%;
+            left: 2%;
+            width: clamp(180px, 38vw, 400px);
             z-index: 2;
-            
         }
 
-
-        /* Center-right surrounding text — MATRIX / Shakespeare Reggae  */
         .surround-text-right {
-            top: 72.2%;
-            left: 34%;
-            width: min(34vw, 370px);
+            top: 55%;
+            left: 23.5%;
+            width: clamp(290px, 64vw, 630px);
             z-index: 20;
-            transform: scale(1.4);
         }
 
-        /* Badge group — outer blue shade + inner spinner, top right */
         .badge-group {
             position: absolute;
-            top: -1.5%;
-            right: -3.7%;
-            width: min(33vw, 500px);
-            transform: scale(1.15);
+            top: -12%;
+            right: -7%;
+            width: clamp(200px, 40vw, 580px);
             aspect-ratio: 1 / 1;
             z-index: 3;
         }
@@ -104,7 +92,6 @@
             transform-origin: center;
             animation: spin-slow 50s linear infinite;
         }
-
 
         @keyframes spin-slow {
             from { transform: rotate(0deg); }
@@ -123,64 +110,42 @@
         }
 
         /* ====================== BOTTOM CONTAINER ROW ====================== */
-        /* .containers-row is now just the positioning reference box for the
-           3 music containers below — it no longer arranges them via flex,
-           so it needs an explicit height (its children are position:absolute
-           and won't otherwise contribute to its height). Each container is
-           placed independently via its own #music-container-N rule further
-           down, so moving one never affects the row itself. */
         .containers-row {
             position: relative;
             z-index: 4;
             width: 100%;
             min-height: 400px;
+            flex: wrap;
+            display: flex;
             padding: clamp(14px, 1vh, 32px) clamp(12px, 3vw, 32px) clamp(20px, 4vh, 44px);
         }
 
-        /* ENLARGED MUSIC CONTAINER — shared look only (background art, radius).
-           Position/size for each individual container is set independently
-           below via #music-container-1 / -2 / -3, NOT here, so adjusting one
-           container's placement never pushes the others. */
         .music-container {
             position: absolute;
-            width: clamp(300px, 40vw, 340px);
-            height: 300px;
+            width: clamp(280px, 34vw, 360px);
+            aspect-ratio: 34 / 30; 
             background-image: url('{% static "desktop/images/musiccontainer.svg" %}');
             background-size: 150% 150%;
             background-repeat: no-repeat;
             background-position: center;
         }
-
-        /* Independent placement — each container has its own top/left/width/
-           height. Nudge any one of these without touching the others. */
-        #music-container-1 { top: -3%;  left: 2.3%;  }
-        #music-container-2 { top: -2%;  left: 35%; }
-        #music-container-3 { top: -2%;  left: 68%; }
+        #music-container-1 { top: -17%;  left: 3%; transform: scale(1.19); }
+        #music-container-2 { top: -17%;  left: 37%; transform: scale(1.20);}
+        #music-container-3 { top: -17%;  left: 70%; transform: scale(1.20); }
 
         /* ── MULTI-LAYER MUSIC CARD LAYOUT ── */
-        /* Shared look only (radius, overflow clip, aspect-ratio). Position
-           for each individual card is set independently below via
-           #song-card-1 through #song-card-6, NOT here, so resizing or
-           moving one card never shifts the other card in its container. */
         .song-card {
             position: absolute;
-            width: calc(100% - 96px);
-            left: 48px;
+            width: 82%;
+            left: 9%; 
             aspect-ratio: 1100 / 520;
             border-radius: 14px;
             overflow: hidden;
             line-height: 0;
-            transform:scale(1.15);
         }
 
-        /* Independent placement — top card and bottom card in every
-           container. Each id is its own rule; adjust any one freely. */
-        #song-card-1 { top: 25px; } /* Divine Magic Duo — container 1, card 1 */
-        #song-card-2 { top: 166px; } /* The New Earth Season — container 1, card 2 */
-        #song-card-3 { top: 25px; } /* Shakespeare Reggae — container 2, card 1 */
-        #song-card-4 { top: 166px; } /* Song for David — container 2, card 2 */
-        #song-card-5 { top: 25px; } /* Born & Raised in the Ghetto — container 3, card 1 */
-        #song-card-6 { top: 166px; } /* Ocean of Words — container 3, card 2 */
+        .song-card:nth-child(1) { top: 5.5%; }
+        .song-card:nth-child(2) { top: 52.5%; }
 
         .song-card .card-svg-frame {
             position: absolute;
@@ -203,7 +168,6 @@
             border-radius: 2px;
         }
 
-        /* SVG Play / Pause Overlay Button */
         .btn-overlay {
             position: absolute;
             left: var(--play-left, 54%);
@@ -231,7 +195,6 @@
         .song-card.playing .play-btn  { display: none; }
         .song-card.playing .pause-btn { display: flex; }
 
-        /* Bandcamp Hotspot & Animated Badge */
         .bandcamp-hotspot {
             position: absolute;
             z-index: 12;
@@ -245,7 +208,7 @@
             transform: translate(-50%, -50%);
             width: var(--badge-size, 38%);
             height: auto;
-            opacity: 0 !important; /* Renders the badge completely invisible */
+            opacity: 0 !important; 
             aspect-ratio: 1 / 1;
             filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
             animation: bandcampPulse 2.2s ease-in-out infinite;
@@ -261,109 +224,39 @@
         }
 
         /* ====================== RESPONSIVE / HYBRID DEVICE SHIFTS ====================== */
-        /* Layer Shift 1: Medium devices, Hybrid Tablets, and 125% Zoom */
         @media (max-width: 1024px) {
-            .hero-area {
-                min-height: 52vh;
-            }
-            .header-text {
-                width: min(60vw, 550px);
-                top: 0%;
-            }
-            .badge-group {
-                width: min(32vw, 320px);
-                right: 2%;
-            }
-            .surround-text-left {
-                top: 32%;
-                width: min(28vw, 300px);
-            }
-            .surround-text-two {
-                top: 72%;
-                left: 3%;
-                width: min(32vw, 320px);
-            }
-            .surround-text-right {
-                top: 68%;
-                left: 38%;
-                width: min(42vw, 380px);
-            }
-            .containers-row {
-                gap: 24px;
-                padding: 20px 16px 30px;
-            }
-            .music-container {
-                width: clamp(280px, 42vw, 340px);
-            }
+            .hero-area { min-height: 52vh; }
+            .header-text { top: 4%; width: clamp(300px, 55vw, 600px); }
+            .badge-group { width: clamp(200px, 32vw, 320px); right: 2%; }
+            .surround-text-left { top: 25%; width: clamp(200px, 35vw, 350px); }
+            .surround-text-right { top: 65%; left: 35%; width: clamp(250px, 45vw, 450px); }
+            .containers-row { gap: 3vw; padding: 20px 2%; }
         }
 
-        /* Layer Shift 2: Deep zoom or Small portrait tablet */
         @media (max-width: 768px) {
-            .hero-area {
-                min-height: 60vh;
-            }
-            .header-text {
-                width: min(75vw, 450px);
-                top: 2%;
-            }
-            .badge-group {
-                width: min(38vw, 350px);
-                top: 2%;
-                right: 2%;
-            }
-            .surround-text-left {
-                width: min(40vw, 260px);
-                top: 28%;
-                left: 2%;
-            }
-            .surround-text-two {
-                width: min(42vw, 260px);
-                top: 52%;
-                left: 2%;
-            }
-            .surround-text-right {
-                width: min(60vw, 320px);
-                top: 70%;
-                left: 10%;
-            }
-            /* Below this breakpoint the independent absolute placement above
-               is overridden back to a simple horizontal-scrolling flex row —
-               percentage top/left values for 3 side-by-side containers don't
-               fit a narrow screen. Desktop keeps full independent control;
-               this block only exists for small screens. */
+            .hero-area { min-height: 55vh; }
+            .header-text { width: clamp(280px, 75vw, 500px); top: 2%; }
+            .badge-group { width: clamp(250px, 45vw, 400px); top: 0%; right: -5%; }
+            .surround-text-left { width: clamp(200px, 50vw, 300px); top: 28%; left: 1%; }
+            .surround-text-right { width: clamp(250px, 65vw, 400px); top: 70%; left: 10%; }
+
             .containers-row {
-                display: flex;
                 flex-wrap: nowrap;
                 overflow-x: auto;
                 justify-content: flex-start;
-                align-items: stretch;
-                gap: clamp(16px, 2.5vw, 32px);
-                min-height: 0;
+                scroll-snap-type: x mandatory;
+                padding-bottom: 30px;
+                gap: 4vw;
+                -ms-overflow-style: none;
                 scrollbar-width: none;
             }
             .containers-row::-webkit-scrollbar { display: none; }
+            
             .music-container {
-                position: static;
-                width: 78vw;
-                height: auto;
-                padding: clamp(22px, 4vh, 38px) clamp(38px, 7vw, 58px);
-                display: flex;
-                flex-direction: column;
-                gap: clamp(16px, 2.5vh, 24px);
+                width: 85vw;
+                max-width: 360px;
                 flex: 0 0 auto;
-            }
-            #music-container-1, #music-container-2, #music-container-3 {
-                top: auto;
-                left: auto;
-            }
-            .song-card {
-                position: relative;
-                width: 100%;
-                left: auto;
-            }
-            #song-card-1, #song-card-2, #song-card-3,
-            #song-card-4, #song-card-5, #song-card-6 {
-                top: auto;
+                scroll-snap-align: center;
             }
         }
     </style>
@@ -500,7 +393,6 @@
     </div>
 
     <script>
-        // Global audio player instance
         const audioPlayer = new Audio();
         let activeCard = null;
 
@@ -513,26 +405,22 @@
                 return;
             }
 
-            // Case 1: Clicking the play/pause button on the track currently playing -> PAUSE
             if (activeCard === card && !audioPlayer.paused) {
                 audioPlayer.pause();
                 card.classList.remove('playing');
                 return;
             }
 
-            // Case 2: Clicking play on a track that was previously paused -> RESUME
             if (activeCard === card && audioPlayer.paused) {
                 audioPlayer.play();
                 card.classList.add('playing');
                 return;
             }
 
-            // Case 3: Switching to a new track -> RESET previous card UI & PLAY new track
             if (activeCard && activeCard !== card) {
                 activeCard.classList.remove('playing');
             }
 
-            // Load and play the new track
             audioPlayer.src = audioUrl;
             activeCard = card;
 
@@ -544,7 +432,6 @@
                     console.error('Error starting audio playback:', error);
                 });
 
-            // Reset UI automatically when the track finishes
             audioPlayer.onended = () => {
                 card.classList.remove('playing');
                 activeCard = null;
@@ -554,4 +441,3 @@
 
 </body>
 </html>
-```[cite: 1]

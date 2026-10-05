@@ -1152,7 +1152,7 @@
                         const subHeaderText = (safeHeader && safeHeader !== safeTitle) ? `<small>${safeHeader}</small>` : '';
 
                         div.innerHTML = `
-                            <strong>${idx + 1}. ${safeTitle}</strong>
+                            <strong>${safeTitle}</strong>
                             ${subHeaderText}`;
                             
                         // Speculatively prerender this chapter as the user reaches for it.

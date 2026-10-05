@@ -562,6 +562,21 @@ function onAudioEnded(audio, btn, canvas, audioId) {
 function initPlayers() {
     compilePlayerDOM();
     
+    // Automatically handles initial render when layout establishes & updates on window resize
+    const resizeObserver = new ResizeObserver(entries => {
+        for (let entry of entries) {
+            const canvas = entry.target;
+            const audioId = canvas.getAttribute('data-audio-id');
+            const audio = document.getElementById(`audio-${audioId}`);
+            
+            // Prevent interference with an actively playing animation
+            if (currentAudio === audio && audio && !audio.paused) continue;
+            
+            const prog = audio && audio.duration ? audio.currentTime / audio.duration : 0.5;
+            drawWaveform(canvas, prog, audioId);
+        }
+    });
+    
     document.querySelectorAll('.audio-hotspot').forEach(container => {
         const btn = container.querySelector('.play-btn');
         const canvas = container.querySelector('.waveform-canvas');
@@ -583,7 +598,8 @@ function initPlayers() {
             onAudioEnded(audio, btn, canvas, audioId);
         });
         
-        setTimeout(() => drawWaveform(canvas, 0.5, audioId), 100);
+        // Start observing canvas dimensions to draw immediately once layout occurs
+        resizeObserver.observe(canvas);
     });
 }
 
@@ -595,15 +611,6 @@ function initUI() {
         container.classList.add('loaded');
     });
 }
-
-window.addEventListener('resize', () => {
-    document.querySelectorAll('.waveform-canvas').forEach(canvas => {
-        const audioId = canvas.getAttribute('data-audio-id');
-        const audio = document.getElementById(`audio-${audioId}`);
-        const prog = audio && audio.duration ? audio.currentTime / audio.duration : 0.5;
-        drawWaveform(canvas, prog, audioId);
-    });
-});
 
 document.addEventListener('DOMContentLoaded', initUI);
 </script>
