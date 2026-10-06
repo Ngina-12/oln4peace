@@ -8,7 +8,8 @@
 
     <style>
         :root {
-            --lightbox-arrow: #000000;
+            /* Setting for modifying the lightbox arrow colour */
+            --lightbox-arrow: #9b51e0; 
             --accent-glow: rgba(253, 224, 71, 0.5);
         }
 
@@ -63,14 +64,17 @@
         /* Header */
         .gallery-header {
             width: 100%;
-            max-width: 700px;
+            max-width: 1790px;
             display: flex;
             flex-direction: row;
             align-items: center;
             justify-content: center;
-            gap: clamp(-10rem, -10vw, -10rem);
+            gap: clamp(-5rem, -10vw, -10rem);
             margin: 1rem 0;
-            transform: scale(2.30);
+            transform: scale(1.90);
+            /* Prevent `.gallery-frames` from overlapping the scaled header */
+            position: relative;
+            z-index: 10;
         }
 
         .gallery-header img {
@@ -78,7 +82,12 @@
             width: auto;
             object-fit: contain;
             flex-shrink: 0;
+            transform: scale(2.0);
             margin-top: 30px;
+            margin-left: -60px;
+            /* Expand bounding box to prevent internal clipping of descenders */
+            padding-bottom: 15px;
+            overflow: visible;
         }
 
         /* Gallery frames */
@@ -254,13 +263,15 @@
             position: absolute;
             top: 50%;
             transform: translateY(-50%);
-            font-size: 3rem;
             color: var(--lightbox-arrow);
             background: none;
             border: none;
             cursor: pointer;
             user-select: none;
             pointer-events: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
         .lightbox-arrow.prev { left: 1rem; }
@@ -304,8 +315,14 @@
         <!-- Expanding Panel z-indexed over frames area -->
         <div id="lightbox-bg-expand">
             <img id="lightbox-img" src="" alt="Lightbox Preview">
-            <button class="lightbox-arrow prev" onclick="event.stopPropagation(); changeImage(-1)">&#10094;</button>
-            <button class="lightbox-arrow next" onclick="event.stopPropagation(); changeImage(1)">&#10095;</button>
+            <button class="lightbox-arrow prev" onclick="event.stopPropagation(); changeImage(-1)">
+                <!-- SVG Arrow Left -->
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <button class="lightbox-arrow next" onclick="event.stopPropagation(); changeImage(1)">
+                <!-- SVG Arrow Right -->
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
         </div>
 
         <button class="lightbox-close">&times;</button>

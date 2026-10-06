@@ -58,11 +58,11 @@
 
         /* Alternating section background classes */
      	.bg-1 {
-            background-image: url("{% static 'desktop/images/2backstory.svg' %}");
+            background-image: url("{% static 'desktop/images/1backstory.svg' %}");
         }
 
         .bg-2 {
-            background-image: url("{% static 'desktop/images/1backstory.svg' %}");
+            background-image: url("{% static 'desktop/images/2backstory.svg' %}");
         }
 
         /* Generic layer for section SVG elements */
@@ -142,8 +142,50 @@
             height: var(--s8-frame-height);
             border: var(--s8-frame-border-thickness) solid var(--s8-frame-border-color);
             box-sizing: border-box;
-            z-index: 25;
+            z-index: 2;
             pointer-events: none;
+        }
+
+        /* ============================================================
+           MONICA'S POPUP STYLES
+           ============================================================ */
+        .monica-link {
+            cursor: pointer;
+        }
+
+        .monica-popup {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%) translateY(15px);
+            width: 20vw;
+            min-width: 250px;
+            opacity: 1;
+            visibility: hidden;
+            transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.7);
+            border: 2px solid #d4af37;
+            z-index: 40;
+        }
+
+        /* Bridge the interaction gap so hover isn't lost */
+        .monica-link::after {
+            content: '';
+            position: absolute;
+            bottom: 100%;
+            left: 0;
+            width: 100%;
+            height: 20px; 
+            opacity: 1;
+            z-index: 40;
+
+        }
+
+        .monica-link:hover .monica-popup {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(-10px);
         }
     </style>
 </head>
@@ -335,7 +377,7 @@
         >
 
         <!-- Section 2 Assets -->
-        <a href="https://youtu.be/AyzdU34cGK0?si=OCEyYPDRI22IACzo" class="section-element z-15" style="top: 4.5vw; left: 1%; width: 38%; height: auto; transform: rotate(0deg); pointer-events: auto; display: block;">
+        <a href="https://youtu.be/AyzdU34cGK0?si=OCEyYPDRI22IACzo" class="section-element z-15" style="top: 4.5vw; left: 2%; width: 36%; height: auto; transform: rotate(0deg) scale(1.0); pointer-events: auto; display: block;">
         <img 
             src="{% static 'desktop/images/backstorysection2pieceforpeacetv.svg' %}" 
             alt="Section 2 Piece For Peace TV" 
@@ -599,7 +641,6 @@
             style="width: 26%; height: 56.25vw; left: 2.5%; top: 1.406vw; object-fit: contain; display: block; pointer-events: none;"
             loading="lazy"
         >
-        </a>
         <img 
             src="{% static 'desktop/images/backstorysection6nightworkshastingspiers.svg' %}" 
             alt="Section 6 Night Works Hastings Piers" 
@@ -793,15 +834,24 @@
             style="top: 46.125vw; left: 0.5%; width: 10%; height: auto; transform: scale(0.80);"
             loading="lazy"
         >
-        <a href="" class="section-element z-15" style="top: 48.656vw; left: 30%; width: 8%; height: auto; transform: scale(0.78); pointer-events: auto; display: block;">
-        <img 
-            src="{% static 'desktop/images/backstorysection8monicas.svg' %}" 
-            alt="Monica's" 
-            style="width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none;"
-            loading="lazy"
-        >
+        
+        <!-- Modified Monica's Element -->
+        <a href="https://wa.me/254703627613" target="_blank" class="section-element z-15 monica-link" style="top: 48.656vw; left: 27%; width: 8%; height: auto; transform: scale(0.78); pointer-events: auto; display: block;">
+            <img 
+                src="{% static 'desktop/images/backstorysection8monicas.svg' %}" 
+                alt="Monica's" 
+                style="width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none;"
+                loading="lazy"
+            >
+            <img 
+                src="{% static 'desktop/images/monicaspopup.jpeg' %}" 
+                alt="Monica's Apartments WhatsApp" 
+                class="monica-popup"
+                loading="lazy"
+            >
         </a>
-        <a href="https://siritamukenya.com/" class="section-element z-15" style="top: 48.375vw; left: 36%; width: 9%; height: auto; transform: scale(0.68); pointer-events: auto; display: block;">
+
+        <a href="https://siritamukenya.com/" class="section-element z-15" style="top: 48.375vw; left: 34%; width: 9%; height: auto; transform: scale(0.68); pointer-events: auto; display: block;">
         <img 
             src="{% static 'desktop/images/backstorysection8siritamu.svg' %}" 
             alt="Siri tamu" 
@@ -809,7 +859,7 @@
             loading="lazy"
         >
         </a>
-        <a href="https://kayaapartmentswatamu.com" class="section-element z-15" style="top: 48.375vw; left: 43%; width: 9%; height: auto; transform: scale(0.73); pointer-events: auto; display: block;">
+        <a href="https://kayaapartmentswatamu.com" class="section-element z-15" style="top: 48.375vw; left: 42%; width: 9%; height: auto; transform: scale(0.73); pointer-events: auto; display: block;">
         <img 
             src="{% static 'desktop/images/backstorysection8kaya.svg' %}" 
             alt="Kaya" 
@@ -825,7 +875,7 @@
             loading="lazy"
         >
         </a>
-        <a href="tel:+254727904398" class="section-element z-15" style="top: 47.812vw; left: 57%; width: 10%; height: auto; transform: scale(0.64); pointer-events: auto; display: block;">
+        <a href="https://wa.me/254727904398" class="section-element z-15" style="top: 47.812vw; left: 58%; width: 10%; height: auto; transform: scale(0.64); pointer-events: auto; display: block;">
         <img 
             src="{% static 'desktop/images/backstorysection8tortugabar.svg' %}" 
             alt="Tortuga Bar" 
@@ -833,7 +883,7 @@
             loading="lazy"
         >
         </a>
-        <a href="https://maps.app.goo.gl/KN8NNcdwqXaXDK858?g_st=aw" class="section-element z-15" style="top: 47.812vw; left: 66%; width: 10%; height: auto; transform: scale(0.64); pointer-events: auto; display: block;">
+        <a href="https://maps.app.goo.gl/KN8NNcdwqXaXDK858?g_st=aw" class="section-element z-15" style="top: 47.812vw; left: 67%; width: 10%; height: auto; transform: scale(0.64); pointer-events: auto; display: block;">
         <img 
             src="{% static 'desktop/images/backstorysection8nyumbani.svg' %}" 
             alt="Nyumbani hatimaye" 

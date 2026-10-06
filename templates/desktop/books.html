@@ -38,10 +38,15 @@
             justify-content: center;
         }
 
+        /* Locked aspect-ratio canvas prevents stretching and keeps layout coordinates uniform across all displays */
         .page-wrapper {
             position: relative;
             width: 100vw;
             height: 100vh;
+            max-width: 177.78vh; /* 16:9 ratio lock */
+            max-height: 56.25vw;
+            aspect-ratio: 16 / 9;
+            margin: auto;
         }
 
         .layer {
@@ -55,8 +60,7 @@
             object-fit: fill;
         }
 
-        /* Decorative gem border framing the whole canvas — sits above the
-           starfield, below every piece of content */
+        /* Decorative gem border framing the whole canvas */
         .l-border {
             top: 0%;
             left: -0.1%;
@@ -83,20 +87,6 @@
         .l-audiobooks { top: 33.6%; left: 78.8%; width: 6%;  height: 9.7%;  z-index: 3; }
 
         /* Mini covers */
-        
-        /* 
-           =============================================================================
-           HOW TO FIX THE HOVER COLLISION:
-           The reason "We're Out Out" and "The Grand Remonstrance" are colliding is 
-           because their 'width' values (15.9% and 21.7%) combined with their 'left' 
-           positions cause their transparent wrapper boxes to overlap. 
-
-           To fix this, carefully reduce the 'width' of each cover below (e.g., closer 
-           to 10-12%) and adjust the 'left' property to space them out evenly so their 
-           boxes no longer touch. Keep in mind you may also need to adjust the 
-           .layer img { width: 170%; } rule above if the artwork resizes too much.
-           =============================================================================
-        */
         .l-cover-1 { top: 66%; left: 30%; width: 7%; height: 18%; z-index: 3; }
         .l-cover-2 { top: 66%; left: 38.38%; width: 7%; height: 18%; z-index: 3; }
         .l-cover-3 { top: 66%; left: 46.91%; width: 7%; height: 18%; z-index: 3; }
@@ -106,8 +96,7 @@
         .l-buy-2 { top: 85%; left: 39.5%; width: 5%; height: 3%; z-index: 3; }
         .l-buy-3 { top: 85%; left: 48.5%; width: 5%; height: 3%; z-index: 3; }
 
-        /* Invisible hotspot — no dedicated artwork supplied for the
-           trilogy's own big buy-now circle */
+        /* Invisible hotspot */
         .hotspot {
             position: absolute;
             cursor: pointer;
@@ -134,7 +123,6 @@
             overflow: visible;
         }
 
-        /* FIX: Elevate the entire wrapper on hover so popups appear above all other layers */
         .cover-pop-wrap:hover,
         .cover-pop-wrap:focus-within {
             z-index: 50;
@@ -152,8 +140,8 @@
             transform-origin: 10% 100%;
             
             /* Initial resting state (hidden) */
-            -webkit-transform: translate3d(-50%, 18px, 0) scale(0.8);
-            transform: translate3d(-50%, 18px, 0) scale(0.8);
+            -webkit-transform: translate3d(-50%, 5%, 0) scale(0.8);
+            transform: translate3d(-50%, 5%, 0) scale(0.8);
             
             -webkit-transition: opacity 0.32s ease, -webkit-transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
             transition: opacity 0.32s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
@@ -167,67 +155,59 @@
             filter: drop-shadow(0 18px 32px rgba(0, 0, 0, 0.55));
         }
 
-        /* Generic hover fade-in (Transform is now handled individually below) */
         .cover-pop-wrap:hover .cover-popup,
         .cover-pop-wrap:focus-within .cover-popup {
             opacity: 1;
         }
 
-        /* 
-           =============================================================================
-           INDIVIDUAL POPUP POSITIONS & HOVER TRANSFORMS
-           Edit the base 'width', 'left', and 'bottom' here.
-           Edit the final 'translate3d' and 'scale' inside the :hover rules below 
-           to finely tune exactly where each element lands and how big it gets.
-           =============================================================================
-        */
+        /* INDIVIDUAL POPUP POSITIONS & HOVER TRANSFORMS (Percentages only) */
 
         /* 1. Trilogy Popup */
         .popup-trilogy { 
-            width: 21vw; 
+            width: 100%; 
             aspect-ratio: 324 / 427.5; 
             left: 50%;
             bottom: 10%;
         }
         .cover-pop-wrap:hover .popup-trilogy {
-            -webkit-transform: translate3d(-50%, 44px, 0) scale(1);
-            transform: translate3d(-190%, 100px, 0) scale(1.40);
+            -webkit-transform: translate3d(-180%, 22%, 0) scale(1.60);
+            transform: translate3d(-180%, 22%, 0) scale(1.60);
         }
 
         /* 2. Cover 1 Popup (The Grand Remonstrance) */
         .popup-cover-1 { 
-            width: 26vw; 
+            width: 371%; 
             aspect-ratio: 335.25 / 440.25; 
             left: 90%;
             bottom: 20%;
         }
         .cover-pop-wrap:hover .popup-cover-1 {
-            -webkit-transform: translate3d(50%, 14px, 0) scale(1.2);
-            transform: translate3d( 10%, 60px, 0) scale(1.15);
+            -webkit-transform: translate3d(10%, 12%, 0) scale(1.25);
+            transform: translate3d(10%, 12%, 0) scale(1.25);
         }
 
         /* 3. Cover 2 Popup (We're Out Out) */
         .popup-cover-2 { 
-            width: 25vw; 
+            width: 357%; 
             aspect-ratio: 335.25 / 401.25; 
             left: 50%;
             bottom: 30%;
         }
         .cover-pop-wrap:hover .popup-cover-2 {
-            -webkit-transform: translate3d(-50%, -14px, 0) scale(1.1);
-            transform: translate3d(10%, 69px, 0) scale(1.26);
+            -webkit-transform: translate3d(10%, 10%, 0) scale(1.32);
+            transform: translate3d(10%, 10%, 0) scale(1.32);
         }
 
         /* 4. Cover 3 Popup (The Absolute End of Evil) */
         .popup-cover-3 { 
-            width: 26vw; 
+            width: 371%; 
             aspect-ratio: 337.5 / 378; 
             left: 50%;
             bottom: 30%;
         }
         .cover-pop-wrap:hover .popup-cover-3 {
-            -webkit-transform: translate3d(-50%, -14px, 0) scale(1.1);
-            transform: translate3d(-45%, 59px, 0) scale(1.29);
+            -webkit-transform: translate3d(-45%, 10%, 0) scale(1.37);
+            transform: translate3d(-45%, 10%, 0) scale(1.37);
         }
 
         /* Hover — buy-now buttons & audiobooks button */
@@ -242,7 +222,7 @@
             filter: drop-shadow(0 0 16px rgba(254, 223, 16, 0.08)) brightness(1.12);
         }
 
-        /* Hover — individual text elements, for readability */
+        /* Hover — individual text elements */
         .text-block {
             border-radius: 10px;
             transition: background-color 0.25s ease, transform 0.25s ease;
@@ -271,7 +251,7 @@
 
     <div class="page-wrapper">
 
-        <!-- Gem-like content border, separated from the starfield background -->
+        <!-- Gem-like content border -->
         <div class="layer l-border">
             <img src="{% static 'desktop/images/bookscontentborder.webp' %}" alt="">
         </div>
@@ -303,7 +283,6 @@
             <img src="{% static 'desktop/images/booksdeepshifttrilogytext.webp' %}" alt="The ten book series of the Adventures of One Love Nation">
         </div>
 
-
         <!-- Deep Shift Trilogy cover -->
         <div class="layer l-trilogy cover-pop-wrap">
             <a href="{% url 'shop' %}" class="book-cover" style="display:block; width:100%; height:100%;">
@@ -314,7 +293,7 @@
             </div>
         </div>
 
-        <!-- Audiobooks button — links to the OLN audiobooks playlist -->
+        <!-- Audiobooks button -->
         <a href="https://youtube.com/playlist?list=PLcyyruGe1PZ8&si=BrzKkAtUmQgbsK5d" class="layer l-audiobooks" target="_blank" rel="noopener">
             <img src="{% static 'desktop/images/booksaudiobookslink.svg' %}" alt="Listen to the OLN audiobooks playlist">
         </a>

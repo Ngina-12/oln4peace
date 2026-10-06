@@ -22,7 +22,7 @@
         #art-assets-canvas {
             position: relative;
             width: 100%;
-            min-height: 1530px;
+            min-height: 1800px;
             overflow: hidden;
         }
 
@@ -70,12 +70,12 @@
            ------------------------------------------------------------ */
         #Merangel108-btn { 
             --top: 35px; 
-            --left: 43%; 
+            --left: 41%; 
             --w: 500px; 
             --x: 0px; 
             --y: 0px; 
             --z: 5; 
-            --transform: scale(1.40);
+            --transform: scale(1.45);
 
         }
 
@@ -103,7 +103,7 @@
            SPLIT CSS: INTRO TEXT COMPONENT
            ------------------------------------------------------------ */
         #intro-text { 
-            --top: 440px; 
+            --top: 400px; 
             --left: 1.2%; 
             --w: 41%; 
             --x: -75px; 
@@ -124,8 +124,8 @@
         #art-6        { --top: 290px;  --left: 45%;  --w: 20%;  --x: 0px;   --y: -15px;   --z: 1; --transform: scale(0.65); }  /* eve */
         #art-7        { --top: 290px;  --left: 60%;  --w: 20%;  --x: 7px;   --y: 1.9px;   --z: 1; --transform: scale(1.05); }  /* the swimmer */
         #art-8        { --top: 480px;  --left: 60%;  --w: 20%;  --x: 10px;   --y: 2px;   --z: 1; --transform: scale(0.65); }  /* perennial coefficient */
-        #art-9        { --top: 920px; --left: 6.2%;   --w: 16%;  --x: 20px;   --y: 0px;   --z: 1; --transform: scale(0.87); }  /* kggsss */
-        #art-10       { --top: 635px;  --left: 3.4%;   --w: 23%;  --x: -6px;   --y: 350px;  --z: 1; transform: scale(1.85); }  /* divine grace */
+        #art-9        { --top: 930px; --left: 6.2%;   --w: 16%;  --x: 20px;   --y: 0px;   --z: 1; --transform: scale(0.87); }  /* kggsss */
+        #art-10       { --top: 640px;  --left: 3.4%;   --w: 23%;  --x: -6px;   --y: 350px;  --z: 1; transform: scale(1.85); }  /* divine grace */
         #art-15       { --top: 990px; --left: 41.9%;  --w: 10%;  --x: 10px;   --y: 50px;   --z: 1; }  /* mdmaa */
         #art-16       { --top: 720px;  --left: 33%;  --w: 30%;  --x: 0px;   --y: 75px;  --z: 1;  --transform: scale(1.26);}  /* the mother painting */
         #art-17       { --top: 1100px; --left: 67%;  --w: 8%;  --x: 30px;   --y: -19px;   --z: 1; }  /* zoom ins */
@@ -134,10 +134,10 @@
         #art-20       { --top: 795px;  --left: 78.7%;  --w: 22%;  --x: 60px;   --y: -20px;  --z: 1;  transform: scale(1.13); }  /* new earth season mix */
         #art-21       { --top: 1500px; --left: 37.5%;  --w: 15%;  --x: 0px;   --y: 21px;   --z: 1; --transform: scale(1.20); }  /* kaleidoscopic fractals */
         #art-22       { --top: 1102px; --left: 32.5%;  --w: 20.8%;  --x: 20px;   --y: 70px;   --z: 1; --transform: scale(1.25); }  /* mother of the most high */
-        #art-23       { --top: 1480px; --left: 5.8%;   --w: 17%;  --x: 6px;   --y: 12px;   --z: 1; }  /* prayer 4 peace wall */
-        #art-24       { --top: 1130px; --left: 5%;   --w: 20%;  --x: 10px;   --y: 50px;   --z: 1;  transform: scale(1.80); }  /* loka samasta */
+        #art-23       { --top: 1490px; --left: 5.8%;   --w: 17%;  --x: 6px;   --y: 12px;   --z: 1; }  /* prayer 4 peace wall */
+        #art-24       { --top: 1150px; --left: 5%;   --w: 20%;  --x: 10px;   --y: 50px;   --z: 1;  transform: scale(1.80); }  /* loka samasta */
         #art-25       { --top: 1500px; --left: 62%;  --w: 13%;  --x: 10px;   --y: 70px;   --z: 10; }  /* androglyph codex (z-index increased to prevent overlap issues) */
-        #art-26       { --top: 1092px; --left: 57.4%;  --w: 25.5%;  --x: 13px;   --y: 84px;   --z: 1; --transform: scale(1.22); }  /* cosmic totem */
+        #art-26       { --top: 1092px; --left: 57.4%;  --w: 25.5%;  --x: 13px;   --y: 84px;   --z: 1; --transform: scale(1.09); }  /* cosmic totem */
         #art-27       { --top: 1355px; --left: 83%;  --w: 12%;  --x: 24px;   --y: 90px;   --z: 1; }  /* miscellaneous */
         #art-28       { --top: 1149px; --left: 80%;  --w: 18%;  --x: 18px;   --y: 57px;   --z: 1; --transform: scale(1.29);}  /* unnamed */
         #art-29       { --top: 1500px; --left: 80%;  --w: 18%;  --x: 28px;   --y: 40px;   --z: 1; --transform: scale(0.90);  }  /* zealous */
@@ -259,11 +259,43 @@
         }
 
         #divinemagic2set-scroll,
-        #kalyani-scroll,
         #kaleidoscopicfractals-scroll,
         #androglyphcodex-scroll,
         #miscellaneous-scroll {
             top: 8%; left: 9%; width: 82%; height: 78%;
+        }
+
+        /* ===== Kalyani unified popup (no scrolling) ===== */
+        #kalyani-popup .popup-inner {
+            max-width: none;
+            width: min(770px, 75vw, calc(50vh * 1.424)); /* fits the viewport like the other popups */
+            max-height: none;
+            transform: scale(1.14);
+            overflow: visible;
+        }
+        #kalyani-popup .kalyani-text {
+            position: relative; /* in-flow so the popup has a real height and centres/animates from the trigger */
+            display: block;
+            top: 2%; left: 29%; width: 72%; height: auto;
+            pointer-events: none;
+        }
+
+        /* Hotspot links over the artist names. Adjust --top / --left / --w / --h (% of the popup) */
+        .kalyani-hotspot {
+            position: absolute;
+            top: var(--top); left: var(--left);
+            width: var(--w); height: var(--h);
+            z-index: 10;
+            display: block;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        #kalyani-hotspot-chetana { --top: 60%; --left: 38%; --w: 25%; --h: 2%; }  /* Chetana Thornton */
+        #kalyani-hotspot-papia   { --top: 60%; --left: 72%; --w: 25%; --h: 2%; }  /* Papia Ghoshal */
+        /* To position them visually: add class "show-hotspots" to #kalyani-popup */
+        #kalyani-popup.show-hotspots .kalyani-hotspot {
+            outline: 2px dashed #ff3df2;
+            background: rgba(255, 61, 242, 1.25);
         }
 
         #prayer4peace-scroll { top: 10%; left: 10%; width: 80%; height: 76%; }
@@ -479,12 +511,11 @@
 
     <div id="kalyani-popup" class="merangel-popup">
         <div class="popup-inner">
-            <button class="popup-close" onclick="closePopup('kalyani-popup')">×</button>
+            <button class=" popup-close" onclick="closePopup('kalyani-popup')">×</button>
             <div class="popup-frame">
-                <img class="popup-frame-bg" src="{% static 'desktop/images/MerangelKalyanipopupcontainer.svg' %}" alt="Frame">
-                <div id="kalyani-scroll" class="popup-scroll-window">
-                    <img class="popup-scroll-content" src="{% static 'desktop/images/MerangelKalyanipopuptext.svg' %}" alt="Kalyani Content">
-                </div>
+                <img class="kalyani-text" src="{% static 'desktop/images/MerangelKalyanipopuptext.svg' %}" alt="Kalyani Content">
+                <a id="kalyani-hotspot-chetana" class="kalyani-hotspot" href="https://www.instagram.com/chetanathorntonart?igsh=Z2lsaXM1aWE1aXY2" target="_blank" rel="noopener noreferrer" aria-label="Chetana Thornton on Instagram"></a>
+                <a id="kalyani-hotspot-papia" class="kalyani-hotspot" href="https://www.papiaghoshalworld.com" target="_blank" rel="noopener noreferrer" aria-label="Papia Ghoshal website"></a>
             </div>
         </div>
     </div>
@@ -705,7 +736,7 @@
         registerArtSlides('art-22', ['Kaleidoscopic(1).webp','Kaleidoscopic(2).webp','Kaleidoscopic(3).webp','Kaleidoscopic(4).webp','Kaleidoscopic(5).webp','Kaleidoscopic(6).webp','Kaleidoscopic(7).webp','Kaleidoscopic(8).webp','Kaleidoscopic(9).webp','Kaleidoscopic(10).webp','Kaleidoscopic(11).webp','Kaleidoscopic(12).webp','Kaleidoscopic(13).webp','Kaleidoscopic(14).webp','Kaleidoscopic(15).webp','Kaleidoscopic(16).webp','Kaleidoscopic(17).webp','Kaleidoscopic(18).webp','Kaleidoscopic(19).webp','Kaleidoscopic(20).webp','Kaleidoscopic(21).webp','Kaleidoscopic(22).webp','Kaleidoscopic(23).webp','Kaleidoscopic(24).webp','Kaleidoscopic(25).webp','Kaleidoscopic(26).webp','Kaleidoscopic(27).webp','Kaleidoscopic(28).webp','Kaleidoscopic(29).webp','Kaleidoscopic(30).webp','Kaleidoscopic(31).webp','Kaleidoscopic(32).webp','Kaleidoscopic(33).webp','Kaleidoscopic(34).webp','Kaleidoscopic(35).webp','Kaleidoscopic(36).webp','Kaleidoscopic(37).webp']);
         registerArtSlides('art-24', ['prayer4peacewall(1).webp','prayer4peacewall(2).webp','prayer4peacewall(3).webp','prayer4peacewall(4).webp','prayer4peacewall(5).webp','prayer4peacewall(6).webp','prayer4peacewall(7).webp','prayer4peacewall(8).webp','prayer4peacewall(9).webp','prayer4peacewall(10).webp','prayer4peacewall(11).webp','prayer4peacewall(12).webp','prayer4peacewall(13).webp','prayer4peacewall(14).webp','prayer4peacewall(16).webp','prayer4peacewall(17).webp','prayer4peacewall(18).webp','prayer4peacewall(19).webp','prayer4peacewall(20).webp','prayer4peacewall(22).webp']);
         registerArtSlides('art-26', ['androglyph(0).png','androglyph(1).webp', 'androglyph(2).webp', 'androglyph(3).webp','androglyph(4).webp','androglyph(5).webp']);
-        registerArtSlides('art-28', ['miscellaneous(0).webp','miscellaneous(1).webp', 'miscellaneous(2).webp', 'miscellaneous(3).webp', 'miscellaneous(4).webp', 'miscellaneous(5).webp', 'miscellaneous(6).webp', 'miscellaneous(7).webp', 'miscellaneous(8).webp', 'miscellaneous(9).webp', 'miscellaneous(12).webp', 'miscellaneous(10).webp', 'miscellaneous(11).webp',]);
+        registerArtSlides('art-28', ['miscellaneous(0).webp','miscellaneous(1).webp', 'miscellaneous(2).webp', 'miscellaneous(3).webp', 'miscellaneous(4).webp', 'miscellaneous(5).webp', 'miscellaneous(6).webp', 'miscellaneous(7).webp', 'miscellaneous(8).webp', 'miscellaneous(9).webp', 'miscellaneous(12).webp', 'miscellaneous(10).webp',]);
 
         function openArtSlider(artId, triggerEl) {
             let popup = document.getElementById('slider-popup');

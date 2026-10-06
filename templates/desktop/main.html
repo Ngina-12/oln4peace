@@ -27,25 +27,35 @@
     <link rel="preload" href="{% static 'desktop/images/shopgem.svg' %}" as="image" type="image/svg+xml" fetchpriority="high">
 
     <style>
-        /* Fullscreen viewport lock - prevents any scrolling */
+        /* Page is always at least as tall as the 16:9 design. On short (windowed) viewports
+           the page scrolls vertically from the top instead of clipping the header/favicon. */
         html, body {
             margin: 0;
             padding: 0;
-            width: 100vw;
-            height: 100vh;
-            overflow: hidden;
+            width: 100%;
+            height: max(100vh, calc(100vw * 0.5625));
             background-image: url("{% static 'desktop/images/mainbackground.svg' %}");
             background-size: cover;
             background-position: center top;
             background-repeat: no-repeat;
         }
 
+        html {
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+        body {
+            position: relative;
+            overflow: visible;
+        }
+
         /* Viewport-locked 16:9 container that scales to fit any screen perfectly */
         .desktop-wrapper {
             position: absolute;
-            top: 50%;
+            top: 0;
             left: 50%;
-            transform: translate(-50%, -50%);
+            transform: translateX(-50%);
             width: max(100vw, calc(100vh * 1.77778));
             height: max(100vh, calc(100vw * 0.5625));
             overflow: hidden;
@@ -116,7 +126,7 @@
         /* Top-Left Favicon Back Button */
         .favicon-back-section {
             position: absolute;
-            top: 7%;
+            top: 2%;
             left: 4%;
             z-index: 50;
             width: 4%;
@@ -139,19 +149,18 @@
 
         /* Top Centered Page Header (oln4PEACE logo) */
         .top-header-section {
-            position: relative;
-            top: 7%;
+            position: absolute;
+            top: 1%;
             left: 56.3%;
             transform: translateX(-50%);
             z-index: 40;
             width: 100%;
             max-width: 1055px;
-            text-align: center;
         }
 
         .main-header-img {
             width: 83.5%;
-            height: 100%;
+            height: auto;
             display: block;
             transform: scale(1.01);
         }
@@ -159,7 +168,7 @@
         /* Left-Aligned Congratulations Main Title */
         .main-title-section {
             position: absolute;
-            top: 24.5%;
+            top: 18.9%;
             left: 3.31%;
             z-index: 20;
             width: 85%;
@@ -175,8 +184,8 @@
 
         /* Left Margin Portal Gems Navigation */
         .gems-section-left {
-            position: absolute;
-            top: 35%;
+            position: relative;
+            top: 30%;
             left: -4.5%;
             z-index: 20;
             width: 58%;
@@ -200,7 +209,7 @@
             gap: 0.15rem;
             position: relative;
             width: 90%;
-            margin-left: 8%;
+            margin-left: 6%;
         }
 
         /* Individual gem buttons — same technique as the mobile version:
@@ -273,7 +282,7 @@
         /* Deep Shift Trilogy Text */
         .deep-shift-section {
             position: absolute;
-            top: 38.7%;
+            top: 35.7%;
             left: 35.3%;
             transform: translateX(-50%);
             z-index: 20;
@@ -291,7 +300,7 @@
         /* Listen Now Text */
         .listen-now-section {
             position: absolute;
-            top: 61.2%;
+            top: 56.5%;
             left: 12.1%;
             transform: translateY(-50%);
             z-index: 20;
@@ -310,7 +319,7 @@
         /* Center Shop Gem */
         .shop-gem-section {
             position: absolute;
-            top: 60%;
+            top: 62%;
             left: 39.7%;
             transform: translate(-50%, -50%);
             z-index: 20;
@@ -334,7 +343,7 @@
         /* Right Side Frames: YouTube & Photo Frame */
         .youtube-section-right {
             position: absolute;
-            top: 31%;
+            top: 27%;
             right: -0.5%;
             width: 50%;
             max-width: 560px;
@@ -343,9 +352,9 @@
 
         .youtube-frame-img {
             position: absolute;
-            top: 9%;
+            top: 5%;
             left: 15%; 
-            width: 67%;
+            width: 68%;
             height: auto;
             display: block;
             transition: transform 0.2s ease, filter 0.2s ease;
@@ -359,9 +368,9 @@
 
         .youtube-text-img {
             position: absolute;
-            margin-top: 34.3%;
+            margin-top: 36.3%;
             left: 12%; 
-            width: 70%;
+            width: 77%;
             height: auto;
             display: block;
             transform: scale(1.10);
@@ -369,9 +378,9 @@
 
         .image-section-right {
             position: absolute;
-            top: 70.0%;
+            top: 66.0%;
             right: 17%;
-            width: 54%;
+            width: 52%;
             max-width: 340px;
             z-index: 20;
             display: flex;
@@ -387,19 +396,19 @@
         }
 
         .image-text-img {
-            width: 46%;
+            width: 47%;
             height: auto;
             display: block;
             transform: translateX(85%); 
-            margin-top: -59%; 
-            margin-left: 75%;
+            margin-top: -60%; 
+            margin-left: 94%;
         }
 
         /* Bottom Free Companion Workbook Text Banner */
         .bottom-text-section {
             position: absolute;
-            bottom: 9%;
-            left: 23.5%;
+            bottom: 14%;
+            left: 21.5%;
             transform: translateX(-50%);
             z-index: 20;
             text-align: center;
@@ -418,15 +427,15 @@
         /* Bottom-most Right Built By Button */
         .built-by-section {
             position: absolute;
-            bottom: 6%;
+            bottom: 11%;
             right: 5.2%;
             z-index: 20;
-            width: 3.6%; 
-            max-width: 70px;
+            width: 2.6%; 
+            max-width: 75px;
         }
 
         .built-by-img {
-            width: 85%; 
+            width: 100%; 
             height: auto;
             display: block;
             transition: transform 0.2s ease;

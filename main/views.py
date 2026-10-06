@@ -179,7 +179,7 @@ def send_purchase_email(order: 'Order') -> bool:
         """
 
         params = {
-            "from": "One Love Nation <guides@oln4Peace.org>",
+            "from": "One Love Nation <workbooks@oln4Peace.org>",
             "to": order.email,
             "subject": f"Your purchase: {product.name}",
             "html": html_content,
@@ -309,7 +309,7 @@ def create_checkout_session(request, product_id):
             payment_method_types=['card'],
             line_items=[{
                 'price_data': {
-                    'currency': 'usd',
+                    'currency': 'gbp',
                     'product_data': {
                         'name': product.name,
                     },

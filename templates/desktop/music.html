@@ -129,9 +129,9 @@
             background-repeat: no-repeat;
             background-position: center;
         }
-        #music-container-1 { top: -17%;  left: 3%; transform: scale(1.19); }
-        #music-container-2 { top: -17%;  left: 37%; transform: scale(1.20);}
-        #music-container-3 { top: -17%;  left: 70%; transform: scale(1.20); }
+        #music-container-1 { top: -16%;  left: 3%; transform: scale(1.19); }
+        #music-container-2 { top: -16%;  left: 37%; transform: scale(1.20);}
+        #music-container-3 { top: -16%;  left: 70%; transform: scale(1.20); }
 
         /* ── MULTI-LAYER MUSIC CARD LAYOUT ── */
         .song-card {
@@ -221,6 +221,21 @@
         @keyframes bandcampPulse {
             0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
             50%      { transform: translate(-50%, -50%) scale(1.1); opacity: 0; }
+        }
+
+        /* ====================== DESKTOP: WIDTH-PROPORTIONAL STAGE ======================
+           Hero height and every size below are tied to viewport WIDTH only (no vh/dvh, no
+           px clamps), so text/badge/container positions keep identical relationships in
+           windowed and full-screen mode. Values match the 1366px-wide windowed layout. */
+        @media (min-width: 1025px) {
+            html { scrollbar-gutter: stable; }
+            .hero-area { height: 33.3vw; flex: 0 0 auto; }
+            .header-text { width: 43vw; }
+            .surround-text-left { width: 29.3vw; }
+            .surround-text-right { width: 46.1vw; }
+            .badge-group { width: 40vw; }
+            .containers-row { min-height: 29.3vw; flex: 0 0 auto; }
+            .music-container { width: 26.4vw; }
         }
 
         /* ====================== RESPONSIVE / HYBRID DEVICE SHIFTS ====================== */
