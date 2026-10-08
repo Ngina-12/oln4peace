@@ -116,7 +116,7 @@
            Every variable is restated here on its own line for book2 and
            book3 — nothing derives from another line, so any single value
            can be swapped without side effects. These are PLACEHOLDER
-           palettes (green for book2, gray for book3) just so every
+           palettes (green for book2; book3 now uses its final #013220 / #FFDF00 palette) just so every
            component already renders a distinct color per book; replace
            the hex values with the real per-book palettes whenever ready. */
         #reader-overlay.theme-book2 {
@@ -168,51 +168,51 @@
             --pdf-canvas-bg: #0b1a3a;
         }
         #reader-overlay.theme-book3 {
-            --reader-bg: #e0e0e0;              /* PLACEHOLDER */
-            --dashboard-bg: #2b2b2b;           /* PLACEHOLDER */
-            --dashboard-border: #2b2b2b;       /* PLACEHOLDER */
-            --sidebar-toggle-bg: #e0e0e0;      /* PLACEHOLDER */
-            --sidebar-toggle-arrow: #2b2b2b;   /* PLACEHOLDER */
-            --sidebar-toggle-outline: #2b2b2b; /* PLACEHOLDER */
-            --sidebar-toggle-hover: #a8a8a8;   /* PLACEHOLDER */
-            --theme-toggle-text: #e0e0e0;              /* PLACEHOLDER */
-            --theme-toggle-border-rgb: 224, 224, 224;  /* PLACEHOLDER */
-            --theme-toggle-hover-rgb: 224, 224, 224;   /* PLACEHOLDER */
-            --reader-text-outside: #e0e0e0;    /* PLACEHOLDER */
-            --reader-box-bg: #e0e0e0;          /* PLACEHOLDER */
-            --reader-box-text: #2b2b2b;        /* PLACEHOLDER */
-            --reader-box-hover: #a8a8a8;       /* PLACEHOLDER */
-            --reader-close-color: #e0e0e0;     /* PLACEHOLDER */
-            --reader-close-hover: #a8a8a8;     /* PLACEHOLDER */
-            --reader-close-outline: #e0e0e0;   /* PLACEHOLDER */
+            --reader-bg: #FFDF00;
+            --dashboard-bg: #013220;
+            --dashboard-border: #013220;
+            --sidebar-toggle-bg: #FFDF00;
+            --sidebar-toggle-arrow: #013220;
+            --sidebar-toggle-outline: #013220;
+            --sidebar-toggle-hover: #C9AA00;
+            --theme-toggle-text: #FFDF00;
+            --theme-toggle-border-rgb: 255, 223, 0;
+            --theme-toggle-hover-rgb: 255, 223, 0;
+            --reader-text-outside: #FFDF00;
+            --reader-box-bg: #FFDF00;
+            --reader-box-text: #013220;
+            --reader-box-hover: #C9AA00;
+            --reader-close-color: #FFDF00;
+            --reader-close-hover: #C9AA00;
+            --reader-close-outline: #FFDF00;
             --reader-scrollbar-track: rgba(0, 0, 0, 0.15);
-            --reader-scrollbar-thumb: #2b2b2b;        /* PLACEHOLDER */
-            --reader-scrollbar-thumb-hover: #a8a8a8;  /* PLACEHOLDER */
-            --pdf-canvas-border: #a8a8a8;       /* PLACEHOLDER */
+            --reader-scrollbar-thumb: #013220;
+            --reader-scrollbar-thumb-hover: #C9AA00;
+            --pdf-canvas-border: #C9AA00;
             --pdf-canvas-bg: #0b1a3a;
         }
         #reader-overlay.theme-book3.light-mode {
-            --reader-bg: #2b2b2b;              /* PLACEHOLDER */
-            --dashboard-bg: #e0e0e0;           /* PLACEHOLDER */
-            --dashboard-border: #e0e0e0;       /* PLACEHOLDER */
-            --sidebar-toggle-bg: #2b2b2b;      /* PLACEHOLDER */
-            --sidebar-toggle-arrow: #e0e0e0;   /* PLACEHOLDER */
-            --sidebar-toggle-outline: #e0e0e0; /* PLACEHOLDER */
-            --sidebar-toggle-hover: #a8a8a8;   /* PLACEHOLDER */
-            --theme-toggle-text: #2b2b2b;      /* PLACEHOLDER */
-            --theme-toggle-border-rgb: 43, 43, 43;  /* PLACEHOLDER */
-            --theme-toggle-hover-rgb: 43, 43, 43;   /* PLACEHOLDER */
-            --reader-text-outside: #2b2b2b;    /* PLACEHOLDER */
-            --reader-box-bg: #2b2b2b;          /* PLACEHOLDER */
-            --reader-box-text: #e0e0e0;        /* PLACEHOLDER */
-            --reader-box-hover: #a8a8a8;       /* PLACEHOLDER */
-            --reader-close-color: #2b2b2b;     /* PLACEHOLDER */
-            --reader-close-hover: #a8a8a8;     /* PLACEHOLDER */
-            --reader-close-outline: #2b2b2b;   /* PLACEHOLDER */
+            --reader-bg: #013220;
+            --dashboard-bg: #FFDF00;
+            --dashboard-border: #FFDF00;
+            --sidebar-toggle-bg: #013220;
+            --sidebar-toggle-arrow: #FFDF00;
+            --sidebar-toggle-outline: #FFDF00;
+            --sidebar-toggle-hover: #0B5A3A;
+            --theme-toggle-text: #013220;
+            --theme-toggle-border-rgb: 1, 50, 32;
+            --theme-toggle-hover-rgb: 1, 50, 32;
+            --reader-text-outside: #013220;
+            --reader-box-bg: #013220;
+            --reader-box-text: #FFDF00;
+            --reader-box-hover: #0B5A3A;
+            --reader-close-color: #013220;
+            --reader-close-hover: #0B5A3A;
+            --reader-close-outline: #013220;
             --reader-scrollbar-track: rgba(0, 0, 0, 0.15);
-            --reader-scrollbar-thumb: #e0e0e0;        /* PLACEHOLDER */
-            --reader-scrollbar-thumb-hover: #a8a8a8;  /* PLACEHOLDER */
-            --pdf-canvas-border: #a8a8a8;       /* PLACEHOLDER */
+            --reader-scrollbar-thumb: #FFDF00;
+            --reader-scrollbar-thumb-hover: #C9AA00;
+            --pdf-canvas-border: #0B5A3A;
             --pdf-canvas-bg: #0b1a3a;
         }
 
@@ -721,7 +721,7 @@
         }
         #book1 { top: 53%; left: 8%; width: 22%; height: 20%; }
         #book2 { top: 77%; left: 67%; width: 26%; height: 23%; }
-        #book3 { top: 70%; left: 3%; width: 33%; height: 54%; }
+        #book3 { top: 8%; left: 7%; width: 25%; height: 54%; }
         #signup-hotspot { top: 71%; left: 0%; width: 100%; height: 17%; }
     </style>
 </head>
