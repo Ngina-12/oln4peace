@@ -215,6 +215,9 @@ if not DEBUG:
 
 # ====================== EMAIL CONFIGURATION ======================
 RESEND_API_KEY = os.environ.get('RESEND_API_KEY')
+# Where notify_admin() in views.py sends failed-delivery / paid-but-unknown-product alerts.
+# If unset, those alerts only print to the server log.
+ADMIN_NOTIFY_EMAIL = os.environ.get('ADMIN_NOTIFY_EMAIL')
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
 # ====================== STRIPE CONFIGURATION ======================

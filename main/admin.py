@@ -1,4 +1,4 @@
-from django.contrib import admin
+from django.contrib import admin, messages
 from django import forms
 from .models import (
     Audio, Workbook, Product,
@@ -160,6 +160,78 @@ class GalleryPhotoAdmin(admin.ModelAdmin):
 
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
-    list_display = ('product', 'email', 'amount_paid', 'email_sent', 'created_at')
-    list_filter = ('email_sent', 'product')
-    readonly_fields = ('stripe_session_id',)
+    list_display = (
+        'product', 'email', 'amount_paid', 'email_sent',
+        'admin_confirmed_not_delivered', 'refund_status', 'created_at',
+    )
+    list_filter = ('email_sent', 'refund_status', 'admin_confirmed_not_delivered', 'product')
+    search_fields = ('email', 'stripe_session_id', 'payment_intent_id')
+    readonly_fields = (
+        'stripe_session_id', 'payment_intent_id',
+        'refund_status', 'stripe_refund_id', 'refunded_at',
+    )
+    actions = [
+        'check_product_availability',
+        'resend_purchase_email',
+        'confirm_not_delivered',
+        'refund_confirmed_orders',
+    ]
+
+    # views.py helpers are imported inside each action to avoid a circular import.
+
+    @admin.action(description="1) Check product availability")
+    def check_product_availability(self, request, queryset):
+        from .views import verify_product_available
+
+        for order in queryset.select_related('product'):
+            ok, msg = verify_product_available(order.product)
+            line = f"Order #{order.id} ({order.email}) — {order.product.name}: {msg}"
+            if ok and not order.email_sent:
+                line += " Product is fine, so try 'Resend purchase email' before refunding."
+            self.message_user(request, line, messages.SUCCESS if ok else messages.ERROR)
+
+    @admin.action(description="2) Resend purchase email")
+    def resend_purchase_email(self, request, queryset):
+        from .views import send_purchase_email
+
+        for order in queryset.select_related('product'):
+            if order.refund_status == 'refunded':
+                self.message_user(request, f"Order #{order.id} is already refunded — not resending.", messages.WARNING)
+                continue
+            if send_purchase_email(order):
+                order.email_sent = True
+                order.admin_confirmed_not_delivered = False
+                order.save(update_fields=['email_sent', 'admin_confirmed_not_delivered'])
+                self.message_user(request, f"Order #{order.id}: email resent to {order.email}.", messages.SUCCESS)
+            else:
+                self.message_user(
+                    request,
+                    f"Order #{order.id}: resend FAILED (see server log). "
+                    f"Check product availability, then confirm non-delivery to refund.",
+                    messages.ERROR,
+                )
+
+    @admin.action(description="3) Confirm buyer did NOT receive the product")
+    def confirm_not_delivered(self, request, queryset):
+        # Deliberate, separate step: the admin's sign-off that the email never arrived
+        # (e.g. after checking the Resend dashboard). Refunds are blocked until it's set.
+        updated = queryset.exclude(refund_status='refunded').update(admin_confirmed_not_delivered=True)
+        self.message_user(
+            request,
+            f"{updated} order(s) marked as not delivered. You can now run 'Refund confirmed orders'.",
+            messages.SUCCESS,
+        )
+
+    @admin.action(description="4) Refund confirmed orders (verifies payment with Stripe)")
+    def refund_confirmed_orders(self, request, queryset):
+        from .views import refund_order, verify_product_available
+
+        for order in queryset.select_related('product'):
+            available, avail_msg = verify_product_available(order.product)
+            ok, msg = refund_order(order)
+            note = "" if available else f" (Product check: {avail_msg})"
+            self.message_user(
+                request,
+                f"Order #{order.id}: {msg}{note}",
+                messages.SUCCESS if ok else messages.ERROR,
+            )

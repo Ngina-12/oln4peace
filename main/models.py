@@ -205,6 +205,27 @@ class Order(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     email_sent = models.BooleanField(default=False)
 
+    # --- Stripe linkage ---
+    payment_intent_id = models.CharField(max_length=255, blank=True, default='', db_index=True)
+
+    # --- Refund tracking ---
+    REFUND_CHOICES = [
+        ('none', 'Not refunded'),
+        ('refunded', 'Refunded'),
+        ('failed', 'Refund failed'),
+    ]
+    refund_status = models.CharField(max_length=10, choices=REFUND_CHOICES, default='none')
+    stripe_refund_id = models.CharField(max_length=255, blank=True, default='')
+    refunded_at = models.DateTimeField(null=True, blank=True)
+
+    # --- Admin confirmation gate for refunds ---
+    admin_confirmed_not_delivered = models.BooleanField(
+        default=False,
+        help_text="Tick only after you've checked the Resend dashboard / spoken to the buyer "
+                  "and confirmed the product was NOT received. Required before a refund can be issued.",
+    )
+    admin_note = models.TextField(blank=True, default='')
+
     class Meta:
         ordering = ['-created_at']
         verbose_name_plural = "Orders"

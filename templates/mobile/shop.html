@@ -83,21 +83,26 @@
 
   /* ---- Featured Book Section ---- */
   .el-bigbook {
-    left: 15%;
     top: 7.5%;
-    width: 70%;
+    width: 45%;
     height: 23%;
     z-index: 15;
     filter: drop-shadow(0 10px 30px rgba(0,0,0,0.6)) drop-shadow(0 0 20px rgba(120,80,255,0.25));
     transition: transform .35s ease;
   }
   .el-bigbook:hover { transform: translateY(-4px) scale(1.02); }
+  .el-bigbook--trilogy { left: 52%; }
+  .el-bigbook--gameover {
+    left: 3%;
+    filter: drop-shadow(0 10px 30px rgba(0,0,0,0.6)) drop-shadow(0 0 22px rgba(40,140,255,0.45));
+  }
 
+  /* Trilogy buy button (right column) */
   .el-bigprice {
-    left: 33%;
+    left: 60.5%;
     top: 31%;
-    width: 34%;
-    height: 4%;
+    width: 28%;
+    height: 5.5%;
     z-index: 25;
     cursor: pointer;
     background: transparent;
@@ -110,6 +115,31 @@
     transform: scale(1.08);
     filter: drop-shadow(0 0 16px rgba(255,196,0,0.85));
   }
+
+  /* Game Over buy button + price (left column) — two supplied SVGs stacked */
+  .el-gamebuy {
+    left: 11.5%;
+    top: 31%;
+    width: 28%;
+    height: 6.2%;
+    z-index: 25;
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    filter: drop-shadow(0 0 10px rgba(60,170,255,0.55));
+    transition: transform .2s ease, filter .2s ease;
+  }
+  .el-gamebuy:hover {
+    transform: scale(1.08);
+    filter: drop-shadow(0 0 18px rgba(60,170,255,0.95));
+  }
+  .el-gamebuy img { width: 100%; object-fit: contain; }
+  .el-gamebuy .gb-buy   { height: 60%; }
+  .el-gamebuy .gb-price { height: 40%; width: 60%; }
 
   /* ---- Mini Books Row ---- */
   .el-mini {
@@ -187,6 +217,58 @@
     transition: transform .3s ease;
   }
   .el-footerbrand:hover { transform: scale(1.03); }
+
+  /* ---- Cover pop-ups (same system as books.html) ----
+     Each cover wrap carries --pop-w (popup width, % of the wrap) and --pop-dx
+     (horizontal shift, % of the wrap) so every popup lands centred on screen
+     whichever column its cover sits in. */
+  .cover-pop-wrap:hover, .cover-pop-wrap:focus-within, .cover-pop-wrap.popup-active {
+    z-index: 50;
+    transform: none;               /* lift the artwork, not the whole box (popup lives inside it) */
+  }
+  .cover-pop-wrap > .cover-img { transition: transform .3s ease, filter .3s ease; }
+  .cover-pop-wrap:hover > .cover-img,
+  .cover-pop-wrap.popup-active > .cover-img { transform: translateY(-4px) scale(1.03); }
+
+  .stage-el .cover-popup {
+    position: absolute;
+    top: 50%;
+    left: calc(50% + var(--pop-dx, 0%));
+    width: var(--pop-w, 100%);
+    height: auto;
+    z-index: 40;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate3d(-50%, calc(-50% + 18px), 0) scale(0.85);
+    transition: opacity .28s ease, transform .34s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .cover-pop-wrap:hover .cover-popup,
+  .cover-pop-wrap:focus-within .cover-popup,
+  .cover-pop-wrap.popup-active .cover-popup {
+    opacity: 1;
+    transform: translate3d(-50%, -50%, 0) scale(1.30);
+    pointer-events: auto;
+  }
+  .stage-el .cover-popup img {
+    width: 100%;
+    height: auto;
+    object-fit: fill;
+    display: block;
+    filter: drop-shadow(0 14px 26px rgba(0,0,0,0.55));
+  }
+  /* Scrollable popup (The Absolute End of Evil) */
+  .popup-scroll-frame { position: relative; width: 100%; }
+  .stage-el .popup-scroll-frame .popup-frame-bg { position: relative; }
+  .popup-scroll-inner {
+    position: absolute;
+    top: 6%; left: 7%; right: 7%; bottom: 5%;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+  .stage-el .popup-scroll-inner img { filter: none; }
+  .popup-scroll-inner::-webkit-scrollbar { width: 1px; }
+  .popup-scroll-inner::-webkit-scrollbar-thumb { background: rgba(254,223,16,0.5); border-radius: 4px; }
 </style>
 </head>
 <body>
@@ -202,33 +284,63 @@
       <img src="{% static 'mobile/images/olnshopmobile.webp' %}" alt="OLN Shop">
     </div>
 
+    <!-- Book Four: Game Over (left of the trilogy) -->
+    <div class="stage-el el-bigbook el-bigbook--gameover cover-pop-wrap" data-popup-toggle style="--pop-w:106%; --pop-dx:54.4%;">
+      <img class="cover-img" src="{% static 'mobile/images/gameovercover.webp' %}" alt="The Adventures of One Love Nation — Book Four: Game Over">
+      <div class="cover-popup" aria-hidden="true">
+        <img src="{% static 'mobile/images/gameoverbackcover.webp' %}" alt="" loading="lazy">
+      </div>
+    </div>
+    <button class="stage-el el-gamebuy" data-product-id="{{ book4_product.id }}" onclick="startCheckout(this)" aria-label="Buy Game Over for $3.33">
+      <img class="gb-buy" src="{% static 'mobile/images/gamefourbuynow.svg' %}" alt="Buy now">
+      <img class="gb-price" src="{% static 'mobile/images/gamefourprice.svg' %}" alt="$3.33">
+    </button>
+
     <!-- Featured book: The Deep Shift Trilogy -->
-    <div class="stage-el el-bigbook">
-      <img src="{% static 'desktop/images/booksdeepshifttrilogy.svg' %}" alt="The Adventures of One Love Nation — The Deep Shift Trilogy">
+    <div class="stage-el el-bigbook el-bigbook--trilogy cover-pop-wrap" data-popup-toggle style="--pop-w:98%; --pop-dx:-54.4%;">
+      <img class="cover-img" src="{% static 'desktop/images/booksdeepshifttrilogy.svg' %}" alt="The Adventures of One Love Nation — The Deep Shift Trilogy">
+      <div class="cover-popup" aria-hidden="true">
+        <img src="{% static 'mobile/images/deepshiftbookspopup.svg' %}" alt="" loading="lazy">
+      </div>
     </div>
     <button class="stage-el el-bigprice" data-product-id="{{ trilogy_product.id }}" onclick="startCheckout(this)" aria-label="Buy The Deep Shift Trilogy for $7.77">
       <img src="{% static 'mobile/images/trilogybookbuynowmobile.webp' %}" alt="Buy now $7.77">
     </button>
 
     <!-- Mini book 1: The Grand Remonstrance -->
-    <div class="stage-el el-mini el-mini1">
-      <img src="{% static 'desktop/images/grandremonstrancebooks.svg' %}" alt="Book One — The Grand Remonstrance">
+    <div class="stage-el el-mini el-mini1 cover-pop-wrap" data-popup-toggle style="--pop-w:196%; --pop-dx:114.3%;">
+      <img class="cover-img" src="{% static 'desktop/images/grandremonstrancebooks.svg' %}" alt="Book One — The Grand Remonstrance">
+      <div class="cover-popup" aria-hidden="true">
+        <img src="{% static 'mobile/images/grandremonstrancebookspopup.svg' %}" alt="" loading="lazy">
+      </div>
     </div>
     <button class="stage-el el-miniprice el-price1" data-product-id="{{ book1_product.id }}" onclick="startCheckout(this)" aria-label="Buy The Grand Remonstrance for $3.33">
       <img src="{% static 'mobile/images/book1buynowmobile.webp' %}" alt="Buy now $3.33">
     </button>
 
     <!-- Mini book 2: We're Out Out -->
-    <div class="stage-el el-mini el-mini2">
-      <img src="{% static 'desktop/images/wereouutoutbooks.svg' %}" alt="Book Two — We're Out Out">
+    <div class="stage-el el-mini el-mini2 cover-pop-wrap" data-popup-toggle style="--pop-w:196%; --pop-dx:0%;">
+      <img class="cover-img" src="{% static 'desktop/images/wereouutoutbooks.svg' %}" alt="Book Two — We're Out Out">
+      <div class="cover-popup" aria-hidden="true">
+        <img src="{% static 'mobile/images/wereouutoutbookspopup.svg' %}" alt="" loading="lazy">
+      </div>
     </div>
     <button class="stage-el el-miniprice el-price2" data-product-id="{{ book2_product.id }}" onclick="startCheckout(this)" aria-label="Buy We're Out Out for $3.33">
       <img src="{% static 'mobile/images/book2buynowmobile.webp' %}" alt="Buy now $3.33">
     </button>
 
     <!-- Mini book 3: The Absolute End of Evil -->
-    <div class="stage-el el-mini el-mini3">
-      <img src="{% static 'desktop/images/absoluteendofevilbooks.svg' %}" alt="The Absolute End of Evil">
+    <div class="stage-el el-mini el-mini3 cover-pop-wrap" data-popup-toggle style="--pop-w:211%; --pop-dx:-114.3%;">
+      <img class="cover-img" src="{% static 'desktop/images/absoluteendofevilbooks.svg' %}" alt="The Absolute End of Evil">
+      <!-- Taller text than its frame, so it scrolls instead of overflowing -->
+      <div class="cover-popup" aria-hidden="true">
+        <div class="popup-scroll-frame">
+          <img class="popup-frame-bg" src="{% static 'mobile/images/absoluteendofevilbookspopupcontainer.svg' %}" alt="" loading="lazy">
+          <div class="popup-scroll-inner">
+            <img src="{% static 'mobile/images/absoluteendofevilbookstext.svg' %}" alt="The Absolute End of Evil — back cover text" loading="lazy">
+          </div>
+        </div>
+      </div>
     </div>
     <button class="stage-el el-miniprice el-price3" data-product-id="{{ book3_product.id }}" onclick="startCheckout(this)" aria-label="Buy The Absolute End of Evil for $3.33">
       <img src="{% static 'mobile/images/book3buynowmobile.webp' %}" alt="Buy now $3.33">
@@ -255,6 +367,32 @@
     </div>
 
   </section>
+
+  <script>
+    // Hover pop-ups can't fire on touch screens: tap a cover to open its preview,
+    // tap it again (or anywhere else) to close. Taps inside an open popup are left
+    // alone so the scrollable one can scroll.
+    document.querySelectorAll('[data-popup-toggle]').forEach(function (cover) {
+      cover.addEventListener('click', function (e) {
+        if (e.target.closest('.cover-popup')) return;
+        if (cover.classList.contains('popup-active')) {
+          cover.classList.remove('popup-active');
+          return;
+        }
+        document.querySelectorAll('.cover-pop-wrap.popup-active').forEach(function (open) {
+          open.classList.remove('popup-active');
+        });
+        cover.classList.add('popup-active');
+      });
+    });
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('[data-popup-toggle]')) {
+        document.querySelectorAll('.cover-pop-wrap.popup-active').forEach(function (open) {
+          open.classList.remove('popup-active');
+        });
+      }
+    });
+  </script>
 
   <script>
     function getCookie(name) {

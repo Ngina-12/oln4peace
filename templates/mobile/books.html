@@ -14,13 +14,51 @@
 
             --header-top: -1%;       --header-left: 0%;      --header-w: 100%;
             --title-top: 6.08%;     --title-left: 30.44%;   --title-w: 43.83%;
-            --text-top: 11.18%;    --text-left: 13.09%;   --text-w: 75.65%;
+            --text-top: 10.58%;    --text-left: 13.09%;   --text-w: 68.65%;
+            --text2-top: 25.58%;    --text2-left: 22.39%;   --text2-w: 52.65%; --text2-s: scale(1.23);
             --trilogy-caption-top: 40.5%; --trilogy-caption-left: 3%;   --trilogy-caption-w: 43%;
-            --trilogy-cover-top: 37%;     --trilogy-cover-left: 39%;    --trilogy-cover-w: 27%;
-            --trilogy-buy-top: 50.10%;    --trilogy-buy-left: 14.15%;   --trilogy-buy-w: 20.33%;
-            --trilogy-audio-top: 44.27%;  --trilogy-audio-left: 69.98%; --trilogy-audio-w: 18.48%;
+            --trilogy-cover-top: 35.5%;     --trilogy-cover-left: 20%;    --trilogy-cover-w: 26%; --trilogy-cover-s: scale(0.99); 
+            --gameover-cover-top: 36.3%;    --gameover-cover-left: 54.5%;   --gameover-cover-w: 25%; --gameover-cover-s: scale(1.05);
 
-            --shopcap-top: 58.98%;  --shopcap-left: 10.30%; --shopcap-w: 80.46%;
+            /* Button row: [buy] [wave] [audiobooks] [wave] [buy]
+               All five assets share an 88px intrinsic height, so these widths
+               (proportional to 202/52/213/52/202) keep them the same height. */
+            --btn-row-top: 59%;
+            --trilogy-buy-top: var(--btn-row-top);  --trilogy-buy-left: 11%;      --trilogy-buy-w: 21.97%;
+            --wave-1-left: 32.47%;                  --wave-w: 5.91%;
+            --trilogy-audio-top: var(--btn-row-top); --trilogy-audio-left: 37.88%; --trilogy-audio-w: 24.22%;
+            --wave-2-left: 60.60%;
+            --gameover-buy-left: 66.01%;            --gameover-buy-w: 21.97%;
+
+            /* Glowing backlight (open-book frame) behind both covers.
+               Black background is dropped with mix-blend-mode:screen. */
+            --backlight-top: 27%; --backlight-left: 0%; --backlight-w: 100%; --backlight-s: scale(0.85);
+
+            /* Light lines above & below "About the author" */
+            --line-1-top: 21.1%; --line-1-w: 74%; --line-1-s: scale(0.83);
+            --line-left: 13%;      --line-w: 84%;
+
+            /* ── CSS infinity loop between the two large covers ──
+               top/left/w are page %. The rest are % of the loop's own width:
+                 --loop-split-l / -r : where each ring switches front↔behind
+                                       (keep these over the covers)
+                 --loop-gap-r        : Game Over's left edge, in loop %. Recompute
+                                       if you move the loop or the cover:
+                                       (gameover-left-edge − loop-left) / loop-w */
+            --loop-top: 53.05%; --loop-left: 40.4%; --loop-w: 19%;
+            --loop-stroke: 3.2%;
+            --loop-split-l: 22%; --loop-split-r: 78%;
+            --loop-gap-r: 70.9%;
+            --loop-feather: 7%;
+            /* centre crossing band (loop %) — always drawn in FRONT so the X is
+               never hidden behind anything */
+            --loop-mid-l: 34%; --loop-mid-r: 66%;
+            /* Light ball that traces the loop once on page load */
+            --loop-ball-delay: 0.8s;   /* wait for covers/backlight to appear */
+            --loop-ball-dur: 4.8s;     /* one full trip around the ∞ */
+            --loop-ball-size: 20%;     /* % of one ring's width */
+
+            --shopcap-top: 63.98%;  --shopcap-left: 10.30%; --shopcap-w: 80.46%;
             --footer-top: 91.16%;   --footer-left: 8.70%;   --footer-w: 90.87%;
 
             /* ── Gem border container ──
@@ -37,13 +75,13 @@
             /* ── Mini book cvers (individual assets, replaces the old flattened
                  olnshopbooks.webp composite) — same % system as above.
                  Nudge left/width per cover to close gaps or re-balance spacing. */
-            --mcover-top: 65.97%;
-            --mcover-1-left: 15.93%; --mcover-1-w: 20.62%;
-            --mcover-2-left: 39.55%; --mcover-2-w: 20.62%;
-            --mcover-3-left: 63.17%; --mcover-3-w: 20.62%;
+            --mcover-top: 68.67%;
+            --mcover-1-left: 17.93%; --mcover-1-w: 19.62%;
+            --mcover-2-left: 41.55%; --mcover-2-w: 19.62%;
+            --mcover-3-left: 65.17%; --mcover-3-w: 19.62%;
 
             /* Buy-now buttons under each mini cover */
-            --mbuy-top: 84.3%;
+            --mbuy-top: 85.73%;
             --mbuy-1-left: 20.74%; --mbuy-1-w: 11.0%;
             --mbuy-2-left: 44.36%; --mbuy-2-w: 11.0%;
             --mbuy-3-left: 67.98%; --mbuy-3-w: 11.0%;
@@ -175,7 +213,8 @@
         /* Design-element overlays (positions extracted from oln_fulldesignBooks.webp, whole-page %) */
         #oln-books-header  { top: var(--header-top);   left: var(--header-left);   width: var(--header-w); }
         #oln-books-title   { top: var(--title-top);    left: var(--title-left);    width: var(--title-w); }
-        #oln-books-text   { top: var(--text-top);    left: var(--text-left);    width: var(--text-w); }
+        #oln-books-text   { top: var(--text-top);    left: var(--text-left);    width: var(--text-w); opacity: 1.01; }
+        #oln-books-text2  { top: var(--text2-top);   left: var(--text2-left);   width: var(--text2-w); opacity: 1.91; transform: var(--text2-s); }
         #oln-shop-caption  { top: var(--shopcap-top);   left: var(--shopcap-left);  width: var(--shopcap-w); }
         #oln-books-footer  { top: var(--footer-top);    left: var(--footer-left);   width: var(--footer-w); }
 
@@ -200,7 +239,174 @@
         .mcover-1 { top: var(--mcover-top); left: var(--mcover-1-left); width: var(--mcover-1-w); }
         .mcover-2 { top: var(--mcover-top); left: var(--mcover-2-left); width: var(--mcover-2-w); }
         .mcover-3 { top: var(--mcover-top); left: var(--mcover-3-left); width: var(--mcover-3-w); }
-        .trilogy-cover-wrap { top: var(--trilogy-cover-top); left: var(--trilogy-cover-left); width: var(--trilogy-cover-w); }
+        .trilogy-cover-wrap { top: var(--trilogy-cover-top); left: var(--trilogy-cover-left); width: var(--trilogy-cover-w); transform: var(--trilogy-cover-s); z-index: 2;}
+        .gameover-cover-wrap { top: var(--gameover-cover-top); left: var(--gameover-cover-left); width: var(--gameover-cover-w); transform: var(--gameover-cover-s); z-index: 2; }
+
+        .books-backlight {
+            position: absolute;
+            top: var(--backlight-top);
+            left: var(--backlight-left);
+            width: var(--backlight-w);
+            z-index: 1;
+            transform: var(--backlight-s);
+            pointer-events: none;
+            mix-blend-mode: screen;
+        }
+        .books-backlight img { width: 100%; height: auto; display: block; }
+
+        .light-line {
+            position: absolute;
+            left: var(--line-left);
+            width: var(--line-w);
+            height: 1px;
+            z-index: 1;
+            pointer-events: none;
+            background: linear-gradient(90deg, transparent 0%, #3b7bff 18%, #bfe3ff 42%, #ffffff 50%, #bfe3ff 58%, #3b7bff 82%, transparent 100%);
+            box-shadow: 0 0 6px rgba(80, 160, 255, 0.9), 0 0 14px rgba(59, 123, 255, 0.6);
+        }
+        .line-1 { top: var(--line-1-top); width: var(--line-1-w); transform: var(--line-1-s); z-index: 1;}
+
+        /* ═══════════════════════════════════════════════════════════════
+           Infinity loop — pure CSS, drawn twice:
+             .loop-back  (z 1) sits UNDER the covers (z 2)
+             .loop-front (z 3) sits OVER the covers
+           Feathered masks hand each stretch of stroke to one layer or the
+           other, so where a lobe crosses a cover one arc passes over it and
+           the other dives under it, as if threaded through the cover.
+           Left lobe:  outer arc over the trilogy, fades under it at the top,
+                       comes back out from behind the cover's right edge.
+           Right lobe: comes out of the gap over Game Over, dives under at
+                       the top, comes back out below the cover's bottom edge.
+           ═══════════════════════════════════════════════════════════════ */
+        .book-loop {
+            position: absolute;
+            top: var(--loop-top);
+            left: var(--loop-left);
+            width: var(--loop-w);
+            /* two rings, each (50% + stroke/2) wide, overlapping by one stroke:
+               width / ring-diameter = 1 / 0.516 at the default 3.2% stroke.
+               If you change --loop-stroke, set this to 1 / (0.5 + stroke/2). */
+            aspect-ratio: 1.938 / 1;
+            pointer-events: none;
+            /* no z-index here on purpose, so the two layers stack against the covers */
+        }
+        /* Each layer is the loop box plus padding (35% each side, 90% top/bottom)
+           so the mask doesn't crop the glow. Mask stops are mapped from loop %
+           into layer %: (35% + x) / 1.7 */
+        .loop-layer {
+            position: absolute;
+            inset: -90% -35%;
+            --sl-a: calc((35% + var(--loop-split-l) - var(--loop-feather)) / 1.7);
+            --sl-b: calc((35% + var(--loop-split-l) + var(--loop-feather)) / 1.7);
+            --ml:   calc((35% + var(--loop-mid-l)) / 1.7);
+            --mr:   calc((35% + var(--loop-mid-r)) / 1.7);
+            --gr:   calc((35% + var(--loop-gap-r)) / 1.7);
+            --sr-a: calc((35% + var(--loop-split-r) - var(--loop-feather)) / 1.7);
+            --sr-b: calc((35% + var(--loop-split-r) + var(--loop-feather)) / 1.7);
+        }
+        .loop-back {
+            z-index: 1;
+            -webkit-mask: linear-gradient(90deg, transparent var(--sl-a), #000 var(--sl-b), #000 var(--ml), transparent var(--ml), transparent var(--mr), #000 var(--mr), #000 var(--gr), transparent var(--gr), transparent var(--sr-a), #000 var(--sr-b));
+                    mask: linear-gradient(90deg, transparent var(--sl-a), #000 var(--sl-b), #000 var(--ml), transparent var(--ml), transparent var(--mr), #000 var(--mr), #000 var(--gr), transparent var(--gr), transparent var(--sr-a), #000 var(--sr-b));
+        }
+        .loop-front {
+            z-index: 3;
+            -webkit-mask: linear-gradient(90deg, #000 var(--sl-a), transparent var(--sl-b), transparent var(--ml), #000 var(--ml), #000 var(--mr), transparent var(--mr), transparent var(--gr), #000 var(--gr), #000 var(--sr-a), transparent var(--sr-b));
+                    mask: linear-gradient(90deg, #000 var(--sl-a), transparent var(--sl-b), transparent var(--ml), #000 var(--ml), #000 var(--mr), transparent var(--mr), transparent var(--gr), #000 var(--gr), #000 var(--sr-a), transparent var(--sr-b));
+        }
+        .loop-shape {
+            position: absolute;
+            /* glow lives here, not on the masked layer: mask + filter on one
+               element makes Chrome paint a faint box over the covers */
+            filter: drop-shadow(0 0 1.5px #ffe27a) drop-shadow(0 0 4px rgba(255, 170, 40, 0.85)) drop-shadow(0 0 9px rgba(255, 130, 20, 0.4));
+
+            left: 20.588%; width: 58.824%;   /* 35/170, 100/170 */
+            top: 32.143%;  height: 35.714%;  /* 90/280, 100/280 */
+        }
+        /* Two rings that overlap by exactly one stroke (same idea as the
+           video's margin-top: -30px), so their centre lines touch at one point
+           in the middle: a lemniscate that touches rather than an X. */
+        .loop-shape::before,
+        .loop-shape::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            box-sizing: border-box;        /* pseudo-elements aren't reached by * {} */
+            width: calc(50% + var(--loop-stroke) / 2);
+            aspect-ratio: 1;
+            border-radius: 50%;
+            padding: var(--loop-stroke);   /* = stroke thickness */
+            background: linear-gradient(135deg, #fffbe0 0%, #ffe066 30%, #ffc21a 60%, #ff8f1a 100%);
+            /* hollow it out so only the stroke shows */
+            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+                    mask-composite: exclude;
+        }
+        .loop-shape::before { left: 0; }
+        .loop-shape::after  { right: 0; }
+
+        /* ═══════════════════════════════════════════════════════════════
+           Light ball — same motion as the video: once round the left circle,
+           then once round the right circle the opposite way, switching at
+           the point where they touch. Each ring gets an invisible circular
+           "orbit" box running down the middle of its stroke, and the ball
+           rides that circle with offset-path: border-box (scales with the
+           page, unlike the video's fixed-px rotate). A ball is in both the
+           back and front copies, so it goes under/over the covers too.
+           Distances round each circle (0% = top, clockwise):
+             left ring:  touch point at 25% (3 o'clock), 25% → 125% (clockwise)
+             right ring: touch point at 75% (9 o'clock), 75% → -25% (anticlockwise)
+           ═══════════════════════════════════════════════════════════════ */
+        .loop-orbit {
+            position: absolute;
+            /* the ring shrunk by half a stroke all round = the stroke's centre
+               line (top is % of height, hence × the 1.938 aspect ratio) */
+            top: calc(var(--loop-stroke) / 2 * 1.938);
+            width: calc(50% - var(--loop-stroke) / 2);
+            aspect-ratio: 1;
+            border-radius: 50%;
+        }
+        .loop-orbit-l { left:  calc(var(--loop-stroke) / 2); }
+        .loop-orbit-r { right: calc(var(--loop-stroke) / 2); }
+
+        .loop-ball {
+            position: absolute;
+            top: 0; left: 0;
+            width: var(--loop-ball-size);
+            aspect-ratio: 1;
+            border-radius: 50%;
+            background: radial-gradient(circle, #fffef2 0%, #ffe680 28%, rgba(255, 194, 26, 0.55) 52%, rgba(255, 143, 26, 0) 72%);
+            offset-path: border-box;   /* the orbit's circle */
+            offset-rotate: 0deg;
+            offset-anchor: center;
+            opacity: 0;
+            animation: var(--loop-ball-dur) linear var(--loop-ball-delay) 1 both;
+        }
+        .loop-orbit-l .loop-ball { offset-distance: 25%;  animation-name: loop-ball-l; }
+        .loop-orbit-r .loop-ball { offset-distance: 75%;  animation-name: loop-ball-r; }
+
+        /* One shared timeline: left lobe in the first half, right lobe in the
+           second, swapping at the crossing at 50%. */
+        @keyframes loop-ball-l {
+            0%     { offset-distance: 25%;  opacity: 0; }
+            7%     { opacity: 1; }
+            50%    { offset-distance: 125%; opacity: 1; }
+            50.01%, 100% { offset-distance: 125%; opacity: 0; }
+        }
+        @keyframes loop-ball-r {
+            0%, 50%  { offset-distance: 75%;  opacity: 0; }
+            50.01%   { offset-distance: 75%;  opacity: 1; }
+            93%      { opacity: 1; }
+            100%     { offset-distance: -25%; opacity: 0; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .loop-ball { display: none; }
+        }
+
+        .waveform { position: absolute; top: var(--btn-row-top); width: var(--wave-w); z-index: 6; pointer-events: none; }
+        .waveform img { width: 100%; height: auto; display: block; }
+        .waveform-1 { left: var(--wave-1-left); }
+        .waveform-2 { left: var(--wave-2-left); }
 
         /* Elevate the whole cover so its popup can paint above every neighbouring layer */
         .cover-pop-wrap:hover, .cover-pop-wrap:focus-within, .cover-pop-wrap.popup-active { z-index: 50; }
@@ -229,7 +435,8 @@
         .mini-buy-2 { top: var(--mbuy-top); left: var(--mbuy-2-left); width: var(--mbuy-2-w); }
         .mini-buy-3 { top: var(--mbuy-top); left: var(--mbuy-3-left); width: var(--mbuy-3-w); }
         .trilogy-buy-btn  { top: var(--trilogy-buy-top);   left: var(--trilogy-buy-left);   width: var(--trilogy-buy-w); }
-        .trilogy-audio-btn { top: var(--trilogy-audio-top); left: var(--trilogy-audio-left); width: var(--trilogy-audio-w); border-radius: 12px; overflow: hidden; }
+        .trilogy-audio-btn { top: var(--trilogy-audio-top); left: var(--trilogy-audio-left); width: var(--trilogy-audio-w); }
+        .gameover-buy-btn  { top: var(--btn-row-top); left: var(--gameover-buy-left); width: var(--gameover-buy-w); }
 
         .cover-popup {
             position: absolute;
@@ -254,11 +461,14 @@
             pointer-events: auto; /* only interactive once visible */
         }
 
-        .popup-trilogy  { width: 240%; top: -70%; left: 45px; }
+        .popup-trilogy  { width: 170%; top: -70%; left: 85px; }
         .popup-cover-1 { width: 280%; left: 130px; }
         .popup-cover-2 { width: 280%; }
 
         .popup-cover-3 { width: 300%; left: -50px; }
+        /* Game Over sits on the right, so its popup is pulled left to stay on
+           screen (centred on the page). Uses % instead of px so it scales. */
+        .popup-gameover { width: 190%; left: -14.8%; top:-70%}
         .popup-scroll-frame {
             position: relative;
             width: 100%;
@@ -324,22 +534,42 @@
                 <img src="{% static 'mobile/images/TITLEbooks.webp' %}" alt="OLN Books" loading="eager">
             </div>
             <div id="oln-books-text" class="overlay-svg manual-pos">
-                <img src="{% static 'mobile/images/bookstext.svg' %}" alt="" loading="lazy">
+                <img src="{% static 'mobile/images/abouttheauthor.svg' %}" alt="" loading="lazy">
             </div>
+            <div id="oln-books-text2" class="overlay-svg manual-pos">
+                <img src="{% static 'mobile/images/thetenbook.svg' %}" alt="" loading="lazy">
+            </div>
+            <!-- Light lines framing the "About the author" section -->
+            <div class="light-line line-1" aria-hidden="true">
+                <img src="{% static 'mobile/images/lightline.svg' %}" alt="" loading="lazy">
+            </div>
+
+            <!-- Glowing open-book backlight behind the Trilogy + Game Over covers -->
+            <div class="books-backlight" aria-hidden="true">
+                <img src="{% static 'mobile/images/bookbacklight.svg' %}" alt="" loading="lazy">
+            </div>
+
+            <!-- CSS infinity loop threaded through the two covers (after the
+                 backlight in the DOM so the back layer paints over it) -->
+            <div class="book-loop" aria-hidden="true">
+                <div class="loop-layer loop-back"><div class="loop-shape">
+                    <i class="loop-orbit loop-orbit-l"><b class="loop-ball"></b></i>
+                    <i class="loop-orbit loop-orbit-r"><b class="loop-ball"></b></i>
+                </div></div>
+                <div class="loop-layer loop-front"><div class="loop-shape">
+                    <i class="loop-orbit loop-orbit-l"><b class="loop-ball"></b></i>
+                    <i class="loop-orbit loop-orbit-r"><b class="loop-ball"></b></i>
+                </div></div>
+            </div>
+
             <div id="oln-shop-caption" class="overlay-svg manual-pos">
                 <img src="{% static 'mobile/images/olnshoptext.svg' %}" alt="Also available individually at the OLN Shop or Kindle" loading="lazy">
             </div>
-            <div id="oln-books-footer" class="overlay-svg manual-pos">
-                <img src="{% static 'mobile/images/booksfooter.svg' %}" alt="Book Four: Game Over — coming soon" loading="lazy">
-            </div>
 
-            <!-- Deep Shift Trilogy — individual assets + hover/tap pop-up preview,
+            <!-- Deep Shift Trilogy — individual asset s + hover/tap pop-up preview,
                  same layered-SVG approach as desktopbooks.html. No invisible
                  hotspots needed: the buy-now and audiobooks buttons are now the
                  visible artwork themselves, and are real links. -->
-            <div class="trilogy-caption manual-pos">
-                <img src="{% static 'mobile/images/presentingthedeepshifttext.svg' %}" alt="Presenting The Deep Shift Trilogy — Special Edition" loading="lazy">
-            </div>
 
             <div class="cover-pop-wrap trilogy-cover-wrap manual-pos" data-popup-toggle>
                 <a href="{% url 'shop' %}" class="book-cover">
@@ -351,13 +581,35 @@
             </div>
 
             <a href="{% url 'shop' %}" class="asset-btn trilogy-buy-btn manual-pos">
-                <img src="{% static 'mobile/images/thedeepshifttrilogybuynow.svg' %}" alt="Buy The Deep Shift Trilogy" loading="lazy">
+                <img src="{% static 'mobile/images/buynow.svg' %}" alt="Buy The Deep Shift Trilogy" loading="lazy">
             </a>
+
+            <div class="waveform waveform-1" aria-hidden="true">
+                <img src="{% static 'mobile/images/bookswaveform.svg' %}" alt="" loading="lazy">
+            </div>
 
             <a href="https://youtube.com/playlist?list=PLcyyruGe1PZ8&si=BrzKkAtUmQgbsK5d"
                class="asset-btn trilogy-audio-btn manual-pos"
                target="_blank" rel="noopener noreferrer">
-                <img src="{% static 'mobile/images/booksaudiobookslink.svg' %}" alt="Listen to the OLN audiobooks playlist" loading="lazy">
+                <img src="{% static 'mobile/images/audiobooks.svg' %}" alt="Listen to the OLN audiobooks playlist" loading="lazy">
+            </a>
+
+            <div class="waveform waveform-2" aria-hidden="true">
+                <img src="{% static 'mobile/images/bookswaveform.svg' %}" alt="" loading="lazy">
+            </div>
+
+            <!-- Game Over (Book Four) — cover + buy now, both link to the shop -->
+            <div class="cover-pop-wrap gameover-cover-wrap manual-pos" data-popup-toggle>
+                <a href="{% url 'shop' %}" class="book-cover">
+                    <img src="{% static 'mobile/images/gameovercover.webp' %}" alt="Game Over — The Adventures of One Love Nation, Book Four" loading="lazy">
+                </a>
+                <div class="cover-popup popup-gameover" aria-hidden="true">
+                    <img src="{% static 'mobile/images/gameoverbackcover.webp' %}" alt="" loading="lazy">
+                </div>
+            </div>
+
+            <a href="{% url 'shop' %}" class="asset-btn gameover-buy-btn manual-pos">
+                <img src="{% static 'mobile/images/buynow.svg' %}" alt="Buy Game Over" loading="lazy">
             </a>
 
             <!-- Mini book covers — individual assets + hover/tap pop-up previews,
