@@ -43,5 +43,5 @@ pytz==2025.2
 tzdata==2025.2
 six==1.17.0
 packaging==25.0
-setuptools==84.10.0
+setuptools==84.2.1
 stripe==11.1.0
