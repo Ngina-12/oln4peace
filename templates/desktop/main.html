@@ -279,20 +279,34 @@
             transform: scale(1.02);
         }
 
-        /* Deep Shift Trilogy Text */
+        /* "OUT NOW — Game Over / Book Four in The Adventures of One Love Nation" (Canva position) */
+        .game-over-section {
+            position: absolute;
+            top: 24.4%;
+            left: 19.1%;
+            width: 44.4%;
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        .game-over-img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* "The Deep Shift Trilogy — The Mav has promised a 10 book series..." (Canva position) */
         .deep-shift-section {
             position: absolute;
-            top: 35.7%;
-            left: 35.3%;
-            transform: translateX(-50%);
+            top: 31.4%;
+            left: 52.7%;
+            width: 20.5%;
             z-index: 20;
-            width: 60%;
-            max-width: 400px;
-            transform: scale(1.13);
+            pointer-events: none;
         }
 
         .deep-shift-img {
-            width: 80%;
+            width: 100%;
             height: auto;
             display: block;
         }
@@ -301,7 +315,7 @@
         .listen-now-section {
             position: absolute;
             top: 56.5%;
-            left: 12.1%;
+            left: 9.6%;
             transform: translateY(-50%);
             z-index: 20;
             width: 64%;
@@ -310,7 +324,7 @@
 
         .listen-now-img {
             width: 75.5%;
-            transform: scale(1.10); 
+            transform: scale(1.0); 
             height: auto;
             display: block;
             margin-top: -7.66%; 
@@ -319,7 +333,7 @@
         /* Center Shop Gem */
         .shop-gem-section {
             position: absolute;
-            top: 62%;
+            top: 64.5%;
             left: 39.7%;
             transform: translate(-50%, -50%);
             z-index: 20;
@@ -343,22 +357,22 @@
         /* Right Side Frames: YouTube & Photo Frame */
         .youtube-section-right {
             position: absolute;
-            top: 27%;
-            right: -0.5%;
+            top: 25.6%;
+            right: -3.2%;
             width: 50%;
-            max-width: 560px;
+            max-width: 498px;
             z-index: 20;
         }
 
         .youtube-frame-img {
             position: absolute;
             top: 5%;
-            left: 15%; 
+            left: 17%; 
             width: 68%;
             height: auto;
             display: block;
             transition: transform 0.2s ease, filter 0.2s ease;
-            transform: scale(1.07);
+            transform: scale(1.03);
         }
 
         .youtube-frame-img:hover {
@@ -369,7 +383,7 @@
         .youtube-text-img {
             position: absolute;
             margin-top: 36.3%;
-            left: 12%; 
+            left: 5%; 
             width: 77%;
             height: auto;
             display: block;
@@ -552,9 +566,14 @@
             </div>
         </div>
 
-        <!-- Deep Shift Trilogy Text Graphic -->
+        <!-- OUT NOW: Game Over text graphic -->
+        <div class="game-over-section">
+            <img src="{% static 'desktop/images/gameovermaintext.webp' %}" class="game-over-img" alt="Out now: Game Over, Book Four in The Adventures of One Love Nation. The next move in The Deep Shift" loading="eager">
+        </div>
+
+        <!-- Deep Shift Trilogy text graphic -->
         <div class="deep-shift-section">
-            <img src="{% static 'desktop/images/maindeepshifttrilogy.svg' %}" class="deep-shift-img" alt="The Deep Shift Trilogy" loading="eager">
+            <img src="{% static 'desktop/images/thedeepshifttext.webp' %}" class="deep-shift-img" alt="The Deep Shift Trilogy. The Mav has promised a 10 book series" loading="eager">
         </div>
 
         <!-- Listen Now Text Graphic -->

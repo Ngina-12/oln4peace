@@ -55,7 +55,7 @@
 
         .layer img {
             display: block;
-            width: 170%;
+            width: 100%;
             height: 100%;
             object-fit: fill;
         }
@@ -79,22 +79,27 @@
         .l-ten-book-series  { top: 25.6%; left: 9.2%;  width: 32%; height: 20.5%; z-index: 3; }
         .l-about-author     { top: 46%; left: 8.8%;  width: 21.5%; height: 20%; z-index: 3; }
         .l-oln-shop         { top: 71.9%; left: 12.1%; width: 11%; height: 14%; z-index: 3; transform: scale(1.4); }
-        .l-game-over        { top: 62.7%; left: 76.5%; width: 10.5%; height: 15%; z-index: 3; }
-        .l-deep-shift-trilogy  { top: 34.8%; left: 36.1%;  width: 21%; height: 28%; z-index: 3; }
 
-        /* Trilogy cover + audiobooks button */
-        .l-trilogy    { top: 23.5%; left: 56.3%; width: 20%; height: 58%; z-index: 3; }
-        .l-audiobooks { top: 33.6%; left: 78.8%; width: 6%;  height: 9.7%;  z-index: 3; }
+        /* Game Over (Book Four) + Trilogy covers, side by side */
+        .l-gameover-cover { top: 27.1%; left: 47.4%; width: 13.8%; height: 35.7%; z-index: 3; }
+        .l-trilogy        { top: 24.7%; left: 64.4%; width: 13.8%; height: 40%;   z-index: 3; }
+
+        /* Audiobooks button + "Coming soon: The Great Rift Trilogy" (bottom right) */
+        .l-audiobooks { top: 71.2%; left: 59.9%; width: 6.5%; height: 10.8%; z-index: 4; }
+        .l-great-rift { top: 68.4%; left: 65.6%; width: 25.2%; height: 27.3%; z-index: 3; }
 
         /* Mini covers */
-        .l-cover-1 { top: 66%; left: 30%; width: 7%; height: 18%; z-index: 3; }
-        .l-cover-2 { top: 66%; left: 38.38%; width: 7%; height: 18%; z-index: 3; }
-        .l-cover-3 { top: 66%; left: 46.91%; width: 7%; height: 18%; z-index: 3; }
+        .l-cover-1 { top: 68.2%; left: 31.5%; width: 7%; height: 18%; z-index: 3; }
+        .l-cover-2 { top: 68.2%; left: 40.8%; width: 7%; height: 18%; z-index: 3; }
+        .l-cover-3 { top: 68.2%; left: 50.1%; width: 7%; height: 18%; z-index: 3; }
 
         /* Buy now buttons */
-        .l-buy-1 { top: 85%; left: 30.5%; width: 5%; height: 3%; z-index: 3; }
-        .l-buy-2 { top: 85%; left: 39.5%; width: 5%; height: 3%; z-index: 3; }
-        .l-buy-3 { top: 85%; left: 48.5%; width: 5%; height: 3%; z-index: 3; }
+        .l-buy-1 { top: 86.5%; left: 32%;   width: 5%; height: 3%; z-index: 3; }
+        .l-buy-2 { top: 86.5%; left: 42.3%; width: 5%; height: 3%; z-index: 3; }
+        .l-buy-3 { top: 86.5%; left: 51%; width: 5%; height: 3%; z-index: 3; }
+
+        /* Game Over buy now (svg is 2.85:1, pill fills ~86% of it) */
+        .l-gameover-buy { top: 62.5%; left: 50%; width: 9.3%; height: 5.8%; z-index: 10; }
 
         /* Invisible hotspot */
         .hotspot {
@@ -106,7 +111,8 @@
             z-index: 10;
         }
 
-        #trilogy-buy { top: 82%; left: 61%; width: 9%; height: 9%; }
+        #trilogy-buy { top: 64.2%; left: 67.8%; width: 8%; height: auto; }
+        #trilogy-buy img { display: block; width: 100%; height: auto; }
 
         /* Hover — book covers */
         .book-cover img {
@@ -162,16 +168,23 @@
 
         /* INDIVIDUAL POPUP POSITIONS & HOVER TRANSFORMS (Percentages only) */
 
-        /* 1. Trilogy Popup */
-        .popup-trilogy { 
-            width: 100%; 
-            aspect-ratio: 324 / 427.5; 
-            left: 50%;
-            bottom: 10%;
+        /* Centred popups (Trilogy + Game Over): --pop-w / --pop-dx / --pop-dy are
+           set inline per cover so the popup lands in the middle of the page
+           whichever position the cover sits in. */
+        .popup-centered {
+            width: var(--pop-w);
+            left: calc(50% + var(--pop-dx));
+            top: calc(50% + var(--pop-dy));
+            margin-bottom: 0;
+            -webkit-transform-origin: 50% 50%;
+            transform-origin: 50% 50%;
+            -webkit-transform: translate3d(-50%, calc(-50% + 3%), 0) scale(0.85);
+            transform: translate3d(-50%, calc(-50% + 3%), 0) scale(0.85);
         }
-        .cover-pop-wrap:hover .popup-trilogy {
-            -webkit-transform: translate3d(-180%, 22%, 0) scale(1.60);
-            transform: translate3d(-180%, 22%, 0) scale(1.60);
+        .cover-pop-wrap:hover .popup-centered,
+        .cover-pop-wrap:focus-within .popup-centered {
+            -webkit-transform: translate3d(-50%, -50%, 0) scale(1.08);
+            transform: translate3d(-50%, -50%, 0) scale(1.08);
         }
 
         /* 2. Cover 1 Popup (The Grand Remonstrance) */
@@ -276,11 +289,15 @@
         <div class="layer l-oln-shop text-block">
             <img src="{% static 'desktop/images/booksolnshoptext.webp' %}" alt="The first three books are also available individually at the OLN Shop or Kindle">
         </div>
-        <div class="layer l-game-over text-block">
-            <img src="{% static 'desktop/images/booksgameovertext.webp' %}" alt="Book Four: Game Over, coming soon">
-        </div>
-        <div class="layer l-deep-shift-trilogy text-block">
-            <img src="{% static 'desktop/images/booksdeepshifttrilogytext.webp' %}" alt="The ten book series of the Adventures of One Love Nation">
+
+        <!-- Game Over (Book Four) cover + pop-up -->
+        <div class="layer l-gameover-cover cover-pop-wrap">
+            <a href="{% url 'shop' %}" class="book-cover" style="display:block; width:100%; height:100%;">
+                <img src="{% static 'desktop/images/gameovercover.webp' %}" alt="Game Over — The Adventures of One Love Nation, Book Four">
+            </a>
+            <div class="cover-popup popup-centered" style="--pop-w:186.3%; --pop-dx:-29.5%; --pop-dy:20.3%;">
+                <img src="{% static 'desktop/images/gameoverbackcover.webp' %}" alt="" aria-hidden="true">
+            </div>
         </div>
 
         <!-- Deep Shift Trilogy cover -->
@@ -288,9 +305,14 @@
             <a href="{% url 'shop' %}" class="book-cover" style="display:block; width:100%; height:100%;">
                 <img src="{% static 'desktop/images/booksdeepshifttrilogy.svg' %}" alt="The Deep Shift Trilogy Special Edition">
             </a>
-            <div class="cover-popup popup-trilogy">
+            <div class="cover-popup popup-centered" style="--pop-w:231.9%; --pop-dx:-190.6%; --pop-dy:9.5%;">
                 <img src="{% static 'desktop/images/deepshiftbookspopup.svg' %}" alt="" aria-hidden="true">
             </div>
+        </div>
+
+        <!-- Coming soon: The Great Rift Trilogy -->
+        <div class="layer l-great-rift">
+            <img src="{% static 'desktop/images/thegreatrifttext.svg' %}" alt="Coming soon: The Great Rift Trilogy">
         </div>
 
         <!-- Audiobooks button -->
@@ -335,6 +357,10 @@
         </a>
         <a href="{% url 'shop' %}" class="layer l-buy-3 buy-btn">
             <img src="{% static 'desktop/images/absoluteendofevilbuynow.webp' %}" alt="Buy The Absolute End of Evil">
+        </a>
+
+        <a href="{% url 'shop' %}" class="layer l-gameover-buy buy-btn">
+            <img src="{% static 'desktop/images/gamefourbuynow.svg' %}" alt="Buy Game Over">
         </a>
 
         <a href="{% url 'shop' %}" id="trilogy-buy" class="hotspot">

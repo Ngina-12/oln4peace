@@ -15,12 +15,15 @@
     overflow-x: hidden;
   }
 
-  /* Viewport section configured to fill full width & height */
+  /* Full-viewport backdrop; the 4:3 stage below is centred inside it */
   .viewport-section {
     position: relative;
     width: 100%;
-    height: 100vh;
+    min-height: 100vh;
     box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     background-image: url("{% static 'desktop/images/filmbackground.webp' %}");
     background-size: cover;
     background-position: center;
@@ -28,11 +31,15 @@
     overflow: hidden;
   }
 
-  /* Shared base for absolutely-placed elements */
-  .stage-el {
-    position: absolute;
-    display: block;
+  /* Fixed-aspect stage matching the Canva design (1448 x 1086). Every element
+     below is positioned in % of this stage, so the layout scales as one piece. */
+  .stage {
+    position: relative;
+    aspect-ratio: 1448 / 1086;
+    width: min(100vw, calc(100vh * 1448 / 1086));
   }
+
+  .stage-el { position: absolute; display: block; }
   .stage-el img {
     width: 100%;
     height: 100%;
@@ -40,31 +47,24 @@
     display: block;
   }
 
-  /* ---- Individual element placements ---- */
-
+  /* ---- Header row ---- */
   .el-back {
-    left: 3.5%;
-    top: 2.5%;
-    width: 10%;
-    height: 18%;
+    left: -13.2%; top: 2.8%; width: 24.4%; height: 14.7%;
     z-index: 30;
-    transform: scale(1.46);
+    transform: scale(1.36);
     cursor: pointer;
     filter: drop-shadow(0 0 10px rgba(255,200,60,0.55));
     transition: transform .25s ease, filter .25s ease;
   }
   .el-back:hover {
-    transform: scale(1.08) rotate(-3deg);
+    transform: scale(1.06) rotate(-3deg);
     filter: drop-shadow(0 0 18px rgba(255,200,60,0.85));
   }
 
   .el-header {
-    left: 29.9%;
-    top: 1.5%;
-    transform: scale(1.57);
-    width: 40%;
-    height: 14%;
+    left: 24%; top: 1%; width: 51.3%; height: 12.5%;
     z-index: 20;
+    transform: scale(1.56);
     filter: drop-shadow(0 0 14px rgba(255,196,0,0.45));
     animation: headerGlow 3.2s ease-in-out infinite;
   }
@@ -74,68 +74,32 @@
   }
 
   .el-lionhearts {
-    left: 77.5%;
-    top: 2%;
-    width: 16.5%;
-    height: 14.5%;
-    transform: scale(1.72);
+    left: 87.8%; top: 2.9%; width: 29.8%; height: 9.8%;
     z-index: 20;
+    transform: scale(1.76);
     filter: drop-shadow(0 0 10px rgba(255,255,255,0.25));
     transition: transform .3s ease;
   }
   .el-lionhearts:hover { transform: scale(1.05); }
 
-  .el-bigbook {
-    left: 15.6%;
-    top: 27%;
-    width: 23%;
-    height: 54%;
-    transform: scale(1.30);
-    z-index: 15;
-    filter: drop-shadow(0 10px 30px rgba(0,0,0,0.6)) drop-shadow(0 0 20px rgba(120,80,255,0.25));
-    transition: transform .35s ease;
-  }
-  .el-bigbook:hover { transform: translateY(-6px) scale(1.02); }
-
-  .el-bigprice {
-    /* Anchored to the big book's left edge (both scale with vh), so the
-       button no longer drifts into the book at taller viewports. */
-    left: calc(22.1% - 35.5vh);
-    top: 49.5%;
-    width: 10%;
-    transform: scale(1.50);
-    height: 11.5%;
-    z-index: 25;
-    cursor: pointer;
-    background: transparent;
-    border: none;
-    padding: 0;
-    filter: drop-shadow(0 0 10px rgba(255,196,0,0.5));
-    transition: transform .2s ease, filter .2s ease;
-  }
-  .el-bigprice:hover {
-    transform: scale(1.08);
-    filter: drop-shadow(0 0 16px rgba(255,196,0,0.85));
-  }
-
-  .el-mini {
-    top: 25.5%;
-    transform: scale(1.30);
-    width: 11%;
-    height: 23%;
+  /* ---- Book covers (top row of four + trilogy) ---- */
+  .el-cover {
     z-index: 15;
     transition: transform .3s ease;
   }
-  .el-mini:hover { transform: translateY(-5px) scale(1.30); }
-  .el-mini1 { left: 49.5%; filter: drop-shadow(0 8px 20px rgba(0,0,0,0.55)) drop-shadow(0 0 14px rgba(255,45,220,0.35)); }
-  .el-mini2 { left: 64.5%; filter: drop-shadow(0 8px 20px rgba(0,0,0,0.55)) drop-shadow(0 0 14px rgba(60,140,255,0.35)); }
-  .el-mini3 { left: 79.3%; filter: drop-shadow(0 8px 20px rgba(0,0,0,0.55)) drop-shadow(0 0 14px rgba(60,220,120,0.35)); }
+  .el-gameover { left: 12.9%; top: 19.0%; width: 16.4%; height: 24.6%;
+    filter: drop-shadow(0 8px 20px rgba(0,0,0,0.55)) drop-shadow(0 0 16px rgba(40,140,255,0.5)); }
+  .el-mini1 { left: 35.1%; top: 18.3%; width: 14.1%; height: 25.5%;
+    filter: drop-shadow(0 8px 20px rgba(0,0,0,0.55)) drop-shadow(0 0 14px rgba(255,45,220,0.35)); }
+  .el-mini2 { left: 54.3%; top: 18.1%; width: 13.8%; height: 25.8%;
+    filter: drop-shadow(0 8px 20px rgba(0,0,0,0.55)) drop-shadow(0 0 14px rgba(60,140,255,0.35)); }
+  .el-mini3 { left: 73.2%; top: 18.3%; width: 13.9%; height: 25.6%;
+    filter: drop-shadow(0 8px 20px rgba(0,0,0,0.55)) drop-shadow(0 0 14px rgba(60,220,120,0.35)); }
+  .el-bigbook { left: 15.9%; top: 55.4%; width: 19.6%; height: 40.2%;
+    filter: drop-shadow(0 10px 30px rgba(0,0,0,0.6)) drop-shadow(0 0 20px rgba(120,80,255,0.25)); }
 
-  .el-miniprice {
-    top: 54%;
-    width: 7.6%;
-    height: 7.5%;
-    transform: scale(1.30);
+  /* ---- Buy now / price buttons ---- */
+  .el-buy {
     z-index: 25;
     cursor: pointer;
     background: transparent;
@@ -143,40 +107,104 @@
     padding: 0;
     transition: transform .2s ease, filter .2s ease;
   }
-  .el-miniprice:hover { transform: scale(1.1); }
-  .el-price1 { left: 51%; filter: drop-shadow(0 0 10px rgba(255,45,220,0.55)); }
-  .el-price2 { left: 66%; filter: drop-shadow(0 0 10px rgba(70,200,110,0.55)); }
-  .el-price3 { left: 80.8%; filter: drop-shadow(0 0 10px rgba(255,210,0,0.55)); }
+  .el-buy:hover { transform: scale(1.08); }
+
+  /* Game Over: separate buy-now + price artwork inside one button (box measured from Canva) */
+  .el-gamebuy {
+    left: 13.5%; top: 43%; width: 15%; height: 12.3%; transform: scale(0.84);
+    filter: drop-shadow(0 0 10px rgba(60,170,255,0.55));
+  }
+  .el-gamebuy:hover { filter: drop-shadow(0 0 18px rgba(60,170,255,0.95)); }
+  .el-gamebuy img { position: absolute; height: auto; }
+  .el-gamebuy .gb-buy   { left: 0;     top: 0;     width: 100%; height: 71.4%; }
+  .el-gamebuy .gb-price { left: 25.3%; top: 46.8%; width: 51.3%; height: 53.2%; }
+
+  /* Other covers: single combined buy-now + price artwork */
+  .el-price1 { left: 34.9%; top: 45.4%; width: 14.4%; height: 8.7%; filter: drop-shadow(0 0 10px rgba(255,45,220,0.55)); }
+  .el-price2 { left: 54.0%; top: 45.4%; width: 14.4%; height: 8.7%; filter: drop-shadow(0 0 10px rgba(70,200,110,0.55)); }
+  .el-price3 { left: 73.2%; top: 45.4%; width: 14.2%; height: 8.7%; filter: drop-shadow(0 0 10px rgba(255,210,0,0.55)); }
   .el-price1:hover { filter: drop-shadow(0 0 18px rgba(255,45,220,0.9)); }
   .el-price2:hover { filter: drop-shadow(0 0 18px rgba(70,200,110,0.9)); }
   .el-price3:hover { filter: drop-shadow(0 0 18px rgba(255,210,0,0.9)); }
 
+  /* Trilogy buy button — Canva shows no button for it, so it sits to the left of the cover */
+  .el-bigprice {
+    left: 2.5%; top: 73.5%; width: 12.4%; height: 8.7%;
+    filter: drop-shadow(0 0 10px rgba(255,196,0,0.5));
+  }
+  .el-bigprice:hover { filter: drop-shadow(0 0 16px rgba(255,196,0,0.85)); }
+
+  /* ---- Custom merchandise ---- */
   .el-customtext {
-    left: 44.9%;
-    top: 71.6%;
-    width: 24%;
-    transform: scale(1.45);
-    height: 20%;
+    left: 40.5%; top: 61.9%; width: 31.3%; height: 19.6%;
     z-index: 20;
+    transform: scale(1.36);
     filter: drop-shadow(0 0 12px rgba(255,196,0,0.4));
     animation: headerGlow 3.6s ease-in-out infinite;
   }
-
   .el-shirt {
-    left: 71.3%;
-    top: 63.2%;
-    transform: scale(1.73);
-    width: 15%;
-    height: 25%;
+    left: 76%; top: 61.1%; width: 17.1%; height: 23.2%;
     z-index: 18;
+    transform: scale(1.46);
     filter: drop-shadow(0 10px 24px rgba(0,0,0,0.55)) drop-shadow(0 0 22px rgba(120,90,255,0.35));
     transition: transform .35s ease;
   }
   .el-shirt:hover { transform: rotate(3deg) scale(1.04); }
+
+  /* ---- Cover pop-ups (same system as books.html) ----
+     Each cover carries --pop-w / --pop-dx / --pop-dy (set inline) so its popup
+     lands centred on the stage whichever position the cover sits in. */
+  .cover-pop-wrap:hover, .cover-pop-wrap:focus-within, .cover-pop-wrap.popup-active {
+    z-index: 50;
+  }
+  .cover-pop-wrap > .cover-img { transition: transform .3s ease, filter .3s ease; }
+  .cover-pop-wrap:hover > .cover-img,
+  .cover-pop-wrap.popup-active > .cover-img { transform: translateY(-5px) scale(1.04); }
+
+  .stage-el .cover-popup {
+    position: absolute;
+    top: calc(50% + var(--pop-dy, 0%));
+    left: calc(50% + var(--pop-dx, 0%));
+    width: var(--pop-w, 100%);
+    height: auto;
+    z-index: 40;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate3d(-50%, calc(-50% + 18px), 0) scale(0.85);
+    transition: opacity .28s ease, transform .34s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .cover-pop-wrap:hover .cover-popup,
+  .cover-pop-wrap:focus-within .cover-popup,
+  .cover-pop-wrap.popup-active .cover-popup {
+    opacity: 1;
+    transform: translate3d(-50%, -50%, 0) scale(1.15);
+    pointer-events: auto;
+  }
+  .stage-el .cover-popup img {
+    width: 100%;
+    height: auto;
+    object-fit: fill;
+    display: block;
+    filter: drop-shadow(0 14px 26px rgba(0,0,0,0.55));
+  }
+  /* Scrollable popup (The Absolute End of Evil) */
+  .popup-scroll-frame { position: relative; width: 100%; }
+  .stage-el .popup-scroll-frame .popup-frame-bg { position: relative; }
+  .popup-scroll-inner {
+    position: absolute;
+    top: 6%; left: 7%; right: 7%; bottom: 5%;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+  .stage-el .popup-scroll-inner img { filter: none; }
+  .popup-scroll-inner::-webkit-scrollbar { width: 2px; }
+  .popup-scroll-inner::-webkit-scrollbar-thumb { background: rgba(254,223,16,0.5); border-radius: 4px; }
 </style>
 </head>
 <body>
   <section class="viewport-section">
+   <div class="stage">
 
     <!-- Back button -->
     <a href="/homepage/" class="stage-el el-back" aria-label="Back to Sanctuary">
@@ -193,36 +221,66 @@
       <img src="{% static 'desktop/images/lion&hearts.svg' %}" alt="One Love Nation crest">
     </div>
 
-    <!-- Featured book: The Deep Shift Trilogy -->
-    <div class="stage-el el-bigbook">
-      <img src="{% static 'desktop/images/booksdeepshifttrilogy.svg' %}" alt="The Adventures of One Love Nation — The Deep Shift Trilogy">
+    <!-- Book Four: Game Over -->
+    <div class="stage-el el-cover el-gameover cover-pop-wrap" data-popup-toggle style="--pop-w:243.9%; --pop-dx:176.2%; --pop-dy:69.6%;">
+      <img class="cover-img" src="{% static 'desktop/images/gameovercover.webp' %}" alt="The Adventures of One Love Nation — Book Four: Game Over">
+      <div class="cover-popup" aria-hidden="true">
+        <img src="{% static 'desktop/images/gameoverbackcover.webp' %}" alt="" loading="lazy">
+      </div>
     </div>
-    <button class="stage-el el-bigprice" data-product-id="{{ trilogy_product.id }}" onclick="startCheckout(this)" aria-label="Buy The Deep Shift Trilogy for £7.77">
-      <img src="{% static 'desktop/images/shopdeepshiftpricetag.svg' %}" alt="Buy now £7.77">
+    <button class="stage-el el-buy el-gamebuy" data-product-id="{{ book4_product.id }}" onclick="startCheckout(this)" aria-label="Buy Game Over for $3.33">
+      <img class="gb-buy" src="{% static 'desktop/images/gamefourbuynow.svg' %}" alt="Buy now">
+      <img class="gb-price" src="{% static 'desktop/images/gamefourprice.svg' %}" alt="$3.33">
     </button>
 
-    <!-- Mini book 1: The Grand Remonstrance -->
-    <div class="stage-el el-mini el-mini1">
-      <img src="{% static 'desktop/images/grandremonstrancebooks.svg' %}" alt="Book One — The Grand Remonstrance">
+    <!-- Book One: The Grand Remonstrance -->
+    <div class="stage-el el-cover el-mini1 cover-pop-wrap" data-popup-toggle style="--pop-w:283.7%; --pop-dx:55.7%; --pop-dy:74.3%;">
+      <img class="cover-img" src="{% static 'desktop/images/grandremonstrancebooks.svg' %}" alt="Book One — The Grand Remonstrance">
+      <div class="cover-popup" aria-hidden="true">
+        <img src="{% static 'mobile/images/grandremonstrancebookspopup.svg' %}" alt="" loading="lazy">
+      </div>
     </div>
-    <button class="stage-el el-miniprice el-price1" data-product-id="{{ book1_product.id }}" onclick="startCheckout(this)" aria-label="Buy The Grand Remonstrance for £3.33">
+    <button class="stage-el el-buy el-price1" data-product-id="{{ book1_product.id }}" onclick="startCheckout(this)" aria-label="Buy The Grand Remonstrance for £3.33">
       <img src="{% static 'desktop/images/shopgrandremonstrancepricetag.svg' %}" alt="Buy now £3.33">
     </button>
 
-    <!-- Mini book 2: We're Out Out -->
-    <div class="stage-el el-mini el-mini2">
-      <img src="{% static 'desktop/images/wereouutoutbooks.svg' %}" alt="Book Two — We're Out Out">
+    <!-- Book Two: We're Out Out -->
+    <div class="stage-el el-cover el-mini2 cover-pop-wrap" data-popup-toggle style="--pop-w:289.9%; --pop-dx:-81.2%; --pop-dy:73.6%;">
+      <img class="cover-img" src="{% static 'desktop/images/wereouutoutbooks.svg' %}" alt="Book Two — We're Out Out">
+      <div class="cover-popup" aria-hidden="true">
+        <img src="{% static 'mobile/images/wereouutoutbookspopup.svg' %}" alt="" loading="lazy">
+      </div>
     </div>
-    <button class="stage-el el-miniprice el-price2" data-product-id="{{ book2_product.id }}" onclick="startCheckout(this)" aria-label="Buy We're Out Out for £3.33">
+    <button class="stage-el el-buy el-price2" data-product-id="{{ book2_product.id }}" onclick="startCheckout(this)" aria-label="Buy We're Out Out for £3.33">
       <img src="{% static 'desktop/images/shopwereoutoutprice.svg' %}" alt="Buy now £3.33">
     </button>
 
-    <!-- Mini book 3: The Absolute End of Evil -->
-    <div class="stage-el el-mini el-mini3">
-      <img src="{% static 'desktop/images/absoluteendofevilbooks.svg' %}" alt="The Absolute End of Evil">
+    <!-- Book Three: The Absolute End of Evil -->
+    <div class="stage-el el-cover el-mini3 cover-pop-wrap" data-popup-toggle style="--pop-w:287.8%; --pop-dx:-216.9%; --pop-dy:73.8%;">
+      <img class="cover-img" src="{% static 'desktop/images/absoluteendofevilbooks.svg' %}" alt="The Absolute End of Evil">
+      <!-- Taller text than its frame, so it scrolls instead of overflowing -->
+      <div class="cover-popup" aria-hidden="true">
+        <div class="popup-scroll-frame">
+          <img class="popup-frame-bg" src="{% static 'mobile/images/absoluteendofevilbookspopupcontainer.svg' %}" alt="" loading="lazy">
+          <div class="popup-scroll-inner">
+            <img src="{% static 'mobile/images/absoluteendofevilbookstext.svg' %}" alt="The Absolute End of Evil — back cover text" loading="lazy">
+          </div>
+        </div>
+      </div>
     </div>
-    <button class="stage-el el-miniprice el-price3" data-product-id="{{ book3_product.id }}" onclick="startCheckout(this)" aria-label="Buy The Absolute End of Evil for £3.33">
+    <button class="stage-el el-buy el-price3" data-product-id="{{ book3_product.id }}" onclick="startCheckout(this)" aria-label="Buy The Absolute End of Evil for £3.33">
       <img src="{% static 'desktop/images/shopendofevilprice.svg' %}" alt="Buy now £3.33">
+    </button>
+
+    <!-- Featured book: The Deep Shift Trilogy -->
+    <div class="stage-el el-cover el-bigbook cover-pop-wrap" data-popup-toggle style="--pop-w:204.1%; --pop-dx:124.0%; --pop-dy:-63.4%;">
+      <img class="cover-img" src="{% static 'desktop/images/booksdeepshifttrilogy.svg' %}" alt="The Adventures of One Love Nation — The Deep Shift Trilogy">
+      <div class="cover-popup" aria-hidden="true">
+        <img src="{% static 'mobile/images/deepshiftbookspopup.svg' %}" alt="" loading="lazy">
+      </div>
+    </div>
+    <button class="stage-el el-buy el-bigprice" data-product-id="{{ trilogy_product.id }}" onclick="startCheckout(this)" aria-label="Buy The Deep Shift Trilogy for £7.77">
+      <img src="{% static 'desktop/images/shopdeepshiftpricetag.svg' %}" alt="Buy now £7.77">
     </button>
 
     <!-- Custom merchandise coming soon -->
@@ -235,9 +293,34 @@
       <img src="{% static 'desktop/images/shopshirt.svg' %}" alt="OLN merchandise T-shirt">
     </div>
 
+   </div>
   </section>
 
   <script>
+    // Hover pop-ups can't fire on touch screens: tap a cover to open its preview,
+    // tap it again (or anywhere else) to close. Taps inside an open popup are left
+    // alone so the scrollable one can scroll.
+    document.querySelectorAll('[data-popup-toggle]').forEach(function (cover) {
+      cover.addEventListener('click', function (e) {
+        if (e.target.closest('.cover-popup')) return;
+        if (cover.classList.contains('popup-active')) {
+          cover.classList.remove('popup-active');
+          return;
+        }
+        document.querySelectorAll('.cover-pop-wrap.popup-active').forEach(function (open) {
+          open.classList.remove('popup-active');
+        });
+        cover.classList.add('popup-active');
+      });
+    });
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('[data-popup-toggle]')) {
+        document.querySelectorAll('.cover-pop-wrap.popup-active').forEach(function (open) {
+          open.classList.remove('popup-active');
+        });
+      }
+    });
+
     function getCookie(name) {
       const match = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
       return match ? match.pop() : '';
