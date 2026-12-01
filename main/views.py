@@ -441,6 +441,7 @@ def shop_page(request):
         'book1_product': by_slug.get('the-grand-remonstrance'),
         'book2_product': by_slug.get('we-are-out-out'),
         'book3_product': by_slug.get('the-absolute-end-of-evil'),
+        'book4_product': by_slug.get('game-over'),
     })
 # ====================== STRIPE PAYMENTS ======================
 @ratelimit(key=get_client_ip, rate='20/m', block=True)
