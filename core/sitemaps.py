@@ -15,7 +15,7 @@ class StaticViewSitemap(Sitemap):
             'companion_workbooks',
             'shop',
             'community',
-            'backstory',
+            'oln-backstory',
             'response-to-windrush',
             'response-to-windrush-poems',
             'response-to-windrush-index',

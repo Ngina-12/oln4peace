@@ -470,3 +470,23 @@ class EmailSignup(models.Model):
 
     def __str__(self): 
         return self.email
+    
+class DailyTraffic(models.Model):
+    date = models.DateField()
+    kind = models.CharField(max_length=20)
+    count = models.PositiveIntegerField(default=0)
+    class Meta:
+        unique_together = ('date', 'kind')
+
+class DailyPageView(models.Model):
+    date = models.DateField()
+    path = models.CharField(max_length=200)
+    count = models.PositiveIntegerField(default=0)
+    class Meta:
+        unique_together = ('date', 'path')
+
+class DailyVisitor(models.Model):
+    date = models.DateField()
+    visitor_hash = models.CharField(max_length=32)
+    class Meta:
+        unique_together = ('date', 'visitor_hash')

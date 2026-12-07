@@ -7,7 +7,7 @@ from .models import (
     GalleryLocation, EgyptGalleryPhoto, UKGalleryPhoto, KenyaGalleryPhoto,
 )
 from .models import Order
-
+from .models import DailyTraffic, DailyPageView
 class ChapterInline(admin.TabularInline):
     model = Chapter
     extra = 1
@@ -235,3 +235,15 @@ class OrderAdmin(admin.ModelAdmin):
                 f"Order #{order.id}: {msg}{note}",
                 messages.SUCCESS if ok else messages.ERROR,
             )
+
+    @admin.register(DailyTraffic)
+    class DailyTrafficAdmin(admin.ModelAdmin):
+         list_display = ('date', 'kind', 'count')
+         list_filter = ('kind', 'date')
+         ordering = ('-date', 'kind')
+
+    @admin.register(DailyPageView)
+    class DailyPageViewAdmin(admin.ModelAdmin):
+         list_display = ('date', 'path', 'count')
+         list_filter = ('date',)
+         ordering = ('-date', '-count')

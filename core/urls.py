@@ -39,7 +39,7 @@ from main.views import (
     windrush_index_view,
     windrush_viewer_view,
 )
-
+from main.traffic import beacon, report_trigger
 sitemaps = {
     'static': StaticViewSitemap,
 }
@@ -102,6 +102,8 @@ urlpatterns = [
         ),
         name='robots_txt',
     ),
+    path('api/beacon/', beacon, name='beacon'),
+    path('api/traffic-report/', report_trigger, name='traffic_report'),
 ]
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
