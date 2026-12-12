@@ -1,3 +1,5 @@
+import base64
+
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.staticfiles import finders
@@ -176,8 +178,10 @@ def send_purchase_email(order: 'Order') -> bool:
 
         attachment = {
             "filename": f"{product.slug or product.name}.pdf",
-            "content": list(file_bytes),
+            # base64 text, not list(file_bytes): a list costs 8+ bytes of RAM per file byte
+            "content": base64.b64encode(file_bytes).decode('ascii'),
         }
+        del file_bytes  # free the raw copy before the request body is built
 
         html_content = f"""
         <div style="font-family: sans-serif; padding: 20px; color: #111; max-width: 600px; margin: 0 auto; border: 1px solid #e0e0e0; border-radius: 8px;">
@@ -435,7 +439,9 @@ def companion_workbooks_page(request):
 @ratelimit(key=get_client_ip, rate='70/m', block=True)
 def shop_page(request):
     get_token(request)  # forces the csrftoken cookie onto this page (no <form> here otherwise)
-    by_slug = {p.slug: p for p in Product.objects.all()}
+    slugs = ['the-deep-shift-trilogy', 'the-grand-remonstrance', 'we-are-out-out',
+             'the-absolute-end-of-evil', 'game-over']
+    by_slug = {p.slug: p for p in Product.objects.filter(slug__in=slugs)}
     return render_hybrid(request, 'shop.html', {
         'trilogy_product': by_slug.get('the-deep-shift-trilogy'),
         'book1_product': by_slug.get('the-grand-remonstrance'),
